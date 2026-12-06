@@ -2,6 +2,7 @@
 'use strict'
 
 const PhysicsEngine = require('@emdr/shared/physics-engine')
+const updateLinearMotion = require('./linear-session-motion')
 
 class PhysicsService {
   /**
@@ -103,6 +104,7 @@ class PhysicsService {
       this._withSoundPreserved(session, () => {
         Object.assign(session.ballState, session.physicsEngine.getState())
       })
+      if (this.clientSimulationOnly) updateLinearMotion(session, updates)
       session.lastStateUpdate = Date.now()
       return
     }
@@ -153,6 +155,7 @@ class PhysicsService {
       Object.assign(session.ballState, engineState, updates)
     }
 
+    if (this.clientSimulationOnly) updateLinearMotion(session, updates)
     session.lastStateUpdate = Date.now()
   }
 

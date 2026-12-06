@@ -2,6 +2,7 @@
 'use strict'
 
 const ValidationUtils = require('../utils/validation.js')
+const updateLinearMotion = require('./linear-session-motion')
 
 // Throttle delays per update type (ms) — configured to balance responsiveness and stability
 const THROTTLE_DEFAULT = 50
@@ -153,6 +154,7 @@ class SessionService {
 
     session.viewerScreenSize = validatedSize
     this.physics.updateScreenSize(session, validatedSize, hadPrevSize)
+    if (this.physics.clientSimulationOnly) updateLinearMotion(session, { radius: true })
 
     this.broadcast.broadcastState(sessionId)
     this._setDirectionNormalizationTimeout(session, hadPrevSize)

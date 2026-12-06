@@ -160,6 +160,8 @@ const components = globalThis.components || {}
 if (typeof globalThis !== 'undefined') {
   globalThis.components = components
 }
+const attachLinearPlayback = require('./application/linear-playback')
+let linearPlayback
 let lastServerState = null // Кэшируем последнее состояние от сервера
 let isPlaying = false
 let wsClient
@@ -708,7 +710,7 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
   let fastestAnchorArrival = Infinity
   wsClient.on(WS_MSG.bounceSync, (data) => {
     const engine = previewPhysicsEngine
-    if (!engine || engine.state.paused || engine.state.seekingCenter) return
+    if (linearPlayback?.hasMotion() || !engine || engine.state.paused || engine.state.seekingCenter) return
 
     let elapsed = 0
     if (Number.isFinite(data.timestamp)) {
@@ -782,6 +784,7 @@ function projectAnchorAxis(position, direction, travel, min, max) {
  * АРХИТЕКТУРА: Превью в viewer режиме (isViewer: true) следует за состоянием от viewer через WebSocket
  */
 function applyServerStateToPreview(state) {
+  if (state?.motion !== undefined) linearPlayback?.setMotion(state.motion)
   if (!previewPhysicsEngine || !state) return
   if (
     state.viewerScreenSize &&
@@ -1171,6 +1174,11 @@ async function initializePreview() {
       isViewer: true, // Preview follows viewer physics (local simulation + drift correction)
       clientSimulation: true // Use client-side physics like viewer for smooth motion
     })
+    linearPlayback = attachLinearPlayback(
+      previewPhysicsEngine,
+      () => Date.now() + (wsClient?.getStats().clockOffsetMs ?? 0),
+      () => bbCounters.onBounce()
+    )
     try {
       globalThis.__previewPhysics = previewPhysicsEngine
     } catch (err) {

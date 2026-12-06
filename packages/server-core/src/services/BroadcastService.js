@@ -39,6 +39,7 @@ class BroadcastService {
 
     if (this.clientSimulationOnly) {
       basePayload.clientSimulationOnly = true
+      basePayload.motion = session.linearMotion ?? null
     }
 
     // Delta compression: отправляем только изменившиеся поля
@@ -232,6 +233,7 @@ class BroadcastService {
         viewerScreenSize: session.viewerScreenSize,
         viewerAudioActivated: session.viewerAudioActivated || false,
         clientSimulationOnly: this.clientSimulationOnly,
+        motion: session.linearMotion ?? null,
         language: session.language || 'en'
       }
     }

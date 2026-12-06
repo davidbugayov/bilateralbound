@@ -431,6 +431,11 @@ class WebSocketClient {
       )
     }
     sendHeartbeat()
+    // The first sample can include page startup work and inflate clock error.
+    this.clockProbeTimer = setTimeout(() => {
+      if (!this.isConnected) return
+      this.send('heartbeat', { timestamp: Date.now() }).catch(() => {})
+    }, 350)
   }
   _sendMessage(message) {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
@@ -456,6 +461,7 @@ class WebSocketClient {
     }
   }
   _clearTimers() {
+    clearTimeout(this.clockProbeTimer)
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer)
       this.reconnectTimer = null

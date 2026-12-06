@@ -261,6 +261,7 @@ function updateStatus(data) {
 }
 
 function onStateUpdate(state) {
+  if (state?.motion !== undefined) linearPlayback?.setMotion(state.motion)
   if (
     state &&
     state.language &&
@@ -594,6 +595,8 @@ function setupEventListeners() {
 // Global variables
 let wsClient
 let physicsEngine
+const attachLinearPlayback = require('./application/linear-playback')
+let linearPlayback
 let ballRenderer
 let audioManager = null
 let audioActivated = false
@@ -908,7 +911,7 @@ function sendPositionAnchor(side, dirX, dirY) {
 }
 
 function maybeSendPositionAnchor() {
-  if (physicsEngine.state.paused || physicsEngine.ball.brainspotting ||
+  if (physicsEngine.state.paused || physicsEngine.ball.brainspotting || linearPlayback?.hasMotion() ||
     performance.now() - lastPositionAnchor < POSITION_ANCHOR_INTERVAL_MS) return
   const { x, y } = physicsEngine.state.lastDirection
   sendPositionAnchor(undefined, x, y)
@@ -945,6 +948,13 @@ async function initializeViewer(sessionId) {
       clientSimulation: true,
       bounceCallback: bounceCallback
     })
+    linearPlayback = attachLinearPlayback(
+      physicsEngine,
+      () => Date.now() + (wsClient?.getStats().clockOffsetMs ?? 0),
+      () => {
+        if (audioManager?.enabled && audioActivated) audioManager.playTick()
+      }
+    )
     globalThis.physicsEngine = physicsEngine
     physicsEngine.setWorldSize(globalThis.innerWidth, globalThis.innerHeight)
     physicsEngine.setPaused(true)
