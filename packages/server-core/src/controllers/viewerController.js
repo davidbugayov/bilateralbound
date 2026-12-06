@@ -10,6 +10,21 @@ function registerViewerRoutes(
   broadcastService,
   { requireSession, logger }
 ) {
+  app.post('/api/session/:sessionId/viewer/check', requireSession, (req, res) => {
+    const { session } = req
+    const hasController = [...webSocketManager.getClients(req.params.sessionId)]
+      .some(({ client, info }) => info.role === 'controller' && client.readyState === 1)
+    if (!session.viewerConnected || !hasController) {
+      return res.status(409).json({ success: false })
+    }
+
+    const delivered = broadcastService.broadcastState(req.params.sessionId, {
+      stateType: 'viewer_check',
+      payload: { confirmed: true }
+    })
+    return res.status(delivered ? 200 : 409).json({ success: delivered })
+  })
+
   // Audio activated notification (from expressApp L831-851)
   app.post(
     '/api/session/:sessionId/viewer/audio-activated',

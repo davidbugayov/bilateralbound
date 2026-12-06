@@ -243,6 +243,10 @@ function updateStatus(data) {
     globalThis.__current.controllerConnected = data.controllerConnected
     debugLog('controllerConnected updated to:', data.controllerConnected)
   }
+  viewerSetup?.update({
+    connected: globalThis.__current.controllerConnected,
+    paused: physicsEngine?.state.paused
+  })
   if (!components.status) {
     return
   }
@@ -300,6 +304,10 @@ function onStateUpdate(state) {
   if (state && typeof state.controllerConnected === 'boolean') {
     updateStatus(state)
   }
+  viewerSetup?.update({
+    connected: globalThis.__current?.controllerConnected,
+    paused: state?.paused
+  })
 }
 
 function updatePhysicsFromState(state) {
@@ -597,6 +605,8 @@ let wsClient
 let physicsEngine
 const attachLinearPlayback = require('./application/linear-playback')
 let linearPlayback
+const createViewerSetup = require('./application/viewer-setup')
+let viewerSetup
 let ballRenderer
 let audioManager = null
 let audioActivated = false
@@ -956,6 +966,17 @@ async function initializeViewer(sessionId) {
       }
     )
     globalThis.physicsEngine = physicsEngine
+    viewerSetup = createViewerSetup(sessionId, {
+      canTestSound: () => Boolean(audioManager?.enabled),
+      playTestSound: async () => {
+        if (!audioManager?.enabled || !physicsEngine.state.paused) return
+        activateAudio()
+        if (audioManager.audioContext?.state === 'suspended') {
+          await audioManager.audioContext.resume().catch(() => {})
+        }
+        if (physicsEngine.state.paused) audioManager.playTick()
+      }
+    })
     physicsEngine.setWorldSize(globalThis.innerWidth, globalThis.innerHeight)
     physicsEngine.setPaused(true)
     ballRenderer = new BallRenderer(canvas, physicsEngine, {
@@ -1049,6 +1070,7 @@ function setupWebSocketHandlers(wsClient, sessionId) {
   wsClient.on('close', (event) => {
     debugWarn('🔌 WS connection closed.', event)
     stopSyncMonitor()
+    viewerSetup?.update({ connected: false })
     // Протухшая/удалённая сессия — сервер закрывает соединение с кодом 1011 'Session not found'.
     // Показываем баннер с CTA «Создать новую сессию» и прекращаем попытки переподключения.
     if (
@@ -1147,6 +1169,7 @@ function setupWebSocketHandlers(wsClient, sessionId) {
       ? data
       : { controllerConnected: true }
     updateStatus(statusData)
+    if (statusData.controllerConnected) viewerSetup?.notifyOnReconnect()
   })
 
   wsClient.on('viewer_connected', (data) => {
@@ -1156,7 +1179,7 @@ function setupWebSocketHandlers(wsClient, sessionId) {
   wsClient.on('controller_disconnected', (data) => {
     debugLog('Controller disconnected event:', data)
     if (!globalThis.__current) globalThis.__current = {}
-    globalThis.__current.controllerConnected = false
+    updateStatus({ controllerConnected: false })
 
     const msg =
       globalThis.i18n?.t('viewer.controllerDisconnected') ||

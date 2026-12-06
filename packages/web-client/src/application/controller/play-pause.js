@@ -115,7 +115,14 @@ function setPlayPauseState(shouldPlay) {
   if (shouldPlay) {
     bbCounters.start()
     try {
-      globalThis.dispatchEvent(new CustomEvent('bb_metrika_session_started'))
+      const setupStatus = document.getElementById('viewerSetupConfirmed')
+      globalThis.dispatchEvent(
+        new CustomEvent('bb_metrika_session_started', {
+          detail: {
+            clientSetupConfirmed: Boolean(setupStatus && !setupStatus.classList.contains('hidden'))
+          }
+        })
+      )
     } catch (e) {
       void e
     }

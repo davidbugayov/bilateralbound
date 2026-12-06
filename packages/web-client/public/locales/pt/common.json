@@ -100,6 +100,12 @@
     "checkingSession": "Verificando sessão..."
   },
   "viewer": {
+    "setupTitle": "Verificar antes de começar",
+    "setupPrompt": "Verifique se consegue ver o ponto no ecrã.",
+    "setupSound": "Testar o som",
+    "setupConfirm": "Consigo ver o ponto",
+    "setupSuccess": "Terapeuta avisado.",
+    "setupError": "Não foi possível avisar o terapeuta. Tente novamente.",
     "connecting": "Conectando...",
     "connectionError": "Erro de conexão",
     "connectionEstablished": "Conexão estabelecida",
@@ -121,6 +127,7 @@
     "reload": "Recarregar página"
   },
   "controller": {
+    "viewerSetupConfirmed": "O cliente consegue ver o ponto.",
     "illustrationTitle": "Illustration",
     "illustrationAnimals": "Animals",
     "illustrationSport": "Sport",

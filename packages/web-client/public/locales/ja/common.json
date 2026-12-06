@@ -100,6 +100,12 @@
     "checkingSession": "セッションを確認中..."
   },
   "viewer": {
+    "setupTitle": "開始前の確認",
+    "setupPrompt": "画面上の点が見えることを確認してください。",
+    "setupSound": "音をテスト",
+    "setupConfirm": "点が見えます",
+    "setupSuccess": "セラピストに通知しました。",
+    "setupError": "セラピストに通知できませんでした。もう一度お試しください。",
     "connecting": "接続中...",
     "connectionError": "接続エラー",
     "connectionEstablished": "接続が確立されました",
@@ -121,6 +127,7 @@
     "reload": "ページを再読み込み"
   },
   "controller": {
+    "viewerSetupConfirmed": "クライアントに点が見えています。",
     "illustrationTitle": "Illustration",
     "illustrationAnimals": "Animals",
     "illustrationSport": "Sport",

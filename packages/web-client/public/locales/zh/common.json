@@ -100,6 +100,12 @@
     "checkingSession": "正在检查会话..."
   },
   "viewer": {
+    "setupTitle": "开始前检查",
+    "setupPrompt": "请确认您能看到屏幕上的圆点。",
+    "setupSound": "测试声音",
+    "setupConfirm": "我能看到圆点",
+    "setupSuccess": "已通知治疗师。",
+    "setupError": "无法通知治疗师，请重试。",
     "connecting": "正在连接...",
     "connectionError": "连接错误",
     "connectionEstablished": "连接已建立",
@@ -121,6 +127,7 @@
     "reload": "重新加载页面"
   },
   "controller": {
+    "viewerSetupConfirmed": "来访者能看到圆点。",
     "illustrationTitle": "Illustration",
     "illustrationAnimals": "Animals",
     "illustrationSport": "Sport",
