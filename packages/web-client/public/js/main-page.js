@@ -1,4 +1,4 @@
-(function () {
+;(function () {
   'use strict'
 
   let isCreatingSession = false
@@ -147,9 +147,7 @@
     const btn = document.getElementById('generateLinksBtn')
     const container = document.getElementById('generatedLinksContainer')
     const viewerUrlInput = document.getElementById('generatedViewerUrl')
-    const controllerUrlInput = document.getElementById(
-      'generatedControllerUrl'
-    )
+    const controllerUrlInput = document.getElementById('generatedControllerUrl')
 
     if (!input || !btn) return
     const clientId = input.value.trim()
@@ -227,9 +225,7 @@
       if (container) container.style.display = 'block'
       try {
         globalThis.dispatchEvent(
-          new CustomEvent('bb_metrika_permanent_link_created', {
-            detail: { clientId: clientId }
-          })
+          new CustomEvent('bb_metrika_permanent_link_created')
         )
       } catch (_) {
         /* noop */
@@ -398,25 +394,17 @@
     }
     const customId =
       document.getElementById('customClientId')?.value.trim() || ''
-    let botLink =
+    openSubscriptionBot(validateClientId(customId) ? customId : '')
+  }
+
+  function openSubscriptionBot(customId) {
+    const botLink =
       globalThis.__config?.telegramBotLink || 'https://t.me/emdrbilateral_bot'
     const siteLang = globalThis.i18n?.currentLanguage || 'en'
+    const payload = encodeURIComponent(customId + '__lang_' + siteLang)
+    openTelegramBot(botLink + '?start=' + payload)
 
-    if (!customId || !validateClientId(customId)) {
-      // No customId — open bot with site language
-      botLink += '?start=__lang_' + siteLang
-      openTelegramBot(botLink)
-      return
-    }
-
-    // Build the bot link with customId
-    botLink += '?start=' + encodeURIComponent(customId + '__lang_' + siteLang)
-
-    // Open Telegram bot synchronously (bypass popup blocker)
-    openTelegramBot(botLink)
-
-    // Start polling subscription status in the background
-    startSubscriptionPolling(customId, null)
+    if (customId) startSubscriptionPolling(customId)
   }
 
   /**
@@ -430,30 +418,15 @@
   /**
    * Poll subscription check after opening Telegram bot.
    * Polls every 3 seconds for up to 2 minutes (40 attempts).
-   * Shows progress feedback on the subscribe button.
    */
-  function startSubscriptionPolling(customId, btn) {
+  function startSubscriptionPolling(customId) {
     const MAX_POLLS = 40
     const POLL_INTERVAL = 3000
     let attempts = 0
-    const originalText = btn ? btn.innerHTML : ''
-
-    // Show initial polling state
-    if (btn) {
-      btn.innerHTML =
-        globalThis.i18n?.t('subscription.polling') ||
-        '⏳ Waiting for payment...'
-      btn.disabled = true
-    }
-
     const poll = setInterval(async function () {
       attempts++
       if (attempts > MAX_POLLS) {
         clearInterval(poll)
-        if (btn) {
-          btn.innerHTML = originalText
-          btn.disabled = false
-        }
         const msgEl = document.getElementById('subStatusMessage')
         if (msgEl) {
           msgEl.textContent =
@@ -472,7 +445,7 @@
       }
 
       try {
-        const response = await fetch(
+        const response = await globalThis.csrfFetch(
           '/api/subscription/' + encodeURIComponent(customId) + '/check',
           {
             method: 'POST'
@@ -488,13 +461,10 @@
           if (promptHide) promptHide.style.display = 'none'
           const planCard2 = document.getElementById('supporterPlanCard')
           if (planCard2) planCard2.style.display = 'none'
-          if (btn) {
-            btn.innerHTML =
-              globalThis.i18n?.t('subscription.activated') || '✅ Activated!'
-            btn.className =
-              (btn.className || '') + ' pricing-card__cta--success'
-            btn.disabled = true
-          }
+          const activation = document.getElementById('subActivationInline')
+          if (activation) activation.style.display = 'none'
+          const status = document.getElementById('subStatus')
+          if (status) status.style.display = 'none'
           const msgEl2 = document.getElementById('subStatusMessage')
           if (msgEl2) {
             msgEl2.textContent =
@@ -634,9 +604,7 @@
         }
         const activeInfo = document.getElementById('subActiveInfo')
         if (activeInfo) activeInfo.style.display = 'none'
-        const activationInline2 = document.getElementById(
-          'subActivationInline'
-        )
+        const activationInline2 = document.getElementById('subActivationInline')
         if (activationInline2) activationInline2.style.display = 'block'
         if (messageEl) {
           messageEl.textContent =
@@ -647,9 +615,7 @@
     } catch (error) {
       console.error('❌ Subscription check error:', error)
       if (statusEl) statusEl.style.display = 'none'
-      const activationInlineErr = document.getElementById(
-        'subActivationInline'
-      )
+      const activationInlineErr = document.getElementById('subActivationInline')
       if (activationInlineErr) activationInlineErr.style.display = 'none'
       if (messageEl) {
         messageEl.textContent = '❌ ' + error.message
@@ -664,124 +630,21 @@
   }
 
   /**
-   * Activate subscription — link customId to an existing paid subscription
-   */
-  async function activateSubscription() {
-    const customId = document.getElementById('subCustomId')?.value.trim()
-    const telegramUserId = document
-      .getElementById('subActivateTgIdInline')
-      ?.value.trim()
-    const messageEl = document.getElementById('subActivateMessageInline')
-    const activateBtn = document.getElementById('subActivateBtnInline')
-
-    if (!customId) {
-      if (messageEl) {
-        messageEl.textContent =
-          globalThis.i18n?.t('subscription.customIdRequired') ||
-          '❌ Please enter your custom client ID'
-        messageEl.style.color = '#ef4444'
-      }
-      return
-    }
-
-    if (!telegramUserId) {
-      if (messageEl) {
-        messageEl.textContent =
-          globalThis.i18n?.t('subscription.activateTgRequired') ||
-          '❌ Please enter your Telegram User ID'
-        messageEl.style.color = '#ef4444'
-      }
-      return
-    }
-
-    const tgIdNum = Number.parseInt(telegramUserId, 10)
-    if (!tgIdNum || tgIdNum <= 0) {
-      if (messageEl) {
-        messageEl.textContent =
-          globalThis.i18n?.t('subscription.activateTgInvalid') ||
-          '❌ Invalid Telegram User ID — must be a number'
-        messageEl.style.color = '#ef4444'
-      }
-      return
-    }
-
-    const originalText = activateBtn ? activateBtn.textContent : ''
-    try {
-      if (activateBtn) {
-        activateBtn.textContent =
-          globalThis.i18n?.t('subscription.activating') || '⏳ Activating...'
-        activateBtn.disabled = true
-      }
-
-      const response = await globalThis.csrfFetch(
-        '/api/subscription/activate-by-telegram',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ customId, telegramUserId: tgIdNum })
-        }
-      )
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || data.error || 'HTTP ' + response.status
-        )
-      }
-
-      if (messageEl) {
-        messageEl.textContent =
-          globalThis.i18n?.t('subscription.activated') ||
-          '✅ Subscription activated!'
-        messageEl.style.color = '#22c55e'
-      }
-
-      // Store proof and hide subscribe prompt in permanent links card
-      localStorage.setItem('subscriptionProofId', customId)
-      const promptEl2 = document.getElementById('subscribePrompt')
-      if (promptEl2) promptEl2.style.display = 'none'
-      const planCard3 = document.getElementById('supporterPlanCard')
-      if (planCard3) planCard3.style.display = 'none'
-
-      // Refresh status to show management UI
-      await checkSubscriptionStatus()
-    } catch (error) {
-      console.error('❌ Subscription activation error:', error)
-      if (messageEl) {
-        messageEl.textContent = '❌ ' + error.message
-        messageEl.style.color = '#ef4444'
-      }
-    } finally {
-      if (activateBtn) {
-        activateBtn.textContent = originalText
-        activateBtn.disabled = false
-      }
-    }
-  }
-
-  /**
    * Initialize subscription management UI handlers
    */
   function initSubscriptionManagementUI() {
     const checkBtn = document.getElementById('subCheckBtn')
 
-    // Inline activation button (shown when no subscription found)
-    const activateBtnInline = document.getElementById('subActivateBtnInline')
-    if (activateBtnInline) {
-      activateBtnInline.addEventListener('click', activateSubscription)
-    }
-    const activateTgIdInputInline = document.getElementById(
-      'subActivateTgIdInline'
-    )
-    if (activateTgIdInputInline) {
-      activateTgIdInputInline.addEventListener('keypress', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault()
-          activateSubscription()
-        }
-      })
-    }
+    const activateBtn = document.getElementById('subActivateBtnInline')
+    activateBtn?.addEventListener('click', function () {
+      const customId =
+        document.getElementById('subCustomId')?.value.trim() || ''
+      if (!validateClientId(customId)) {
+        checkSubscriptionStatus()
+        return
+      }
+      openSubscriptionBot(customId)
+    })
 
     if (checkBtn) {
       checkBtn.addEventListener('click', checkSubscriptionStatus)
@@ -909,10 +772,7 @@
     window.addEventListener('focus', resetCreateSessionButton)
 
     // Language change handlers
-    globalThis.addEventListener(
-      'i18nLanguageChanged',
-      resetCreateSessionButton
-    )
+    globalThis.addEventListener('i18nLanguageChanged', resetCreateSessionButton)
     globalThis.addEventListener('pageshow', function (e) {
       if (e.persisted && globalThis.i18n?.applyTranslations) {
         globalThis.i18n.applyTranslations()

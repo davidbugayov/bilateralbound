@@ -213,9 +213,7 @@ function setupMiddleware(app, config, logger) {
       ? 'Too many requests from this IP'
       : 'Too many requests, please try again later.',
     standardHeaders: true,
-    legacyHeaders: false,
-    // keyGenerator uses req.ip which, after trust proxy, reflects X-Forwarded-For
-    keyGenerator: (req) => req.ip
+    legacyHeaders: false
   })
   app.use('/api/', apiLimiter)
 

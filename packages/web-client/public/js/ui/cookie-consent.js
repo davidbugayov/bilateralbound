@@ -9,7 +9,7 @@
  *   - 'declined' — Metrica never loads
  *   - null/undefined — show banner
  */
-(function () {
+;(function () {
   'use strict'
 
   const STORAGE_KEY = 'bb_cookie_consent'
@@ -17,7 +17,11 @@
 
   // Skip analytics entirely on dev/local
   const hostname = globalThis.location?.hostname || ''
-  if (/dev\.emdrbilateral|localhost|127\.0\.0\.1/.test(hostname)) {
+  const query = new URLSearchParams(globalThis.location?.search)
+  if (
+    query.has('client') ||
+    /dev\.emdrbilateral|localhost|127\.0\.0\.1/.test(hostname)
+  ) {
     return
   }
 
@@ -47,14 +51,14 @@
    * Load Yandex.Metrica script dynamically
    */
   function loadYandexMetrica() {
-    if (typeof globalThis.ym === 'function') return; // already loaded
+    if (typeof globalThis.ym === 'function') return // already loaded
 
     // Inject the Metrica script
-    (function (m, e, t, r, i, k, a) {
+    ;(function (m, e, t, r, i, k, a) {
       m[i] =
         m[i] ||
         function () {
-          (m[i].a = m[i].a || []).push(arguments)
+          ;(m[i].a = m[i].a || []).push(arguments)
         }
       m[i].l = 1 * new Date()
       for (let j = 0; j < document.scripts.length; j++) {
@@ -77,23 +81,13 @@
 
     globalThis.ym(YM_ID, 'init', {
       ssr: true,
-      webvisor: true,
-      clickmap: true,
+      webvisor: false,
+      clickmap: false,
       accurateTrackBounce: false,
-      trackLinks: true,
+      trackLinks: false,
       childIframe: true,
       triggerEvent: true
     })
-
-    // noscript fallback
-    const noscript = document.createElement('noscript')
-    const img = document.createElement('img')
-    img.src = 'https://mc.yandex.ru/watch/' + YM_ID
-    img.style.position = 'absolute'
-    img.style.left = '-9999px'
-    img.alt = ''
-    noscript.appendChild(img)
-    document.body.appendChild(noscript)
 
     console.log('[CookieConsent] Yandex.Metrica loaded after consent')
   }
@@ -114,13 +108,6 @@
   function onDecline() {
     setConsent('declined')
     hideBanner()
-    // Track decline via pixel — ym is never loaded, but we can still count declines
-    try {
-      const img = new Image()
-      img.src = 'https://mc.yandex.ru/watch/' + YM_ID + '?rn=' + Date.now()
-    } catch (_) {
-      /* ignore */
-    }
     globalThis.dispatchEvent(new CustomEvent('bb_cookie_consent_declined'))
   }
 
@@ -201,9 +188,9 @@
     if (consent === 'accepted') {
       // Previously accepted — load Metrica immediately
       loadYandexMetrica()
+      globalThis.dispatchEvent(new CustomEvent('bb_cookie_consent_restored'))
     } else if (consent === 'declined') {
-      // Previously declined — do nothing
-      return
+      globalThis.dispatchEvent(new CustomEvent('bb_cookie_consent_declined'))
     } else {
       // No consent yet — show banner after a short delay to not block rendering
       if (document.readyState === 'loading') {

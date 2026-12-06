@@ -156,8 +156,7 @@ async function main() {
       await sleep(500)
       const s2 = await vState()
       const dist = Math.hypot(s2.x - s1.x, s2.y - s1.y)
-      if (dist < 1)
-        throw new Error(`Мяч не двигается: dist=${dist.toFixed(2)}`)
+      if (dist < 1) throw new Error(`Мяч не двигается: dist=${dist.toFixed(2)}`)
     })
 
     await test('Плавность: позиция непрерывно обновляется', async () => {
@@ -212,24 +211,20 @@ async function main() {
         throw new Error(`speed=${s.speed}, ожидалось ~85`)
     })
 
-    await test('Высокая скорость — мяч перемещается дальше за то же время', async () => {
+    await test('Высокая скорость увеличивает скорость движения мяча', async () => {
       await pause()
       await resume(1, 0, 10)
-      const p1 = await vState()
-      await sleep(500)
-      const p2 = await vState()
-      const dLow = Math.hypot(p2.x - p1.x, p2.y - p1.y)
+      const slow = await vState()
 
       await pause()
       await resume(1, 0, 90)
-      const p3 = await vState()
-      await sleep(500)
-      const p4 = await vState()
-      const dHigh = Math.hypot(p4.x - p3.x, p4.y - p3.y)
+      const fast = await vState()
 
-      if (dHigh <= dLow * 1.5) {
+      const slowSpeed = Math.hypot(slow.vx, slow.vy)
+      const fastSpeed = Math.hypot(fast.vx, fast.vy)
+      if (!(slowSpeed > 0 && fastSpeed > slowSpeed * 1.5)) {
         throw new Error(
-          `Скорость не масштабируется: slow dist=${dLow.toFixed(1)}, fast dist=${dHigh.toFixed(1)}`
+          `Скорость не масштабируется: slow=${slowSpeed.toFixed(1)}, fast=${fastSpeed.toFixed(1)}`
         )
       }
     })

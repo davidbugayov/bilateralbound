@@ -18,7 +18,7 @@
  *   bb_metrika_breathing_started  — breathing exercise started
  *   bb_metrika_session_duration   — detail: { seconds: number }
  *   bb_metrika_settings_changed   — detail: { setting, value }
- *   bb_metrika_permanent_link_created — detail: { clientId }
+ *   bb_metrika_permanent_link_created — permanent link created
  *   bb_metrika_subscribe_clicked  — subscribe button clicked
  *   bb_metrika_feature_used       — detail: { feature } (fullscreen, infinity, theme)
  *   bb_metrika_viewer_error       — detail: { message }
@@ -153,8 +153,8 @@
   // Track whether we've sent the initial page_view hit
   let pageViewSent = false
 
-  // When consent is granted after page load — flush queue + fire page_view + cookie_accepted
-  globalThis.addEventListener('bb_cookie_consent_accepted', function () {
+  // Send one manual pageview because the counter uses ssr mode.
+  function trackPageView() {
     flushQueue()
     // Send page_view hit so Metrika knows this page was visited
     // (automatic tracking only works after ym loads, so first visit is lost otherwise)
@@ -170,14 +170,23 @@
             viewportHeight: globalThis.innerHeight || 0
           })
           // Manual hit required because init uses ssr:true (no auto-pageview)
-          globalThis.ym(YM_ID, 'hit', globalThis.location.href, {
-            referer: document.referrer || undefined
+          const url = new URL(globalThis.location.href)
+          url.searchParams.delete('client')
+          url.hash = ''
+          const referrer = document.referrer ? new URL(document.referrer) : null
+          globalThis.ym(YM_ID, 'hit', url.href, {
+            referer: referrer?.origin
           })
         }
       } catch (_) {
         /* ignore */
       }
     }
+  }
+
+  globalThis.addEventListener('bb_cookie_consent_restored', trackPageView)
+  globalThis.addEventListener('bb_cookie_consent_accepted', function () {
+    trackPageView()
     reachGoal('cookie_accepted')
   })
 

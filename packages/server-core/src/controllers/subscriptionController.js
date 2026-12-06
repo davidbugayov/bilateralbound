@@ -91,7 +91,7 @@ function registerSubscriptionRoutes(
 
     res.json({
       active: true,
-      subscription: status || { expiresAt: null }
+      subscription: { expiresAt: status?.expiresAt ?? null }
     })
   })
 
@@ -268,59 +268,6 @@ function registerSubscriptionRoutes(
 
     const status = subscriptionService.getStatus(verifiedUserId)
     res.json(status)
-  })
-
-  // ------------------------------------------------------------------
-  // POST /api/subscription/:customId/renew
-  // Renew subscription for a custom ID owner
-  // ------------------------------------------------------------------
-  app.post('/api/subscription/:customId/renew', (req, res) => {
-    const { customId } = req.params
-    if (!customId || !/^[A-Za-z0-9_-]{3,64}$/.test(customId)) {
-      return res.status(400).json({ error: 'Invalid customId format' })
-    }
-    const status = subscriptionService.getStatusForCustomId
-      ? subscriptionService.getStatusForCustomId(customId)
-      : null
-    if (!status || !status.active || !status.telegramUserId) {
-      return res
-        .status(402)
-        .json({ error: 'No active subscription for this custom ID' })
-    }
-    const result = subscriptionService.renew(status.telegramUserId)
-    if (!result.success) {
-      return res.status(400).json({ error: result.error })
-    }
-    res.json(result)
-  })
-
-  // ------------------------------------------------------------------
-  // POST /api/subscription/:customId/autorenew
-  // Toggle auto-renew for a custom ID owner
-  // Body: { enabled: boolean }
-  // ------------------------------------------------------------------
-  app.post('/api/subscription/:customId/autorenew', (req, res) => {
-    const { customId } = req.params
-    if (!customId || !/^[A-Za-z0-9_-]{3,64}$/.test(customId)) {
-      return res.status(400).json({ error: 'Invalid customId format' })
-    }
-    const enabled = req.body?.enabled === true
-    const status = subscriptionService.getStatusForCustomId
-      ? subscriptionService.getStatusForCustomId(customId)
-      : null
-    if (!status || !status.telegramUserId) {
-      return res
-        .status(402)
-        .json({ error: 'No subscription linked to this custom ID' })
-    }
-    const arResult = subscriptionService.setAutoRenew(
-      status.telegramUserId,
-      enabled
-    )
-    if (!arResult.success) {
-      return res.status(400).json({ error: arResult.error })
-    }
-    res.json(arResult)
   })
 
   // ------------------------------------------------------------------
@@ -803,8 +750,7 @@ function registerSubscriptionRoutes(
       } = update.callback_query
       const chatId = cbMessage.chat.id
       const telegramUserId = cbFrom.id
-      const cbLang =
-        subscriptionService.getUserLanguage(telegramUserId) || 'en'
+      const cbLang = subscriptionService.getUserLanguage(telegramUserId) || 'en'
 
       // Answer callback query immediately (Telegram requires this)
       telegramBot?.answerCallbackQuery(callbackId).catch(function (err) {
@@ -980,22 +926,25 @@ function registerSubscriptionRoutes(
         // For plain /start payments (no customId), add inline button to open
         // the site with pre-filled client ID so the user can create links immediately
         const isNumericPayload =
-          /^\d+$/.test(customId) &&
-          String(customId) === String(telegramUserId)
-        const replyMarkup = (!isRenewal && isNumericPayload)
-          ? {
-              reply_markup: {
-                inline_keyboard: [
-                  [
-                    {
-                      text: t('open_site_btn', pLang),
-                      url: siteUrl(pLang) + '?client=' + encodeURIComponent(String(telegramUserId))
-                    }
+          /^\d+$/.test(customId) && String(customId) === String(telegramUserId)
+        const replyMarkup =
+          !isRenewal && isNumericPayload
+            ? {
+                reply_markup: {
+                  inline_keyboard: [
+                    [
+                      {
+                        text: t('open_site_btn', pLang),
+                        url:
+                          siteUrl(pLang) +
+                          '?client=' +
+                          encodeURIComponent(String(telegramUserId))
+                      }
+                    ]
                   ]
-                ]
+                }
               }
-            }
-          : {}
+            : {}
 
         telegramBot?.sendMessage(chatId, msg, replyMarkup)
       } else {

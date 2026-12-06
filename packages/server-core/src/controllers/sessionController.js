@@ -22,12 +22,11 @@ function registerSessionRoutes(
 
   // Analytics endpoint — localhost only (from expressApp L477-489)
   app.get('/api/analytics', (req, res) => {
-    const remoteAddr = req.socket?.remoteAddress
-    const isLocal =
-      remoteAddr === '127.0.0.1' ||
-      remoteAddr === '::1' ||
-      remoteAddr === '::ffff:127.0.0.1'
-    if (!isLocal) {
+    const loopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1']
+    if (
+      !loopback.includes(req.socket?.remoteAddress) ||
+      !loopback.includes(req.ip)
+    ) {
       return res.status(403).json({ error: 'Forbidden' })
     }
     const count = sessionService.getSessionCount()
@@ -71,8 +70,7 @@ function registerSessionRoutes(
           subscriptionService.isCustomIdAllowed(proofCustomId)
         ) {
           // Auto-link the new sessionId to the same subscription owner
-          const proofOwner =
-            subscriptionService.getCustomIdOwner(proofCustomId)
+          const proofOwner = subscriptionService.getCustomIdOwner(proofCustomId)
           if (proofOwner) {
             subscriptionService.linkCustomId(sessionId, proofOwner)
             // Fall through — isCustomIdAllowed will now return true
@@ -103,10 +101,7 @@ function registerSessionRoutes(
         controllerUrl: `${baseUrl}/c/${session.id}`
       })
     } catch (error) {
-      logger.error(
-        { err: error, requestId: req.id },
-        'Error reserving session'
-      )
+      logger.error({ err: error, requestId: req.id }, 'Error reserving session')
       analytics.recordSessionError(sessionId, 'session_reserve_error')
       res
         .status(500)
