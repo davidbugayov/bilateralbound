@@ -33,8 +33,12 @@ function attachLinearPlayback(engine, serverNow, onBounce) {
     const sample = linearMotionAt(current, now)
     engine.setPosition(sample.x, sample.y)
     engine.setVelocity(sample.vx, sample.vy)
-    if (lastSample && (sample.wallsX > lastSample.wallsX || sample.wallsY > lastSample.wallsY)) {
-      onBounce()
+    if (lastSample) {
+      if (sample.wallsX > lastSample.wallsX) {
+        onBounce(sample.vx >= 0 ? 'left' : 'right')
+      } else if (sample.wallsY > lastSample.wallsY) {
+        onBounce(sample.vy >= 0 ? 'top' : 'bottom')
+      }
     }
     lastSample = sample
   }

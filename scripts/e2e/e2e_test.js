@@ -105,9 +105,15 @@ async function main() {
     })
     if (!result.clicked) throw new Error('Language option not found')
     await new Promise((r) => setTimeout(r, 1000))
-    const langSaved = await mainPage.evaluate(() =>
-      localStorage.getItem('emdr-language')
-    )
+    const langSaved = await mainPage.evaluate((hostname) => {
+      if (hostname.includes('emdrbilateral.online')) {
+        return localStorage.getItem('emdr-language-online')
+      }
+      if (hostname.includes('emdrbilateral.ru')) {
+        return localStorage.getItem('emdr-language-ru')
+      }
+      return localStorage.getItem('emdr-language')
+    }, new URL(mainPage.url()).hostname)
     if (langSaved !== 'en') throw new Error('Language not saved: ' + langSaved)
   })
 

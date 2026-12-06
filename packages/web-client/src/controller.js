@@ -161,6 +161,7 @@ if (typeof globalThis !== 'undefined') {
   globalThis.components = components
 }
 const attachLinearPlayback = require('./application/linear-playback')
+const { dispatchBounceEvent } = require('@emdr/shared/bounce-utils')
 let linearPlayback
 let lastServerState = null // Кэшируем последнее состояние от сервера
 let isPlaying = false
@@ -1177,7 +1178,7 @@ async function initializePreview() {
     linearPlayback = attachLinearPlayback(
       previewPhysicsEngine,
       () => Date.now() + (wsClient?.getStats().clockOffsetMs ?? 0),
-      () => bbCounters.onBounce()
+      (side) => dispatchBounceEvent(side, previewPhysicsEngine.ball)
     )
     try {
       globalThis.__previewPhysics = previewPhysicsEngine
