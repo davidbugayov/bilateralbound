@@ -712,11 +712,15 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
 
     let elapsed = 0
     if (Number.isFinite(data.timestamp)) {
+      const clockOffset = wsClient.getStats().clockOffsetMs
       const apparentAge = Date.now() - data.timestamp
-      fastestAnchorArrival = Math.min(fastestAnchorArrival, apparentAge)
-      // Use the fastest observation as a baseline for differently set clocks.
-      const typicalDelay = Math.max(0, Math.min(20, fastestAnchorArrival))
-      elapsed = (apparentAge - fastestAnchorArrival + typicalDelay) / 1000
+      if (data.clockSynced && clockOffset !== null) {
+        elapsed = Math.max(0, apparentAge + clockOffset) / 1000
+      } else {
+        fastestAnchorArrival = Math.min(fastestAnchorArrival, apparentAge)
+        const typicalDelay = Math.max(0, Math.min(20, fastestAnchorArrival))
+        elapsed = (apparentAge - fastestAnchorArrival + typicalDelay) / 1000
+      }
       if (elapsed > 0.25) return
     }
 

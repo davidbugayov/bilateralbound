@@ -892,6 +892,7 @@ function sendPositionAnchor(side, dirX, dirY) {
   if (!wsClient?.isConnected || !physicsEngine) return
   const ball = physicsEngine.ball
   lastPositionAnchor = performance.now()
+  const clockOffset = wsClient.getStats().clockOffsetMs
   wsClient.send('bounce', {
     side,
     x: Math.round(ball.x),
@@ -899,7 +900,8 @@ function sendPositionAnchor(side, dirX, dirY) {
     dirX,
     dirY,
     phase: ball.infinity ? physicsEngine._infinityT : undefined,
-    timestamp: Date.now()
+    clockSynced: clockOffset === null ? undefined : true,
+    timestamp: Math.round(Date.now() + (clockOffset ?? 0))
   }).catch((err) => {
     debugWarn('Failed to send position anchor:', err)
   })

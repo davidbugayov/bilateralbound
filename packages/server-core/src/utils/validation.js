@@ -271,6 +271,8 @@ class ValidationUtils {
       validated.phase = data.phase
     }
 
+    if (data.clockSynced === true) validated.clockSynced = true
+
     // timestamp: positive number
     if (
       typeof data.timestamp === 'number' &&

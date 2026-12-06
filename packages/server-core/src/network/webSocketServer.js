@@ -226,6 +226,7 @@ function setupWebSocketServer(
               dirX: validated.dirX,
               dirY: validated.dirY,
               phase: validated.phase,
+              clockSynced: validated.clockSynced,
               timestamp: validated.timestamp
             }
           })
@@ -348,6 +349,13 @@ function handleWebSocketMessage(
 
     const data = JSON.parse(message)
     if (data.type === 'heartbeat') {
+      const clientTime = data.payload?.timestamp
+      if (Number.isFinite(clientTime) && ws.readyState === 1) {
+        ws.send(JSON.stringify({
+          type: 'heartbeat_ack',
+          payload: { clientTime, serverTime: Date.now() }
+        }))
+      }
       return
     }
 

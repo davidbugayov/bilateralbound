@@ -920,6 +920,11 @@ body > header.controller-header:has(.sub-badge) {
   padding: 6px 12px;
 }
 
+body:has(.controller-header) .success-toast-container {
+  top: auto;
+  bottom: 12px;
+}
+
 .controller-header .back-btn {
   position: static;
   min-width: 0;

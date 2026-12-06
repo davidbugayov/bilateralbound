@@ -246,6 +246,7 @@ class WebSocketClient {
       messagesReceived: this._stats.messagesReceived,
       reconnectCount: this._stats.reconnectCount,
       lastActivity: this._stats.lastActivity,
+      clockOffsetMs: this.clockOffsetMs ?? null,
       rttMs: this._stats.rttMs,
       jitterMs: this._stats.jitterMs
     }
@@ -261,6 +262,8 @@ class WebSocketClient {
     const isReconnection = this._stats.reconnectCount > 0
     this._stats.reconnectCount = 0
     this._stats.lastActivity = Date.now()
+    this.clockOffsetMs = null
+    this.bestClockRtt = Infinity
     this._startHeartbeat()
     this._emit('open', {
       sessionId: this.sessionId,
@@ -297,6 +300,17 @@ class WebSocketClient {
       const message = JSON.parse(event.data)
       this._stats.messagesReceived++
       this._stats.lastActivity = Date.now()
+      if (message.type === 'heartbeat_ack') {
+        const { clientTime, serverTime } = message.payload || {}
+        if (Number.isFinite(clientTime) && Number.isFinite(serverTime)) {
+          const rtt = Date.now() - clientTime
+          if (rtt >= 0 && rtt <= this.bestClockRtt) {
+            this.bestClockRtt = rtt
+            this.clockOffsetMs = serverTime - clientTime - rtt / 2
+          }
+        }
+        return
+      }
       if (this._handlePendingMessage(message)) return
       this._emit(message.type, message.payload)
       this._emit('message', message)
@@ -416,10 +430,7 @@ class WebSocketClient {
         this.config.heartbeatInterval
       )
     }
-    this.heartbeatTimer = setTimeout(
-      sendHeartbeat,
-      this.config.heartbeatInterval
-    )
+    sendHeartbeat()
   }
   _sendMessage(message) {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {

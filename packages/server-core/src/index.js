@@ -117,6 +117,13 @@ const boundRequireSession = requireSession(sessionService)
 const mw = { requireSession: boundRequireSession, logger }
 setupMiddleware(app, config, logger)
 
+app.use((req, res, next) => {
+  if (req.hostname === 'dev.emdrbilateral.online') {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+  }
+  next()
+})
+
 // CSRF protection on all API routes
 app.use('/api/', csrfProtection)
 
