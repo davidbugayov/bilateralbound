@@ -9,7 +9,7 @@
  *   - 'declined' — Metrica never loads
  *   - null/undefined — show banner
  */
-;(function () {
+(function () {
   'use strict'
 
   const STORAGE_KEY = 'bb_cookie_consent'
@@ -58,7 +58,7 @@
       m[i] =
         m[i] ||
         function () {
-          ;(m[i].a = m[i].a || []).push(arguments)
+          (m[i].a = m[i].a || []).push(arguments)
         }
       m[i].l = 1 * new Date()
       for (let j = 0; j < document.scripts.length; j++) {
