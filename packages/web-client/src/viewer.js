@@ -885,25 +885,38 @@ function checkAudioOverlay() {
   }
 }
 
+const POSITION_ANCHOR_INTERVAL_MS = 250
+let lastPositionAnchor = 0
+
+function sendPositionAnchor(side, dirX, dirY) {
+  if (!wsClient?.isConnected || !physicsEngine) return
+  const ball = physicsEngine.ball
+  lastPositionAnchor = performance.now()
+  wsClient.send('bounce', {
+    side,
+    x: Math.round(ball.x),
+    y: Math.round(ball.y),
+    dirX,
+    dirY,
+    phase: ball.infinity ? physicsEngine._infinityT : undefined,
+    timestamp: Date.now()
+  }).catch((err) => {
+    debugWarn('Failed to send position anchor:', err)
+  })
+}
+
+function maybeSendPositionAnchor() {
+  if (physicsEngine.state.paused || physicsEngine.ball.brainspotting ||
+    performance.now() - lastPositionAnchor < POSITION_ANCHOR_INTERVAL_MS) return
+  const { x, y } = physicsEngine.state.lastDirection
+  sendPositionAnchor(undefined, x, y)
+}
+
 function onBounce(side, dirX, dirY) {
   if (audioManager && audioManager.enabled && audioActivated) {
     audioManager.playTick()
   }
-  if (wsClient && physicsEngine) {
-    const ball = physicsEngine.ball
-    wsClient
-      .send('bounce', {
-        side: side,
-        x: ball.x,
-        y: ball.y,
-        dirX: dirX || 0,
-        dirY: dirY || 0,
-        timestamp: Date.now()
-      })
-      .catch((err) => {
-        debugWarn('Failed to send bounce:', err)
-      })
-  }
+  sendPositionAnchor(side, dirX, dirY)
 }
 
 async function initializeViewer(sessionId) {
@@ -936,6 +949,7 @@ async function initializeViewer(sessionId) {
     ballRenderer = new BallRenderer(canvas, physicsEngine, {
       localPhysics: true
     })
+    ballRenderer.onFrameCallback = maybeSendPositionAnchor
     physicsEngine.setRenderer(ballRenderer)
     await connectToSession(sessionId)
     wsClient = new RealtimeClient(sessionId, 'viewer')
@@ -1163,22 +1177,6 @@ function setupWebSocketHandlers(wsClient, sessionId) {
   // Handle network metrics for adaptive smoothing
   wsClient.on('net_metrics', ({ jitterMs }) => {
     applyAdaptiveSmoothing(physicsEngine, jitterMs)
-  })
-
-  // Bounce ack - sync direction only; no position relay.
-  // Viewer runs pure local physics; no drift correction anchor needed.
-  wsClient.on('bounce_ack', (data) => {
-    if (!physicsEngine) return
-    const serverDirX = data.serverDirX
-    const serverDirY = data.serverDirY
-    if (typeof serverDirX === 'number' && typeof serverDirY === 'number') {
-      physicsEngine.state.lastDirection.x = serverDirX
-      physicsEngine.state.lastDirection.y = serverDirY
-      const pps =
-        (physicsEngine.ball.speed / 100) * physicsEngine.options.maxSpeed
-      physicsEngine.ball.vx = serverDirX * pps
-      physicsEngine.ball.vy = serverDirY * pps
-    }
   })
 }
 

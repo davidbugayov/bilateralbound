@@ -35,21 +35,15 @@ function syncSpeed(ballState) {
 }
 function syncSize(ballState) {
   if (ballState.radius !== undefined && _components.size?.setSize) {
-    const sizes = [20, 40, 80, 100]
-    const closest = sizes.reduce(
-      (p, c) =>
-        Math.abs(c - ballState.radius) < Math.abs(p - ballState.radius) ? c : p,
-      sizes[0]
-    )
-    _components.size.setSize(closest)
+    _components.size.setSize(ballState.radius, true)
   }
 }
 function syncColors(ballState) {
   if (ballState.colorBall && _components.ballColor?.setColor) {
-    _components.ballColor.setColor(ballState.colorBall)
+    _components.ballColor.setColor(ballState.colorBall, true)
   }
   if (ballState.colorBg && _components.bgColor?.setColor) {
-    _components.bgColor.setColor(ballState.colorBg)
+    _components.bgColor.setColor(ballState.colorBg, true)
   }
 }
 function syncPause(ballState) {

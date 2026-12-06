@@ -548,6 +548,7 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
     })
   })
   wsClient.on('close', (event) => {
+    cancelDirectionRestart()
     stopSyncMonitor()
     updateConnectionStatus(false)
     lastPlayingState = isPlaying
@@ -589,6 +590,7 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
       _ViewerStatus.updateStatusUI()
     }
     if (wasConnected && !isConnected) {
+      cancelDirectionRestart()
       globalThis.__current.viewerAudioActivated = false
       globalThis.__current.viewerScreenSize = null
       isPlaying = false
@@ -686,6 +688,10 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
     }
     applyServerStateToPreview(state)
     _ViewerStatus.updateAudioIndicators() // Обновляем индикаторы звука при каждом обновлении состояния
+    _UISync.syncSpeed(state)
+    _UISync.syncSize(state)
+    _UISync.syncColors(state)
+    _UISync.syncSound(state)
     _UISync.syncPause(state)
     _UISync.syncInfinity(state)
     _UISync.syncDirection(state)
@@ -699,25 +705,46 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
     }
     _ViewerStatus.updateAudioIndicators()
   })
-  // Bounce sync - sync direction only; no position relay.
-  // Both controller preview and viewer run local physics with identical params,
-  // so they bounce at the same wall independently. Direction sync corrects any
-  // minor divergence without triggering spring-damper corrections.
+  let fastestAnchorArrival = Infinity
   wsClient.on(WS_MSG.bounceSync, (data) => {
-    if (!previewPhysicsEngine) return
-    if (previewPhysicsEngine.state?.seekingCenter) return
-    if (typeof data.dirX === 'number' && typeof data.dirY === 'number') {
-      previewPhysicsEngine.state.lastDirection.x = data.dirX
-      previewPhysicsEngine.state.lastDirection.y = data.dirY
-      const pps =
-        (previewPhysicsEngine.ball.speed / 100) *
-        previewPhysicsEngine.options.maxSpeed
-      previewPhysicsEngine.ball.vx = data.dirX * pps
-      previewPhysicsEngine.ball.vy = data.dirY * pps
+    const engine = previewPhysicsEngine
+    if (!engine || engine.state.paused || engine.state.seekingCenter) return
+
+    let elapsed = 0
+    if (Number.isFinite(data.timestamp)) {
+      const apparentAge = Date.now() - data.timestamp
+      fastestAnchorArrival = Math.min(fastestAnchorArrival, apparentAge)
+      // Use the fastest observation as a baseline for differently set clocks.
+      const typicalDelay = Math.max(0, Math.min(20, fastestAnchorArrival))
+      elapsed = (apparentAge - fastestAnchorArrival + typicalDelay) / 1000
+      if (elapsed > 0.25) return
     }
-    if (data.side) {
-      previewPhysicsEngine._lastBounceSide = data.side
+
+    if (engine.ball.infinity) {
+      if (Number.isFinite(data.phase)) {
+        engine._infinityT = (data.phase + elapsed * engine.ball.speed * 0.1) % (2 * Math.PI)
+      }
+      return
     }
+    if (data.phase !== undefined) return
+    if (!Number.isFinite(data.dirX) || !Number.isFinite(data.dirY)) return
+    if (!Number.isFinite(data.x) || !Number.isFinite(data.y)) {
+      engine.setDirection(data.dirX, data.dirY)
+      return
+    }
+
+    const { worldWidth, worldHeight, trackBand, maxSpeed } = engine.options
+    const { radius, speed } = engine.ball
+    const travel = (speed / 100) * maxSpeed * elapsed
+    const minY = trackBand === 'bottom' ? worldHeight / 2 : 0
+    const maxY = trackBand === 'top' ? worldHeight / 2 : worldHeight
+    const x = projectAnchorAxis(data.x, data.dirX, travel, radius, worldWidth - radius)
+    const y = projectAnchorAxis(data.y, data.dirY, travel, minY + radius, maxY - radius)
+    engine.setDirection(x.direction, y.direction)
+    if (Math.hypot(engine.ball.x - x.position, engine.ball.y - y.position) > 12) {
+      engine.setPosition(x.position, y.position)
+    }
+    if (data.side) engine._lastBounceSide = data.side
   })
   wsClient.on('maxReconnectAttemptsReached', () => {
     logger.error('Max reconnect attempts reached')
@@ -736,6 +763,16 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
     )
   })
 }
+function projectAnchorAxis(position, direction, travel, min, max) {
+  const size = max - min
+  if (size <= 0 || direction === 0) return { position, direction }
+  const period = 2 * size
+  const projected = position - min + direction * travel
+  const phase = ((projected % period) + period) % period
+  if (phase <= size) return { position: min + phase, direction }
+  return { position: min + period - phase, direction: -direction }
+}
+
 /**
  * Применяет состояние от viewer/сервера к превью контроллера
  * АРХИТЕКТУРА: Превью в viewer режиме (isViewer: true) следует за состоянием от viewer через WebSocket
@@ -1362,7 +1399,15 @@ function updateViewerInfo(viewerScreenSize) {
  * @param {number} dirX - The new X direction component.
  * @param {number} dirY - The new Y direction component.
  */
-function _applyDirectionChangeWhenPlaying(dirX, dirY) {
+let directionRestartTimer = null
+
+function cancelDirectionRestart() {
+  clearTimeout(directionRestartTimer)
+  directionRestartTimer = null
+  globalThis.__suppressPauseNotification = false
+}
+
+function _applyDirectionChangeWhenPlaying(dirX, dirY, settings) {
   // Suppress "Viewer stopped/started" notifications during direction change pause cycle
   globalThis.__suppressPauseNotification = true
   safeSend(WS_MSG.controllerUpdate, {
@@ -1376,8 +1421,14 @@ function _applyDirectionChangeWhenPlaying(dirX, dirY) {
     previewPhysicsEngine.setPaused(true)
   }
   // 400ms: enough for server to process + broadcast + viewer to receive & center
-  setTimeout(() => {
+  directionRestartTimer = setTimeout(() => {
+    directionRestartTimer = null
+    if (!globalThis.__current?.viewerConnected) {
+      globalThis.__suppressPauseNotification = false
+      return
+    }
     safeSend(WS_MSG.controllerUpdate, {
+      ...settings,
       paused: false,
       dirX,
       dirY,
@@ -1401,8 +1452,9 @@ function _applyDirectionChangeWhenPlaying(dirX, dirY) {
  * @param {number} dirX - The new X direction component.
  * @param {number} dirY - The new Y direction component.
  */
-function _applyDirectionChangeWhenPaused(dirX, dirY) {
+function _applyDirectionChangeWhenPaused(dirX, dirY, settings) {
   safeSend(WS_MSG.controllerUpdate, {
+    ...settings,
     dirX,
     dirY,
     infinity: false,
@@ -1413,12 +1465,14 @@ function _applyDirectionChangeWhenPaused(dirX, dirY) {
  * Устанавливает направление движения шарика.
  * @param {string} directionMode - Режим направления для установки.
  */
-function setDirection(directionMode) {
+function setDirection(directionMode, settings = {}) {
   if (!directionMode) return
   // Во время инициализации просто обновляем локальное состояние
   if (globalThis.__current?.isInitializing) {
     return
   }
+  const restartPending = directionRestartTimer !== null
+  if (restartPending) cancelDirectionRestart()
   try {
     // Exit infinity or brainspotting mode when switching to a different direction
     const exitingSpecialMode =
@@ -1461,7 +1515,13 @@ function setDirection(directionMode) {
       }
       updateDirectionButtons()
       updateDirectionDisplay(0, 0)
-      safeSend(WS_MSG.controllerUpdate, { infinity: true, dirX: 0, dirY: 0 })
+      safeSend(WS_MSG.controllerUpdate, {
+        ...settings,
+        ...(restartPending ? { paused: false } : {}),
+        infinity: true,
+        dirX: 0,
+        dirY: 0
+      })
       return
     }
 
@@ -1488,6 +1548,7 @@ function setDirection(directionMode) {
       updateDirectionButtons()
       updateDirectionDisplay(0, 0)
       safeSend(WS_MSG.controllerUpdate, {
+        ...settings,
         brainspotting: true,
         infinity: false,
         paused: false
@@ -1503,13 +1564,13 @@ function setDirection(directionMode) {
     setDirectionState(dirX, dirY)
     setCurrentDirectionMode(directionMode)
     __ignoreServerDirectionUntilTs = performance.now() + 1500
-    if (isPlaying) {
-      _applyDirectionChangeWhenPlaying(dirX, dirY)
+    if (isPlaying || restartPending) {
+      _applyDirectionChangeWhenPlaying(dirX, dirY, settings)
     } else {
       if (previewPhysicsEngine) {
         previewPhysicsEngine.setDirection(dirX, dirY)
       }
-      _applyDirectionChangeWhenPaused(dirX, dirY)
+      _applyDirectionChangeWhenPaused(dirX, dirY, settings)
     }
     updateDirectionButtons()
     updateDirectionDisplay(dirX, dirY)
@@ -1530,6 +1591,7 @@ function setDirection(directionMode) {
 // (direction UI functions extracted to application/controller/direction-ui.js)
 
 function _setPlayPauseState(shouldPlay) {
+  if (!shouldPlay) cancelDirectionRestart()
   const result = _PlayPause.setPlayPauseState(shouldPlay)
   isPlaying = _PlayPause.getIsPlaying()
   globalThis.isPlaying = isPlaying
@@ -1537,7 +1599,7 @@ function _setPlayPauseState(shouldPlay) {
 }
 
 function togglePlayPause() {
-  _setPlayPauseState(!_PlayPause.getIsPlaying())
+  _setPlayPauseState(directionRestartTimer === null && !_PlayPause.getIsPlaying())
 }
 
 function _normalizeCoordinate(coord, fallback) {

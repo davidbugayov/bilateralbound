@@ -244,10 +244,10 @@ class ValidationUtils {
     }
 
     // x, y: numbers
-    if (typeof data.x === 'number' && !Number.isNaN(data.x)) {
+    if (Number.isFinite(data.x)) {
       validated.x = data.x
     }
-    if (typeof data.y === 'number' && !Number.isNaN(data.y)) {
+    if (Number.isFinite(data.y)) {
       validated.y = data.y
     }
 
@@ -265,6 +265,10 @@ class ValidationUtils {
       Math.abs(data.dirY) <= 1
     ) {
       validated.dirY = data.dirY
+    }
+
+    if (Number.isFinite(data.phase) && data.phase >= 0 && data.phase < 2 * Math.PI) {
+      validated.phase = data.phase
     }
 
     // timestamp: positive number

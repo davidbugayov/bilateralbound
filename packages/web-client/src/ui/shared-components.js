@@ -277,13 +277,13 @@ class SharedComponents {
           })
         }
       },
-      setColor(color) {
+      setColor(color, silent = false) {
         this.currentColor = color
         const buttons = container.querySelectorAll('.color-btn')
         for (const btn of buttons) {
           btn.classList.toggle('active', btn.dataset.color === color)
         }
-        this.options.onColorChange?.(color)
+        if (!silent) this.options.onColorChange?.(color)
       }
     }
     return component.render()
@@ -338,7 +338,7 @@ class SharedComponents {
           })
         }
       },
-      setSize(size) {
+      setSize(size, silent = false) {
         this.currentSize = size
         const buttons = container.querySelectorAll('.size-btn')
         for (const btn of buttons) {
@@ -347,7 +347,7 @@ class SharedComponents {
             Number.parseInt(btn.dataset.size, 10) === size
           )
         }
-        this.options.onSizeChange?.(size)
+        if (!silent) this.options.onSizeChange?.(size)
       }
     }
     return component.render()

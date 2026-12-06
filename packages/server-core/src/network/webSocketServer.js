@@ -204,9 +204,7 @@ function setupWebSocketServer(
         }
       },
 
-      // Bounce sync - viewer sends bounce event; relay direction only to controller.
-      // Position is NOT relayed: both clients run local physics from the same params
-      // and detect bounces independently. Position relay caused spring-damper jitter.
+      // Relay the viewer's bounce so the controller can correct its local preview.
       bounce: (data) => {
         if (role === 'viewer') {
           // Validate bounce payload before relaying to controller
@@ -219,13 +217,15 @@ function setupWebSocketServer(
             return
           }
           const clients = webSocketManager.getClients(sessionId)
-          // Direction-only bounce_sync to controller preview
           const bounceMessage = JSON.stringify({
             type: 'bounce_sync',
             payload: {
               side: validated.side,
+              x: validated.x,
+              y: validated.y,
               dirX: validated.dirX,
               dirY: validated.dirY,
+              phase: validated.phase,
               timestamp: validated.timestamp
             }
           })
@@ -236,23 +236,6 @@ function setupWebSocketServer(
               } catch (error) {
                 logger.error({ err: error }, 'Error sending bounce_sync')
               }
-            }
-          }
-          // Direction-only bounce_ack back to viewer
-          const ackMessage = JSON.stringify({
-            type: 'bounce_ack',
-            payload: {
-              side: validated.side,
-              serverDirX: validated.dirX,
-              serverDirY: validated.dirY,
-              ts: Date.now()
-            }
-          })
-          if (ws.readyState === 1) {
-            try {
-              ws.send(ackMessage)
-            } catch (error) {
-              logger.error({ err: error }, 'Error sending bounce_ack')
             }
           }
         }

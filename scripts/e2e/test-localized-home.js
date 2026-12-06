@@ -1,0 +1,58 @@
+'use strict'
+
+const assert = require('node:assert/strict')
+const {
+  siteUrl,
+  SUPPORTED_LANGUAGES
+} = require('../../packages/server-core/src/services/bot-translations')
+
+const base = process.argv[2] || 'http://localhost:3000'
+
+async function verifyHome(lang) {
+  const response = await fetch(base + '/?lang=' + lang)
+  assert.equal(response.status, 200, lang)
+  const html = await response.text()
+  assert.match(html, new RegExp('<html lang="' + lang + '"'))
+  assert.match(html, /<title[^>]*>[^<]+<\/title>/)
+
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
+  assert.equal(canonical, siteUrl(lang))
+  const links = [
+    ...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)
+  ]
+  assert.equal(links.length, 9)
+  for (const [, alternate, url] of links) {
+    assert.equal(url, siteUrl(alternate === 'x-default' ? 'en' : alternate))
+  }
+
+  const metadata = html.match(
+    /<meta\s+name="description"[^>]+content="([^"]+)"/
+  )?.[1]
+  assert.ok(metadata, 'Missing description: ' + lang)
+  const json = [
+    ...html.matchAll(
+      /<script type="application\/ld\+json">([\s\S]+?)<\/script>/g
+    )
+  ].flatMap(([, body]) => JSON.parse(body))
+  const app = json.find((entry) => entry['@type'] === 'WebApplication')
+  assert.equal(app.url, canonical)
+  assert.ok(app.description)
+  assert.ok(
+    !json.some((entry) =>
+      ['FAQPage', 'MedicalWebPage'].includes(entry['@type'])
+    )
+  )
+  assert.equal(
+    new URL(siteUrl(lang, 'client-a')).searchParams.get('client'),
+    'client-a'
+  )
+  console.log(
+    lang +
+      ' — canonical, alternates, snippet, structured data and Telegram return link'
+  )
+}
+
+Promise.all(SUPPORTED_LANGUAGES.map(verifyHome)).catch((error) => {
+  console.error(error)
+  process.exitCode = 1
+})

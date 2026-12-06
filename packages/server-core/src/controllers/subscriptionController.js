@@ -423,7 +423,10 @@ function registerSubscriptionRoutes(
         // Not subscribed — send welcome + invoice
         const msg = t('welcome_new', lang, { siteUrl: sUrl })
         const msgResult = telegramBot?.sendMessage(chatId, msg, {
-          parse_mode: 'HTML'
+          parse_mode: 'HTML',
+          reply_markup: {
+            inline_keyboard: [[{ text: t('open_site_btn', lang), url: sUrl }]]
+          }
         })
         logger.info({ chatId, msgSent: !!msgResult }, '/start welcome sent')
 
@@ -923,28 +926,18 @@ function registerSubscriptionRoutes(
               siteUrl: siteUrl(pLang)
             })
 
-        // For plain /start payments (no customId), add inline button to open
-        // the site with pre-filled client ID so the user can create links immediately
-        const isNumericPayload =
-          /^\d+$/.test(customId) && String(customId) === String(telegramUserId)
-        const replyMarkup =
-          !isRenewal && isNumericPayload
-            ? {
-                reply_markup: {
-                  inline_keyboard: [
-                    [
-                      {
-                        text: t('open_site_btn', pLang),
-                        url:
-                          siteUrl(pLang) +
-                          '?client=' +
-                          encodeURIComponent(String(telegramUserId))
-                      }
-                    ]
-                  ]
-                }
-              }
-            : {}
+        const linkedId = !isRenewal &&
+          subscriptionService.getCustomIdOwner(customId) === telegramUserId
+          ? customId
+          : null
+        const replyMarkup = {
+          reply_markup: {
+            inline_keyboard: [[{
+              text: t('open_site_btn', pLang),
+              url: siteUrl(pLang, linkedId)
+            }]]
+          }
+        }
 
         telegramBot?.sendMessage(chatId, msg, replyMarkup)
       } else {

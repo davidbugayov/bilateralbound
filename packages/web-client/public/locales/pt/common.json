@@ -18,15 +18,14 @@
   },
   "home": {
     "title": "Ferramenta EMDR Online Grátis — Estimulação Bilateral",
-    "subtitle": "Barra de luz móvel para estimulação bilateral EMDR. Reduza ansiedade e sintomas de trauma em minutos — sem cadastro",
+    "subtitle": "Ferramenta gratuita de estimulação bilateral para sessões de EMDR online. O terapeuta controla o ponto e compartilha um link para o navegador. Sem cadastro.",
     "pageTitle": "Ferramenta EMDR Online Grátis — Estimulação Bilateral | BilateralBound",
-    "metaDescription": "Ferramenta EMDR online grátis: barra de luz para estimulação bilateral (BLS). Tratamento de TEPT, ansiedade e estresse. Sem cadastro. Comece em 2 minutos.",
-    "metaKeywords": "ferramenta EMDR online grátis, barra de luz EMDR online, EMDR BLS online, estimulação bilateral online, EMDR remoto grátis, ferramenta EMDR, tratamento TEPT ansiedade, EMDR online português"
+    "metaDescription": "Ferramenta gratuita de estimulação bilateral para sessões de EMDR online. O terapeuta controla o ponto e compartilha um link para o navegador. Sem cadastro."
   },
   "emdr": {
     "heading": "Acesso gratuito expirado",
-    "p1": "EMDR (Dessensibilização e Reprocessamento por Movimentos Oculares) é um método cientificamente validado de psicoterapia para o tratamento de transtorno de estresse pós-traumático (TEPT), transtornos de ansiedade e traumas psicológicos.",
-    "p2": "Nossa plataforma utiliza estimulação bilateral - o movimento da bola cria estimulação bilateral do cérebro, ajudando a processar memórias traumáticas."
+    "p1": "EMDR (dessensibilização e reprocessamento por movimentos oculares) é uma psicoterapia recomendada em diretrizes clínicas para o transtorno de estresse pós-traumático (TEPT).",
+    "p2": "O BilateralBound oferece estímulos visuais e sonoros em sessões conduzidas por terapeutas com formação em EMDR. As pesquisas sobre EMDR a distância são promissoras. Ainda há poucas comparações diretas com sessões presenciais."
   },
   "session": {
     "start": "🚀 Iniciar sessão EMDR",
@@ -74,14 +73,6 @@
     "step1": "Crie uma sessão - clique em \"Iniciar sessão EMDR\"",
     "step2": "Convide o paciente - envie o link de visualização",
     "step3": "Conduza a terapia - controle o movimento da bola para estimulação bilateral"
-  },
-  "indications": {
-    "heading": "✅ Indicações de uso:",
-    "li1": "Transtorno de estresse pós-traumático (TEPT)",
-    "li2": "Transtornos de ansiedade e ataques de pânico",
-    "li3": "Depressão e traumas emocionais",
-    "li4": "Fobias e estados obsessivos",
-    "li5": "Terapia de casal e conflitos familiares"
   },
   "warning": {
     "heading": "⚠️ Importante lembrar:",
@@ -275,16 +266,16 @@
   },
   "features": {
     "bilateral": "Estimulação bilateral",
-    "bilateralDesc": "A bola em movimento ativa ambos os hemisférios cerebrais para processar traumas",
+    "bilateralDesc": "Ajuste a velocidade, a direção, o tamanho e a cor do ponto.",
     "remote": "Sessões remotas",
     "remoteDesc": "O terapeuta controla, o cliente observa de qualquer dispositivo",
     "realtime": "Sincronização em tempo real",
-    "realtimeDesc": "Conexão WebSocket com precisão de milissegundos, sem atraso",
+    "realtimeDesc": "As mudanças aparecem na tela do cliente durante a sessão.",
     "audio": "Áudio bilateral",
-    "audioDesc": "O som alterna entre o ouvido esquerdo e direito para efeito bilateral completo",
+    "audioDesc": "Os sons alternam entre os canais esquerdo e direito.",
     "breathingDesc": "Respiração coerente + abraço borboleta",
     "free": "Gratuito",
-    "freeDesc": "Sem registro, sem assinatura — aberto para terapeutas em todo o mundo",
+    "freeDesc": "Crie sessões gratuitas sem cadastro.",
     "heading": "Funcionalidades",
     "breathing": "🌬️ Exercício de respiração"
   },
@@ -600,12 +591,14 @@
     "createNewSession": "Criar nova sessão",
     "close": "Fechar dica"
   },
-  "howto": {
-    "heading": "Como usar a ferramenta EMDR online",
-    "p1": "A ferramenta EMDR serve para a prática autônoma: basta acompanhar com os olhos a barra de luz em movimento por 1-2 minutos. Isso ajuda a reduzir a ansiedade, desviar a atenção e acalmar o sistema nervoso.",
-    "p2": "Para terapia EMDR completa em casos de TEPT e traumas graves, consulte um terapeuta EMDR certificado. O BilateralBound é uma ferramenta online gratuita que complementa a terapia profissional."
-  },
   "breathing": {
     "metaDescription": "Exercício de respiração coerente — respiração guiada para relaxamento, alívio da ansiedade e gestão do estresse. Grátis, sem registro."
+  },
+  "faq": {
+    "heading": "Perguntas frequentes",
+    "q3": "O BilateralBound é gratuito?",
+    "a3": "Você pode iniciar uma sessão gratuitamente. A assinatura via Telegram Stars libera links de sessão reutilizáveis.",
+    "q7": "Preciso instalar um aplicativo?",
+    "a7": "O cliente abre o link em um navegador moderno. Use sua ferramenta habitual de videochamada para conversar."
   }
 }

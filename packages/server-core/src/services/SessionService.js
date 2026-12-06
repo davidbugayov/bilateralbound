@@ -110,10 +110,6 @@ class SessionService {
       return false
     }
 
-    if (!this._shouldUpdateState(session, updates)) {
-      return true // Not an error — server-side throttle protection
-    }
-
     const validatedUpdates = ValidationUtils.validateBallStateUpdates(updates)
 
     if (Object.keys(validatedUpdates).length === 0) {
@@ -124,8 +120,14 @@ class SessionService {
       return false
     }
 
-    this.physics.applyUpdates(session, validatedUpdates)
-    this._postUpdateActions(session, validatedUpdates)
+    const remaining = this._getThrottleDelay(validatedUpdates) -
+      (Date.now() - (session.lastStateUpdate || 0))
+    if (remaining > 0 && !validatedUpdates.reset) {
+      this._queueBallStateUpdate(session, validatedUpdates, remaining)
+      return true
+    }
+
+    this._applyBallStateUpdate(session, validatedUpdates)
     return true
   }
 
@@ -295,22 +297,25 @@ class SessionService {
   // Private methods
   // ---------------------------------------------------------------------------
 
-  /**
-   * Throttling check — decides whether to process an update
-   * @private
-   */
-  _shouldUpdateState(session, updates) {
-    const now = Date.now()
-    const lastUpdate = session.lastStateUpdate || 0
-    const throttleDelay = this._getThrottleDelay(updates)
+  _queueBallStateUpdate(session, updates, delay) {
+    session.pendingBallUpdates = { ...session.pendingBallUpdates, ...updates }
+    if (session.pendingBallUpdateTimer) return
+    session.pendingBallUpdateTimer = setTimeout(() => {
+      if (this.repo.findById(session.id) === session) {
+        this._applyBallStateUpdate(session, {})
+      }
+    }, delay)
+    session.pendingBallUpdateTimer.unref()
+  }
 
-    if (now - lastUpdate < throttleDelay && !updates?.reset) {
-      return false
-    }
-
-    session.lastStateUpdate = now
-    session.lastActivity = now
-    return true
+  _applyBallStateUpdate(session, updates) {
+    const merged = { ...session.pendingBallUpdates, ...updates }
+    clearTimeout(session.pendingBallUpdateTimer)
+    session.pendingBallUpdateTimer = null
+    session.pendingBallUpdates = null
+    session.lastActivity = Date.now()
+    this.physics.applyUpdates(session, merged)
+    this._postUpdateActions(session, merged)
   }
 
   /**
@@ -322,17 +327,17 @@ class SessionService {
     if (!updates) {
       return THROTTLE_DEFAULT
     }
-    if (updates.colorBall !== undefined || updates.colorBg !== undefined) {
-      return THROTTLE_COLOR
-    }
-    if (updates.speed !== undefined) {
-      return THROTTLE_SPEED
-    }
     if (updates.dirX !== undefined || updates.dirY !== undefined) {
       return THROTTLE_DIRECTION
     }
     if (updates.paused !== undefined || updates.resume === true) {
       return THROTTLE_PAUSE
+    }
+    if (updates.colorBall !== undefined || updates.colorBg !== undefined) {
+      return THROTTLE_COLOR
+    }
+    if (updates.speed !== undefined) {
+      return THROTTLE_SPEED
     }
     return THROTTLE_DEFAULT
   }

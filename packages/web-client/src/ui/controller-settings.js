@@ -17,6 +17,17 @@ function _generateId() {
   }
   return `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
 }
+function normalizeStoredColor(color) {
+  if (typeof color !== 'string') return null
+  if (/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(color)) return color
+
+  // Older custom presets captured the browser's serialized CSS color.
+  const rgb = /^rgb\(\s*(\d{1,3}),\s*(\d{1,3}),\s*(\d{1,3})\s*\)$/i.exec(color)
+  const channels = rgb?.slice(1).map(Number)
+  if (!channels || channels.some((channel) => channel > 255)) return null
+  return '#' + channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')
+}
+
 class ControllerSettingsManager {
   constructor() {
     this.presets = this.loadPresets()
@@ -30,11 +41,25 @@ class ControllerSettingsManager {
    */
   initFeatures() {
     this.addPresetControls()
+    this.initPresetMenu()
     this.addSessionManagerUI()
     this.addSessionExportImport()
     this.addHistoryControls()
     this.addKeyboardShortcuts()
     this.updateHeaderSessionName()
+  }
+  initPresetMenu() {
+    const menu = document.getElementById('controllerPresets')
+    if (!menu) return
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return
+      menu.open = false
+      menu.querySelector('summary')?.focus()
+      event.stopPropagation()
+    })
+    document.addEventListener('pointerdown', (event) => {
+      if (menu.open && !menu.contains(event.target)) menu.open = false
+    })
   }
   /**
    * Управление пресетами настроек
@@ -123,7 +148,18 @@ class ControllerSettingsManager {
 
       btn.appendChild(icon)
       btn.appendChild(name)
-      btn.onclick = () => this.applyPreset(config)
+      btn.onclick = () => {
+        if (!globalThis.__current?.viewerConnected) {
+          globalThis.showViewerNotConnectedWarning?.()
+          return
+        }
+        const menu = container.closest('details')
+        if (menu) {
+          menu.open = false
+          menu.querySelector('summary')?.focus()
+        }
+        this.applyPreset(config)
+      }
       container.appendChild(btn)
     }
     if (globalThis.i18n?.applyTranslations) {
@@ -186,14 +222,8 @@ class ControllerSettingsManager {
       globalThis.i18n?.t('controller.presetNamePrompt') || 'New preset name:'
     )
     if (!name || name.trim() === '') return
-    const colorBtn = document.querySelector('.color-btn.active')
-    this.presets[name.trim()] = {
-      speed: globalThis.components?.speed?.getSpeed?.() ?? 40,
-      colorBall: colorBtn?.style?.backgroundColor ?? '#60a5fa',
-      colorBg: document.body.style.backgroundColor || '#020617',
-      size: document.querySelector('.size-btn.active')?.dataset?.size ?? 40,
-      direction: globalThis.currentDirectionMode || 'horizontal'
-    }
+    const { isPlaying: _isPlaying, ...settings } = this._getCurrentSessionData().settings
+    this.presets[name.trim()] = settings
     this.savePresets()
     this.addPresetControls()
     globalThis.successToast?.success(
@@ -288,33 +318,24 @@ class ControllerSettingsManager {
     this.applyPlayStateSetting(settings.isPlaying)
   }
   async _applyCommonSettings(settings) {
-    await this._applySpeedSetting(settings.speed)
-    this._applyDirectionSetting(settings.direction)
-    this._applyColorSettings(settings.ballColor, settings.bgColor)
-    this._applySizeSetting(settings.ballSize)
-  }
-  async _applySpeedSetting(speed) {
-    if (speed && globalThis.components?.speed) {
-      globalThis.components.speed.setSpeed(speed, true)
-      await this.sendUpdate({ speed: speed })
-    }
-  }
-  _applyDirectionSetting(direction) {
-    if (direction) {
-      globalThis.setDirection(direction)
-    }
-  }
-  _applyColorSettings(ballColor, bgColor) {
-    if (ballColor) {
-      globalThis.setBallColor(ballColor)
-    }
-    if (bgColor) {
-      globalThis.setBackgroundColor(bgColor)
-    }
-  }
-  _applySizeSetting(ballSize) {
-    if (ballSize) {
-      globalThis.setBallSize(ballSize)
+    const updates = {}
+    if (Number.isFinite(settings.speed)) updates.speed = settings.speed
+    const radius = Number(settings.ballSize ?? settings.size)
+    if (radius > 0) updates.radius = radius
+
+    const colorBall = normalizeStoredColor(settings.ballColor ?? settings.colorBall)
+    const colorBg = normalizeStoredColor(settings.bgColor ?? settings.colorBg)
+    if (colorBall) updates.colorBall = colorBall
+    if (colorBg) updates.colorBg = colorBg
+    if (typeof settings.soundEnabled === 'boolean') updates.soundEnabled = settings.soundEnabled
+    if (settings.soundType) updates.soundType = settings.soundType
+    if (settings.trackBand) updates.trackBand = settings.trackBand
+    if (settings.ballEmoji !== undefined) updates.ballEmoji = settings.ballEmoji
+
+    if (settings.direction) {
+      globalThis.setDirection(settings.direction, updates)
+    } else if (Object.keys(updates).length) {
+      await this.sendUpdate(updates)
     }
   }
   applyPlayStateSetting(isPlaying) {
@@ -576,17 +597,20 @@ class ControllerSettingsManager {
     listWrap.appendChild(ul)
   }
   _getCurrentSessionData() {
-    const colorBtn = document.querySelector('.color-btn.active')
+    const state = globalThis.__previewPhysics?.getState()
     return {
       timestamp: new Date().toISOString(),
       sessionId: globalThis.__current?.sessionId ?? null,
       settings: {
-        speed: globalThis.components?.speed?.getSpeed() ?? 40,
-        direction: globalThis.currentDirectionMode || 'horizontal',
-        ballColor: colorBtn?.style?.backgroundColor ?? '#60a5fa',
-        bgColor: document.body.style.backgroundColor || '#020617',
-        ballSize:
-          document.querySelector('.size-btn.active')?.dataset?.size ?? 40,
+        speed: state?.speed ?? 40,
+        direction: globalThis.Direction.getCurrentMode(),
+        ballColor: state?.colorBall ?? '#60a5fa',
+        bgColor: state?.colorBg ?? '#020617',
+        ballSize: state?.radius ?? 40,
+        trackBand: state?.trackBand,
+        ballEmoji: state?.ballEmoji,
+        soundEnabled: document.getElementById('soundEnabledCheckbox')?.checked,
+        soundType: document.getElementById('soundTypeSelect')?.value,
         isPlaying: globalThis.isPlaying || false
       },
       viewerConnected: globalThis.__current?.viewerConnected ?? false,
