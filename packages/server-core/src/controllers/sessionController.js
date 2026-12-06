@@ -23,9 +23,15 @@ function registerSessionRoutes(
   // Analytics endpoint — localhost only (from expressApp L477-489)
   app.get('/api/analytics', (req, res) => {
     const loopback = ['127.0.0.1', '::1', '::ffff:127.0.0.1']
+    const host = req.get('host') || ''
+    const hasLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(
+      host
+    )
+    // The local TLS proxy can itself appear as a loopback client to Express.
     if (
       !loopback.includes(req.socket?.remoteAddress) ||
-      !loopback.includes(req.ip)
+      !hasLocalHost ||
+      req.get('x-forwarded-for') !== undefined
     ) {
       return res.status(403).json({ error: 'Forbidden' })
     }

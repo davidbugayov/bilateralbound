@@ -1,6 +1,7 @@
 'use strict'
 
 const assert = require('node:assert/strict')
+const { get } = require('node:http')
 const puppeteer = require('puppeteer')
 
 const baseUrl = 'http://localhost:3000'
@@ -14,6 +15,17 @@ async function main() {
     headers: { 'X-Forwarded-For': '203.0.113.10' }
   })
   assert.equal(proxiedAnalytics.status, 403)
+  const publicHostStatus = await new Promise((resolve, reject) => {
+    get(
+      baseUrl + '/api/analytics',
+      { headers: { Host: 'emdrbilateral.online' } },
+      (response) => {
+        response.resume()
+        resolve(response.statusCode)
+      }
+    ).on('error', reject)
+  })
+  assert.equal(publicHostStatus, 403)
 
   const browser = await puppeteer.launch({ headless: true })
   try {
