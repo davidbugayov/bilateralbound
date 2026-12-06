@@ -896,8 +896,14 @@ function t(key, lang, placeholders) {
 /**
  * Get the site URL for a given language.
  */
-function siteUrl(lang) {
-  return t('siteUrl', lang)
+function siteUrl(lang, clientId) {
+  const language = SUPPORTED_LANGUAGES.includes(lang) ? lang : 'en'
+  const url = new URL(t('siteUrl', language))
+  if (language !== 'en' && language !== 'ru') {
+    url.searchParams.set('lang', language)
+  }
+  if (clientId) url.searchParams.set('client', clientId)
+  return url.href
 }
 
 /**

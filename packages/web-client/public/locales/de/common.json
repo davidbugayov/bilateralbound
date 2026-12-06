@@ -18,15 +18,14 @@
   },
   "home": {
     "title": "Kostenloses EMDR Online Tool — Bilaterale Stimulation",
-    "subtitle": "Bewegte Lichtleiste für bilaterale EMDR-Stimulation. Reduzieren Sie Angst und Trauma-Symptome in Minuten — keine Anmeldung",
+    "subtitle": "Kostenloses Online-Tool für bilaterale Stimulation in EMDR-Sitzungen. Die Therapeutin oder der Therapeut steuert den Punkt und teilt einen Browserlink. Ohne Konto.",
     "pageTitle": "Kostenloses EMDR Online Tool — Bilaterale Stimulation | BilateralBound",
-    "metaDescription": "Kostenloses EMDR Online Tool: Lichtleiste für bilaterale Stimulation (BLS). Behandlung von PTBS, Angst und Stress. Keine Anmeldung. Starten Sie in 2 Minuten.",
-    "metaKeywords": "EMDR Online Tool kostenlos, EMDR Lichtleiste online, EMDR BLS online, bilaterale Stimulation online, Remote EMDR kostenlos, EMDR Tool, PTBS Angst Behandlung, EMDR online deutsch"
+    "metaDescription": "Kostenloses Online-Tool für bilaterale Stimulation in EMDR-Sitzungen. Die Therapeutin oder der Therapeut steuert den Punkt und teilt einen Browserlink. Ohne Konto."
   },
   "emdr": {
     "heading": "Kostenloser Zugang abgelaufen",
-    "p1": "EMDR (Desensibilisierung und Wiederaufarbeitung durch Augenbewegungen) ist eine wissenschaftlich validierte Methode der Psychotherapie zur Behandlung von posttraumatischer Belastungsstörung (PTBS), Angststörungen und psychologischen Traumata.",
-    "p2": "Unsere Plattform nutzt bilaterale Stimulation - die Bewegung des Balls erzeugt bilaterale Gehirnstimulation und hilft bei der Verarbeitung traumatischer Erinnerungen."
+    "p1": "EMDR (Eye Movement Desensitization and Reprocessing) ist eine Psychotherapie, die in Leitlinien zur Behandlung der posttraumatischen Belastungsstörung (PTBS) empfohlen wird.",
+    "p2": "BilateralBound bietet visuelle und akustische Stimulation für Sitzungen mit EMDR-geschulten Fachkräften. Studien zu Online-EMDR zeigen vielversprechende Ergebnisse. Direkte Vergleiche mit Präsenzsitzungen sind noch begrenzt."
   },
   "session": {
     "start": "🚀 EMDR-Sitzung starten",
@@ -74,14 +73,6 @@
     "step1": "Erstellen Sie eine Sitzung - klicken Sie auf \"EMDR-Sitzung starten\"",
     "step2": "Laden Sie den Patienten ein - senden Sie den Ansichts-Link",
     "step3": "Führen Sie die Therapie durch - steuern Sie die Ballbewegung für bilaterale Stimulation"
-  },
-  "indications": {
-    "heading": "✅ Indikationen zur Anwendung:",
-    "li1": "Posttraumatische Belastungsstörung (PTBS)",
-    "li2": "Angststörungen und Panikattacken",
-    "li3": "Depression und emotionale Traumata",
-    "li4": "Phobien und Zwangszustände",
-    "li5": "Paartherapie und Familienkonflikte"
   },
   "warning": {
     "heading": "⚠️ Wichtig zu beachten:",
@@ -275,16 +266,16 @@
   },
   "features": {
     "bilateral": "Bilaterale Stimulation",
-    "bilateralDesc": "Bewegender Ball aktiviert beide Gehirnhälften zur Traumaverarbeitung",
+    "bilateralDesc": "Tempo, Richtung, Größe und Farbe des bewegten Punkts einstellen.",
     "remote": "Remote-Sitzungen",
     "remoteDesc": "Therapeut steuert, Klient beobachtet von jedem Gerät überall",
     "realtime": "Echtzeitsynchronisation",
-    "realtimeDesc": "WebSocket-Verbindung mit Millisekundengenauigkeit, ohne Verzögerung",
+    "realtimeDesc": "Änderungen erscheinen während der Sitzung auf dem Bildschirm des Klienten.",
     "audio": "Bilateraler Ton",
-    "audioDesc": "Ton wechselt zwischen linkem und rechtem Ohr für vollen bilateralen Effekt",
+    "audioDesc": "Töne wechseln zwischen dem linken und dem rechten Kanal.",
     "breathingDesc": "Kohärentes Atmen + Schmetterlingsumarmung",
     "free": "Kostenlos",
-    "freeDesc": "Keine Registrierung, kein Abonnement — offen für Therapeuten weltweit",
+    "freeDesc": "Kostenlose Sitzungen ohne Konto erstellen.",
     "heading": "Plattform-Funktionen",
     "breathing": "🌬️ Atemübung"
   },
@@ -600,12 +591,14 @@
     "createNewSession": "Neue Sitzung erstellen",
     "close": "Hinweis schließen"
   },
-  "howto": {
-    "heading": "So verwenden Sie das Online-EMDR-Tool",
-    "p1": "Das EMDR-Tool eignet sich für die Selbstpraxis: Folgen Sie einfach 1-2 Minuten mit den Augen dem bewegten Lichtbalken. Es hilft, Angst zu reduzieren, die Aufmerksamkeit umzulenken und das Nervensystem zu beruhigen.",
-    "p2": "Für eine vollständige EMDR-Therapie bei PTBS und schweren Traumata wenden Sie sich an einen zertifizierten EMDR-Therapeuten. BilateralBound ist ein kostenloses Online-Tool, das die professionelle Therapie ergänzt."
-  },
   "breathing": {
     "metaDescription": "Kohärente Atemübung — geführte Atmung für Entspannung, Angstabbau und Stressbewältigung. Kostenlos, ohne Registrierung."
+  },
+  "faq": {
+    "heading": "Häufige Fragen",
+    "q3": "Ist BilateralBound kostenlos?",
+    "a3": "Eine Sitzung lässt sich kostenlos starten. Wiederverwendbare Sitzungslinks sind mit einem Telegram-Stars-Abo verfügbar.",
+    "q7": "Muss ich eine App installieren?",
+    "a7": "Klienten öffnen den Link in einem modernen Browser. Für das Gespräch können Sie Ihren gewohnten Videoanruf nutzen."
   }
 }

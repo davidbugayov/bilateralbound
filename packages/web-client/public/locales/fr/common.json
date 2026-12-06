@@ -18,15 +18,14 @@
   },
   "home": {
     "title": "Outil EMDR en Ligne Gratuit — Stimulation Bilatérale",
-    "subtitle": "Barre de lumière mobile pour stimulation bilatérale EMDR. Réduisez l'anxiété et les symptômes de traumatisme en minutes — sans inscription",
+    "subtitle": "Outil gratuit de stimulation bilatérale pour les séances EMDR en ligne. Le thérapeute contrôle le point et partage un lien à ouvrir dans le navigateur. Sans compte.",
     "pageTitle": "Outil EMDR en Ligne Gratuit — Stimulation Bilatérale | BilateralBound",
-    "metaDescription": "Outil EMDR en ligne gratuit: barre de lumière pour stimulation bilatérale (BLS). Traitement TSPT, anxiété et stress. Sans inscription. Commencez en 2 minutes.",
-    "metaKeywords": "outil EMDR en ligne gratuit, barre de lumière EMDR, EMDR BLS en ligne, stimulation bilatérale en ligne, EMDR distant gratuit, outil EMDR, traitement ESPT anxiété, EMDR online français"
+    "metaDescription": "Outil gratuit de stimulation bilatérale pour les séances EMDR en ligne. Le thérapeute contrôle le point et partage un lien à ouvrir dans le navigateur. Sans compte."
   },
   "emdr": {
     "heading": "Accès gratuit expiré",
-    "p1": "EMDR (Désensibilisation et Traitement par les Mouvements Oculaires) est une méthode scientifiquement validée de psychothérapie pour le traitement du trouble de stress post-traumatique (TSPT), des troubles anxieux et des traumatismes psychologiques.",
-    "p2": "Notre plateforme utilise la stimulation bilatérale - le mouvement de la balle crée une stimulation bilatérale du cerveau, aidant à traiter les souvenirs traumatiques."
+    "p1": "L’EMDR (désensibilisation et retraitement par les mouvements oculaires) est une psychothérapie recommandée dans les guides cliniques pour le trouble de stress post-traumatique (TSPT).",
+    "p2": "BilateralBound propose une stimulation visuelle et sonore lors de séances menées par un thérapeute formé à l’EMDR. Les études sur l’EMDR à distance sont encourageantes. Les comparaisons directes avec les séances en présentiel restent limitées."
   },
   "session": {
     "start": "🚀 Démarrer la séance EMDR",
@@ -74,14 +73,6 @@
     "step1": "Créez une séance - cliquez sur \"Démarrer la séance EMDR\"",
     "step2": "Invitez le patient - envoyez le lien de visualisation",
     "step3": "Effectuez la thérapie - contrôlez le mouvement de la balle pour la stimulation bilatérale"
-  },
-  "indications": {
-    "heading": "✅ Indications d'utilisation:",
-    "li1": "Trouble de stress post-traumatique (TSPT)",
-    "li2": "Troubles anxieux et attaques de panique",
-    "li3": "Dépression et traumatismes émotionnels",
-    "li4": "Phobies et états obsessionnels",
-    "li5": "Thérapie de couple et conflits familiaux"
   },
   "warning": {
     "heading": "⚠️ Important à retenir:",
@@ -275,16 +266,16 @@
   },
   "features": {
     "bilateral": "Stimulation bilatérale",
-    "bilateralDesc": "La balle en mouvement active les deux hémisphères cérébraux pour le traitement des traumatismes",
+    "bilateralDesc": "Réglez la vitesse, la direction, la taille et la couleur du point.",
     "remote": "Séances à distance",
     "remoteDesc": "Le thérapeute contrôle, le client observe depuis n'importe quel appareil",
     "realtime": "Synchronisation en temps réel",
-    "realtimeDesc": "Connexion WebSocket avec une précision milliseconde, sans décalage",
+    "realtimeDesc": "Les changements s’appliquent à l’écran du client pendant la séance.",
     "audio": "Audio bilatéral",
-    "audioDesc": "Le son alterne entre l'oreille gauche et droite pour un effet bilatéral complet",
+    "audioDesc": "Les sons alternent entre les canaux gauche et droit.",
     "breathingDesc": "Respiration cohérente + câlin papillon",
     "free": "Gratuit",
-    "freeDesc": "Pas d'inscription, pas d'abonnement — ouvert aux thérapeutes du monde entier",
+    "freeDesc": "Créez des séances gratuites sans compte.",
     "heading": "Fonctionnalités",
     "breathing": "🌬️ Exercice de respiration"
   },
@@ -600,12 +591,14 @@
     "createNewSession": "Créer une session",
     "close": "Fermer le conseil"
   },
-  "howto": {
-    "heading": "Comment utiliser l'outil EMDR en ligne",
-    "p1": "L'outil EMDR convient à la pratique autonome : suivez simplement des yeux la barre lumineuse en mouvement pendant 1 à 2 minutes. Cela aide à réduire l'anxiété, déplacer l'attention et apaiser le système nerveux.",
-    "p2": "Pour une thérapie EMDR complète en cas de SSPT et de traumatismes graves, consultez un thérapeute EMDR certifié. BilateralBound est un outil en ligne gratuit qui complète la thérapie professionnelle."
-  },
   "breathing": {
     "metaDescription": "Exercice de respiration cohérente — respiration guidée pour la relaxation, l'apaisement de l'anxiété et la gestion du stress. Gratuit, sans inscription."
+  },
+  "faq": {
+    "heading": "Questions fréquentes",
+    "q3": "BilateralBound est-il gratuit ?",
+    "a3": "Vous pouvez démarrer une séance gratuitement. L’abonnement via Telegram Stars donne accès aux liens de séance réutilisables.",
+    "q7": "Faut-il installer une application ?",
+    "a7": "Le client ouvre le lien dans un navigateur moderne. Pour échanger avec lui, utilisez votre outil de visioconférence habituel."
   }
 }

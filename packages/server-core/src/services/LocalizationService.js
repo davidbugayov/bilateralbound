@@ -49,7 +49,6 @@ const controllerMetaMap = [
 const indexMetaMap = [
   { isTitle: true, key: 'home.pageTitle' },
   { attr: 'name', attrValue: 'description', key: 'home.metaDescription' },
-  { attr: 'name', attrValue: 'keywords', key: 'home.metaKeywords' },
   { attr: 'property', attrValue: 'og:title', key: 'home.pageTitle' },
   {
     attr: 'property',
@@ -129,7 +128,8 @@ class LocalizationService {
     html = this._injectCanonicalHreflang(
       html,
       req.get('host') || '',
-      req.path || '/'
+      req.path || '/',
+      type === 'index' ? lang : null
     )
     return html
   }
@@ -155,7 +155,8 @@ class LocalizationService {
     html = this._injectCanonicalHreflang(
       html,
       req.get('host') || '',
-      req.path || '/'
+      req.path || '/',
+      lang
     )
     return html
   }
@@ -369,23 +370,21 @@ class LocalizationService {
    * @param {string} host - Request host header
    * @returns {string} HTML with canonical/hreflang injected
    */
-  _injectCanonicalHreflang(html, host, path = '/') {
-    const isRu = (host || '').endsWith('.ru')
+  _injectCanonicalHreflang(html, host, path = '/', lang = null) {
     const ruBase = 'https://emdrbilateral.ru'
     const onlineBase = 'https://emdrbilateral.online'
-    const base = isRu ? ruBase : onlineBase
-    const canonicalUrl = `${base}${path}`
-
+    const base = (host || '').endsWith('.ru') ? ruBase : onlineBase
+    const languageUrl = (language) => {
+      if (language === 'ru') return ruBase + path
+      if (language === 'en') return onlineBase + path
+      return onlineBase + path + '?lang=' + language
+    }
+    const canonicalUrl = lang ? languageUrl(lang) : base + path
     const hreflang = [
-      `<link rel="alternate" hreflang="ru" href="${ruBase}${path}" />`,
-      `<link rel="alternate" hreflang="en" href="${onlineBase}${path}" />`,
-      `<link rel="alternate" hreflang="de" href="${onlineBase}${path}?lang=de" />`,
-      `<link rel="alternate" hreflang="es" href="${onlineBase}${path}?lang=es" />`,
-      `<link rel="alternate" hreflang="fr" href="${onlineBase}${path}?lang=fr" />`,
-      `<link rel="alternate" hreflang="pt" href="${onlineBase}${path}?lang=pt" />`,
-      `<link rel="alternate" hreflang="ja" href="${onlineBase}${path}?lang=ja" />`,
-      `<link rel="alternate" hreflang="zh" href="${onlineBase}${path}?lang=zh" />`,
-      `<link rel="alternate" hreflang="x-default" href="${base}${path}" />`
+      ...SUPPORTED_LANGS.map((language) =>
+        `<link rel="alternate" hreflang="${language}" href="${languageUrl(language)}" />`
+      ),
+      `<link rel="alternate" hreflang="x-default" href="${languageUrl('en')}" />`
     ].join('\n    ')
 
     const canonicalTag = `<link rel="canonical" href="${canonicalUrl}" />`
@@ -437,156 +436,45 @@ class LocalizationService {
         p1.replace(/\s*>$/, '') + `\n      content="${base}${path}">`
     )
 
-    // Fix og:locale
-    html = html.replace(
-      /(<meta property="og:locale" content=")[^"]*(")/,
-      `$1${isRu ? 'ru_RU' : 'en_US'}$2`
-    )
-
-    // Add og:locale:alternate for all other languages
-    const allLocales = [
-      'ru_RU',
-      'en_US',
-      'de_DE',
-      'es_ES',
-      'fr_FR',
-      'pt_PT',
-      'ja_JP',
-      'zh_CN'
-    ]
-    const currentLocale = isRu ? 'ru_RU' : 'en_US'
-    const alternateLocales = allLocales.filter((l) => l !== currentLocale)
-    const alternateMetaTags = alternateLocales
-      .map(
-        (loc) => `    <meta property="og:locale:alternate" content="${loc}" />`
-      )
+    const locales = {
+      en: 'en_US',
+      ru: 'ru_RU',
+      de: 'de_DE',
+      es: 'es_ES',
+      fr: 'fr_FR',
+      pt: 'pt_PT',
+      ja: 'ja_JP',
+      zh: 'zh_CN'
+    }
+    const currentLocale = locales[lang] || (base === ruBase ? locales.ru : locales.en)
+    const alternates = Object.values(locales)
+      .filter((locale) => locale !== currentLocale)
+      .map((locale) => `    <meta property="og:locale:alternate" content="${locale}" />`)
       .join('\n')
     html = html.replace(
-      /(<meta property="og:locale"[^>]*>)/,
-      `$1\n${alternateMetaTags}`
+      /(<meta property="og:locale" content=")[^"]*("[^>]*>)/,
+      `$1${currentLocale}$2\n${alternates}`
     )
 
-    // Fix og:title and twitter:title for .ru (static HTML defaults to English)
-    if (isRu) {
-      const ruTitle =
-        'ДПДГ онлайн — бесплатный EMDR тренажёр билатеральной стимуляции | BilateralBound'
-      const ruDesc =
-        'ДПДГ онлайн бесплатно: EMDR тренажёр с билатеральной стимуляцией движущимся шариком для снижения тревоги, стресса и ПТСР. Без регистрации. Начните сессию за 2 минуты.'
-      html = html.replace(
-        /(<meta\s+property="og:title"[\s\S]*?content=")[^"]*(")/,
-        `$1${ruTitle}$2`
-      )
-      html = html.replace(
-        /(<meta\s+property="og:description"[\s\S]*?content=")[^"]*(")/,
-        `$1${ruDesc}$2`
-      )
-      html = html.replace(
-        /(<meta\s+name="twitter:title"[\s\S]*?content=")[^"]*(")/,
-        `$1${ruTitle}$2`
-      )
-      html = html.replace(
-        /(<meta\s+name="twitter:description"[\s\S]*?content=")[^"]*(")/,
-        `$1${ruDesc}$2`
-      )
-    }
-
-    // Fix preconnect link (domain-specific, not fonts)
+    const copy = path === '/' && lang && this._locales.get(lang)?.home
+    const wrongBase = base === ruBase ? onlineBase : ruBase
     html = html.replace(
-      /(<link\s+rel="preconnect"\s+href=")https:\/\/emdrbilateral\.(ru|online)("[^>]*>)/,
-      `$1${base}$3`
-    )
-
-    // Fix JSON-LD: replace wrong domain URLs in ld+json script blocks
-    const wrongBase = isRu ? onlineBase : ruBase
-    html = html.replace(
-      /(<script type="application\/ld\+json">[\s\S]*?<\/script>)/g,
-      (block) => block.split(wrongBase).join(base)
-    )
-
-    // Localize JSON-LD content for .ru: replace English names/descriptions
-    // with Russian equivalents so search engines index Russian structured data
-    if (isRu) {
-      html = html.replace(
-        /(<script type="application\/ld\+json">[\s\S]*?<\/script>)/g,
-        (block) => {
-          return block
-            .replace(
-              /"alternateName":\s*"Free Online EMDR Tool — Bilateral Stimulation Light Bar"/,
-              '"alternateName": "ДПДГ онлайн — бесплатный EMDR тренажёр билатеральной стимуляции"'
-            )
-            .replace(
-              /"description":\s*"Free online EMDR tool with bilateral stimulation light bar for anxiety, stress and PTSD relief\. No registration\. 8 languages\."/,
-              '"description": "Бесплатный ДПДГ (EMDR) тренажёр онлайн: билатеральная стимуляция движущимся шариком для снижения тревоги, стресса и ПТСР. Без регистрации. 8 языков."'
-            )
-            .replace(
-              /"Real-time bilateral stimulation light bar"/,
-              '"Билатеральная стимуляция в реальном времени"'
-            )
-            .replace(
-              /"Moving ball EMDR tool"/,
-              '"EMDR тренажёр с движущимся шариком"'
-            )
-            .replace(/"Remote EMDR sessions"/, '"Удалённые EMDR сессии"')
-            .replace(/"Bilateral audio"/, '"Билатеральный звук"')
-            .replace(
-              /"Permanent session links"/,
-              '"Постоянные ссылки на сессии"'
-            )
-            .replace(/"No registration"/, '"Без регистрации"')
-            .replace(/"Free EMDR online"/, '"Бесплатный EMDR онлайн"')
-            .replace(/"8 languages"/, '"8 языков"')
-            .replace(
-              /"name":\s*"What is EMDR therapy\?"/,
-              '"name": "Что такое EMDR (ДПДГ) терапия?"'
-            )
-            .replace(
-              /"text":\s*"EMDR \(Eye Movement Desensitization and Reprocessing\) is an evidence-based psychotherapy[^"]*"/,
-              '"text": "EMDR (ДПДГ — десенсибилизация и переработка движениями глаз) — научно обоснованный метод психотерапии, использующий билатеральную стимуляцию для переработки травматических воспоминаний. Признан ВОЗ и APA для лечения ПТСР."'
-            )
-            .replace(
-              /"name":\s*"How does BilateralBound work\?"/,
-              '"name": "Как работает BilateralBound?"'
-            )
-            .replace(
-              /"text":\s*"The therapist creates a session[^"]*"/,
-              '"text": "Терапевт создаёт сессию и отправляет ссылку пациенту. Терапевт управляет движущимся шариком в реальном времени — пациент следит за ним глазами. Установка не требуется."'
-            )
-            .replace(
-              /"name":\s*"Is BilateralBound free\?"/,
-              '"name": "BilateralBound бесплатный?"'
-            )
-            .replace(
-              /"text":\s*"Yes, completely free for therapists[^"]*"/,
-              '"text": "Да, полностью бесплатно для терапевтов и пациентов по всему миру. Без регистрации, подписки и ограничений по времени."'
-            )
-            .replace(
-              /"name":\s*"Does EMDR work online\?"/,
-              '"name": "Работает ли EMDR онлайн?"'
-            )
-            .replace(
-              /"text":\s*"Yes\. BilateralBound delivers[^"]*"/,
-              '"text": "Да. BilateralBound обеспечивает билатеральную стимуляцию в реальном времени через WebSocket с миллисекундной точностью."'
-            )
-            .replace(
-              /"name":\s*"What conditions does EMDR treat\?"/,
-              '"name": "Какие состояния лечит EMDR?"'
-            )
-            .replace(
-              /"text":\s*"EMDR treats PTSD, anxiety[^"]*"/,
-              '"text": "EMDR лечит ПТСР, тревожные расстройства, депрессию, фобии, ОКР и травмы. Также применяется в парной терапии."'
-            )
-            .replace(
-              /"name":\s*"Does the therapist need special training\?"/,
-              '"name": "Нужна ли терапевту специальная подготовка?"'
-            )
-            .replace(
-              /"text":\s*"Yes\. EMDR should only be conducted[^"]*"/,
-              '"text": "Да. EMDR должны проводить только квалифицированные специалисты, прошедшие обучение EMDR. BilateralBound предоставляет инструмент — клиническая ответственность остаётся за терапевтом."'
-            )
-            .replace(/"name":\s*"Home"/, '"name": "Главная"')
+      /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g,
+      (_, open, contents, close) => {
+        let json = contents.split(wrongBase).join(base)
+        if (copy && json.includes('"WebApplication"')) {
+          const schema = JSON.parse(json)
+          const app = (Array.isArray(schema) ? schema : [schema]).find((entry) => entry['@type'] === 'WebApplication')
+          if (app) {
+            app.alternateName = copy.title
+            app.description = copy.metaDescription
+            app.url = canonicalUrl
+            json = '\n' + JSON.stringify(schema, null, 2).replace(/</g, '\\u003c') + '\n'
+          }
         }
-      )
-    }
+        return open + json + close
+      }
+    )
 
     return html
   }
