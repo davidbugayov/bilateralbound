@@ -100,6 +100,12 @@
     "checkingSession": "Verificando sessão..."
   },
   "viewer": {
+    "setupTitle": "Verificar antes de começar",
+    "setupPrompt": "Verifique se consegue ver o ponto no ecrã.",
+    "setupSound": "Testar o som",
+    "setupConfirm": "Consigo ver o ponto",
+    "setupSuccess": "Terapeuta avisado.",
+    "setupError": "Não foi possível avisar o terapeuta. Tente novamente.",
     "connecting": "Conectando...",
     "connectionError": "Erro de conexão",
     "connectionEstablished": "Conexão estabelecida",
@@ -121,6 +127,7 @@
     "reload": "Recarregar página"
   },
   "controller": {
+    "viewerSetupConfirmed": "O cliente consegue ver o ponto.",
     "illustrationTitle": "Illustration",
     "illustrationAnimals": "Animals",
     "illustrationSport": "Sport",
@@ -180,6 +187,7 @@
     "monitorSound": "Áudio do controlador",
     "passesLabel": "Passagens",
     "presetNamePrompt": "Nome do novo preset:",
+    "presetsQuickSwitch": "Presets rápidos",
     "presetsTitle": "🎯 Presets",
     "previewHeading": "👁️ Pré-visualização do movimento",
     "random": "🎲 Aleatório",
@@ -250,6 +258,12 @@
     "linkCopied": "Link do cliente copiado!",
     "presetApplied": "Preset aplicado",
     "presets": {
+      "slowCalming": "Lento e Calmante",
+      "fastIntensive": "Rápido e Intensivo",
+      "standardProcessing": "Processamento Padrão",
+      "infinityFlow": "Fluxo Infinito",
+      "diagonalProcessing": "Rastreamento Diagonal",
+      "verticalActivation": "Foco Vertical",
       "activation": "Ativação",
       "couplesTherapy": "Terapia de casal",
       "dynamic": "Dinâmico",

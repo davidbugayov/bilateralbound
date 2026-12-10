@@ -8,7 +8,7 @@
 
 set -e
 
-SERVER="144.31.68.9"
+SERVER="144.31.254.153"
 SERVICE_ONLINE="emdrbilateral-online"
 SERVICE_RU="emdrbilateral-ru"
 BRANCH="stable"

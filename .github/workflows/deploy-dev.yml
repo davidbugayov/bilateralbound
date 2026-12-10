@@ -44,7 +44,7 @@ jobs:
           set -e
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          ssh-keyscan -t ed25519 144.31.68.9 >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keyscan -t ed25519 144.31.254.153 >> ~/.ssh/known_hosts 2>/dev/null
 
           # Write key ensuring proper format
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
@@ -65,10 +65,10 @@ jobs:
             --exclude data \
             --exclude .github \
             -e "$SSH_CMD" \
-            ${{ github.workspace }}/ root@144.31.68.9:/var/www/dev.emdrbilateral.online/
+            ${{ github.workspace }}/ root@144.31.254.153:/var/www/dev.emdrbilateral.online/
 
           echo "=== Installing and building ==="
-          $SSH_CMD root@144.31.68.9 << 'SCRIPT'
+          $SSH_CMD root@144.31.254.153 << 'SCRIPT'
           set -e
           cd /var/www/dev.emdrbilateral.online
           npm install --ignore-scripts
@@ -82,10 +82,10 @@ jobs:
 
           echo "=== Health check ==="
           for i in $(seq 1 30); do
-            STATUS=$($SSH_CMD root@144.31.68.9 "systemctl is-active emdrbilateral-dev" 2>/dev/null)
+            STATUS=$($SSH_CMD root@144.31.254.153 "systemctl is-active emdrbilateral-dev" 2>/dev/null)
             if [ "$STATUS" = "active" ]; then
               echo "Service is running"
-              $SSH_CMD root@144.31.68.9 "curl -s -o /dev/null -w 'HTTP %{http_code}' http://localhost:3003/"
+              $SSH_CMD root@144.31.254.153 "curl -s -o /dev/null -w 'HTTP %{http_code}' http://localhost:3003/"
               exit 0
             fi
             echo "Waiting... ($i/30)"

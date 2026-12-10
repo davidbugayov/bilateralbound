@@ -100,6 +100,12 @@
     "checkingSession": "Sitzung wird überprüft..."
   },
   "viewer": {
+    "setupTitle": "Vor dem Start prüfen",
+    "setupPrompt": "Vergewissern Sie sich, dass Sie den Punkt auf dem Bildschirm sehen.",
+    "setupSound": "Ton testen",
+    "setupConfirm": "Ich sehe den Punkt",
+    "setupSuccess": "Die therapeutische Fachkraft wurde benachrichtigt.",
+    "setupError": "Die Nachricht konnte nicht gesendet werden. Bitte erneut versuchen.",
     "connecting": "Verbindung wird hergestellt...",
     "connectionError": "Verbindungsfehler",
     "connectionEstablished": "Verbindung hergestellt",
@@ -121,6 +127,7 @@
     "reload": "Seite neu laden"
   },
   "controller": {
+    "viewerSetupConfirmed": "Die Person auf der Klientenseite sieht den Punkt.",
     "illustrationTitle": "Illustration",
     "illustrationAnimals": "Animals",
     "illustrationSport": "Sport",
@@ -180,6 +187,7 @@
     "monitorSound": "Controller-Audio",
     "passesLabel": "Durchgänge",
     "presetNamePrompt": "Name des neuen Presets:",
+    "presetsQuickSwitch": "Schnell-Presets",
     "presetsTitle": "🎯 Presets",
     "previewHeading": "👁️ Bewegungsvorschau",
     "random": "🎲 Zufall",
@@ -250,6 +258,12 @@
     "linkCopied": "Client-Link kopiert!",
     "presetApplied": "Preset angewendet",
     "presets": {
+      "slowCalming": "Langsam & Beruhigend",
+      "fastIntensive": "Schnell & Intensiv",
+      "standardProcessing": "Standard-Verarbeitung",
+      "infinityFlow": "Unendlichkeitsfluss",
+      "diagonalProcessing": "Diagonales Tracking",
+      "verticalActivation": "Vertikaler Fokus",
       "activation": "Aktivierung",
       "couplesTherapy": "Paartherapie",
       "dynamic": "Dynamisch",

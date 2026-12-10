@@ -100,6 +100,12 @@
     "checkingSession": "正在检查会话..."
   },
   "viewer": {
+    "setupTitle": "开始前检查",
+    "setupPrompt": "请确认您能看到屏幕上的圆点。",
+    "setupSound": "测试声音",
+    "setupConfirm": "我能看到圆点",
+    "setupSuccess": "已通知治疗师。",
+    "setupError": "无法通知治疗师，请重试。",
     "connecting": "正在连接...",
     "connectionError": "连接错误",
     "connectionEstablished": "连接已建立",
@@ -121,6 +127,7 @@
     "reload": "重新加载页面"
   },
   "controller": {
+    "viewerSetupConfirmed": "来访者能看到圆点。",
     "illustrationTitle": "Illustration",
     "illustrationAnimals": "Animals",
     "illustrationSport": "Sport",
@@ -180,6 +187,7 @@
     "monitorSound": "控制器音频",
     "passesLabel": "次数",
     "presetNamePrompt": "新预设名称：",
+    "presetsQuickSwitch": "快速预设",
     "presetsTitle": "🎯 预设",
     "previewHeading": "👁️ 运动预览",
     "random": "🎲 随机",
@@ -250,6 +258,12 @@
     "linkCopied": "客户链接已复制！",
     "presetApplied": "预设已应用",
     "presets": {
+      "slowCalming": "低速平静",
+      "fastIntensive": "高速强化",
+      "standardProcessing": "标准处理",
+      "infinityFlow": "无限流动",
+      "diagonalProcessing": "对角追踪",
+      "verticalActivation": "垂直聚焦",
       "activation": "激活",
       "couplesTherapy": "夫妻治疗",
       "dynamic": "动态",

@@ -78,8 +78,8 @@ npm run deploy:prod      # На emdrbilateral.online + emdrbilateral.ru
 | Production  | https://emdrbilateral.online     | `stable` | `emdrbilateral-online` | 8080 |
 | Production  | https://emdrbilateral.ru         | `stable` | `emdrbilateral-ru`     | 8081 |
 
-**Сервер**: 144.31.68.9 (u1host, Ubuntu 24.04), домены emdrbilateral.online / emdrbilateral.ru
-**SSH**: `ssh -i ~/.ssh/id_rsa_emdr root@144.31.68.9`
+**Сервер**: 144.31.254.153 (u1host, Ubuntu 24.04), домены emdrbilateral.online / emdrbilateral.ru
+**SSH**: `ssh -i ~/.ssh/id_rsa_emdr root@144.31.254.153`
 **VPN**: StrongSwan IKEv2 (Wi-Fi) + VLESS/Xray (мобильная сеть, порт 443, маскировка кинопоиск)
 
 ## Telegram Bot / Подписки

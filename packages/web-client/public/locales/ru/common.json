@@ -107,6 +107,12 @@
     "checkingSession": "Проверка сессии..."
   },
   "viewer": {
+    "setupTitle": "Проверка перед началом",
+    "setupPrompt": "Убедитесь, что видите шарик на экране.",
+    "setupSound": "Проверить звук",
+    "setupConfirm": "Я вижу шарик",
+    "setupSuccess": "Терапевт получил подтверждение.",
+    "setupError": "Не удалось сообщить терапевту. Попробуйте ещё раз.",
     "connecting": "Подключение...",
     "connectionError": "Ошибка соединения",
     "connectionEstablished": "Соединение установлено",
@@ -128,6 +134,7 @@
     "connectionFailed": "Не удаётся подключиться к серверу. Проверьте интернет-соединение и перезагрузите страницу."
   },
   "controller": {
+    "viewerSetupConfirmed": "Клиент видит шарик.",
     "appearanceHeading": "🎨 Оформление",
     "autoStopLabel": "Авто-стоп",
     "autoStopPassesLabel": "пасов",
@@ -175,11 +182,18 @@
     "presetNamePrompt": "Название нового пресета:",
     "renameSessionPrompt": "Новое название сессии:",
     "presets": {
+      "slowCalming": "Медленный успокаивающий",
+      "fastIntensive": "Быстрый интенсивный",
+      "standardProcessing": "Стандартная переработка",
+      "infinityFlow": "Поток бесконечности",
+      "diagonalProcessing": "Диагональный трекинг",
+      "verticalActivation": "Вертикальный фокус",
       "relaxation": "Релаксация",
       "activation": "Активация",
       "couplesTherapy": "Супружеская терапия",
       "dynamic": "Динамическая"
     },
+    "presetsQuickSwitch": "Быстрые пресеты",
     "presetsTitle": "🎯 Пресеты",
     "previewHeading": "👁️ Превью движения",
     "random": "🎲 Случайное",

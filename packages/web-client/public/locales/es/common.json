@@ -100,6 +100,12 @@
     "checkingSession": "Verificando sesión..."
   },
   "viewer": {
+    "setupTitle": "Comprobar antes de empezar",
+    "setupPrompt": "Comprueba que ves el punto en la pantalla.",
+    "setupSound": "Probar el sonido",
+    "setupConfirm": "Veo el punto",
+    "setupSuccess": "Terapeuta avisado.",
+    "setupError": "No se pudo avisar al terapeuta. Inténtalo de nuevo.",
     "connecting": "Conectando...",
     "connectionError": "Error de conexión",
     "connectionEstablished": "Conexión establecida",
@@ -121,6 +127,7 @@
     "reload": "Recargar página"
   },
   "controller": {
+    "viewerSetupConfirmed": "El cliente ve el punto.",
     "appearanceHeading": "🎨 Apariencia",
     "autoStopLabel": "Auto-pausa",
     "autoStopPassesLabel": "pases",
@@ -164,11 +171,18 @@
     "presetNamePrompt": "Nombre del nuevo preajuste:",
     "renameSessionPrompt": "Nuevo nombre de sesión:",
     "presets": {
+      "slowCalming": "Lento y Calmante",
+      "fastIntensive": "Rápido e Intensivo",
+      "standardProcessing": "Procesamiento Estándar",
+      "infinityFlow": "Flujo Infinito",
+      "diagonalProcessing": "Seguimiento Diagonal",
+      "verticalActivation": "Enfoque Vertical",
       "relaxation": "Relajación",
       "activation": "Activación",
       "couplesTherapy": "Terapia de pareja",
       "dynamic": "Dinámica"
     },
+    "presetsQuickSwitch": "Preajustes rápidos",
     "presetsTitle": "🎯 Preajustes",
     "previewHeading": "👁️ Vista previa de movimiento",
     "random": "🎲 Aleatorio",

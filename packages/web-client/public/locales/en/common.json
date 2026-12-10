@@ -20,10 +20,10 @@
     "breadcrumbsHome": "Home"
   },
   "home": {
-    "title": "Free Online EMDR Tool — Bilateral Stimulation Light Bar",
-    "subtitle": "Free online bilateral stimulation tool for EMDR sessions. The therapist controls the moving dot and shares a browser link with the client. No account needed.",
-    "pageTitle": "Free Online EMDR Tool — Bilateral Stimulation Light Bar | BilateralBound",
-    "metaDescription": "Free online bilateral stimulation tool for EMDR sessions. The therapist controls the moving dot and shares a browser link with the client. No account needed."
+    "title": "Free Online EMDR Light Bar for Bilateral Stimulation",
+    "subtitle": "Use a free EMDR light bar online with your client. Share a browser link and control the dot’s movement, speed and sound. No account needed.",
+    "pageTitle": "Free Online EMDR Light Bar for Bilateral Stimulation | BilateralBound",
+    "metaDescription": "Use a free EMDR light bar online with your client. Share a browser link and control the dot’s movement, speed and sound. No account needed."
   },
   "emdr": {
     "heading": "What is EMDR (DPDG) therapy?",
@@ -107,6 +107,12 @@
     "checkingSession": "Checking session..."
   },
   "viewer": {
+    "setupTitle": "Check before starting",
+    "setupPrompt": "Make sure you can see the dot on your screen.",
+    "setupSound": "Test sound",
+    "setupConfirm": "I can see the dot",
+    "setupSuccess": "Therapist notified.",
+    "setupError": "Could not notify the therapist. Try again.",
     "connecting": "Connecting...",
     "connectionError": "Connection error",
     "connectionEstablished": "Connection established",
@@ -128,6 +134,7 @@
     "connectionFailed": "Cannot connect to the server. Please check your internet connection and reload the page."
   },
   "controller": {
+    "viewerSetupConfirmed": "The client can see the dot.",
     "appearanceHeading": "🎨 Appearance",
     "autoStopLabel": "Auto-stop",
     "autoStopPassesLabel": "passes",
@@ -175,11 +182,18 @@
     "presetNamePrompt": "New preset name:",
     "renameSessionPrompt": "New session name:",
     "presets": {
+      "slowCalming": "Slow Calming",
+      "fastIntensive": "Fast Intensive",
+      "standardProcessing": "Standard Processing",
+      "infinityFlow": "Infinity Flow",
+      "diagonalProcessing": "Diagonal Tracking",
+      "verticalActivation": "Vertical Focus",
       "relaxation": "Relaxation",
       "activation": "Activation",
       "couplesTherapy": "Couples Therapy",
       "dynamic": "Dynamic"
     },
+    "presetsQuickSwitch": "Quick Presets",
     "presetsTitle": "🎯 Presets",
     "previewHeading": "👁️ Movement preview",
     "random": "🎲 Random",

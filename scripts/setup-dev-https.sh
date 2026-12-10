@@ -4,12 +4,12 @@
 #  2) Let's Encrypt cert for dev.emdrbilateral.online (webroot /var/www/html)
 #  3) nginx: dev block on port 443 → proxy localhost:3003
 #
-# Prerequisite: DNS A record  dev → 144.31.68.9  must exist in reg.ru panel.
+# Prerequisite: DNS A record  dev → 144.31.254.153  must exist in reg.ru panel.
 # Usage: bash scripts/setup-dev-https.sh
 
 set -e
 
-SERVER="144.31.68.9"
+SERVER="144.31.254.153"
 SSH_KEY="$HOME/.ssh/id_rsa_emdr"
 SSH="ssh -o StrictHostKeyChecking=no -i $SSH_KEY root@$SERVER"
 NGINX_CONF="/etc/nginx/sites-available/emdrbilateral"

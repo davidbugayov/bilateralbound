@@ -28,6 +28,15 @@ function normalizeStoredColor(color) {
   return '#' + channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')
 }
 
+const quickPresetIds = [
+  'slowCalming',
+  'fastIntensive',
+  'standardProcessing',
+  'infinityFlow',
+  'diagonalProcessing',
+  'verticalActivation'
+]
+
 class ControllerSettingsManager {
   constructor() {
     this.presets = this.loadPresets()
@@ -101,6 +110,78 @@ class ControllerSettingsManager {
         colorBall: '#f59e0b',
         colorBg: '#2b1b0e',
         size: 35
+      },
+      slowCalming: {
+        i18nKey: 'controller.presets.slowCalming',
+        fallbackName: 'Slow Calming',
+        speed: 18,
+        direction: 'horizontal',
+        colorBall: '#38bdf8',
+        colorBg: '#020617',
+        size: 24,
+        soundType: 'soft',
+        soundEnabled: true,
+        icon: '🌊'
+      },
+      fastIntensive: {
+        i18nKey: 'controller.presets.fastIntensive',
+        fallbackName: 'Fast Intensive',
+        speed: 78,
+        direction: 'horizontal',
+        colorBall: '#f59e0b',
+        colorBg: '#000000',
+        size: 32,
+        soundType: 'tone',
+        soundEnabled: true,
+        icon: '⚡'
+      },
+      standardProcessing: {
+        i18nKey: 'controller.presets.standardProcessing',
+        fallbackName: 'Standard Processing',
+        speed: 45,
+        direction: 'horizontal',
+        colorBall: '#60a5fa',
+        colorBg: '#020617',
+        size: 28,
+        soundType: 'soft',
+        soundEnabled: true,
+        icon: '🎯'
+      },
+      infinityFlow: {
+        i18nKey: 'controller.presets.infinityFlow',
+        fallbackName: 'Infinity Flow',
+        speed: 42,
+        direction: 'infinity',
+        colorBall: '#10b981',
+        colorBg: '#052e16',
+        size: 28,
+        soundType: 'soft',
+        soundEnabled: true,
+        icon: '∞'
+      },
+      diagonalProcessing: {
+        i18nKey: 'controller.presets.diagonalProcessing',
+        fallbackName: 'Diagonal Tracking',
+        speed: 45,
+        direction: 'diagRL',
+        colorBall: '#a855f7',
+        colorBg: '#1e1138',
+        size: 26,
+        soundType: 'click',
+        soundEnabled: true,
+        icon: '↖↘'
+      },
+      verticalActivation: {
+        i18nKey: 'controller.presets.verticalActivation',
+        fallbackName: 'Vertical Focus',
+        speed: 60,
+        direction: 'vertical',
+        colorBall: '#ef4444',
+        colorBg: '#180808',
+        size: 30,
+        soundType: 'tick',
+        soundEnabled: true,
+        icon: '↕️'
       }
     }
     try {
@@ -118,7 +199,17 @@ class ControllerSettingsManager {
   }
   addPresetControls() {
     const container = document.getElementById('presetControls')
-    if (!container) return
+    if (container) this.renderPresetButtons(container, Object.keys(this.presets))
+    const quick = document.getElementById('presetsQuickPills')
+    if (quick) this.renderPresetButtons(quick, quickPresetIds)
+    if (globalThis.i18n?.applyTranslations) {
+      globalThis.i18n.applyTranslations()
+    }
+    if (globalThis.reinitializeViewerConnectionWarnings) {
+      globalThis.reinitializeViewerConnectionWarnings()
+    }
+  }
+  renderPresetButtons(container, ids) {
     while (container.firstChild) container.firstChild.remove()
     const iconMap = {
       relaxation: '🌊',
@@ -126,14 +217,16 @@ class ControllerSettingsManager {
       couplesTherapy: '🤝',
       dynamic: '🌀'
     }
-    for (const [id, config] of Object.entries(this.presets)) {
+    for (const id of ids) {
+      const config = this.presets[id]
       const btn = document.createElement('button')
+      btn.type = 'button'
       btn.className = 'preset-card'
-      if (iconMap[id]) btn.dataset.presetId = id
+      btn.dataset.presetId = id
 
       const icon = document.createElement('span')
       icon.className = 'preset-icon'
-      icon.textContent = iconMap[id] || '✨'
+      icon.textContent = config.icon || iconMap[id] || '✨'
       icon.setAttribute('aria-hidden', 'true')
 
       const name = document.createElement('span')
@@ -161,12 +254,6 @@ class ControllerSettingsManager {
         this.applyPreset(config)
       }
       container.appendChild(btn)
-    }
-    if (globalThis.i18n?.applyTranslations) {
-      globalThis.i18n.applyTranslations()
-    }
-    if (globalThis.reinitializeViewerConnectionWarnings) {
-      globalThis.reinitializeViewerConnectionWarnings()
     }
   }
   /**

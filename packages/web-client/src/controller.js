@@ -478,6 +478,12 @@ async function initializeWebSocketClient(sessionId) {
  */
 function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
   let lastPlayingState = false
+  const viewerSetupConfirmed = document.getElementById('viewerSetupConfirmed')
+  wsClient.on('viewer_check', (data) => {
+    if (data?.confirmed === true && globalThis.__current?.viewerConnected) {
+      viewerSetupConfirmed?.classList.remove('hidden')
+    }
+  })
   wsClient.on('open', (event) => {
     startSyncMonitor()
     // isInitializing stays true until initial_state arrives (prevents warning on page open).
@@ -569,6 +575,7 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
       }
       isPlaying = false
       globalThis.__current.viewerConnected = false
+      viewerSetupConfirmed?.classList.add('hidden')
       _PlayPause.updatePlayPauseButton()
     }
     _ViewerStatus.updateStatusUI()
@@ -592,6 +599,7 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
       }
       _ViewerStatus.updateStatusUI()
     }
+    if (!isConnected) viewerSetupConfirmed?.classList.add('hidden')
     if (wasConnected && !isConnected) {
       cancelDirectionRestart()
       globalThis.__current.viewerAudioActivated = false

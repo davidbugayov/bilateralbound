@@ -8,7 +8,7 @@
 
 set -e
 
-SERVER="144.31.68.9"
+SERVER="144.31.254.153"
 PROJECT_DIR="/var/www/dev.emdrbilateral.online"
 SERVICE="emdrbilateral-dev"
 BRANCH="main"

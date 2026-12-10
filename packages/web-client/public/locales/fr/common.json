@@ -100,6 +100,12 @@
     "checkingSession": "Vérification de la séance..."
   },
   "viewer": {
+    "setupTitle": "Vérifier avant de commencer",
+    "setupPrompt": "Assurez-vous de voir le point à l’écran.",
+    "setupSound": "Tester le son",
+    "setupConfirm": "Je vois le point",
+    "setupSuccess": "Thérapeute prévenu.",
+    "setupError": "Impossible de prévenir le thérapeute. Réessayez.",
     "connecting": "Connexion...",
     "connectionError": "Erreur de connexion",
     "connectionEstablished": "Connexion établie",
@@ -121,6 +127,7 @@
     "reload": "Recharger la page"
   },
   "controller": {
+    "viewerSetupConfirmed": "Le client voit le point.",
     "illustrationTitle": "Illustration",
     "illustrationAnimals": "Animals",
     "illustrationSport": "Sport",
@@ -180,6 +187,7 @@
     "monitorSound": "Audio du contrôleur",
     "passesLabel": "Passages",
     "presetNamePrompt": "Nom du nouveau préréglage :",
+    "presetsQuickSwitch": "Préréglages rapides",
     "presetsTitle": "🎯 Préréglages",
     "previewHeading": "👁️ Aperçu du mouvement",
     "random": "🎲 Aléatoire",
@@ -250,6 +258,12 @@
     "linkCopied": "Lien client copié !",
     "presetApplied": "Préréglage appliqué",
     "presets": {
+      "slowCalming": "Lent et Apaisant",
+      "fastIntensive": "Rapide et Intensif",
+      "standardProcessing": "Traitement Standard",
+      "infinityFlow": "Flux Infini",
+      "diagonalProcessing": "Poursuite Diagonale",
+      "verticalActivation": "Focus Vertical",
       "activation": "Activation",
       "couplesTherapy": "Thérapie de couple",
       "dynamic": "Dynamique",

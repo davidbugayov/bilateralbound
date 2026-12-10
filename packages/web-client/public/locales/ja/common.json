@@ -100,6 +100,12 @@
     "checkingSession": "セッションを確認中..."
   },
   "viewer": {
+    "setupTitle": "開始前の確認",
+    "setupPrompt": "画面上の点が見えることを確認してください。",
+    "setupSound": "音をテスト",
+    "setupConfirm": "点が見えます",
+    "setupSuccess": "セラピストに通知しました。",
+    "setupError": "セラピストに通知できませんでした。もう一度お試しください。",
     "connecting": "接続中...",
     "connectionError": "接続エラー",
     "connectionEstablished": "接続が確立されました",
@@ -121,6 +127,7 @@
     "reload": "ページを再読み込み"
   },
   "controller": {
+    "viewerSetupConfirmed": "クライアントに点が見えています。",
     "illustrationTitle": "Illustration",
     "illustrationAnimals": "Animals",
     "illustrationSport": "Sport",
@@ -180,6 +187,7 @@
     "monitorSound": "コントローラーの音声",
     "passesLabel": "パス",
     "presetNamePrompt": "新しいプリセット名：",
+    "presetsQuickSwitch": "クイックプリセット",
     "presetsTitle": "🎯 プリセット",
     "previewHeading": "👁️ 動作プレビュー",
     "random": "🎲 ランダム",
@@ -250,6 +258,12 @@
     "linkCopied": "クライアントリンクをコピーしました！",
     "presetApplied": "プリセットを適用しました",
     "presets": {
+      "slowCalming": "低速・鎮静",
+      "fastIntensive": "高速・集中的",
+      "standardProcessing": "標準処理",
+      "infinityFlow": "インフィニティフロー",
+      "diagonalProcessing": "対角トラッキング",
+      "verticalActivation": "垂直フォーカス",
       "activation": "活性化",
       "couplesTherapy": "カップル療法",
       "dynamic": "ダイナミック",
