@@ -1,4 +1,6 @@
 'use strict'
+
+const trackSessionStart = require('./session-metrics')
 /**
  * PlayPause Controller — управление воспроизведением
  * @module application/controller/play-pause
@@ -116,11 +118,13 @@ function setPlayPauseState(shouldPlay) {
     bbCounters.start()
     try {
       const setupStatus = document.getElementById('viewerSetupConfirmed')
+      const clientSetupConfirmed = Boolean(
+        setupStatus && !setupStatus.classList.contains('hidden')
+      )
+      trackSessionStart(clientSetupConfirmed)
       globalThis.dispatchEvent(
         new CustomEvent('bb_metrika_session_started', {
-          detail: {
-            clientSetupConfirmed: Boolean(setupStatus && !setupStatus.classList.contains('hidden'))
-          }
+          detail: { clientSetupConfirmed }
         })
       )
     } catch (e) {

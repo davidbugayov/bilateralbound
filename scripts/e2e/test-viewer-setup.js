@@ -4,15 +4,31 @@ const assert = require('node:assert/strict')
 const puppeteer = require('puppeteer')
 const base = process.argv[2] || 'http://localhost:3000'
 const navigation = { waitUntil: 'domcontentloaded' }
+const liveMetrika = process.env.BILATERAL_LIVE_METRIKA === '1'
 const polling = { polling: 100, timeout: 10000 }
 
 async function run() {
   const browser = await puppeteer.launch({ headless: true })
   try {
     const therapist = await browser.newPage()
-    await therapist.evaluateOnNewDocument(() => {
-      localStorage.setItem('bb_cookie_consent', 'declined')
-    })
+    const receipts = []
+    if (liveMetrika) {
+      therapist.on('response', (response) => {
+        const url = new URL(response.url())
+        if (!['mc.yandex.ru', 'mc.yandex.com'].includes(url.hostname)) return
+        const packet = [response.url(), response.request().postData() || ''].join(' ')
+        const decoded = packet.replaceAll(/(?:%[0-9A-F]{2})+/gi, (part) => decodeURIComponent(part))
+        if (decoded.includes('session_started')) receipts.push({ status: response.status(), packet: decoded })
+      })
+    }
+    await therapist.evaluateOnNewDocument((live) => {
+      if (globalThis === globalThis.top) {
+        localStorage.setItem('bb_cookie_consent', 'declined')
+      } else if (!live && globalThis.location.pathname === '/session-metrics.html') {
+        globalThis.testGoals = []
+        globalThis.ym = (...args) => globalThis.testGoals.push(args)
+      }
+    }, liveMetrika)
     await therapist.goto(base + '/?lang=en', navigation)
     await Promise.all([
       therapist.waitForNavigation(navigation),
@@ -53,6 +69,7 @@ async function run() {
         globalThis.testSetupConfirmed = event.detail.clientSetupConfirmed
       })
     })
+    await therapist.evaluate(() => localStorage.setItem('bb_cookie_consent', 'accepted'))
     await therapist.bringToFront()
     await therapist.click('#playPauseBtn')
     await viewer.waitForFunction(() => globalThis.physicsEngine.state.paused === false, polling)
@@ -72,6 +89,36 @@ async function run() {
     await therapist.click('#playPauseBtn')
     await nextViewer.waitForFunction(() => globalThis.physicsEngine.state.paused === false, polling)
     assert.equal(await therapist.evaluate(() => globalThis.testSetupConfirmed), false)
+    const metricsFrame = therapist.frames().find((frame) => new URL(frame.url()).pathname === '/session-metrics.html')
+    assert.ok(metricsFrame, 'Analytics frame is available after consent')
+    assert.deepEqual(await metricsFrame.evaluate(() => {
+      let parentAccessible = true
+      try {
+        void globalThis.parent.document
+      } catch {
+        parentAccessible = false
+      }
+      return { referrer: document.referrer, parentAccessible }
+    }), { referrer: '', parentAccessible: false })
+    if (liveMetrika) {
+      for (let i = 0; i < 30 && receipts.length < 2; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 350))
+      }
+      for (const value of ['true', 'false']) {
+        assert.ok(receipts.some(({ status, packet }) =>
+          status >= 200 && status < 300 &&
+          packet.includes(`"clientSetupConfirmed":"${value}"`) &&
+          !packet.includes(new URL(therapist.url()).pathname)
+        ), `Metrika collector did not acknowledge the sanitized ${value} payload. Goal responses: ${receipts.length}`)
+      }
+      console.log('Metrika collector acknowledged both values without the controller URL')
+    } else {
+      await metricsFrame.waitForFunction(() => globalThis.testGoals.length === 2, polling)
+      assert.deepEqual(await metricsFrame.evaluate(() => globalThis.testGoals), [
+        [104698530, 'reachGoal', 'session_started', { clientSetupConfirmed: 'true' }],
+        [104698530, 'reachGoal', 'session_started', { clientSetupConfirmed: 'false' }]
+      ])
+    }
     console.log('Viewer setup: mobile layout, optional sound, confirmation, reset and start without confirmation passed')
   } finally {
     await browser.close()
