@@ -8,22 +8,43 @@ function registerViewerRoutes(
   sessionService,
   webSocketManager,
   broadcastService,
-  { requireSession, logger }
+  { requireSession, logger, analytics }
 ) {
-  app.post('/api/session/:sessionId/viewer/check', requireSession, (req, res) => {
-    const { session } = req
-    const hasController = [...webSocketManager.getClients(req.params.sessionId)]
-      .some(({ client, info }) => info.role === 'controller' && client.readyState === 1)
-    if (!session.viewerConnected || !hasController) {
-      return res.status(409).json({ success: false })
+  app.post(
+    '/api/session/:sessionId/viewer/setup',
+    requireSession,
+    (req, res) => {
+      const stage = req.body?.stage
+      if (stage !== 'shown' && stage !== 'opened') return res.sendStatus(400)
+      if (!req.session.viewerConnected) return res.sendStatus(409)
+      analytics.recordSetup(req.params.sessionId, stage)
+      return res.sendStatus(204)
     }
+  )
 
-    const delivered = broadcastService.broadcastState(req.params.sessionId, {
-      stateType: 'viewer_check',
-      payload: { confirmed: true }
-    })
-    return res.status(delivered ? 200 : 409).json({ success: delivered })
-  })
+  app.post(
+    '/api/session/:sessionId/viewer/check',
+    requireSession,
+    (req, res) => {
+      const { session } = req
+      const hasController = [
+        ...webSocketManager.getClients(req.params.sessionId)
+      ].some(
+        ({ client, info }) =>
+          info.role === 'controller' && client.readyState === 1
+      )
+      if (!session.viewerConnected || !hasController) {
+        return res.status(409).json({ success: false })
+      }
+
+      const delivered = broadcastService.broadcastState(req.params.sessionId, {
+        stateType: 'viewer_check',
+        payload: { confirmed: true }
+      })
+      if (delivered) analytics.recordSetup(req.params.sessionId, 'confirmed')
+      return res.status(delivered ? 200 : 409).json({ success: delivered })
+    }
+  )
 
   // Audio activated notification (from expressApp L831-851)
   app.post(

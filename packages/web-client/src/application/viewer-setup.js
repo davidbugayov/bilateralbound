@@ -10,6 +10,32 @@ function createViewerSetup(sessionId, { canTestSound, playTestSound }) {
   let checked = false
   let started = false
 
+  const reported = new Set()
+  function reportVisibility() {
+    if (panel.hidden || document.hidden || started) return
+    const rect = panel.getBoundingClientRect()
+    if (
+      !rect.width ||
+      !rect.height ||
+      rect.bottom <= 0 ||
+      rect.top >= globalThis.innerHeight
+    )
+      return
+    const stage = panel.open ? 'opened' : 'shown'
+    if (reported.has(stage)) return
+    reported.add('shown')
+    reported.add(stage)
+    void globalThis
+      .csrfFetch(`/api/session/${sessionId}/viewer/setup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ stage })
+      })
+      .catch(() => {})
+  }
+  panel.addEventListener('toggle', reportVisibility)
+  document.addEventListener('visibilitychange', reportVisibility)
+
   sound.addEventListener('click', playTestSound)
 
   async function notifyTherapist() {
@@ -36,7 +62,9 @@ function createViewerSetup(sessionId, { canTestSound, playTestSound }) {
   return {
     update({ connected, paused }) {
       if (paused === false) started = true
+      const wasHidden = panel.hidden
       panel.hidden = !connected || started
+      if (wasHidden && !panel.hidden) requestAnimationFrame(reportVisibility)
       sound.hidden = !canTestSound()
     },
     notifyOnReconnect() {

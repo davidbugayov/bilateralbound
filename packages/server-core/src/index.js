@@ -160,13 +160,10 @@ registerSubscriptionRoutes(
   linkAccessService
 )
 
-registerViewerRoutes(
-  app,
-  sessionService,
-  webSocketManager,
-  broadcastService,
-  mw
-)
+registerViewerRoutes(app, sessionService, webSocketManager, broadcastService, {
+  ...mw,
+  analytics
+})
 registerSeoRoutes(app)
 registerStaticRoutes(
   app,

@@ -121,7 +121,8 @@ class SessionService {
       return false
     }
 
-    const remaining = this._getThrottleDelay(validatedUpdates) -
+    const remaining =
+      this._getThrottleDelay(validatedUpdates) -
       (Date.now() - (session.lastStateUpdate || 0))
     if (remaining > 0 && !validatedUpdates.reset) {
       this._queueBallStateUpdate(session, validatedUpdates, remaining)
@@ -154,7 +155,8 @@ class SessionService {
 
     session.viewerScreenSize = validatedSize
     this.physics.updateScreenSize(session, validatedSize, hadPrevSize)
-    if (this.physics.clientSimulationOnly) updateLinearMotion(session, { radius: true })
+    if (this.physics.clientSimulationOnly)
+      updateLinearMotion(session, { radius: true })
 
     this.broadcast.broadcastState(sessionId)
     this._setDirectionNormalizationTimeout(session, hadPrevSize)
@@ -194,9 +196,7 @@ class SessionService {
   cleanupExpiredSessions() {
     const expiredSessions = this.repo.cleanupExpired()
     if (expiredSessions.length > 0) {
-      this.logger.info(
-        `Cleaned up ${expiredSessions.length} expired sessions.`
-      )
+      this.logger.info(`Cleaned up ${expiredSessions.length} expired sessions.`)
       for (const { id, reason } of expiredSessions) {
         const session = this.repo.findById(id)
         if (session) {
@@ -316,7 +316,16 @@ class SessionService {
     session.pendingBallUpdateTimer = null
     session.pendingBallUpdates = null
     session.lastActivity = Date.now()
+    const starting = merged.paused === false && session.ballState.paused
     this.physics.applyUpdates(session, merged)
+    if (
+      starting &&
+      !session.ballState.paused &&
+      session.viewerConnected &&
+      session.controllerConnected
+    ) {
+      this.analytics.recordFirstStart(session.id)
+    }
     this._postUpdateActions(session, merged)
   }
 

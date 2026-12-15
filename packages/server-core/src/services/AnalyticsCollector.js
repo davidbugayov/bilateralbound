@@ -24,6 +24,7 @@ class AnalyticsCollector {
     this.totalPairTimeMs = 0 // cumulative ms from controller connect -> viewer connect
     this.pairedWithTimeCount = 0 // how many paired sessions have timing data
     // Timestamps of session creations for today/week/month breakdown (last 90 days kept)
+    this.setupByCreationDay = {}
     this.sessionTimestamps = []
     // In-memory session tracking
     // sessionId -> { startTs, viewerConnected, controllerConnected, hasPair, controllerTs, viewerTs }
@@ -71,6 +72,7 @@ class AnalyticsCollector {
         this.sessionErrors = data.sessionErrors || 0
         this.totalStaleSessions = data.totalStaleSessions || 0
         this.recentSessionErrors = data.recentSessionErrors || []
+        this.setupByCreationDay = data.setupByCreationDay || {}
         this.sessionTimestamps = data.sessionTimestamps || []
       }
     } catch {
@@ -106,6 +108,7 @@ class AnalyticsCollector {
           sessionTimestamps: this._trimTimestamps(
             Date.now() - 90 * 24 * 3600 * 1000
           ),
+          setupByCreationDay: this.setupByCreationDay,
           savedAt: Date.now()
         }
         fs.writeFileSync(this._persistPath, JSON.stringify(data), 'utf8')
@@ -140,7 +143,24 @@ class AnalyticsCollector {
       const oldestKey = this._sessionMeta.keys().next().value
       if (oldestKey) this._sessionMeta.delete(oldestKey)
     }
+    // Keep the denominator and all later milestones in the same UTC cohort.
+    const day = new Date().toISOString().slice(0, 10)
+    const cohort = (this.setupByCreationDay[day] ??= {
+      created: 0,
+      shown: 0,
+      opened: 0,
+      confirmed: 0,
+      firstStart: { confirmed: 0, opened: 0, shown: 0, unobserved: 0 }
+    })
+    cohort.created++
+    const cutoff = new Date(Date.now() - 90 * 86400000)
+      .toISOString()
+      .slice(0, 10)
+    for (const key of Object.keys(this.setupByCreationDay)) {
+      if (key < cutoff) delete this.setupByCreationDay[key]
+    }
     this._sessionMeta.set(sessionId, {
+      cohort,
       startTs: Date.now(),
       viewerConnected: false,
       controllerConnected: false,
@@ -148,6 +168,33 @@ class AnalyticsCollector {
       controllerTs: null,
       viewerTs: null
     })
+    this._persist()
+  }
+
+  recordSetup(sessionId, stage) {
+    const meta = this._sessionMeta.get(sessionId)
+    if (!meta || meta.started) return
+    const stages = ['shown', 'opened', 'confirmed']
+    const index = stages.indexOf(stage)
+    if (index < 0) return
+    // An open or successful confirmation can arrive before the display beacon.
+    for (const step of stages.slice(0, index + 1)) {
+      if (!meta[step]) meta.cohort[step]++
+      meta[step] = true
+    }
+    if (stage === 'confirmed') meta.currentConfirmed = true
+    this._persist()
+  }
+
+  recordFirstStart(sessionId) {
+    const meta = this._sessionMeta.get(sessionId)
+    if (!meta || meta.started) return
+    meta.started = true
+    let stage = 'unobserved'
+    if (meta.currentConfirmed) stage = 'confirmed'
+    else if (meta.opened) stage = 'opened'
+    else if (meta.shown) stage = 'shown'
+    meta.cohort.firstStart[stage]++
     this._persist()
   }
 
@@ -172,6 +219,7 @@ class AnalyticsCollector {
     this.totalViewerConnections++
     this.currentWsViewers++
     const meta = this._sessionMeta.get(sessionId)
+    if (meta) meta.currentConfirmed = false
     if (meta && !meta.viewerConnected) {
       meta.viewerConnected = true
       meta.viewerTs = Date.now()
@@ -335,6 +383,7 @@ class AnalyticsCollector {
         uptimeSec,
         uptimeHuman: this._formatUptime(uptimeSec)
       },
+      setupByCreationDay: this.setupByCreationDay,
       sessions: {
         totalCreated: this.totalSessionsCreated,
         today: this._countSessionsSince(startOfToday.getTime()),
