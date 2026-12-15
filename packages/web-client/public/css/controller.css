@@ -3171,8 +3171,19 @@ main.wrap.controller-layout {
 }
 
 @media (width <= 900px) and (orientation: portrait) {
+  /* Keep the viewport as the only scroll container for sticky controls. */
+  body:not(.fullscreen-active),
+  main.wrap.controller-layout {
+    overflow: clip visible !important;
+  }
+
+  body {
+    --toolbar-height: 56px;
+  }
+
   body > header.controller-header,
   body > header.controller-header:has(.sub-badge) {
+    height: var(--toolbar-height);
     background: #0f172a;
     padding: 6px 8px;
     gap: 6px;
@@ -3184,7 +3195,7 @@ main.wrap.controller-layout {
 
   #presetControls {
     position: fixed;
-    inset: 52px 8px auto auto;
+    inset: var(--toolbar-height) 8px auto auto;
     width: min(360px, calc(100vw - 16px));
     max-height: calc(100dvh - 68px);
   }
@@ -3192,7 +3203,7 @@ main.wrap.controller-layout {
   main.wrap.controller-layout {
     display: flex;
     flex-direction: column;
-    padding: 58px 8px 24px;
+    padding: calc(var(--toolbar-height) + 4px) 8px 24px;
     gap: 8px;
   }
 
@@ -3276,7 +3287,7 @@ main.wrap.controller-layout {
 
   .session-actions-row {
     position: sticky;
-    top: 52px;
+    top: var(--toolbar-height);
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     z-index: 20;
     background: #0f172a;

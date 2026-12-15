@@ -71,6 +71,40 @@ async function run() {
             box('#controllerPresets').width > 0
         }
       })
+      result.reachable = await controller.evaluate(async () => {
+        const scroll = async (top) => {
+          globalThis.scrollTo({ top, behavior: 'instant' })
+          await new Promise((resolve) =>
+            globalThis.requestAnimationFrame(() =>
+              globalThis.requestAnimationFrame(resolve)
+            )
+          )
+        }
+        await scroll(document.documentElement.scrollHeight)
+        const header = document
+          .querySelector('.controller-header')
+          .getBoundingClientRect()
+        const reachable = ['#playPauseBtn', '.session-reset-btn'].every(
+          (selector) => {
+            const button = document.querySelector(selector)
+            const r = button.getBoundingClientRect()
+            return (
+              r.top >= header.bottom &&
+              r.bottom <= globalThis.innerHeight &&
+              [0.15, 0.5, 0.85].every((f) =>
+                button.contains(
+                  document.elementFromPoint(
+                    r.left + r.width * f,
+                    r.top + r.height * f
+                  )
+                )
+              )
+            )
+          }
+        )
+        await scroll(0)
+        return reachable
+      })
       console.log(width, height, result)
       for (const [key, value] of Object.entries(result))
         assert.ok(value, width + ' ' + key)
