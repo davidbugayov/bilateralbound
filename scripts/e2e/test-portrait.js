@@ -35,7 +35,16 @@ async function run() {
     })
     await viewer.waitForSelector('#viewerSetup', { visible: true })
     await viewer.tap('#viewerSetup summary')
+    const polling = { polling: 100, timeout: 10000 }
+    await viewer.waitForSelector('#viewerSetup[open] #viewerSetupConfirm', {
+      visible: true
+    })
+    await controller.waitForFunction(
+      () => !document.querySelector('#playPauseBtn').disabled,
+      polling
+    )
     await viewer.tap('#viewerSetupConfirm')
+    await viewer.waitForSelector('#viewerSetupSuccess', { visible: true })
     await controller.waitForSelector('#viewerSetupConfirmed', { visible: true })
     await controller.bringToFront()
     for (const [width, height] of [
@@ -110,14 +119,26 @@ async function run() {
         assert.ok(value, width + ' ' + key)
     }
     await controller.tap('#controllerPresets summary')
-    await controller.tap('#presetControls .preset-card')
+    const preset = '#controllerPresets[open] [data-preset-id="activation"]'
+    await controller.waitForSelector(preset, { visible: true })
+    await controller.tap(preset)
+    await viewer.waitForFunction(
+      () => globalThis.physicsEngine.getState().speed === 80,
+      polling
+    )
     await controller.waitForFunction(
       () => !document.querySelector('#controllerPresets').open
     )
     await controller.tap('#playPauseBtn')
-    await viewer.waitForFunction(() => !globalThis.physicsEngine.state.paused)
+    await viewer.waitForFunction(
+      () => !globalThis.physicsEngine.state.paused,
+      polling
+    )
     await controller.tap('#playPauseBtn')
-    await viewer.waitForFunction(() => globalThis.physicsEngine.state.paused)
+    await viewer.waitForFunction(
+      () => globalThis.physicsEngine.state.paused,
+      polling
+    )
     console.log('Portrait controls and viewer playback passed')
   } finally {
     await browser.close()
