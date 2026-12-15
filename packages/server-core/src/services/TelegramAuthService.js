@@ -7,7 +7,7 @@ const crypto = require('node:crypto')
  *
  * Telegram WebApp.initData is a URL-encoded query string signed by Telegram.
  * The signature is HMAC-SHA256 of the sorted key-value pairs (excluding hash),
- * using the bot token's SHA256 digest as the HMAC key.
+ * with separate signing keys for the Mini App and the legacy Login Widget.
  *
  * Docs: https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
  */
@@ -20,7 +20,10 @@ class TelegramAuthService {
   constructor({ botToken, logger } = {}) {
     this._botToken = botToken || ''
     this._logger = logger || console
-    // Pre-compute the secret key: SHA256(botToken)
+    this._miniAppKey = crypto
+      .createHmac('sha256', 'WebAppData')
+      .update(this._botToken)
+      .digest()
     this._secretKey = this._botToken
       ? crypto.createHash('sha256').update(this._botToken).digest()
       : Buffer.alloc(0)
@@ -49,8 +52,12 @@ class TelegramAuthService {
     // Parse URL-encoded query string
     const params = new URLSearchParams(initData)
     const hash = params.get('hash')
-    if (!hash) {
-      this._logger.debug('verifyInitData: missing hash')
+    if (
+      !hash ||
+      !/^[a-f0-9]{64}$/i.test(hash) ||
+      new Set(params.keys()).size !== params.size
+    ) {
+      this._logger.debug('verifyInitData: invalid signature parameters')
       return null
     }
 
@@ -64,9 +71,12 @@ class TelegramAuthService {
     checkParts.sort()
     const dataCheckString = checkParts.join('\n')
 
-    // Compute expected HMAC
+    const age = Math.floor(Date.now() / 1000) - Number(params.get('auth_date'))
+    if (!Number.isSafeInteger(age) || age < -60 || age > 86400) return null
+    const miniApp = params.has('user')
+    if (miniApp === params.has('id')) return null
     const expectedHmac = crypto
-      .createHmac('sha256', this._secretKey)
+      .createHmac('sha256', miniApp ? this._miniAppKey : this._secretKey)
       .update(dataCheckString)
       .digest('hex')
 
@@ -101,13 +111,13 @@ class TelegramAuthService {
     } else {
       // Flat format (older Login Widget)
       const idStr = params.get('id')
-      userId = idStr ? Number.parseInt(idStr, 10) : null
+      userId = idStr ? Number(idStr) : null
       firstName = params.get('first_name') || undefined
       lastName = params.get('last_name') || undefined
       username = params.get('username') || undefined
     }
 
-    if (!userId || !Number.isFinite(userId) || userId <= 0) {
+    if (!userId || !Number.isSafeInteger(userId) || userId <= 0) {
       this._logger.debug('verifyInitData: invalid or missing user ID')
       return null
     }

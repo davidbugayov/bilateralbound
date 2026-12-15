@@ -31,8 +31,11 @@ const service = new TelegramAuthService({
   logger: silentLogger
 })
 
+const authDate = String(Math.floor(Date.now() / 1000))
 function buildInitData(params, botToken) {
-  const secretKey = crypto.createHash('sha256').update(botToken).digest()
+  const secretKey = params.user
+    ? crypto.createHmac('sha256', 'WebAppData').update(botToken).digest()
+    : crypto.createHash('sha256').update(botToken).digest()
   const checkParts = []
   for (const [key, value] of Object.entries(params)) {
     if (key !== 'hash') {
@@ -71,7 +74,7 @@ test('verifies valid initData with user JSON', () => {
     last_name: 'User',
     username: 'testuser'
   })
-  const params = { user, auth_date: '1700000000' }
+  const params = { user, auth_date: authDate }
   const initData = buildInitData(params, BOT_TOKEN)
   const result = service.verifyInitData(initData)
   assert.ok(result)
@@ -82,7 +85,12 @@ test('verifies valid initData with user JSON', () => {
 })
 
 test('verifies valid initData with flat format', () => {
-  const params = { id: '789', first_name: 'Flat', username: 'flatuser' }
+  const params = {
+    id: '789',
+    auth_date: authDate,
+    first_name: 'Flat',
+    username: 'flatuser'
+  }
   const initData = buildInitData(params, BOT_TOKEN)
   const result = service.verifyInitData(initData)
   assert.ok(result)
@@ -122,7 +130,7 @@ test('returns null for missing hash', () => {
 
 test('returns null for tampered hash', () => {
   const user = JSON.stringify({ id: 123456, first_name: 'Test' })
-  const params = { user, auth_date: '1700000000' }
+  const params = { user, auth_date: authDate }
   const initData = buildInitData(params, BOT_TOKEN)
   const tampered = initData.replace(/hash=[^&]+/, 'hash=aaa')
   assert.strictEqual(service.verifyInitData(tampered), null)
@@ -130,7 +138,7 @@ test('returns null for tampered hash', () => {
 
 test('returns null for tampered user data', () => {
   const user = JSON.stringify({ id: 123456, first_name: 'Test' })
-  const params = { user, auth_date: '1700000000' }
+  const params = { user, auth_date: authDate }
   const initData = buildInitData(params, BOT_TOKEN)
   const evilUser = JSON.stringify({ id: 999, first_name: 'Evil' })
   const tampered = initData.replace(
@@ -142,28 +150,23 @@ test('returns null for tampered user data', () => {
 
 test('returns null for tampered auth_date', () => {
   const user = JSON.stringify({ id: 123456, first_name: 'Test' })
-  const params = { user, auth_date: '1700000000' }
+  const params = { user, auth_date: authDate }
   const initData = buildInitData(params, BOT_TOKEN)
   const tampered = initData.replace(/auth_date=[^&]+/, 'auth_date=1800000000')
   assert.strictEqual(service.verifyInitData(tampered), null)
 })
 
 test('returns null for invalid user JSON', () => {
-  const secretKey = crypto.createHash('sha256').update(BOT_TOKEN).digest()
-  const checkParts = ['auth_date=1700000000', 'user={invalid json']
-  checkParts.sort()
-  const dataCheckString = checkParts.join('\n')
-  const hash = crypto
-    .createHmac('sha256', secretKey)
-    .update(dataCheckString)
-    .digest('hex')
-  const initData = `user=${encodeURIComponent('{invalid json')}&auth_date=1700000000&hash=${hash}`
+  const initData = buildInitData(
+    { user: '{invalid json', auth_date: authDate },
+    BOT_TOKEN
+  )
   assert.strictEqual(service.verifyInitData(initData), null)
 })
 
 test('returns null for missing user ID', () => {
   const user = JSON.stringify({ first_name: 'NoID' })
-  const params = { user, auth_date: '1700000000' }
+  const params = { user, auth_date: authDate }
   const initData = buildInitData(params, BOT_TOKEN)
   const result = service.verifyInitData(initData)
   assert.strictEqual(result, null)
@@ -171,14 +174,14 @@ test('returns null for missing user ID', () => {
 
 test('returns null for invalid user ID (0)', () => {
   const user = JSON.stringify({ id: 0, first_name: 'Zero' })
-  const params = { user, auth_date: '1700000000' }
+  const params = { user, auth_date: authDate }
   const initData = buildInitData(params, BOT_TOKEN)
   assert.strictEqual(service.verifyInitData(initData), null)
 })
 
 test('returns null for invalid user ID (negative)', () => {
   const user = JSON.stringify({ id: -5, first_name: 'Neg' })
-  const params = { user, auth_date: '1700000000' }
+  const params = { user, auth_date: authDate }
   const initData = buildInitData(params, BOT_TOKEN)
   assert.strictEqual(service.verifyInitData(initData), null)
 })
@@ -188,13 +191,29 @@ console.log('\n--- verifyInitData: different bot tokens ---')
 
 test('returns null when verified with wrong bot token', () => {
   const user = JSON.stringify({ id: 123456, first_name: 'Test' })
-  const params = { user, auth_date: '1700000000' }
+  const params = { user, auth_date: authDate }
   const initData = buildInitData(params, BOT_TOKEN)
   const wrongService = new TelegramAuthService({
     botToken: 'wrong:token',
     logger: silentLogger
   })
   assert.strictEqual(wrongService.verifyInitData(initData), null)
+})
+
+test('rejects malformed, duplicate and outdated credentials', () => {
+  const user = JSON.stringify({ id: 12548 })
+  const valid = buildInitData({ user, auth_date: authDate }, BOT_TOKEN)
+  for (const value of [
+    valid + 'x',
+    valid + '&hash=1',
+    buildInitData({ user }, BOT_TOKEN),
+    buildInitData({ user, auth_date: '1700000000' }, BOT_TOKEN),
+    buildInitData(
+      { user, auth_date: String(Number(authDate) + 3600) },
+      BOT_TOKEN
+    )
+  ])
+    assert.equal(service.verifyInitData(value), null)
 })
 
 // --- Summary ---

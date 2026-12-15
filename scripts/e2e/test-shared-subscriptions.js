@@ -118,3 +118,56 @@ test('a single ledger serves two sites without sharing session state', async (t)
     !fs.existsSync(path.join(dir, String(port + 1), 'subscriptions.json'))
   )
 })
+
+test('signed Mini App grants, renewal and expiry are consistent across the socket', async (t) => {
+  const crypto = require('node:crypto')
+  const {
+    localAccess,
+    remoteAccess,
+    serve
+  } = require('../../packages/server-core/src/services/SubscriptionAccess')
+  const Service = require('../../packages/server-core/src/services/SubscriptionService')
+  const Auth = require('../../packages/server-core/src/services/TelegramAuthService')
+  const dir = fs.mkdtempSync('/tmp/bb-check-')
+  const logger = { info() {}, debug() {}, warn() {}, error: console.error }
+  const ledger = new Service({ dataDir: dir, durationMs: 60000, logger }),
+    botToken = crypto.randomUUID()
+  const local = localAccess(ledger, new Auth({ botToken, logger })),
+    socket = path.join(dir, 'sock')
+  const server = serve(socket, local),
+    remote = remoteAccess(socket)
+  t.after(async () => {
+    await new Promise((resolve) => server.close(resolve))
+    ledger._saveImmediately()
+    fs.rmSync(dir, { recursive: true })
+  })
+  await once(server, 'listening')
+  const user = JSON.stringify({ id: 12548, first_name: 'Test' }),
+    auth_date = Math.floor(Date.now() / 1000)
+  const key = crypto
+    .createHmac('sha256', 'WebAppData')
+    .update(botToken)
+    .digest()
+  const hash = crypto
+    .createHmac('sha256', key)
+    .update('auth_date=' + auth_date + '\nuser=' + user)
+    .digest('hex')
+  const initData = new URLSearchParams({ auth_date, user, hash }).toString()
+  const id = 'private_test'
+  ledger.activate(12548, crypto.randomUUID(), 75)
+  assert.equal(
+    await remote.account({ initData: initData + 'x', link: id }),
+    null
+  )
+  assert.equal(
+    (await remote.account({ initData, link: id })).status.active,
+    true
+  )
+  const before = local.check({ id })
+  ledger.renew(12548)
+  const after = await remote.check({ id })
+  assert.ok(after.expiresAt > before.expiresAt)
+  t.mock.method(Date, 'now', () => after.expiresAt + 10)
+  assert.equal(await remote.check({ id }), null)
+  assert.equal(local.check({ id }), null)
+})
