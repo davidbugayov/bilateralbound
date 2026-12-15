@@ -1,0 +1,95 @@
+'use strict'
+
+const assert = require('node:assert/strict')
+const puppeteer = require('puppeteer')
+const base = process.argv[2] || 'http://localhost:3000'
+
+async function run() {
+  const browser = await puppeteer.launch({ headless: true })
+  try {
+    const controller = await browser.newPage()
+    const viewer = await browser.newPage()
+    for (const page of [controller, viewer]) {
+      await page.setViewport({
+        width: 392,
+        height: 718,
+        hasTouch: true,
+        isMobile: true
+      })
+      await page.evaluateOnNewDocument(() =>
+        localStorage.setItem('bb_cookie_consent', 'declined')
+      )
+    }
+    await controller.bringToFront()
+    await controller.goto(base + '/?lang=ru', { waitUntil: 'networkidle2' })
+    await Promise.all([
+      controller.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+      controller.tap('#createSessionBtn')
+    ])
+    await controller.waitForFunction(
+      () => document.querySelector('#view')?.value
+    )
+    await viewer.bringToFront()
+    await viewer.goto(await controller.$eval('#view', (e) => e.value), {
+      waitUntil: 'domcontentloaded'
+    })
+    await viewer.waitForSelector('#viewerSetup', { visible: true })
+    await viewer.tap('#viewerSetup summary')
+    await viewer.tap('#viewerSetupConfirm')
+    await controller.waitForSelector('#viewerSetupConfirmed', { visible: true })
+    await controller.bringToFront()
+    for (const [width, height] of [
+      [320, 568],
+      [360, 640],
+      [392, 718],
+      [430, 932],
+      [768, 1024]
+    ]) {
+      await controller.setViewport({
+        width,
+        height,
+        hasTouch: true,
+        isMobile: true
+      })
+      const result = await controller.evaluate(() => {
+        const box = (selector) =>
+          document.querySelector(selector).getBoundingClientRect()
+        const preview = box('#preview'),
+          start = box('#playPauseBtn')
+        return {
+          fits: document.documentElement.scrollWidth <= globalThis.innerWidth,
+          preview:
+            preview.width > 0 &&
+            preview.top >= box('.controller-header').bottom &&
+            preview.bottom <= start.top,
+          controls:
+            start.height >= 44 &&
+            box('#speedRange').bottom <= globalThis.innerHeight &&
+            box('.dir-btns').bottom <= globalThis.innerHeight,
+          singleMenu:
+            box('#presetsQuickPills').width === 0 &&
+            box('#controllerPresets').width > 0
+        }
+      })
+      console.log(width, height, result)
+      for (const [key, value] of Object.entries(result))
+        assert.ok(value, width + ' ' + key)
+    }
+    await controller.tap('#controllerPresets summary')
+    await controller.tap('#presetControls .preset-card')
+    await controller.waitForFunction(
+      () => !document.querySelector('#controllerPresets').open
+    )
+    await controller.tap('#playPauseBtn')
+    await viewer.waitForFunction(() => !globalThis.physicsEngine.state.paused)
+    await controller.tap('#playPauseBtn')
+    await viewer.waitForFunction(() => globalThis.physicsEngine.state.paused)
+    console.log('Portrait controls and viewer playback passed')
+  } finally {
+    await browser.close()
+  }
+}
+run().catch((error) => {
+  console.error(error)
+  process.exitCode = 1
+})
