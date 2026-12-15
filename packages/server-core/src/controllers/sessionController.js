@@ -8,7 +8,7 @@ function registerSessionRoutes(
   apiCache,
   analytics,
   { requireSession, logger },
-  subscriptionService
+  access
 ) {
   // Health check (from expressApp L466-474)
   app.get('/health', (req, res) => {
@@ -62,35 +62,20 @@ function registerSessionRoutes(
   // Subscription gating: only premium users can reserve custom/permanent links.
   // Accepts optional proofCustomId body param — if sessionId is not linked but
   // proofCustomId belongs to an active subscription, auto-link sessionId to same user.
-  app.post('/api/session/:sessionId/reserve', (req, res) => {
+  app.post('/api/session/:sessionId/reserve', async (req, res) => {
     const { sessionId } = req.params
     try {
-      if (
-        subscriptionService &&
-        !subscriptionService.isCustomIdAllowed(sessionId)
-      ) {
-        // Check if a proofCustomId is provided and linked to an active subscription
-        const proofCustomId = (req.body && req.body.proofCustomId) || null
-        if (
-          proofCustomId &&
-          subscriptionService.isCustomIdAllowed(proofCustomId)
-        ) {
-          // Auto-link the new sessionId to the same subscription owner
-          const proofOwner = subscriptionService.getCustomIdOwner(proofCustomId)
-          if (proofOwner) {
-            subscriptionService.linkCustomId(sessionId, proofOwner)
-            // Fall through — isCustomIdAllowed will now return true
-          }
-        }
-        // Re-check after potential auto-link
-        if (!subscriptionService.isCustomIdAllowed(sessionId)) {
-          return res.status(402).json({
-            error: 'Subscription required',
-            i18nKey: 'links.errorCreatingSubscription',
-            message:
-              'Permanent session links require an active subscription. Support the project via @emdrbilateral_bot'
-          })
-        }
+      const allowed = await access.check({
+        id: sessionId,
+        proof: req.body?.proofCustomId
+      })
+      if (!allowed) {
+        return res.status(402).json({
+          error: 'Subscription required',
+          i18nKey: 'links.errorCreatingSubscription',
+          message:
+            'Permanent session links require an active subscription. Support the project via @emdrbilateral_bot'
+        })
       }
 
       const session = sessionService.findOrCreateSession(sessionId)
@@ -107,6 +92,8 @@ function registerSessionRoutes(
         controllerUrl: `${baseUrl}/c/${session.id}`
       })
     } catch (error) {
+      if (error.status === 503)
+        return res.status(503).json({ error: error.message })
       logger.error({ err: error, requestId: req.id }, 'Error reserving session')
       analytics.recordSessionError(sessionId, 'session_reserve_error')
       res

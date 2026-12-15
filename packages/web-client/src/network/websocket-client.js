@@ -263,7 +263,7 @@ class WebSocketClient {
     this._stats.reconnectCount = 0
     this._stats.lastActivity = Date.now()
     this.clockOffsetMs = null
-    this.bestClockRtt = Infinity
+    this.clockSamples = []
     this._startHeartbeat()
     this._emit('open', {
       sessionId: this.sessionId,
@@ -304,9 +304,19 @@ class WebSocketClient {
         const { clientTime, serverTime } = message.payload || {}
         if (Number.isFinite(clientTime) && Number.isFinite(serverTime)) {
           const rtt = Date.now() - clientTime
-          if (rtt >= 0 && rtt <= this.bestClockRtt) {
-            this.bestClockRtt = rtt
-            this.clockOffsetMs = serverTime - clientTime - rtt / 2
+          if (rtt >= 0 && rtt < 2000) {
+            const offset = serverTime - clientTime - rtt / 2
+            this.clockSamples.push({ rtt, offset })
+            if (this.clockSamples.length > 7) this.clockSamples.shift()
+            const fastest = [...this.clockSamples].sort((a, b) => a.rtt - b.rtt)
+            // Ignore slow samples, then reject isolated one-way latency spikes.
+            const candidates = fastest
+              .filter((s) => s.rtt <= fastest[0].rtt + 6)
+              .map((s) => s.offset)
+              .sort((a, b) => a - b)
+            const mid = Math.floor(candidates.length / 2)
+            this.clockOffsetMs =
+              (candidates[mid] + candidates[candidates.length - 1 - mid]) / 2
           }
         }
         return
@@ -431,11 +441,14 @@ class WebSocketClient {
       )
     }
     sendHeartbeat()
-    // The first sample can include page startup work and inflate clock error.
-    this.clockProbeTimer = setTimeout(() => {
+    // A short startup burst calibrates both screens without per-frame traffic.
+    let remaining = 5
+    const probe = () => {
       if (!this.isConnected) return
       this.send('heartbeat', { timestamp: Date.now() }).catch(() => {})
-    }, 350)
+      if (--remaining) this.clockProbeTimer = setTimeout(probe, 175)
+    }
+    this.clockProbeTimer = setTimeout(probe, 250)
   }
   _sendMessage(message) {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {

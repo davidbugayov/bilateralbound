@@ -25,7 +25,7 @@ function registerSubscriptionRoutes(
   {
     logger,
     telegramBot,
-    telegramAuthService,
+    access,
     priceStars,
     testMode,
     webhookSecret,
@@ -42,26 +42,11 @@ function registerSubscriptionRoutes(
     return
   }
 
-  /**
-   * Extracts and verifies telegramUserId from initData.
-   * Returns the numeric user ID on success, null if verification fails.
-   */
-  function verifyTelegramOwnership(req) {
-    if (!telegramAuthService || !telegramAuthService.isConfigured) {
-      return null
-    }
-
-    const initData = (req.body && req.body.initData) || req.query.initData
-    if (!initData) {
-      return null
-    }
-
-    const result = telegramAuthService.verifyInitData(initData)
-    if (!result) {
-      logger.warn('initData verification failed')
-      return null
-    }
-    return result.userId
+  function account(req, link) {
+    return access.account({
+      initData: req.body?.initData || req.query.initData,
+      link
+    })
   }
 
   // ------------------------------------------------------------------
@@ -69,30 +54,14 @@ function registerSubscriptionRoutes(
   // Check if a custom ID is linked to an active subscription.
   // Returns { active: boolean, subscription: { expiresAt, ... } | null }
   // ------------------------------------------------------------------
-  app.post('/api/subscription/:customId/check', (req, res) => {
+  app.post('/api/subscription/:customId/check', async (req, res) => {
     const { customId } = req.params
     if (!customId || !/^[A-Za-z0-9_-]{3,64}$/.test(customId)) {
       return res.status(400).json({ error: 'Invalid customId format' })
     }
 
-    const allowed = subscriptionService.isCustomIdAllowed(customId)
-    if (!allowed) {
-      return res.json({
-        active: false,
-        subscription: null
-      })
-    }
-
-    // Find the owner and get full status
-    // We need to look up the telegramUserId from the custom ID index
-    const status = subscriptionService.getStatusForCustomId
-      ? subscriptionService.getStatusForCustomId(customId)
-      : null
-
-    res.json({
-      active: true,
-      subscription: { expiresAt: status?.expiresAt ?? null }
-    })
+    const subscription = await access.check({ id: customId })
+    res.json({ active: Boolean(subscription), subscription })
   })
 
   // ------------------------------------------------------------------
@@ -100,13 +69,15 @@ function registerSubscriptionRoutes(
   // Called from main page after payment: links customId to telegramUserId
   // Body: { customId, telegramUserId }
   // ------------------------------------------------------------------
-  app.post('/api/subscription/activate-by-telegram', (req, res) => {
+  app.post('/api/subscription/activate-by-telegram', async (req, res) => {
     const { customId } = req.body || {}
     if (!customId) {
       return res.status(400).json({ error: 'Missing customId' })
     }
 
-    const userId = verifyTelegramOwnership(req)
+    const grant = await account(req, customId)
+    if (grant?.conflict) return res.status(409).json({ error: grant.conflict })
+    const userId = grant?.userId
     if (!userId) {
       return res.status(403).json({
         error: 'Proof of Telegram account ownership required',
@@ -115,17 +86,11 @@ function registerSubscriptionRoutes(
     }
 
     // Check that the user has an active subscription
-    if (!subscriptionService.isActive(userId)) {
+    if (!grant.status.active) {
       return res.status(402).json({
         error: 'No active subscription',
         message: 'Please subscribe via Telegram first'
       })
-    }
-
-    // Link custom ID to user
-    const result = subscriptionService.linkCustomId(customId, userId)
-    if (!result.success) {
-      return res.status(409).json({ error: result.error })
     }
 
     res.json({ success: true, customId, telegramUserId: userId })
@@ -162,7 +127,7 @@ function registerSubscriptionRoutes(
   // Body: { initData } or { telegramUserId } (legacy fallback)
   // On success, the browser's bb_lk cookie is marked as unlocked until subscription expiry.
   // ------------------------------------------------------------------
-  app.post('/api/link-access/:sessionId/unlock', (req, res) => {
+  app.post('/api/link-access/:sessionId/unlock', async (req, res) => {
     if (!linkAccessService) {
       return res
         .status(500)
@@ -176,7 +141,8 @@ function registerSubscriptionRoutes(
     }
 
     // Verify Telegram account ownership via initData
-    const userId = verifyTelegramOwnership(req)
+    const grant = await account(req)
+    const userId = grant?.userId
     if (!userId) {
       return res.status(403).json({
         error: 'Proof of Telegram account ownership required',
@@ -186,7 +152,7 @@ function registerSubscriptionRoutes(
     }
 
     // Check active subscription
-    if (!subscriptionService.isActive(userId)) {
+    if (!grant.status.active) {
       return res.status(402).json({
         error: 'No active subscription',
         i18nKey: 'paywall.noSubscription',
@@ -196,7 +162,7 @@ function registerSubscriptionRoutes(
     }
 
     // Get subscription expiry
-    const status = subscriptionService.getStatus(userId)
+    const status = grant.status
     const expiresAt =
       status && status.expiresAt
         ? status.expiresAt
@@ -245,14 +211,15 @@ function registerSubscriptionRoutes(
   // Check subscription status for a Telegram user.
   // Requires proof of ownership via initData (query param or Authorization header).
   // ------------------------------------------------------------------
-  app.get('/api/subscription/status/:telegramUserId', (req, res) => {
+  app.get('/api/subscription/status/:telegramUserId', async (req, res) => {
     const paramUserId = Number.parseInt(req.params.telegramUserId, 10)
     if (!paramUserId) {
       return res.status(400).json({ error: 'Invalid telegramUserId' })
     }
 
     // Require proof of ownership — initData must validate to the same user
-    const verifiedUserId = verifyTelegramOwnership(req)
+    const grant = await account(req)
+    const verifiedUserId = grant?.userId
     if (!verifiedUserId) {
       return res
         .status(401)
@@ -266,8 +233,7 @@ function registerSubscriptionRoutes(
         .json({ error: 'Access denied — ownership mismatch' })
     }
 
-    const status = subscriptionService.getStatus(verifiedUserId)
-    res.json(status)
+    res.json(grant.status)
   })
 
   // ------------------------------------------------------------------
@@ -926,16 +892,21 @@ function registerSubscriptionRoutes(
               siteUrl: siteUrl(pLang)
             })
 
-        const linkedId = !isRenewal &&
+        const linkedId =
+          !isRenewal &&
           subscriptionService.getCustomIdOwner(customId) === telegramUserId
-          ? customId
-          : null
+            ? customId
+            : null
         const replyMarkup = {
           reply_markup: {
-            inline_keyboard: [[{
-              text: t('open_site_btn', pLang),
-              url: siteUrl(pLang, linkedId)
-            }]]
+            inline_keyboard: [
+              [
+                {
+                  text: t('open_site_btn', pLang),
+                  url: siteUrl(pLang, linkedId)
+                }
+              ]
+            ]
           }
         }
 

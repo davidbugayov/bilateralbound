@@ -397,7 +397,10 @@ class SessionService {
    */
   _broadcastInitialStateToController(sessionId, ws, session) {
     const finalState = session.physicsEngine
-      ? session.physicsEngine.getState()
+      ? {
+          ...session.physicsEngine.getState(),
+          infinityMotion: session.ballState.infinityMotion
+        }
       : session.ballState
     this.broadcast.broadcastInitialState(sessionId, ws, finalState)
     ws.initialStateSent = true
@@ -456,7 +459,10 @@ class SessionService {
    */
   _sendInitialStateToControllers(sessionId, session) {
     const finalState = session.physicsEngine
-      ? session.physicsEngine.getState()
+      ? {
+          ...session.physicsEngine.getState(),
+          infinityMotion: session.ballState.infinityMotion
+        }
       : session.ballState
 
     const clients = this.wsManager.getClients(sessionId)

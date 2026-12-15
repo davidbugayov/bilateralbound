@@ -265,7 +265,8 @@ function updateStatus(data) {
 }
 
 function onStateUpdate(state) {
-  if (state?.motion !== undefined) linearPlayback?.setMotion(state.motion)
+  if (state?.motion !== undefined || state?.infinityMotion !== undefined)
+    linearPlayback?.setMotion(state.infinityMotion ?? state.motion)
   if (
     state &&
     state.language &&
@@ -906,23 +907,30 @@ function sendPositionAnchor(side, dirX, dirY) {
   const ball = physicsEngine.ball
   lastPositionAnchor = performance.now()
   const clockOffset = wsClient.getStats().clockOffsetMs
-  wsClient.send('bounce', {
-    side,
-    x: Math.round(ball.x),
-    y: Math.round(ball.y),
-    dirX,
-    dirY,
-    phase: ball.infinity ? physicsEngine._infinityT : undefined,
-    clockSynced: clockOffset === null ? undefined : true,
-    timestamp: Math.round(Date.now() + (clockOffset ?? 0))
-  }).catch((err) => {
-    debugWarn('Failed to send position anchor:', err)
-  })
+  wsClient
+    .send('bounce', {
+      side,
+      x: Math.round(ball.x),
+      y: Math.round(ball.y),
+      dirX,
+      dirY,
+      phase: ball.infinity ? physicsEngine._infinityT : undefined,
+      clockSynced: clockOffset === null ? undefined : true,
+      timestamp: Math.round(Date.now() + (clockOffset ?? 0))
+    })
+    .catch((err) => {
+      debugWarn('Failed to send position anchor:', err)
+    })
 }
 
 function maybeSendPositionAnchor() {
-  if (physicsEngine.state.paused || physicsEngine.ball.brainspotting || linearPlayback?.hasMotion() ||
-    performance.now() - lastPositionAnchor < POSITION_ANCHOR_INTERVAL_MS) return
+  if (
+    physicsEngine.state.paused ||
+    physicsEngine.ball.brainspotting ||
+    linearPlayback?.hasMotion() ||
+    performance.now() - lastPositionAnchor < POSITION_ANCHOR_INTERVAL_MS
+  )
+    return
   const { x, y } = physicsEngine.state.lastDirection
   sendPositionAnchor(undefined, x, y)
 }

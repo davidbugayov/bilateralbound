@@ -10,7 +10,7 @@ function registerStaticRoutes(
   localizationService,
   { setNoCacheHeaders, logger },
   linkAccessService,
-  subscriptionService,
+  access,
   wsTokenService
 ) {
   const publicPath = path.join(
@@ -64,14 +64,6 @@ function registerStaticRoutes(
     const session = sessionService.getSession(sessionId)
     // Non-existent session — don't gate, let existing behaviour handle it
     if (!session) {
-      return true
-    }
-
-    // Owner of this link has an active subscription — bypass gating
-    if (
-      subscriptionService &&
-      subscriptionService.isCustomIdAllowed(sessionId)
-    ) {
       return true
     }
 
@@ -244,30 +236,38 @@ function registerStaticRoutes(
     })
   }
 
+  async function applyAccess(req, res, sessionId, html) {
+    let grant
+    try {
+      grant = await access.check({ id: sessionId })
+    } catch {
+      logger.warn('Subscription authority unavailable during page load')
+      if (decideAccess(req, res, sessionId)) return html
+      res.status(503).set('Retry-After', '5')
+      return 'Subscription check unavailable. Please retry.'
+    }
+    if (grant?.expiresAt) {
+      res.cookie('sub_active', String(grant.expiresAt), {
+        httpOnly: false,
+        secure: !req.app.get('isDev'),
+        sameSite: 'lax',
+        maxAge: COOKIE_MAX_AGE_MS
+      })
+    }
+    return grant || decideAccess(req, res, sessionId)
+      ? html
+      : injectPaywallOverlay(html)
+  }
+
   // Viewer HTML (from expressApp L941-949)
   // Gated: first visit free, repeat visits require subscription.
   // On deny: serve the real content page (ball stays visible) with a
   // paywall overlay script injected before </body>.
-  app.get('/s/:sessionId', (req, res) => {
+  app.get('/s/:sessionId', async (req, res) => {
     const { sessionId } = req.params
     const session = sessionService.findOrCreateSession(sessionId)
     let html = localizationService.getLocalizedHtml('viewer', req, session)
-    if (!decideAccess(req, res, sessionId)) {
-      html = injectPaywallOverlay(html)
-    } else if (
-      subscriptionService &&
-      subscriptionService.isCustomIdAllowed(sessionId)
-    ) {
-      const status = subscriptionService.getStatusForCustomId(sessionId)
-      if (status && status.expiresAt) {
-        res.cookie('sub_active', String(status.expiresAt), {
-          httpOnly: false,
-          secure: !req.app.get('isDev'),
-          sameSite: 'lax',
-          maxAge: 365 * 24 * 60 * 60 * 1000
-        })
-      }
-    }
+    html = await applyAccess(req, res, sessionId, html)
     html = injectWsToken(html, sessionId, 'viewer')
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
     res.setHeader('X-Robots-Tag', 'noindex, nofollow')
@@ -279,27 +279,11 @@ function registerStaticRoutes(
   // Controller HTML (from expressApp L950-959)
   // Gated: first visit free, repeat visits require subscription.
   // On deny: serve the real content page with a paywall overlay injected.
-  app.get('/c/:sessionId', (req, res) => {
+  app.get('/c/:sessionId', async (req, res) => {
     const { sessionId } = req.params
     const session = sessionService.findOrCreateSession(sessionId)
     let html = localizationService.getLocalizedHtml('controller', req, session)
-    if (!decideAccess(req, res, sessionId)) {
-      html = injectPaywallOverlay(html)
-    } else if (
-      subscriptionService &&
-      subscriptionService.isCustomIdAllowed(sessionId)
-    ) {
-      // Set sub_active cookie so subscription-badge.js detects it client-side
-      const status = subscriptionService.getStatusForCustomId(sessionId)
-      if (status && status.expiresAt) {
-        res.cookie('sub_active', String(status.expiresAt), {
-          httpOnly: false,
-          secure: !req.app.get('isDev'),
-          sameSite: 'lax',
-          maxAge: 365 * 24 * 60 * 60 * 1000
-        })
-      }
-    }
+    html = await applyAccess(req, res, sessionId, html)
     html = injectWsToken(html, sessionId, 'controller')
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
     res.setHeader('X-Robots-Tag', 'noindex, nofollow')

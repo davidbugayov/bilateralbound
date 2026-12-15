@@ -1,6 +1,7 @@
 'use strict'
 const path = require('node:path')
 const http = require('node:http')
+const { configureAccess } = require('./services/SubscriptionAccess')
 const express = require('express')
 const config = require('./config')
 const { registerPlugins } = require('./plugins')
@@ -136,21 +137,15 @@ app.use('/api/', (req, res, next) => {
 // Analytics tracking is handled by the analytics plugin (plugins/analytics.js)
 // which registers its own middleware during registerPlugins().
 
-registerSessionRoutes(
-  app,
-  sessionService,
-  apiCache,
-  analytics,
-  mw,
-  subscriptionService
-)
+const access = configureAccess(subscriptionService, telegramAuthService)
+registerSessionRoutes(app, sessionService, apiCache, analytics, mw, access)
 registerSubscriptionRoutes(
   app,
   subscriptionService,
   {
     logger,
     telegramBot,
-    telegramAuthService,
+    access,
     priceStars: config.subscription.PRICE_STARS,
     testMode: config.subscription.TEST_MODE,
     webhookSecret: config.subscription.WEBHOOK_SECRET || '',
@@ -174,7 +169,7 @@ registerStaticRoutes(
     logger
   },
   linkAccessService,
-  subscriptionService,
+  access,
   wsTokenService
 )
 

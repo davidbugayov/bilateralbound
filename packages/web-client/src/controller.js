@@ -719,7 +719,13 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
   let fastestAnchorArrival = Infinity
   wsClient.on(WS_MSG.bounceSync, (data) => {
     const engine = previewPhysicsEngine
-    if (linearPlayback?.hasMotion() || !engine || engine.state.paused || engine.state.seekingCenter) return
+    if (
+      linearPlayback?.hasMotion() ||
+      !engine ||
+      engine.state.paused ||
+      engine.state.seekingCenter
+    )
+      return
 
     let elapsed = 0
     if (Number.isFinite(data.timestamp)) {
@@ -737,7 +743,8 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
 
     if (engine.ball.infinity) {
       if (Number.isFinite(data.phase)) {
-        engine._infinityT = (data.phase + elapsed * engine.ball.speed * 0.1) % (2 * Math.PI)
+        engine._infinityT =
+          (data.phase + elapsed * engine.ball.speed * 0.1) % (2 * Math.PI)
       }
       return
     }
@@ -753,10 +760,24 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
     const travel = (speed / 100) * maxSpeed * elapsed
     const minY = trackBand === 'bottom' ? worldHeight / 2 : 0
     const maxY = trackBand === 'top' ? worldHeight / 2 : worldHeight
-    const x = projectAnchorAxis(data.x, data.dirX, travel, radius, worldWidth - radius)
-    const y = projectAnchorAxis(data.y, data.dirY, travel, minY + radius, maxY - radius)
+    const x = projectAnchorAxis(
+      data.x,
+      data.dirX,
+      travel,
+      radius,
+      worldWidth - radius
+    )
+    const y = projectAnchorAxis(
+      data.y,
+      data.dirY,
+      travel,
+      minY + radius,
+      maxY - radius
+    )
     engine.setDirection(x.direction, y.direction)
-    if (Math.hypot(engine.ball.x - x.position, engine.ball.y - y.position) > 12) {
+    if (
+      Math.hypot(engine.ball.x - x.position, engine.ball.y - y.position) > 12
+    ) {
       engine.setPosition(x.position, y.position)
     }
     if (data.side) engine._lastBounceSide = data.side
@@ -793,7 +814,8 @@ function projectAnchorAxis(position, direction, travel, min, max) {
  * АРХИТЕКТУРА: Превью в viewer режиме (isViewer: true) следует за состоянием от viewer через WebSocket
  */
 function applyServerStateToPreview(state) {
-  if (state?.motion !== undefined) linearPlayback?.setMotion(state.motion)
+  if (state?.motion !== undefined || state?.infinityMotion !== undefined)
+    linearPlayback?.setMotion(state.infinityMotion ?? state.motion)
   if (!previewPhysicsEngine || !state) return
   if (
     state.viewerScreenSize &&
@@ -1620,7 +1642,9 @@ function _setPlayPauseState(shouldPlay) {
 }
 
 function togglePlayPause() {
-  _setPlayPauseState(directionRestartTimer === null && !_PlayPause.getIsPlaying())
+  _setPlayPauseState(
+    directionRestartTimer === null && !_PlayPause.getIsPlaying()
+  )
 }
 
 function _normalizeCoordinate(coord, fallback) {
