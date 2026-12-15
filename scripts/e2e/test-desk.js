@@ -33,18 +33,24 @@ async function run() {
     ])
     await c.waitForFunction(() => document.querySelector('#view')?.value)
     await v.bringToFront()
+    const ready = v.waitForResponse(
+      (r) => r.url().endsWith('/viewer/presence') && r.status() === 204,
+      { timeout: 10000 }
+    )
     await v.goto(await c.$eval('#view', (e) => e.value), {
       waitUntil: 'domcontentloaded'
     })
+    await v.waitForSelector('#viewerSetup', { visible: true })
+    await ready
     await c.waitForFunction(
       () => !document.querySelector('#playPauseBtn').disabled,
       polling
     )
+    await c.bringToFront()
     await c.waitForSelector('#linkFold[aria-expanded=false]', {
       visible: true,
       timeout: 5000
     })
-    await c.bringToFront()
     await c.waitForFunction(
       () => document.querySelector('#liveStatus').classList.contains('warning'),
       polling
@@ -144,7 +150,13 @@ async function run() {
     )
     await v.close()
     await c.bringToFront()
-    await c.waitForSelector('#linkFold[aria-expanded=true]', { timeout: 5000 })
+    await c.waitForFunction(
+      () =>
+        document.querySelector('#viewerStatus.disconnected') &&
+        document.querySelector('#linkFold').getAttribute('aria-expanded') ===
+          'true',
+      polling
+    )
     await c.waitForSelector('#view', { visible: true, timeout: 5000 })
     console.log('Desk and pause requests passed')
   } finally {

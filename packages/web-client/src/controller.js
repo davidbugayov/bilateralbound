@@ -680,7 +680,11 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
       // Previously, we toggled clientSimulation which caused mode-switching artifacts
       // (preview would jump from local physics to "follow server" without interpolation).
     }
-    if (state.viewerScreenSize?.width > 0) {
+    // A delayed resize can still carry the previous viewer's dimensions after disconnect.
+    if (
+      globalThis.__current.viewerConnected &&
+      state.viewerScreenSize?.width > 0
+    ) {
       const prevSize = globalThis.__current?.viewerScreenSize || {
         width: 0,
         height: 0
@@ -690,7 +694,6 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
         !prevSize ||
         prevSize.width !== nextSize.width ||
         prevSize.height !== nextSize.height
-      globalThis.__current.viewerConnected = true
       globalThis.__current.viewerScreenSize = nextSize
       if (sizeChanged) {
         updatePhysicsEngineWorldSize(nextSize)
