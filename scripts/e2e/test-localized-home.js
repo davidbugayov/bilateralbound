@@ -37,6 +37,34 @@ async function verifyHome(lang) {
   const app = json.find((entry) => entry['@type'] === 'WebApplication')
   assert.equal(app.url, canonical)
   assert.ok(app.description)
+  if (lang === 'en') {
+    const {
+      home,
+      faq
+    } = require('../../packages/web-client/public/locales/en/common.json')
+    assert.equal(
+      html.match(/<title[^>]*>([^<]+)<\/title>/)?.[1],
+      home.pageTitle
+    )
+    assert.equal(metadata, home.metaDescription)
+    assert.equal(app.description, metadata)
+    assert.equal(app.alternateName, home.title)
+    assert.equal(html.match(/<h1\b/g)?.length, 1)
+    assert.ok(html.includes('>' + home.title + '</h1>'))
+    assert.ok(html.includes(home.subtitle))
+    assert.ok(html.includes(faq.a7))
+    for (const tag of ['og', 'twitter']) {
+      for (const [field, value] of [
+        ['title', home.pageTitle],
+        ['description', metadata]
+      ]) {
+        const pattern = new RegExp(
+          tag + ':' + field + '"[^>]+content="([^"]+)"'
+        )
+        assert.equal(html.match(pattern)?.[1], value)
+      }
+    }
+  }
   assert.ok(
     !json.some((entry) =>
       ['FAQPage', 'MedicalWebPage'].includes(entry['@type'])

@@ -20,13 +20,13 @@
     "breadcrumbsHome": "Home"
   },
   "home": {
-    "title": "Free Online EMDR Light Bar for Bilateral Stimulation",
-    "subtitle": "Use a free EMDR light bar online with your client. Share a browser link and control the dot’s movement, speed and sound. No account needed.",
-    "pageTitle": "Free Online EMDR Light Bar for Bilateral Stimulation | BilateralBound",
-    "metaDescription": "Use a free EMDR light bar online with your client. Share a browser link and control the dot’s movement, speed and sound. No account needed."
+    "title": "Free Online EMDR Light Bar for Therapists",
+    "subtitle": "Run bilateral stimulation during your video call. Your client follows a moving dot in their browser while you control the pace and sound. No screen sharing needed.",
+    "pageTitle": "Free Online EMDR Tool with Light Bar and Sound | BilateralBound",
+    "metaDescription": "Use a free online EMDR tool for bilateral stimulation. Send your client a link, then control the moving dot and alternating audio. No screen sharing or sign-up."
   },
   "emdr": {
-    "heading": "What is EMDR (DPDG) therapy?",
+    "heading": "What is EMDR therapy?",
     "p1": "EMDR (Eye Movement Desensitization and Reprocessing) is a form of psychotherapy recommended in clinical guidelines for post-traumatic stress disorder (PTSD).",
     "p2": "BilateralBound provides visual and audio stimulation for sessions led by an EMDR-trained therapist. Research on remote EMDR is promising, and direct comparisons with in-person treatment remain limited."
   },
@@ -77,9 +77,9 @@
     "serverError": "Server error: "
   },
   "steps": {
-    "step1": "Create a session — press \"Start EMDR Session\"",
-    "step2": "Invite the patient — send the viewer link",
-    "step3": "Conduct therapy — control the ball movement for bilateral stimulation"
+    "step1": "Start a free session.",
+    "step2": "Send your client the viewer link.",
+    "step3": "Set the speed and press Start."
   },
   "warning": {
     "heading": "⚠️ Important to remember:",
@@ -286,18 +286,18 @@
     "brainspottingShort": "BSP"
   },
   "features": {
-    "bilateral": "Bilateral Stimulation (EMDR)",
+    "bilateral": "Visual bilateral stimulation",
     "bilateralDesc": "Adjust the moving dot’s speed, direction, size and color.",
     "remote": "Remote sessions",
-    "remoteDesc": "Therapist controls, client watches from any device anywhere",
-    "realtime": "Real-time sync",
-    "realtimeDesc": "Apply changes to the client’s screen during the session.",
+    "remoteDesc": "Keep your controls private. Your client opens a separate view.",
+    "realtime": "Client setup check",
+    "realtimeDesc": "Your client can confirm they see the dot before you start.",
     "audio": "Bilateral audio",
-    "audioDesc": "Alternate sounds between the left and right channels.",
+    "audioDesc": "Play alternating left and right tones through stereo headphones.",
     "breathing": "🌬️ Breathing Exercise",
     "breathingDesc": "Coherent breathing + butterfly hug for self-regulation",
-    "free": "Free EMDR Tool",
-    "freeDesc": "Create a free session without an account.",
+    "free": "No account needed",
+    "freeDesc": "Create a free session link for each appointment.",
     "heading": "EMDR Tool Features"
   },
   "privacy": {
@@ -610,9 +610,9 @@
   },
   "faq": {
     "heading": "Frequently asked questions",
-    "q3": "Is BilateralBound free?",
-    "a3": "You can start a session for free. A Telegram Stars subscription unlocks reusable session links.",
-    "q7": "Do I need to install an app?",
-    "a7": "The client opens the link in a modern browser. Use your usual video call to speak with the client."
+    "q3": "What’s included in a free session?",
+    "a3": "You can use the light bar, adjust the dot and play bilateral audio for free. Each link has a two-hour access window from the first visit in that browser. For your next appointment, create a new free link or subscribe with Telegram Stars to reuse a link.",
+    "q7": "How do I use the light bar during a video call?",
+    "a7": "Stay on your usual video call and send only the viewer link. Your client opens it in a browser and can select “Check before starting” to confirm the dot is visible. If you enable audio, they can test the sound there too. You can pause or change direction from your own screen."
   }
 }
