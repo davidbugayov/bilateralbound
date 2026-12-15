@@ -4,6 +4,7 @@
  */
 'use strict'
 
+const { SessionClock, epoch } = require('./session-clock')
 class WebSocketClient {
   constructor(sessionId, role, options = {}) {
     if (!sessionId || typeof sessionId !== 'string') {
@@ -263,7 +264,8 @@ class WebSocketClient {
     this._stats.reconnectCount = 0
     this._stats.lastActivity = Date.now()
     this.clockOffsetMs = null
-    this.clockSamples = []
+    this.clock = new SessionClock()
+    this._stats._lastRttSamples = []
     this._startHeartbeat()
     this._emit('open', {
       sessionId: this.sessionId,
@@ -302,31 +304,20 @@ class WebSocketClient {
       this._stats.lastActivity = Date.now()
       if (message.type === 'heartbeat_ack') {
         const { clientTime, serverTime } = message.payload || {}
-        if (Number.isFinite(clientTime) && Number.isFinite(serverTime)) {
-          const rtt = Date.now() - clientTime
-          if (rtt >= 0 && rtt < 2000) {
-            const offset = serverTime - clientTime - rtt / 2
-            this.clockSamples.push({ rtt, offset })
-            if (this.clockSamples.length > 7) this.clockSamples.shift()
-            const fastest = [...this.clockSamples].sort((a, b) => a.rtt - b.rtt)
-            // Ignore slow samples, then reject isolated one-way latency spikes.
-            const candidates = fastest
-              .filter((s) => s.rtt <= fastest[0].rtt + 6)
-              .map((s) => s.offset)
-              .sort((a, b) => a - b)
-            const mid = Math.floor(candidates.length / 2)
-            this.clockOffsetMs =
-              (candidates[mid] + candidates[candidates.length - 1 - mid]) / 2
-          }
+        const poor = this.clock.poor
+        const rtt = this.clock.sample(clientTime, serverTime)
+        if (rtt !== null) {
+          this.clockOffsetMs =
+            this.clock.offset === null ? null : this.clock.now() - Date.now()
+          this._updateNetworkMetrics(rtt)
+          if (poor !== this.clock.poor)
+            this._emit('link_quality', this.clock.poor)
         }
         return
       }
       if (this._handlePendingMessage(message)) return
       this._emit(message.type, message.payload)
       this._emit('message', message)
-      if (message?.timestamp) {
-        this._updateNetworkMetrics(message.timestamp)
-      }
     } catch (error) {
       this.log(`Failed to parse message: ${error.message}`, 'error')
       this._emit('error', { error, type: 'parse', rawData: event.data })
@@ -340,9 +331,7 @@ class WebSocketClient {
     pending.resolve(message.payload)
     return true
   }
-  _updateNetworkMetrics(timestamp) {
-    const now = performance.now()
-    const rtt = Math.max(0, now - timestamp)
+  _updateNetworkMetrics(rtt) {
     this._stats._lastRttSamples.push(rtt)
     if (this._stats._lastRttSamples.length > 20) {
       this._stats._lastRttSamples.shift()
@@ -419,17 +408,19 @@ class WebSocketClient {
         return
       }
       awaitingPong = true
-      this.send('heartbeat', { timestamp: Date.now() }).catch((err) => {
-        awaitingPong = false
-        this.log(`Heartbeat failed: ${err.message}`, 'warning')
-        if (this.isConnected && this.ws?.readyState !== WebSocket.OPEN) {
-          this.isConnected = false
-          this._handleClose({
-            code: 1006,
-            reason: 'Heartbeat detected dead connection'
-          })
+      this.send('heartbeat', { timestamp: Math.round(epoch()) }).catch(
+        (err) => {
+          awaitingPong = false
+          this.log(`Heartbeat failed: ${err.message}`, 'warning')
+          if (this.isConnected && this.ws?.readyState !== WebSocket.OPEN) {
+            this.isConnected = false
+            this._handleClose({
+              code: 1006,
+              reason: 'Heartbeat detected dead connection'
+            })
+          }
         }
-      })
+      )
       // Allow next heartbeat cycle — pong received via send() resolve
       const pongTimeout = setTimeout(() => {
         awaitingPong = false
@@ -445,7 +436,7 @@ class WebSocketClient {
     let remaining = 5
     const probe = () => {
       if (!this.isConnected) return
-      this.send('heartbeat', { timestamp: Date.now() }).catch(() => {})
+      this.send('heartbeat', { timestamp: Math.round(epoch()) }).catch(() => {})
       if (--remaining) this.clockProbeTimer = setTimeout(probe, 175)
     }
     this.clockProbeTimer = setTimeout(probe, 250)

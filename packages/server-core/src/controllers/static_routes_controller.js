@@ -141,6 +141,14 @@ function registerStaticRoutes(
     const html = localizationService.getLocalizedHtml('index', req, null)
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
     setNoCacheHeaders(res)
+    if (!req.hostname.endsWith('.ru') && html.includes('<html lang="en"')) {
+      return res.send(
+        html.replace(
+          '<footer class="footer">',
+          require('./englishGuides').links() + '<footer class="footer">'
+        )
+      )
+    }
     res.send(html)
   })
 

@@ -703,3 +703,22 @@ body.light-theme .error-bar-close:hover {
     min-height: 44px;
   }
 }
+
+.request-pause {
+  position: fixed;
+  inset-inline-end: max(12px, env(safe-area-inset-right));
+  inset-block-end: max(12px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  max-width: min(45vw, 18rem);
+  border-radius: 12px;
+  border: 1px solid #64748b;
+  background: #0f172ae6;
+  color: #e2e8f0;
+  padding: 8px 14px;
+  cursor: pointer;
+  z-index: 18;
+}
+
+.request-pause:disabled {
+  color: #67e8f9;
+}

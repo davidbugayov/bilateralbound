@@ -1,6 +1,8 @@
 'use strict'
 
+const englishGuides = require('./englishGuides')
 function registerSeoRoutes(app) {
+  englishGuides.register(app)
   // Dynamic robots.txt per domain (.ru gets Host directive, .online does not)
   app.get('/robots.txt', (req, res) => {
     const host = req.get('host') || ''
@@ -172,6 +174,7 @@ ${buildHreflang('/breathing')}
     <priority>0.7</priority>
 ${buildHreflang('/about')}
   </url>
+${isRu ? '' : englishGuides.guides.map((g) => '<url><loc>' + base + '/' + g.slug + '</loc></url>').join('\n')}
 </urlset>`
     res.setHeader('Content-Type', 'application/xml; charset=utf-8')
     res.setHeader('Cache-Control', 'public, max-age=86400')

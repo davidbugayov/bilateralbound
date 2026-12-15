@@ -1,4 +1,28 @@
 {
+  "desk": {
+    "ask": "Pause anfragen",
+    "sent": "Anfrage gesendet",
+    "retry": "Erneut versuchen",
+    "pause": "Bitte um Pause",
+    "online": "Verbunden",
+    "audio": "Ton an",
+    "mute": "Ton ausstehend",
+    "full": "Vollbild",
+    "hidden": "Tab ausgeblendet",
+    "poor": "Instabile Verbindung",
+    "session": "Sitzung",
+    "settings": "Einstellungen",
+    "invite": "Link für Klienten",
+    "profiles": "Meine Einstellungen",
+    "restore": "Letzte Einstellungen laden",
+    "local": "In diesem Browser gespeichert. Nur Einstellungen benennen.",
+    "paid": "Persönliche Vorlagen und Designs sind über einen Abo-Link verfügbar.",
+    "theme": "Akzent",
+    "save": "Vorlage speichern",
+    "wait": "Zuerst Klienten verbinden",
+    "storage": "Speichern im Browser nicht möglich",
+    "remove": "Löschen"
+  },
   "common": {
     "themeToggleLabel": "Design wechseln",
     "themeToggleButton": "🌓",

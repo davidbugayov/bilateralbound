@@ -1,4 +1,28 @@
 {
+  "desk": {
+    "ask": "请求暂停",
+    "sent": "已发送请求",
+    "retry": "重试",
+    "pause": "来访者请求暂停",
+    "online": "已连接",
+    "audio": "声音已开启",
+    "mute": "等待开启声音",
+    "full": "全屏",
+    "hidden": "来访者标签页已隐藏",
+    "poor": "连接不稳定",
+    "session": "会话",
+    "settings": "设置",
+    "invite": "来访者链接",
+    "profiles": "我的设置",
+    "restore": "恢复上次设置",
+    "local": "仅保存在此浏览器中。请只填写设置名称。",
+    "paid": "通过已订阅的链接使用个人预设和主题。",
+    "theme": "主题色",
+    "save": "保存预设",
+    "wait": "请先连接来访者",
+    "storage": "无法在浏览器中保存",
+    "remove": "删除"
+  },
   "common": {
     "themeToggleLabel": "切换主题",
     "themeToggleButton": "🌓",

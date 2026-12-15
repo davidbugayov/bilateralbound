@@ -175,7 +175,8 @@ class SharedComponents {
           this.currentSpeed
         )
         if (this.elements.value) {
-          this.elements.value.textContent = category
+          this.elements.value.textContent =
+            category + ' · ' + this.currentSpeed + '%'
           this.elements.value.style.color = color
         }
         if (this.elements.fill) {

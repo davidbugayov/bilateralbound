@@ -54,6 +54,15 @@ test('figure eight uses server time across refresh rates and speed changes', (t)
       assert.deepEqual(a.engine.pos, b.engine.pos)
     }
   }
+  // One hour on different refresh schedules, including a suspended controller.
+  for (let frame = 0; frame <= 216000; frame++) {
+    time = next.at + 1000 + (frame * 1000) / 60
+    b.engine.update()
+    if (frame % 2 === 0 && (frame < 18000 || frame >= 19800)) {
+      a.engine.update()
+      assert.equal(a.engine._infinityT, b.engine._infinityT)
+    }
+  }
   state.paused = true
   update(session, { paused: true })
   a.playback.setMotion(state.infinityMotion)

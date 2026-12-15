@@ -25,6 +25,7 @@ class AnalyticsCollector {
     this.pairedWithTimeCount = 0 // how many paired sessions have timing data
     // Timestamps of session creations for today/week/month breakdown (last 90 days kept)
     this.setupByCreationDay = {}
+    this.funnelByCreationDay = {}
     this.sessionTimestamps = []
     // In-memory session tracking
     // sessionId -> { startTs, viewerConnected, controllerConnected, hasPair, controllerTs, viewerTs }
@@ -72,6 +73,7 @@ class AnalyticsCollector {
         this.sessionErrors = data.sessionErrors || 0
         this.totalStaleSessions = data.totalStaleSessions || 0
         this.recentSessionErrors = data.recentSessionErrors || []
+        this.funnelByCreationDay = data.funnelByCreationDay || {}
         this.setupByCreationDay = data.setupByCreationDay || {}
         this.sessionTimestamps = data.sessionTimestamps || []
       }
@@ -108,6 +110,7 @@ class AnalyticsCollector {
           sessionTimestamps: this._trimTimestamps(
             Date.now() - 90 * 24 * 3600 * 1000
           ),
+          funnelByCreationDay: this.funnelByCreationDay,
           setupByCreationDay: this.setupByCreationDay,
           savedAt: Date.now()
         }
@@ -153,14 +156,33 @@ class AnalyticsCollector {
       firstStart: { confirmed: 0, opened: 0, shown: 0, unobserved: 0 }
     })
     cohort.created++
+    const funnel = (this.funnelByCreationDay[day] ??= {
+      created: 0,
+      controllers: 0,
+      paired: 0,
+      started: 0,
+      endedBeforePair: 0,
+      endedAfterPairBeforeStart: 0,
+      startDelayMs: 0,
+      within30s: 0,
+      within120s: 0,
+      over120s: 0,
+      returningBrowser: 0,
+      firstBrowser: 0
+    })
+    funnel.created++
     const cutoff = new Date(Date.now() - 90 * 86400000)
       .toISOString()
       .slice(0, 10)
     for (const key of Object.keys(this.setupByCreationDay)) {
-      if (key < cutoff) delete this.setupByCreationDay[key]
+      if (key < cutoff) {
+        delete this.setupByCreationDay[key]
+        delete this.funnelByCreationDay[key]
+      }
     }
     this._sessionMeta.set(sessionId, {
       cohort,
+      funnel,
       startTs: Date.now(),
       viewerConnected: false,
       controllerConnected: false,
@@ -190,6 +212,12 @@ class AnalyticsCollector {
     const meta = this._sessionMeta.get(sessionId)
     if (!meta || meta.started) return
     meta.started = true
+    const delay = Math.max(0, Date.now() - meta.startTs)
+    meta.funnel.started++
+    meta.funnel.startDelayMs += delay
+    meta.funnel[
+      delay <= 30000 ? 'within30s' : delay <= 120000 ? 'within120s' : 'over120s'
+    ]++
     let stage = 'unobserved'
     if (meta.currentConfirmed) stage = 'confirmed'
     else if (meta.opened) stage = 'opened'
@@ -198,9 +226,24 @@ class AnalyticsCollector {
     this._persist()
   }
 
+  recordStartKind(sessionId, returning) {
+    const meta = this._sessionMeta.get(sessionId)
+    if (!meta?.started) return false
+    if (!meta.classified) {
+      meta.classified = true
+      meta.funnel[returning ? 'returningBrowser' : 'firstBrowser']++
+      this._persist()
+    }
+    return true
+  }
+
   recordSessionEnded(sessionId) {
     const meta = this._sessionMeta.get(sessionId)
     if (meta) {
+      if (!meta.started && meta.controllerConnected)
+        meta.funnel[
+          meta.hasPair ? 'endedAfterPairBeforeStart' : 'endedBeforePair'
+        ]++
       const duration = Date.now() - meta.startTs
       this.completedSessionDurations.push(duration)
       if (this.completedSessionDurations.length > 200) {
@@ -225,6 +268,7 @@ class AnalyticsCollector {
       meta.viewerTs = Date.now()
       if (meta.controllerConnected && !meta.hasPair) {
         meta.hasPair = true
+        meta.funnel.paired++
         this.totalPairedSessions++
         // Track time from controller connect to viewer connect
         if (meta.controllerTs) {
@@ -246,9 +290,11 @@ class AnalyticsCollector {
     const meta = this._sessionMeta.get(sessionId)
     if (meta && !meta.controllerConnected) {
       meta.controllerConnected = true
+      meta.funnel.controllers++
       meta.controllerTs = Date.now()
       if (meta.viewerConnected && !meta.hasPair) {
         meta.hasPair = true
+        meta.funnel.paired++
         this.totalPairedSessions++
         // Viewer connected before controller (rare) — track time too
         if (meta.viewerTs) {
@@ -383,6 +429,7 @@ class AnalyticsCollector {
         uptimeSec,
         uptimeHuman: this._formatUptime(uptimeSec)
       },
+      funnelByCreationDay: this.funnelByCreationDay,
       setupByCreationDay: this.setupByCreationDay,
       sessions: {
         totalCreated: this.totalSessionsCreated,

@@ -80,7 +80,33 @@ async function verifyHome(lang) {
   )
 }
 
-Promise.all(SUPPORTED_LANGUAGES.map(verifyHome)).catch((error) => {
-  console.error(error)
-  process.exitCode = 1
-})
+async function verifyGuides() {
+  if (new URL(base).hostname.endsWith('.ru')) return
+  const domain = 'https://emdrbilateral.online'
+  const home = await (await fetch(base + '/?lang=en')).text()
+  const xml = await (await fetch(base + '/sitemap.xml')).text()
+  const headings = new Set()
+  for (const path of [
+    '/emdr-ball',
+    '/emdr-light-bar',
+    '/bilateral-stimulation-online'
+  ]) {
+    assert.ok(home.includes('href="' + path + '"'))
+    assert.ok(xml.includes('<loc>' + domain + path + '</loc>'))
+    const res = await fetch(base + path)
+    assert.equal(res.status, 200)
+    const html = await res.text()
+    assert.ok(html.includes('rel="canonical" href="' + domain + path + '"'))
+    assert.ok(html.includes('href="/?lang=en#createSessionBtn"'))
+    assert.match(html, /<meta name="description" content="[^"]+"/)
+    headings.add(html.match(/<h1>([^<]+)<\/h1>/)[1])
+  }
+  assert.equal(headings.size, 3)
+  console.log('English guide pages, links and sitemap passed')
+}
+Promise.all([...SUPPORTED_LANGUAGES.map(verifyHome), verifyGuides()]).catch(
+  (error) => {
+    console.error(error)
+    process.exitCode = 1
+  }
+)

@@ -159,6 +159,12 @@ registerViewerRoutes(app, sessionService, webSocketManager, broadcastService, {
   ...mw,
   analytics
 })
+require('./controllers/sessionSignals')(app, {
+  requireSession: mw.requireSession,
+  wsTokenService,
+  broadcastService,
+  analytics
+})
 registerSeoRoutes(app)
 registerStaticRoutes(
   app,

@@ -1,4 +1,28 @@
 {
+  "desk": {
+    "ask": "Pedir pausa",
+    "sent": "Pedido enviado",
+    "retry": "Tentar novamente",
+    "pause": "O cliente pede uma pausa",
+    "online": "Cliente conectado",
+    "audio": "Som ativo",
+    "mute": "Som pendente",
+    "full": "Tela cheia",
+    "hidden": "Aba do cliente oculta",
+    "poor": "Conexão instável",
+    "session": "Sessão",
+    "settings": "Ajustes",
+    "invite": "Link do cliente",
+    "profiles": "Meus ajustes",
+    "restore": "Restaurar últimos ajustes",
+    "local": "Salvo neste navegador. Use apenas nomes de ajustes.",
+    "paid": "Abra um link com assinatura para usar temas e ajustes pessoais.",
+    "theme": "Destaque",
+    "save": "Salvar ajuste",
+    "wait": "Conecte o cliente primeiro",
+    "storage": "Não foi possível salvar neste navegador",
+    "remove": "Excluir"
+  },
   "common": {
     "themeToggleLabel": "Alterar tema",
     "themeToggleButton": "🌓",

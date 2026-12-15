@@ -30,6 +30,9 @@ class RealtimeClient {
   get isConnected() {
     return this.client.isConnected
   }
+  serverNow() {
+    return this.client.clock?.now() ?? Date.now()
+  }
   getStats() {
     return {
       ...this.client.getStats(),

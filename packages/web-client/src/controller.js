@@ -460,6 +460,18 @@ async function initializeWebSocketClient(sessionId) {
   })
   globalThis.wsClient = wsClient
   setupWebSocketEventHandlers(wsClient, logger, sessionId)
+  require('./application/session-signals').countBrowserStart(
+    wsClient,
+    sessionId
+  )
+  drawMini = require('./application/controller/desk')(
+    wsClient,
+    sessionId,
+    () => ({
+      ...previewPhysicsEngine?.getState(),
+      direction: getCurrentDirectionMode()
+    })
+  )
   await Promise.race([
     (async () => {
       try {
@@ -1019,6 +1031,8 @@ function applyServerStateToPreview(state) {
  * Physics engine runs at 60Hz tick rate; renderer interpolates between
  * _prevPos and _currPos using the accumulator fraction for smooth motion.
  */
+let drawMini
+let lastPreviewDraw = 0
 function renderPreviewLoop(timestamp) {
   bbCounters.tick(timestamp)
   if (!previewPhysicsEngine || !globalThis.__previewRenderer) {
@@ -1038,12 +1052,24 @@ function renderPreviewLoop(timestamp) {
     // Reset so there's no dt spike when exiting fullscreen
     _previewRafLast = 0
   }
+  // Keep the controls responsive while avoiding full canvas repaints at rest.
+  if (
+    !isPreviewFullscreen &&
+    previewPhysicsEngine.state.paused &&
+    !previewPhysicsEngine.state.stopping &&
+    timestamp - lastPreviewDraw < 80
+  ) {
+    requestAnimationFrame(renderPreviewLoop)
+    return
+  }
+  lastPreviewDraw = timestamp
   const alpha = previewPhysicsEngine.getInterpolationAlpha
     ? previewPhysicsEngine.getInterpolationAlpha()
     : 1
   const interpolatedState = previewPhysicsEngine.getInterpolatedBall(alpha)
   const stateToRender = getScaledState(interpolatedState)
   globalThis.__previewRenderer?.drawFrame(stateToRender)
+  drawMini?.()
   if (document.hidden) {
     setTimeout(() => requestAnimationFrame(renderPreviewLoop), hiddenThrottleMs)
   } else {
@@ -1207,7 +1233,7 @@ async function initializePreview() {
     })
     linearPlayback = attachLinearPlayback(
       previewPhysicsEngine,
-      () => Date.now() + (wsClient?.getStats().clockOffsetMs ?? 0),
+      () => wsClient?.serverNow() ?? Date.now(),
       (side) => dispatchBounceEvent(side, previewPhysicsEngine.ball)
     )
     try {

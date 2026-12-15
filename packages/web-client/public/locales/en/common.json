@@ -1,4 +1,28 @@
 {
+  "desk": {
+    "ask": "Request pause",
+    "sent": "Request sent",
+    "retry": "Try again",
+    "pause": "Client requests a pause",
+    "online": "Connected",
+    "audio": "Sound on",
+    "mute": "Sound pending",
+    "full": "Full screen",
+    "hidden": "Client tab hidden",
+    "poor": "Unstable connection",
+    "session": "Session",
+    "settings": "Settings",
+    "invite": "Client link",
+    "profiles": "My settings",
+    "restore": "Restore last settings",
+    "local": "Saved in this browser. Use settings names only.",
+    "paid": "Open a subscribed link for personal presets and themes.",
+    "theme": "Accent",
+    "save": "Save preset",
+    "wait": "Connect a client first",
+    "storage": "Cannot save in this browser",
+    "remove": "Delete"
+  },
   "breathing": {
     "metaDescription": "Coherent breathing exercise — guided breathing for relaxation, anxiety relief and stress management. Free, no registration."
   },

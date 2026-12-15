@@ -1,4 +1,28 @@
 {
+  "desk": {
+    "ask": "Demander une pause",
+    "sent": "Demande envoyée",
+    "retry": "Réessayer",
+    "pause": "Le client demande une pause",
+    "online": "Client connecté",
+    "audio": "Son actif",
+    "mute": "Son en attente",
+    "full": "Plein écran",
+    "hidden": "Onglet client masqué",
+    "poor": "Connexion instable",
+    "session": "Séance",
+    "settings": "Réglages",
+    "invite": "Lien du client",
+    "profiles": "Mes réglages",
+    "restore": "Charger les derniers réglages",
+    "local": "Stockage dans ce navigateur. Nommez uniquement les réglages.",
+    "paid": "Ouvrez un lien avec abonnement pour vos préréglages et thèmes.",
+    "theme": "Accent",
+    "save": "Enregistrer le préréglage",
+    "wait": "Connectez d’abord le client",
+    "storage": "Enregistrement impossible dans ce navigateur",
+    "remove": "Supprimer"
+  },
   "common": {
     "themeToggleLabel": "Changer le thème",
     "themeToggleButton": "🌓",

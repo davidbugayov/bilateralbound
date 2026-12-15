@@ -305,6 +305,7 @@ function onStateUpdate(state) {
   if (state && typeof state.controllerConnected === 'boolean') {
     updateStatus(state)
   }
+  updatePresence?.()
   viewerSetup?.update({
     connected: globalThis.__current?.controllerConnected,
     paused: state?.paused
@@ -608,6 +609,7 @@ const attachLinearPlayback = require('./application/linear-playback')
 let linearPlayback
 const createViewerSetup = require('./application/viewer-setup')
 let viewerSetup
+let updatePresence
 let ballRenderer
 let audioManager = null
 let audioActivated = false
@@ -968,7 +970,7 @@ async function initializeViewer(sessionId) {
     })
     linearPlayback = attachLinearPlayback(
       physicsEngine,
-      () => Date.now() + (wsClient?.getStats().clockOffsetMs ?? 0),
+      () => wsClient?.serverNow() ?? Date.now(),
       () => {
         if (audioManager?.enabled && audioActivated) audioManager.playTick()
       }
@@ -998,6 +1000,11 @@ async function initializeViewer(sessionId) {
     globalThis.wsClient = wsClient
     debugLog('✅ WebSocketClient создан')
     setupWebSocketHandlers(wsClient, sessionId)
+    updatePresence = require('./application/session-signals').viewerSignals(
+      wsClient,
+      sessionId,
+      physicsEngine
+    )
     try {
       await wsClient.connect()
     } catch (error) {
