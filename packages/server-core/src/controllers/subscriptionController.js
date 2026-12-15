@@ -340,8 +340,8 @@ function registerSubscriptionRoutes(
 
     const update = req.body || {}
 
-    // Respond quickly — Telegram expects 200 within a few seconds
-    res.status(200).json({ ok: true })
+    // Acknowledge payments only after the ledger has been saved.
+    if (!update.message?.successful_payment) res.status(200).json({ ok: true })
 
     // Detect user language
     const lang = detectLanguage(update)
@@ -828,101 +828,69 @@ function registerSubscriptionRoutes(
       const pLang = subscriptionService.getUserLanguage(telegramUserId) || 'en'
 
       logger.info(
-        { telegramUserId, customId, chargeId, starsAmount },
+        { telegramUserId, customId, starsAmount },
         'Telegram Stars payment received'
       )
 
       // Check if this is a renewal (payload starts with 'renew_')
-      const isRenewal =
-        typeof customId === 'string' && customId.startsWith('renew_')
+      const isRenewal = customId === 'renew_' + String(telegramUserId)
 
-      let result
-      if (isRenewal) {
-        // Renewal — extend existing subscription
-        result = subscriptionService.renew(telegramUserId)
-      } else {
-        // New subscription
-        result = subscriptionService.activate(
+      const result = subscriptionService.activate(
+        telegramUserId,
+        chargeId,
+        starsAmount,
+        isRenewal ? null : customId
+      )
+      if (result.duplicate) return res.status(200).json({ ok: true })
+      if (!result.success) {
+        logger.error({ error: result.error }, 'Could not record payment')
+        return res.sendStatus(503)
+      }
+      res.status(200).json({ ok: true })
+
+      logger.info(
+        {
           telegramUserId,
-          chargeId,
-          starsAmount
-        )
+          customId,
+          expiresAt: new Date(result.expiresAt).toISOString()
+        },
+        isRenewal
+          ? 'Subscription renewed via payment'
+          : 'Subscription activated and customId linked'
+      )
 
-        if (result.success) {
-          // Link the customId to this user
-          // For plain /start (payload = telegramUserId), auto-link it as customId
-          // so permanent links work immediately without manual activation
-          const isNumericPayload =
-            /^\d+$/.test(customId) &&
-            String(customId) === String(telegramUserId)
-          if (isNumericPayload) {
-            subscriptionService.linkCustomId(
-              String(telegramUserId),
-              telegramUserId
+      const msg = isRenewal
+        ? t('renew_payment_success', pLang, {
+            expDate: new Date(result.expiresAt).toLocaleDateString(
+              dateLocale(pLang)
             )
-          } else {
-            subscriptionService.linkCustomId(customId, telegramUserId)
-          }
-        }
-      }
+          })
+        : t('payment_success', pLang, {
+            expDate: new Date(result.expiresAt).toLocaleDateString(
+              dateLocale(pLang)
+            ),
+            siteUrl: siteUrl(pLang)
+          })
 
-      if (result.success) {
-        logger.info(
-          {
-            telegramUserId,
-            customId,
-            chargeId,
-            expiresAt: new Date(result.expiresAt).toISOString()
-          },
-          isRenewal
-            ? 'Subscription renewed via payment'
-            : 'Subscription activated and customId linked'
-        )
-
-        const msg = isRenewal
-          ? t('renew_payment_success', pLang, {
-              expDate: new Date(result.expiresAt).toLocaleDateString(
-                dateLocale(pLang)
-              )
-            })
-          : t('payment_success', pLang, {
-              expDate: new Date(result.expiresAt).toLocaleDateString(
-                dateLocale(pLang)
-              ),
-              siteUrl: siteUrl(pLang)
-            })
-
-        const linkedId =
-          !isRenewal &&
-          subscriptionService.getCustomIdOwner(customId) === telegramUserId
-            ? customId
-            : null
-        const replyMarkup = {
-          reply_markup: {
-            inline_keyboard: [
-              [
-                {
-                  text: t('open_site_btn', pLang),
-                  url: siteUrl(pLang, linkedId)
-                }
-              ]
+      const linkedId =
+        !isRenewal &&
+        subscriptionService.getCustomIdOwner(customId) === telegramUserId
+          ? customId
+          : null
+      const replyMarkup = {
+        reply_markup: {
+          inline_keyboard: [
+            [
+              {
+                text: t('open_site_btn', pLang),
+                url: siteUrl(pLang, linkedId)
+              }
             ]
-          }
+          ]
         }
-
-        telegramBot?.sendMessage(chatId, msg, replyMarkup)
-      } else {
-        logger.warn(
-          { telegramUserId, chargeId, error: result.error },
-          'Activation/renewal failed'
-        )
-
-        const msg = t('payment_failed', pLang, {
-          error: result.error || 'Unknown error'
-        })
-
-        telegramBot?.sendMessage(chatId, msg)
       }
+
+      telegramBot?.sendMessage(chatId, msg, replyMarkup)
       return
     }
   })

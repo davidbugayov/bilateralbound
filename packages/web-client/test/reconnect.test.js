@@ -12,7 +12,14 @@ function harness(t) {
     constructor() {
       sockets.push(this)
     }
-    close() {}
+    static OPEN = 1
+    readyState = 1
+    send(data) {
+      this.last = JSON.parse(data)
+    }
+    close() {
+      this.closed = true
+    }
   }
   Object.defineProperty(globalThis, 'WebSocket', {
     value: Socket,
@@ -72,6 +79,7 @@ test('stable recovery restores budget and intentional close cancels pending retr
   sockets[0].onclose({ code: 1006 })
   t.mock.timers.tick(100)
   sockets[1].onopen()
+  acknowledge(sockets[1], Date.now())
   t.mock.timers.tick(15001)
   assert.equal(client.getStats().reconnectCount, 0)
   sockets[1].onclose({ code: 1006 })
@@ -92,4 +100,50 @@ test('pending commands cannot bypass retry delays or revive a cancelled connecti
   await assert.rejects(manual, /cancelled/)
   t.mock.timers.tick(100000)
   assert.equal(sockets.length, 2)
+})
+
+function acknowledge(socket, clientTime) {
+  socket.onmessage({
+    data: JSON.stringify({
+      type: 'heartbeat_ack',
+      payload: { clientTime, serverTime: Date.now() }
+    })
+  })
+}
+
+test('silent sockets are closed once and cannot reset the retry budget', async (t) => {
+  const { client, sockets } = harness(t)
+  delete client._startHeartbeat
+  const ready = client.connect()
+  sockets[0].onopen()
+  await ready
+  for (let i = 0; i < 4; i++) {
+    t.mock.timers.tick(25001)
+    assert.equal(sockets[i].closed, true)
+    assert.equal(client.isConnected, false)
+    t.mock.timers.tick(100)
+    sockets[i + 1]?.onopen()
+  }
+  assert.equal(sockets.length, 4)
+  assert.equal(client.getStats().reconnectCount, 3)
+})
+
+test('background suspension grants a fresh heartbeat on return and an ACK keeps the socket open', async (t) => {
+  const { client, sockets } = harness(t)
+  delete client._startHeartbeat
+  globalThis.document = { hidden: true, visibilityState: 'hidden' }
+  t.after(() => delete globalThis.document)
+  const ready = client.connect()
+  sockets[0].onopen()
+  await ready
+  t.mock.timers.tick(25001)
+  assert.equal(client.isConnected, true)
+  globalThis.document = { hidden: false, visibilityState: 'visible' }
+  client._visibilityHandler()
+  acknowledge(sockets[0], sockets[0].last.payload.timestamp)
+  t.mock.timers.tick(25001)
+  assert.equal(client.isConnected, true)
+  acknowledge(sockets[0], 0)
+  t.mock.timers.tick(25001)
+  assert.equal(client.isConnected, false)
 })

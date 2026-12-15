@@ -164,10 +164,90 @@ test('signed Mini App grants, renewal and expiry are consistent across the socke
     true
   )
   const before = local.check({ id })
-  ledger.renew(12548)
+  ledger.activate(12548, crypto.randomUUID(), 75)
   const after = await remote.check({ id })
   assert.ok(after.expiresAt > before.expiresAt)
   t.mock.method(Date, 'now', () => after.expiresAt + 10)
   assert.equal(await remote.check({ id }), null)
   assert.equal(local.check({ id }), null)
+})
+
+test('paid renewals survive expiry, duplicate delivery, disk failure and restart', (t) => {
+  const Ledger = require('../../packages/server-core/src/services/SubscriptionService')
+  const {
+    registerSubscriptionRoutes
+  } = require('../../packages/server-core/src/controllers/subscriptionController')
+  const dir = fs.mkdtempSync('/tmp/bb-sub-')
+  const logger = { info() {}, warn() {}, error() {} }
+  const load = () => new Ledger({ logger, dataDir: dir, durationMs: 1000 })
+  let ledger = load()
+  t.after(() => {
+    clearTimeout(ledger._saveTimer)
+    fs.rmSync(dir, { recursive: true })
+  })
+  let now = 10000
+  t.mock.method(Date, 'now', () => now)
+  function pay(token, invoice = 'renew_123') {
+    let webhook, status
+    registerSubscriptionRoutes(
+      {
+        get() {},
+        post(path, handler) {
+          if (path.endsWith('/webhook')) webhook = handler
+        }
+      },
+      ledger,
+      { logger, webhookSecret: 'local' }
+    )
+    webhook(
+      {
+        headers: { 'x-telegram-bot-api-secret-token': 'local' },
+        body: {
+          message: {
+            from: { id: 123 },
+            chat: { id: 123 },
+            successful_payment: {
+              invoice_payload: invoice,
+              telegram_payment_charge_id: token,
+              total_amount: 75,
+              currency: 'XTR'
+            }
+          }
+        }
+      },
+      {
+        status(n) {
+          status = n
+          return this
+        },
+        json() {},
+        sendStatus(n) {
+          status = n
+        }
+      }
+    )
+    return status
+  }
+  assert.equal(pay('a', 'personal'), 200)
+  assert.equal(ledger.getCustomIdOwner('personal'), 123)
+  assert.equal(pay('b'), 200)
+  assert.equal(ledger.getStatus(123).expiresAt, 12000)
+  ledger = load()
+  assert.equal(pay('b'), 200)
+  assert.equal(pay('a', 'personal'), 200)
+  assert.equal(ledger.totalStars, 150)
+  assert.equal(ledger.getStatus(123).expiresAt, 12000)
+  now = 12500
+  assert.equal(ledger.getStatus(123).active, false)
+  assert.equal(pay('b'), 200)
+  assert.equal(ledger.getStatus(123).active, false)
+  const save = t.mock.method(ledger, '_saveToDisk', () => false)
+  assert.equal(pay('c'), 503)
+  assert.equal(ledger.totalStars, 150)
+  assert.equal(ledger.getStatus(123).active, false)
+  save.mock.restore()
+  assert.equal(pay('c'), 200)
+  ledger = load()
+  assert.equal(ledger.getStatus(123).expiresAt, 13500)
+  assert.equal(ledger.totalStars, 225)
 })

@@ -85,10 +85,14 @@ async function verifyHome(lang) {
 }
 
 async function verifyGuides() {
+  const xml = await (await fetch(base + '/sitemap.xml')).text()
+  assert.ok(!xml.includes('<lastmod>'))
+  assert.ok(
+    xml.includes('hreflang="x-default" href="https://emdrbilateral.online/"')
+  )
   if (new URL(base).hostname.endsWith('.ru')) return
   const domain = 'https://emdrbilateral.online'
   const home = await (await fetch(base + '/?lang=en')).text()
-  const xml = await (await fetch(base + '/sitemap.xml')).text()
   const headings = new Set()
   for (const path of [
     '/emdr-ball',

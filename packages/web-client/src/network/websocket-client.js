@@ -53,6 +53,10 @@ class WebSocketClient {
     }
     // Фоновая живучесть: отслеживаем visibility для немедленного переподключения
     this._visibilityHandler = () => {
+      if (document.visibilityState === 'visible' && this.isConnected) {
+        this.refreshHeartbeat?.()
+        return
+      }
       if (
         document.visibilityState === 'visible' &&
         !this._intentionallyClosed &&
@@ -284,12 +288,8 @@ class WebSocketClient {
     this.isConnected = true
     this.isConnecting = false
     const isReconnection = this._stats.reconnectCount > 0
-    // An upgrade may succeed just before the server rejects an expired token.
-    this.stableTimer = setTimeout(() => {
-      this._stats.reconnectCount = 0
-      if (isReconnection)
-        globalThis.dispatchEvent?.(new CustomEvent('bb_metrika_ws_reconnect'))
-    }, 15000)
+    this.awaitingHeartbeat = false
+    this.stableTimer = null
     this._stats.lastActivity = Date.now()
     this.clockOffsetMs = null
     this.clock = new SessionClock()
@@ -320,6 +320,17 @@ class WebSocketClient {
       this._stats.lastActivity = Date.now()
       if (message.type === 'heartbeat_ack') {
         const { clientTime, serverTime } = message.payload || {}
+        if (!Number.isFinite(clientTime) || !Number.isFinite(serverTime)) return
+        if (clientTime >= this.lastHeartbeat) this.awaitingHeartbeat = false
+        // An open socket alone cannot prove that the server receives messages.
+        if (this._stats.reconnectCount && this.stableTimer === null) {
+          this.stableTimer = setTimeout(() => {
+            this._stats.reconnectCount = 0
+            globalThis.dispatchEvent?.(
+              new CustomEvent('bb_metrika_ws_reconnect')
+            )
+          }, 15000)
+        }
         const poor = this.clock.poor
         const rtt = this.clock.sample(clientTime, serverTime)
         if (rtt !== null) {
@@ -419,45 +430,32 @@ class WebSocketClient {
   _startHeartbeat() {
     // Use setTimeout chain instead of setInterval — more reliable in background tabs
     // where setInterval gets throttled to 1+ minute.
-    let awaitingPong = false
+    const socket = this.ws
+    const expire = () => {
+      if (this.ws !== socket) return
+      socket.onclose = null
+      socket.close()
+      this._handleClose({ code: 1006, reason: 'Heartbeat timeout' })
+    }
     const sendHeartbeat = () => {
-      if (!this.isConnected) {
-        this.heartbeatTimer = null
+      if (this.ws !== socket || !this.isConnected) return
+      if (this.awaitingHeartbeat && !globalThis.document?.hidden) {
+        expire()
         return
       }
-      // If previous heartbeat got no pong, connection is likely dead
-      if (awaitingPong) {
-        this.log('Heartbeat pong timeout — connection appears dead', 'warning')
-        this.isConnected = false
-        this._handleClose({
-          code: 1006,
-          reason: 'Heartbeat pong timeout'
-        })
-        return
-      }
-      awaitingPong = true
-      this.send('heartbeat', { timestamp: Math.round(epoch()) }).catch(
-        (err) => {
-          awaitingPong = false
-          this.log(`Heartbeat failed: ${err.message}`, 'warning')
-          if (this.isConnected && this.ws?.readyState !== WebSocket.OPEN) {
-            this.isConnected = false
-            this._handleClose({
-              code: 1006,
-              reason: 'Heartbeat detected dead connection'
-            })
-          }
-        }
-      )
-      // Allow next heartbeat cycle — pong received via send() resolve
-      const pongTimeout = setTimeout(() => {
-        awaitingPong = false
-      }, 5000)
-      pongTimeout.unref?.()
+      this.awaitingHeartbeat = true
+      this.lastHeartbeat = Math.round(epoch())
+      this.send('heartbeat', { timestamp: this.lastHeartbeat }).catch(expire)
       this.heartbeatTimer = setTimeout(
         sendHeartbeat,
         this.config.heartbeatInterval
       )
+    }
+    // A suspended tab may resume before the browser delivers its queued ACK.
+    this.refreshHeartbeat = () => {
+      clearTimeout(this.heartbeatTimer)
+      this.awaitingHeartbeat = false
+      sendHeartbeat()
     }
     sendHeartbeat()
     // A short startup burst calibrates both screens without per-frame traffic.
@@ -493,6 +491,7 @@ class WebSocketClient {
     }
   }
   _clearTimers() {
+    this.refreshHeartbeat = null
     clearTimeout(this.stableTimer)
     clearTimeout(this.clockProbeTimer)
     if (this.reconnectTimer) {

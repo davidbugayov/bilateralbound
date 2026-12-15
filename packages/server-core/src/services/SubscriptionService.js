@@ -1,6 +1,8 @@
 /* jshint node: true, esversion: 11, strict: true */
 'use strict'
 
+const { createHash } = require('node:crypto')
+const chargeKey = (token) => createHash('sha256').update(token).digest('hex')
 const fs = require('node:fs')
 const path = require('node:path')
 
@@ -36,8 +38,8 @@ class SubscriptionService {
     /** Map<customId, telegramUserId> — links customer IDs to a Telegram user */
     this._customIdIndex = new Map()
 
-    /** Map<token, telegramUserId> — dedup and lookup by payment token */
-    this._tokenIndex = new Map()
+    // Keep only digests for replay protection, including after expiry.
+    this._charges = new Set()
 
     /** Map<telegramUserId, string> — user's language preference (from /start payload) */
     this._userLanguages = new Map()
@@ -75,50 +77,46 @@ class SubscriptionService {
    * @param {number} starsAmount - Stars paid
    * @returns {{ success: boolean, expiresAt: number, error?: string }}
    */
-  activate(telegramUserId, token, starsAmount) {
+  activate(telegramUserId, token, starsAmount, customId) {
     if (!telegramUserId || !token) {
       return { success: false, error: 'Missing telegramUserId or token' }
     }
 
-    // Dedup: if token already used, return existing subscription info
-    const existingUserId = this._tokenIndex.get(token)
-    if (existingUserId) {
-      const existing = this._subscriptions.get(existingUserId)
-      if (existing && existing.expiresAt > Date.now()) {
-        if (existingUserId === telegramUserId) {
-          return {
-            success: true,
-            expiresAt: existing.expiresAt,
-            reactivated: false
-          }
-        }
-        return {
-          success: false,
-          error: 'This payment token is already used for another user'
-        }
+    const key = chargeKey(token)
+    const previous = this._subscriptions.get(telegramUserId)
+    if (this._charges.has(key)) {
+      return {
+        success: false,
+        duplicate: true,
+        error: 'Payment already processed'
       }
-      // Token used but expired — clean up
-      this._removeByToken(token)
     }
-
     const now = Date.now()
-    const expiresAt = now + this.durationMs
-
+    const active = previous?.expiresAt > now
+    const expiresAt = (active ? previous.expiresAt : now) + this.durationMs
     this._subscriptions.set(telegramUserId, {
       token,
-      activatedAt: now,
+      activatedAt: active ? previous.activatedAt : now,
       expiresAt,
       starsAmount: starsAmount || 0,
-      autoRenew: false
+      autoRenew: active && previous.autoRenew
     })
-    this._tokenIndex.set(token, telegramUserId)
+    const link = customId && !this._customIdIndex.has(customId)
+    if (link) this._customIdIndex.set(customId, telegramUserId)
+    this._charges.add(key)
     this.totalStars += starsAmount || 0
-
-    this._saveImmediately()
+    if (!this._saveImmediately()) {
+      this.totalStars -= starsAmount || 0
+      if (link) this._customIdIndex.delete(customId)
+      this._charges.delete(key)
+      if (previous) this._subscriptions.set(telegramUserId, previous)
+      else this._subscriptions.delete(telegramUserId)
+      this._scheduleSave()
+      return { success: false, error: 'Could not persist payment' }
+    }
     this.logger.info(
       {
         telegramUserId,
-        token,
         expiresAt: new Date(expiresAt).toISOString(),
         stars: starsAmount
       },
@@ -139,7 +137,6 @@ class SubscriptionService {
     if (!sub) return false
     if (sub.expiresAt <= Date.now()) {
       this._subscriptions.delete(telegramUserId)
-      this._tokenIndex.delete(sub.token)
       this._removeCustomIdsForUser(telegramUserId)
       this._scheduleSave()
       return false
@@ -217,7 +214,6 @@ class SubscriptionService {
     if (!sub || sub.expiresAt <= Date.now()) {
       if (sub) {
         this._subscriptions.delete(telegramUserId)
-        this._tokenIndex.delete(sub.token)
         this._removeCustomIdsForUser(telegramUserId)
         this._scheduleSave()
       }
@@ -298,36 +294,6 @@ class SubscriptionService {
   }
 
   /**
-   * Renew a subscription — extend expiresAt by durationMs from now.
-   * If subscription does not exist, returns error.
-   * @param {number} telegramUserId
-   * @returns {{ success: boolean, expiresAt: number, error?: string }}
-   */
-  renew(telegramUserId) {
-    if (!telegramUserId) {
-      return { success: false, error: 'Missing telegramUserId' }
-    }
-
-    const sub = this._subscriptions.get(telegramUserId)
-    if (!sub) {
-      return { success: false, error: 'No subscription found for this user' }
-    }
-
-    const now = Date.now()
-    // If expired, start from now; otherwise extend from current expiresAt
-    const base = sub.expiresAt > now ? sub.expiresAt : now
-    sub.expiresAt = base + this.durationMs
-
-    this._saveImmediately()
-    this.logger.info(
-      { telegramUserId, expiresAt: new Date(sub.expiresAt).toISOString() },
-      'Subscription renewed'
-    )
-
-    return { success: true, expiresAt: sub.expiresAt }
-  }
-
-  /**
    * Enable or disable auto-renew for a subscription.
    * @param {number} telegramUserId
    * @param {boolean} enabled
@@ -404,23 +370,12 @@ class SubscriptionService {
     for (const [userId, sub] of this._subscriptions) {
       if (sub.expiresAt <= now) {
         this._subscriptions.delete(userId)
-        this._tokenIndex.delete(sub.token)
         this._autoRenewInvoiceSent.delete(userId)
         this._removeCustomIdsForUser(userId)
         dirty = true
       }
     }
     if (dirty) this._scheduleSave()
-  }
-
-  /** Remove subscription by token */
-  _removeByToken(token) {
-    const userId = this._tokenIndex.get(token)
-    if (userId) {
-      this._subscriptions.delete(userId)
-      this._tokenIndex.delete(token)
-      this._removeCustomIdsForUser(userId)
-    }
   }
 
   /** Remove all custom IDs for a user */
@@ -456,6 +411,7 @@ class SubscriptionService {
       const raw = fs.readFileSync(this._filePath, 'utf-8')
       const data = JSON.parse(raw)
 
+      for (const key of data.processedCharges || []) this._charges.add(key)
       // New format: subscriptions keyed by telegramUserId
       if (data.subscriptions && Array.isArray(data.subscriptions)) {
         for (const entry of data.subscriptions) {
@@ -468,7 +424,7 @@ class SubscriptionService {
             starsAmount: entry.starsAmount || 0,
             autoRenew: entry.autoRenew || false
           })
-          this._tokenIndex.set(entry.token, userId)
+          if (entry.token) this._charges.add(chargeKey(entry.token))
         }
       }
 
@@ -514,7 +470,7 @@ class SubscriptionService {
       clearTimeout(this._saveTimer)
       this._saveTimer = null
     }
-    this._saveToDisk()
+    return this._saveToDisk()
   }
 
   /** Persist subscriptions to JSON file (atomic: tmp + rename) */
@@ -526,6 +482,7 @@ class SubscriptionService {
     }
 
     const data = {
+      processedCharges: [...this._charges],
       totalStars: this.totalStars,
       subscriptions: Array.from(this._subscriptions.entries()).map(
         ([userId, sub]) => ({
@@ -550,6 +507,7 @@ class SubscriptionService {
       // Atomic write: write to temp file, then rename (filesystem-level atomic)
       fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf-8')
       fs.renameSync(tmpPath, this._filePath)
+      return true
     } catch (err) {
       this.logger.error({ err }, 'Failed to save subscriptions to disk')
       // Clean up temp file on error
