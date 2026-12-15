@@ -162,7 +162,7 @@
     "autoStopPassesLabel": "pases",
     "autoStopPlaceholder": "0 = off",
     "autoStopSecondsLabel": "seg",
-    "backToMain": "← Volver al inicio",
+    "backToMain": "Volver al inicio",
     "ballColor": "Bola",
     "ballColorTitle": "Color de la bola",
     "ballSizeTitle": "Tamaño de la bola",
