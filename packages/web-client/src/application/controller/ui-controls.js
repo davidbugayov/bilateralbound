@@ -16,6 +16,35 @@ function _initializeSpeedControl(onSpeedChange) {
       if (onSpeedChange) onSpeedChange(speed)
     }, 100)
   })
+  const range = container.querySelector('#speedRange')
+  for (const [delta, label] of [
+    [-1, '−'],
+    [1, '+']
+  ]) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'speed-step'
+    button.textContent = label
+    button.setAttribute('aria-controls', range.id)
+    button.setAttribute(
+      'aria-label',
+      (globalThis.i18n?.t('controller.speedTitle') || 'Speed') +
+        ' ' +
+        label +
+        '1%'
+    )
+    button.onclick = () => {
+      if (range.disabled) return
+      const old = range.value
+      if (delta > 0) range.stepUp()
+      else range.stepDown()
+      if (range.value === old) return
+      range.dispatchEvent(new globalThis.Event('input', { bubbles: true }))
+      range.dispatchEvent(new globalThis.Event('change', { bubbles: true }))
+    }
+    if (delta < 0) range.before(button)
+    else range.after(button)
+  }
 }
 /**
  * Инициализация контрола цвета мяча

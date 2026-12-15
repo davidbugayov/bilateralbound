@@ -37,6 +37,11 @@ async function verifyHome(lang) {
   const app = json.find((entry) => entry['@type'] === 'WebApplication')
   assert.equal(app.url, canonical)
   assert.ok(app.description)
+  assert.equal(html.match(/<h1\b/g)?.length, 1)
+  assert.equal(html.match(/<summary data-i18n="(?:faq|emdr)\./g)?.length, 3)
+  assert.ok(html.includes('href="/about"'))
+  assert.ok(html.includes('href="/privacy"'))
+  assert.ok(html.includes('href="/offer"'))
   if (lang === 'en') {
     const {
       home,
@@ -49,7 +54,6 @@ async function verifyHome(lang) {
     assert.equal(metadata, home.metaDescription)
     assert.equal(app.description, metadata)
     assert.equal(app.alternateName, home.title)
-    assert.equal(html.match(/<h1\b/g)?.length, 1)
     assert.ok(html.includes('>' + home.title + '</h1>'))
     assert.ok(html.includes(home.subtitle))
     assert.ok(html.includes(faq.a7))

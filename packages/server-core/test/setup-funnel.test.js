@@ -73,3 +73,58 @@ test('separate ended drop-offs, delay and confirmed browser returns from play/pa
     }
   ])
 })
+
+test('a pair needs overlap, retries and multiple sessions do not multiply a visit', () => {
+  const stats = new TestCollector()
+  const id = '00000000-0000-4000-8000-000000000001'
+  assert.equal(stats.recordVisit('not-a-visit'), false)
+  stats.recordVisit(id)
+  stats.recordVisit(id)
+  stats.recordSessionCreated('one')
+  stats.recordVisit(id, 'one')
+  stats.recordControllerConnected('one')
+  stats.recordControllerDisconnected('one')
+  stats.recordViewerConnected('one')
+  const first = Object.values(stats.getStats(0).funnelByCreationDay)[0]
+  assert.equal(first.paired, 0)
+  stats.recordControllerConnected('one')
+  stats.recordViewerDisconnected('one')
+  stats.recordViewerConnected('one')
+  assert.equal(first.paired, 1)
+  assert.equal(first.controllerRejoins, 1)
+  assert.equal(first.viewerRejoins, 1)
+  stats.recordSetup('one', 'confirmed')
+  stats.recordFirstStart('one')
+  stats.recordStartKind('one', false)
+  stats.recordSessionCreated('two')
+  stats.recordVisit(id, 'two')
+  stats.recordViewerConnected('two')
+  stats.recordControllerConnected('two')
+  stats.recordFirstStart('two')
+  stats.recordStartKind('two', true)
+  const data = stats.getStats(0)
+  assert.deepEqual(Object.values(data.audienceByDay), [
+    { visits: 1, created: 1, paired: 1, started: 1, confirmed: 1, returning: 1 }
+  ])
+  assert.equal(JSON.stringify(data).includes(id), false)
+  assert.equal(first.started, 2)
+})
+
+test('report combines both sites by UTC day without averaging rates', () => {
+  const report = require('../../../scripts/audience')
+  const fixture = (visits, started) => ({
+    audienceByDay: {
+      '2026-12-15': { visits, started },
+      '2026-12-14': { visits: 45 }
+    },
+    funnelByCreationDay: {}
+  })
+  const result = report(
+    { online: fixture(2, 1), ru: fixture(8, 1) },
+    '2026-12-15',
+    '2026-12-15'
+  )
+  assert.equal(result.total.visits, 10)
+  assert.equal(result.total.startRate, '20.0%')
+  assert.equal(result.online.startRate, '50.0%')
+})

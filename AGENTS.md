@@ -39,4 +39,10 @@ npm run build            # Production build
 
 - Ответы на русском. Code comments in English.
 - i18n: edit `src/i18n/`, never edit `public/js/i18n/` directly (codegen).
-- Don't touch `packages/shared/physics-engine.js`, WS routing, broadcast, reconnect logic without explicit instruction.
+- Don't touch `packages/shared/physics-engine.js`, WS routing or broadcast logic without explicit instruction.
+
+## BilateralBound releases
+
+- Reconnect fixes and verified production releases to both emdrbilateral.online and emdrbilateral.ru are authorized without repeated confirmation. This permission is specific to BilateralBound.
+- Test on dev first, including controller/viewer sync, phone background recovery and bounded retries for reconnect changes. Commit and push the verified release to stable and main.
+- Back up each production service, wait for connected participants to leave before restarting, then verify health and a controller/viewer session on each domain. Roll back on failure.

@@ -351,10 +351,12 @@ function handleWebSocketMessage(
     if (data.type === 'heartbeat') {
       const clientTime = data.payload?.timestamp
       if (Number.isFinite(clientTime) && ws.readyState === 1) {
-        ws.send(JSON.stringify({
-          type: 'heartbeat_ack',
-          payload: { clientTime, serverTime: Date.now() }
-        }))
+        ws.send(
+          JSON.stringify({
+            type: 'heartbeat_ack',
+            payload: { clientTime, serverTime: Date.now() }
+          })
+        )
       }
       return
     }
@@ -409,9 +411,9 @@ function handleWebSocketClose(
 ) {
   // Record analytics for disconnection
   if (role === 'viewer') {
-    analyticsModule.recordViewerDisconnected()
+    analyticsModule.recordViewerDisconnected(sessionId)
   } else if (role === 'controller') {
-    analyticsModule.recordControllerDisconnected()
+    analyticsModule.recordControllerDisconnected(sessionId)
   }
 
   // Capture client info BEFORE removing from registry

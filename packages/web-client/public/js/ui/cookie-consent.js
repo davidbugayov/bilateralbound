@@ -9,7 +9,7 @@
  *   - 'declined' — Metrica never loads
  *   - null/undefined — show banner
  */
-(function () {
+void (function () {
   'use strict'
 
   const STORAGE_KEY = 'bb_cookie_consent'
@@ -20,7 +20,7 @@
   const query = new URLSearchParams(globalThis.location?.search)
   if (
     query.has('client') ||
-    /dev\.emdrbilateral|localhost|127\.0\.0\.1/.test(hostname)
+    !['emdrbilateral.online', 'emdrbilateral.ru'].includes(hostname)
   ) {
     return
   }
@@ -51,14 +51,13 @@
    * Load Yandex.Metrica script dynamically
    */
   function loadYandexMetrica() {
-    if (typeof globalThis.ym === 'function') return // already loaded
-
-    // Inject the Metrica script
-    ;(function (m, e, t, r, i, k, a) {
+    if (typeof globalThis.ym === 'function') return
+    void (function (m, e, t, r, i, k, a) {
       m[i] =
         m[i] ||
         function () {
-          (m[i].a = m[i].a || []).push(arguments)
+          m[i].a ||= []
+          m[i].a.push(arguments)
         }
       m[i].l = 1 * new Date()
       for (let j = 0; j < document.scripts.length; j++) {

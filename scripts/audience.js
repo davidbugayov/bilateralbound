@@ -1,0 +1,79 @@
+'use strict'
+const { execFileSync } = require('node:child_process')
+
+function totals(data, from, to) {
+  const sum = {}
+  for (const [date, values] of Object.entries(data)) {
+    if (date < from || date > to) continue
+    for (const [key, value] of Object.entries(values)) {
+      if (Number.isFinite(value)) sum[key] = (sum[key] || 0) + value
+    }
+  }
+  return sum
+}
+function report(sites, from, to) {
+  const results = {}
+  for (const [domain, stats] of Object.entries(sites)) {
+    const a = totals(stats.audienceByDay, from, to)
+    const f = totals(stats.funnelByCreationDay, from, to)
+    results[domain] = {
+      visits: a.visits || 0,
+      created: a.created || 0,
+      paired: a.paired || 0,
+      started: a.started || 0,
+      confirmed: a.confirmed || 0,
+      returning: a.returning || 0,
+      viewerRejoins: f.viewerRejoins || 0,
+      controllerRejoins: f.controllerRejoins || 0
+    }
+  }
+  const combined = {}
+  for (const row of Object.values(results)) {
+    for (const [key, value] of Object.entries(row))
+      combined[key] = (combined[key] || 0) + value
+  }
+  results.total = combined
+  for (const row of Object.values(results))
+    row.startRate = row.visits
+      ? ((100 * row.started) / row.visits).toFixed(1) + '%'
+      : '—'
+  return results
+}
+if (require.main === module) {
+  const today = new Date().toISOString().slice(0, 10)
+  const [from = today, to = today] = process.argv.slice(2)
+  if (
+    ![from, to].every(
+      (v) =>
+        /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(v).toISOString().startsWith(v)
+    ) ||
+    to < from
+  )
+    throw Error('Use YYYY-MM-DD YYYY-MM-DD (UTC)')
+  const sites = {}
+  for (const [domain, port] of [
+    ['emdrbilateral.online', 8080],
+    ['emdrbilateral.ru', 8081]
+  ]) {
+    const cmd =
+      'curl -fsS --max-time 8 http://localhost:' +
+      port +
+      '/api/analytics | python3 -c \'import json,sys;r=json.load(sys.stdin);print(json.dumps({k:r[k] for k in ("audienceByDay","funnelByCreationDay")}))\''
+    sites[domain] = JSON.parse(
+      execFileSync('ssh', ['-o', 'BatchMode=yes', 'vps', cmd], {
+        encoding: 'utf8'
+      })
+    )
+  }
+  console.log(
+    from,
+    '—',
+    to,
+    'UTC. Визиты с согласием на главной, 30 минут на вкладку. Этапы считаются один раз за визит.'
+  )
+  console.table(report(sites, from, to))
+  console.log(
+    'Rejoins — повторные подключения роли во всех сессиях по дате создания. Сумма доменов не является числом уникальных людей.'
+  )
+}
+module.exports = report

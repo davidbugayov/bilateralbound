@@ -6,8 +6,8 @@
  * Provides offline support and caching
  */
 /** Build: 2026-12-10T10:43:10.235Z */
-const CACHE_NAME = 'bilateralbound-v3-2.39.848-7a04cc39'
-const CACHE_VERSION = '2.39.848-7a04cc39'
+const CACHE_NAME = 'bilateralbound-v3-2.39.849-3ce8fb33'
+const CACHE_VERSION = '2.39.849-3ce8fb33'
 const STATIC_ASSETS = [
   '/',
   '/index.html?v=' + CACHE_VERSION,

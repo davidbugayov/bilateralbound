@@ -3700,3 +3700,31 @@ body:is([data-accent='mint'], [data-accent='plum'])
     min-height: 40px;
   }
 }
+
+#speedControl .speed-slider-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#speedControl #speedRange {
+  flex: 1;
+  min-width: 0;
+}
+
+#speedControl .speed-step {
+  flex: 0 0 40px;
+  height: 40px;
+  border: 1px solid #64748b;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: 600 21px/1 system-ui;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#speedControl .speed-step:active {
+  background: #2563eb;
+  color: white;
+}

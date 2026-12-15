@@ -55,6 +55,7 @@ class WebSocketClient {
     this._visibilityHandler = () => {
       if (
         document.visibilityState === 'visible' &&
+        !this._intentionallyClosed &&
         !this.isConnected &&
         !this.isConnecting
       ) {
@@ -89,33 +90,54 @@ class WebSocketClient {
       this.log('Connection already in progress or established')
       return
     }
+    if (this._intentionallyClosed) return
+    clearTimeout(this.reconnectTimer)
+    this.reconnectTimer = null
     return new Promise((resolve, reject) => {
       this.isConnecting = true
-      this.log(`Connecting to ${this.url}`)
+      let socket
       try {
-        this.ws = new WebSocket(this.url)
-        this._setupEventHandlers()
-        const connectionTimeout = setTimeout(() => {
-          if (this.isConnecting) {
-            this.isConnecting = false
-            this.ws?.close()
-            reject(new Error('Connection timeout'))
-          }
-        }, 10000)
-        this.ws.onopen = () => {
-          clearTimeout(connectionTimeout)
-          this._handleConnectionSuccess()
-          resolve()
-        }
-        this.ws.onerror = (error) => {
-          clearTimeout(connectionTimeout)
-          this.isConnecting = false
-          this._handleConnectionError(error)
-          reject(new Error('WebSocket connection failed'))
-        }
+        socket = new WebSocket(this.url)
       } catch (error) {
         this.isConnecting = false
-        reject(new Error(`WebSocket connection failed: ${error.message}`))
+        this._scheduleReconnect()
+        reject(error)
+        return
+      }
+      this.ws = socket
+      this.cancelOpening = () => {
+        clearTimeout(timeout)
+        reject(new Error('Connection cancelled'))
+      }
+      let opened = false
+      const timeout = setTimeout(() => {
+        if (this.ws !== socket || opened) return
+        socket.close()
+        this._handleClose({ code: 1006, reason: 'Connection timeout' })
+        reject(new Error('Connection timeout'))
+      }, 10000)
+      socket.onopen = () => {
+        clearTimeout(timeout)
+        if (this.ws !== socket) return
+        this.cancelOpening = null
+        opened = true
+        this._handleConnectionSuccess()
+        resolve()
+      }
+      socket.onmessage = (event) => {
+        if (this.ws === socket) this._handleMessage(event)
+      }
+      socket.onerror = (error) => {
+        if (this.ws !== socket) return
+        this._handleError(error)
+        // The browser follows error with close. Only close owns retry scheduling.
+        if (!opened) reject(new Error('WebSocket connection failed'))
+      }
+      socket.onclose = (event) => {
+        clearTimeout(timeout)
+        if (this.ws !== socket) return
+        if (!opened) reject(new Error('WebSocket closed before opening'))
+        this._handleClose(event)
       }
     })
   }
@@ -142,7 +164,11 @@ class WebSocketClient {
         'warning'
       )
       // Trigger connection if not already connecting
-      if (!this.isConnecting) {
+      if (
+        !this.isConnecting &&
+        !this.reconnectTimer &&
+        !this._stats.reconnectCount
+      ) {
         this.connect().catch(() => {})
       }
       return
@@ -224,6 +250,8 @@ class WebSocketClient {
   }
   close() {
     this._intentionallyClosed = true
+    this.cancelOpening?.()
+    this.cancelOpening = null
     this._clearTimers()
     if (typeof document !== 'undefined' && this._visibilityHandler) {
       document.removeEventListener('visibilitychange', this._visibilityHandler)
@@ -252,16 +280,16 @@ class WebSocketClient {
       jitterMs: this._stats.jitterMs
     }
   }
-  _setupEventHandlers() {
-    this.ws.onmessage = this._handleMessage.bind(this)
-    this.ws.onclose = this._handleClose.bind(this)
-    this.ws.onerror = this._handleError.bind(this)
-  }
   _handleConnectionSuccess() {
     this.isConnected = true
     this.isConnecting = false
     const isReconnection = this._stats.reconnectCount > 0
-    this._stats.reconnectCount = 0
+    // An upgrade may succeed just before the server rejects an expired token.
+    this.stableTimer = setTimeout(() => {
+      this._stats.reconnectCount = 0
+      if (isReconnection)
+        globalThis.dispatchEvent?.(new CustomEvent('bb_metrika_ws_reconnect'))
+    }, 15000)
     this._stats.lastActivity = Date.now()
     this.clockOffsetMs = null
     this.clock = new SessionClock()
@@ -284,18 +312,6 @@ class WebSocketClient {
         this.send(msg.type, msg.payload, msg.options)
       }
     }
-    // Track WebSocket reconnects in Metrika
-    if (isReconnection && typeof globalThis !== 'undefined') {
-      try {
-        globalThis.dispatchEvent(new CustomEvent('bb_metrika_ws_reconnect'))
-      } catch (e) {
-        void e
-      }
-    }
-  }
-  _handleConnectionError(error) {
-    this._emit('error', { error, type: 'connection' })
-    this._scheduleReconnect()
   }
   _handleMessage(event) {
     try {
@@ -352,9 +368,15 @@ class WebSocketClient {
     })
   }
   _handleClose(event) {
+    this.ws = null
+    this.cancelOpening = null
+    this.isConnecting = false
     this.isConnected = false
     this._clearTimers()
+    const terminal = [1008, 4001].includes(event.code)
+    if (terminal) this.close()
     this._emit('close', event)
+    if (terminal) this._emit('maxReconnectAttemptsReached')
     // Если обработчик 'close' намеренно закрыл сокет (close() во время события) —
     // не планировать переподключение (например, сессия удалена на сервере).
     if (event.code !== 1000 && !this._intentionallyClosed) {
@@ -365,6 +387,13 @@ class WebSocketClient {
     this._emit('error', { error, type: 'websocket' })
   }
   _scheduleReconnect() {
+    if (
+      this._intentionallyClosed ||
+      this.reconnectTimer ||
+      this.isConnected ||
+      this.isConnecting
+    )
+      return
     if (this._stats.reconnectCount >= this.config.maxReconnectAttempts) {
       this.log('Max reconnection attempts reached', 'error')
       this._emit('maxReconnectAttemptsReached')
@@ -383,9 +412,8 @@ class WebSocketClient {
       `Reconnecting in ${Math.round(delay / 1000)}s (attempt ${this._stats.reconnectCount})`
     )
     this.reconnectTimer = setTimeout(() => {
-      this.connect().catch(() => {
-        this._scheduleReconnect()
-      })
+      this.reconnectTimer = null
+      this.connect().catch(() => {})
     }, delay)
   }
   _startHeartbeat() {
@@ -465,6 +493,7 @@ class WebSocketClient {
     }
   }
   _clearTimers() {
+    clearTimeout(this.stableTimer)
     clearTimeout(this.clockProbeTimer)
     if (this.reconnectTimer) {
       clearTimeout(this.reconnectTimer)

@@ -40,10 +40,26 @@ function registerSessionRoutes(
     res.json(analytics.getStats(count))
   })
 
+  function visitKey(req) {
+    const host = req.hostname
+    if (
+      !['emdrbilateral.online', 'emdrbilateral.ru'].includes(host) ||
+      req.get('origin') !== 'https://' + host
+    )
+      return null
+    return req.get('x-bb-visit')
+  }
+  app.post('/api/audience/visit', (req, res) => {
+    if (!analytics.recordVisit(visitKey(req))) return res.sendStatus(400)
+    return res.sendStatus(204)
+  })
+
   // Create session (from expressApp L686-699)
   app.post('/api/session', async (req, res) => {
     try {
       const session = await sessionService.createSession()
+      const key = visitKey(req)
+      if (key) analytics.recordVisit(key, session.id)
       logger.debug(
         { sessionId: session.id, requestId: req.id },
         'New session created'

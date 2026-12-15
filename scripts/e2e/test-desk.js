@@ -131,6 +131,20 @@ async function run() {
       () => document.querySelector('.speed-value').textContent.includes('77%'),
       polling
     )
+    await v.waitForFunction(
+      () => globalThis.physicsEngine.getState().speed === 77,
+      polling
+    )
+    await c.tap('#speedControl .speed-step:last-child')
+    await v.waitForFunction(
+      () => globalThis.physicsEngine.getState().speed === 78,
+      polling
+    )
+    await c.tap('#speedControl .speed-step:first-of-type')
+    await v.waitForFunction(
+      () => globalThis.physicsEngine.getState().speed === 77,
+      polling
+    )
     await v.bringToFront()
     await v.click('.fullscreen-btn')
     await c.waitForFunction(

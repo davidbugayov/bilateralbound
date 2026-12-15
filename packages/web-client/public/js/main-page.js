@@ -1,7 +1,51 @@
-(function () {
+void (function () {
   'use strict'
 
   let isCreatingSession = false
+
+  const storageKey = 'bb_home_visit'
+  function visitHeaders() {
+    try {
+      if (
+        !['emdrbilateral.online', 'emdrbilateral.ru'].includes(
+          globalThis.location.hostname
+        ) ||
+        new URLSearchParams(globalThis.location.search).has('client') ||
+        localStorage.getItem('bb_cookie_consent') !== 'accepted'
+      )
+        return {}
+      const now = Date.now()
+      let visit = JSON.parse(sessionStorage.getItem(storageKey) || 'null')
+      if (!visit?.id || !(visit.until > now)) {
+        visit = { id: globalThis.crypto.randomUUID(), until: now + 1800000 }
+        sessionStorage.setItem(storageKey, JSON.stringify(visit))
+      }
+      return { 'X-BB-Visit': visit.id }
+    } catch {
+      return {}
+    }
+  }
+  function countVisit() {
+    const headers = visitHeaders()
+    if (headers['X-BB-Visit'] && globalThis.csrfFetch) {
+      globalThis
+        .csrfFetch('/api/audience/visit', {
+          method: 'POST',
+          headers,
+          keepalive: true
+        })
+        .catch(() => {})
+    }
+  }
+  globalThis.addEventListener('bb_cookie_consent_accepted', countVisit)
+  globalThis.addEventListener('bb_cookie_consent_declined', () => {
+    try {
+      sessionStorage.removeItem(storageKey)
+    } catch {
+      return
+    }
+  })
+  countVisit()
 
   /**
    * Create new EMDR session
@@ -21,6 +65,7 @@
 
       console.log('🔄 Creating session...')
       const response = await globalThis.csrfFetch('/api/session', {
+        headers: visitHeaders(),
         method: 'POST'
       })
 

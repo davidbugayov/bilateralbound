@@ -29,17 +29,15 @@
  *   Events dispatched before cookie consent (ym not loaded) are queued
  *   and flushed when consent is granted. This prevents silent data loss.
  */
-(function () {
+void (function () {
   'use strict'
 
-  // Skip analytics on dev/local — prevents polluting production Metrika data
   if (
-    /dev\.emdrbilateral|localhost|127\.0\.0\.1/.test(
-      globalThis.location?.hostname || ''
+    !['emdrbilateral.online', 'emdrbilateral.ru'].includes(
+      globalThis.location?.hostname
     )
-  ) {
+  )
     return
-  }
 
   const YM_ID = 104698530
   const MAX_QUEUE_SIZE = 200

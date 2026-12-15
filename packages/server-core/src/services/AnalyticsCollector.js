@@ -26,9 +26,11 @@ class AnalyticsCollector {
     // Timestamps of session creations for today/week/month breakdown (last 90 days kept)
     this.setupByCreationDay = {}
     this.funnelByCreationDay = {}
+    this.audienceByDay = {}
+    this._visits = new Map()
     this.sessionTimestamps = []
     // In-memory session tracking
-    // sessionId -> { startTs, viewerConnected, controllerConnected, hasPair, controllerTs, viewerTs }
+    // Role flags track milestones. Live counts determine whether the roles overlap.
     this._sessionMeta = new Map()
     // Session error tracking
     this.sessionErrors = 0
@@ -74,6 +76,7 @@ class AnalyticsCollector {
         this.totalStaleSessions = data.totalStaleSessions || 0
         this.recentSessionErrors = data.recentSessionErrors || []
         this.funnelByCreationDay = data.funnelByCreationDay || {}
+        this.audienceByDay = data.audienceByDay || {}
         this.setupByCreationDay = data.setupByCreationDay || {}
         this.sessionTimestamps = data.sessionTimestamps || []
       }
@@ -110,6 +113,7 @@ class AnalyticsCollector {
           sessionTimestamps: this._trimTimestamps(
             Date.now() - 90 * 24 * 3600 * 1000
           ),
+          audienceByDay: this.audienceByDay,
           funnelByCreationDay: this.funnelByCreationDay,
           setupByCreationDay: this.setupByCreationDay,
           savedAt: Date.now()
@@ -131,6 +135,54 @@ class AnalyticsCollector {
 
   _countSessionsSince(sinceMs) {
     return this.sessionTimestamps.filter((ts) => ts >= sinceMs).length
+  }
+
+  // Only aggregated counters persist. Visit keys stay in memory for up to 30 minutes.
+  recordVisit(key, sessionId) {
+    if (
+      typeof key !== 'string' ||
+      !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(key)
+    )
+      return false
+    const now = Date.now()
+    for (const [id, visit] of this._visits) {
+      if (visit.until > now) break
+      this._visits.delete(id)
+    }
+    let visit = this._visits.get(key)
+    if (!visit) {
+      const day = new Date(now).toISOString().slice(0, 10)
+      const row = (this.audienceByDay[day] ??= {
+        visits: 0,
+        created: 0,
+        paired: 0,
+        started: 0,
+        confirmed: 0,
+        returning: 0
+      })
+      row.visits++
+      visit = { row, until: now + 1800000 }
+      if (this._visits.size >= 10000)
+        this._visits.delete(this._visits.keys().next().value)
+      this._visits.set(key, visit)
+      const cutoff = new Date(now - 90 * 86400000).toISOString().slice(0, 10)
+      for (const date of Object.keys(this.audienceByDay))
+        if (date < cutoff) delete this.audienceByDay[date]
+    }
+    const meta = this._sessionMeta.get(sessionId)
+    if (meta && !meta.visit) {
+      meta.visit = visit
+      this._milestone(meta, 'created')
+    }
+    this._persist()
+    return true
+  }
+
+  _milestone(meta, stage) {
+    const visit = meta.visit
+    if (!visit || visit[stage]) return
+    visit[stage] = true
+    visit.row[stage]++
   }
 
   recordSessionCreated(sessionId) {
@@ -187,8 +239,8 @@ class AnalyticsCollector {
       viewerConnected: false,
       controllerConnected: false,
       hasPair: false,
-      controllerTs: null,
-      viewerTs: null
+      viewers: 0,
+      controllers: 0
     })
     this._persist()
   }
@@ -214,6 +266,8 @@ class AnalyticsCollector {
     meta.started = true
     const delay = Math.max(0, Date.now() - meta.startTs)
     meta.funnel.started++
+    this._milestone(meta, 'started')
+    if (meta.currentConfirmed) this._milestone(meta, 'confirmed')
     meta.funnel.startDelayMs += delay
     meta.funnel[
       delay <= 30000 ? 'within30s' : delay <= 120000 ? 'within120s' : 'over120s'
@@ -231,6 +285,7 @@ class AnalyticsCollector {
     if (!meta?.started) return false
     if (!meta.classified) {
       meta.classified = true
+      if (returning) this._milestone(meta, 'returning')
       meta.funnel[returning ? 'returningBrowser' : 'firstBrowser']++
       this._persist()
     }
@@ -258,56 +313,53 @@ class AnalyticsCollector {
     }
   }
 
-  recordViewerConnected(sessionId) {
-    this.totalViewerConnections++
-    this.currentWsViewers++
+  _connected(sessionId, role) {
     const meta = this._sessionMeta.get(sessionId)
-    if (meta) meta.currentConfirmed = false
-    if (meta && !meta.viewerConnected) {
-      meta.viewerConnected = true
-      meta.viewerTs = Date.now()
-      if (meta.controllerConnected && !meta.hasPair) {
-        meta.hasPair = true
-        meta.funnel.paired++
-        this.totalPairedSessions++
-        // Track time from controller connect to viewer connect
-        if (meta.controllerTs) {
-          this.totalPairTimeMs += meta.viewerTs - meta.controllerTs
-          this.pairedWithTimeCount++
-        }
-      }
+    if (!meta) return
+    const viewer = role === 'viewer'
+    const flag = viewer ? 'viewerConnected' : 'controllerConnected'
+    const side = viewer ? 'viewers' : 'controllers'
+    if (meta[flag]) {
+      const repeat = viewer ? 'viewerRejoins' : 'controllerRejoins'
+      meta.funnel[repeat] = (meta.funnel[repeat] || 0) + 1
+    } else if (!viewer) meta.funnel.controllers++
+    if (viewer) meta.currentConfirmed = false
+    meta[flag] = true
+    if (!meta.viewers && !meta.controllers) meta.waitingSince = Date.now()
+    meta[side]++
+    if (meta.viewers && meta.controllers && !meta.hasPair) {
+      meta.hasPair = true
+      meta.funnel.paired++
+      this._milestone(meta, 'paired')
+      this.totalPairedSessions++
+      this.totalPairTimeMs += Math.max(0, Date.now() - meta.waitingSince)
+      this.pairedWithTimeCount++
     }
     this._persist()
   }
 
-  recordViewerDisconnected() {
+  recordViewerConnected(sessionId) {
+    this.totalViewerConnections++
+    this.currentWsViewers++
+    this._connected(sessionId, 'viewer')
+  }
+
+  recordViewerDisconnected(sessionId) {
     this.currentWsViewers = Math.max(0, this.currentWsViewers - 1)
+    const meta = this._sessionMeta.get(sessionId)
+    if (meta) meta.viewers = Math.max(0, meta.viewers - 1)
   }
 
   recordControllerConnected(sessionId) {
     this.totalControllerConnections++
     this.currentWsControllers++
-    const meta = this._sessionMeta.get(sessionId)
-    if (meta && !meta.controllerConnected) {
-      meta.controllerConnected = true
-      meta.funnel.controllers++
-      meta.controllerTs = Date.now()
-      if (meta.viewerConnected && !meta.hasPair) {
-        meta.hasPair = true
-        meta.funnel.paired++
-        this.totalPairedSessions++
-        // Viewer connected before controller (rare) — track time too
-        if (meta.viewerTs) {
-          this.totalPairTimeMs += meta.controllerTs - meta.viewerTs
-          this.pairedWithTimeCount++
-        }
-      }
-    }
-    this._persist()
+    this._connected(sessionId, 'controller')
   }
 
-  recordControllerDisconnected() {
+  recordControllerDisconnected(sessionId) {
     this.currentWsControllers = Math.max(0, this.currentWsControllers - 1)
+    const meta = this._sessionMeta.get(sessionId)
+    if (meta) meta.controllers = Math.max(0, meta.controllers - 1)
   }
 
   recordHttpRequest() {
@@ -429,6 +481,7 @@ class AnalyticsCollector {
         uptimeSec,
         uptimeHuman: this._formatUptime(uptimeSec)
       },
+      audienceByDay: this.audienceByDay,
       funnelByCreationDay: this.funnelByCreationDay,
       setupByCreationDay: this.setupByCreationDay,
       sessions: {
