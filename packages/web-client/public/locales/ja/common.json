@@ -38,7 +38,7 @@
   },
   "links": {
     "heading": "クライアント用の永続リンク",
-    "description": "2時間の無料アクセスが終了しました。1⭐ / 30日で無制限アクセスを購読してください。",
+    "description": "サブスクリプションを利用すると、毎回同じリンクをクライアントに送れます。",
     "formLabelClientId": "クライアントID（3-32文字：ラテン文字、数字、_または-）",
     "placeholderClientId": "anna_2025またはclient-ivan",
     "generateBtn": "作成",
@@ -127,6 +127,11 @@
     "reload": "ページを再読み込み"
   },
   "controller": {
+    "inviteManual": "選択した文を手動でコピーしてください",
+    "invitePreview": "招待文を確認",
+    "inviteCopy": "招待文をコピー",
+    "inviteCopied": "招待文をコピーしました",
+    "inviteText": "通話を続けたまま、ブラウザでリンクを開いてください。開始前に、点が見えることを伝えたり、音声が有効な場合は音を確認したりできます。アプリのインストールや登録は不要です。",
     "viewerSetupConfirmed": "クライアントに点が見えています。",
     "illustrationTitle": "Illustration",
     "illustrationAnimals": "Animals",

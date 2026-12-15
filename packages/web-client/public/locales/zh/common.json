@@ -38,7 +38,7 @@
   },
   "links": {
     "heading": "客户的永久链接",
-    "description": "2小时免费访问已结束。订阅1⭐ / 30天获取无限访问。",
+    "description": "订阅后，每次会面都可以使用同一个来访者链接。",
     "formLabelClientId": "客户ID（3-32个字符：拉丁字母、数字、_或-）",
     "placeholderClientId": "anna_2025或client-ivan",
     "generateBtn": "创建",
@@ -127,6 +127,11 @@
     "reload": "重新加载页面"
   },
   "controller": {
+    "inviteManual": "请手动复制选中的文字",
+    "invitePreview": "预览邀请内容",
+    "inviteCopy": "复制邀请",
+    "inviteCopied": "邀请已复制",
+    "inviteText": "请保持通话，在浏览器中打开链接。开始前，您可以确认是否看得到圆点。如果已开启声音，也可以试听。无需安装应用或注册。",
     "viewerSetupConfirmed": "来访者能看到圆点。",
     "illustrationTitle": "Illustration",
     "illustrationAnimals": "Animals",

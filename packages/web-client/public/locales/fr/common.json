@@ -38,7 +38,7 @@
   },
   "links": {
     "heading": "Liens permanents pour les clients",
-    "description": "L'accès gratuit de 2 heures est terminé. Abonnez-vous pour 1⭐ / 30 jours pour un accès illimité.",
+    "description": "Avec un abonnement, vous pouvez réutiliser le même lien à chaque rendez-vous.",
     "formLabelClientId": "ID du client (3-32 caractères: lettres latines, chiffres, _ ou -)",
     "placeholderClientId": "anna_2025 ou client-ivan",
     "generateBtn": "Créer",
@@ -127,6 +127,11 @@
     "reload": "Recharger la page"
   },
   "controller": {
+    "inviteManual": "Copiez le texte sélectionné manuellement",
+    "invitePreview": "Voir l’invitation",
+    "inviteCopy": "Copier l’invitation",
+    "inviteCopied": "Invitation copiée",
+    "inviteText": "Ouvrez le lien dans votre navigateur sans quitter notre appel. Avant de commencer, vous pouvez confirmer que vous voyez le point et tester le son s’il est activé. Aucune installation ni inscription nécessaire.",
     "viewerSetupConfirmed": "Le client voit le point.",
     "illustrationTitle": "Illustration",
     "illustrationAnimals": "Animals",

@@ -41,7 +41,7 @@
   },
   "links": {
     "heading": "Permanent Links for Clients",
-    "description": "The 2-hour free access for this session has ended. Subscribe for 1⭐ / 30 days for unlimited access. Your support keeps the platform running.",
+    "description": "With a subscription, you can reuse the same client link for each appointment.",
     "formLabelClientId": "Client ID (3-32 characters: latin letters, numbers, _ or -)",
     "placeholderClientId": "anna_2025 or client-ivan",
     "generateBtn": "Create",
@@ -134,6 +134,11 @@
     "connectionFailed": "Cannot connect to the server. Please check your internet connection and reload the page."
   },
   "controller": {
+    "inviteManual": "Copy the selected text manually",
+    "invitePreview": "Preview invitation",
+    "inviteCopy": "Copy invitation",
+    "inviteCopied": "Invitation copied",
+    "inviteText": "Open this link in your browser and stay on our call. Before we start, you can confirm that you see the dot and test the sound if it’s enabled. No app or account needed.",
     "viewerSetupConfirmed": "The client can see the dot.",
     "appearanceHeading": "🎨 Appearance",
     "autoStopLabel": "Auto-stop",

@@ -38,7 +38,7 @@
   },
   "links": {
     "heading": "Enlaces permanentes para clientes",
-    "description": "El acceso gratuito de 2 horas ha finalizado. Suscríbete por 1⭐ / 30 días para acceso ilimitado.",
+    "description": "Con una suscripción puedes usar el mismo enlace en cada cita con tu cliente.",
     "formLabelClientId": "ID del cliente (3-32 caracteres: letras latinas, números, _ o -)",
     "placeholderClientId": "anna_2025 o client-ivan",
     "generateBtn": "Crear",
@@ -127,6 +127,11 @@
     "reload": "Recargar página"
   },
   "controller": {
+    "inviteManual": "Copia el texto seleccionado manualmente",
+    "invitePreview": "Ver invitación",
+    "inviteCopy": "Copiar invitación",
+    "inviteCopied": "Invitación copiada",
+    "inviteText": "Abre el enlace en el navegador y mantén la llamada. Antes de empezar, puedes confirmar que ves el punto y probar el sonido si está activado. No necesitas instalar nada ni registrarte.",
     "viewerSetupConfirmed": "El cliente ve el punto.",
     "appearanceHeading": "🎨 Apariencia",
     "autoStopLabel": "Auto-pausa",

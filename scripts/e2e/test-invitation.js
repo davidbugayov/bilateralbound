@@ -1,0 +1,105 @@
+'use strict'
+
+const assert = require('node:assert/strict')
+const puppeteer = require('puppeteer')
+const {
+  SUPPORTED_LANGUAGES
+} = require('../../packages/server-core/src/services/bot-translations')
+const base = process.argv[2] || 'http://localhost:3000'
+
+async function run() {
+  const browser = await puppeteer.launch({ headless: true })
+  try {
+    const page = await browser.newPage()
+    await page.evaluateOnNewDocument(() => {
+      localStorage.setItem('bb_cookie_consent', 'declined')
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (text) => {
+            globalThis.lastCopy = text
+          }
+        }
+      })
+    })
+    await page.goto(base + '/', { waitUntil: 'domcontentloaded' })
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+      page.click('#createSessionBtn')
+    ])
+    await page.waitForFunction(
+      () => document.getElementById('view')?.value && globalThis.i18n?.isReady
+    )
+    const link = await page.$eval('#view', (e) => e.value)
+    assert.equal(new URL(link).origin, base)
+    assert.match(new URL(link).pathname, /^\/s\/[A-Za-z0-9_-]+$/)
+    for (const lang of SUPPORTED_LANGUAGES) {
+      const strings = require(
+        '../../packages/web-client/public/locales/' + lang + '/common.json'
+      )
+      assert.ok(!strings.links.description.includes('1⭐'))
+      await page.evaluate((lang) => globalThis.i18n.changeLanguage(lang), lang)
+      for (const width of [320, 1280]) {
+        await page.$$eval('.bb-notification-close', (buttons) =>
+          buttons.forEach((b) => b.click())
+        )
+        await page.waitForSelector('.bb-notification', {
+          hidden: true,
+          timeout: 6500
+        })
+        await page.setViewport({ width, height: 800 })
+        await page.locator('#copyInvitation').setTimeout(4000).click()
+        const expected = strings.controller.inviteText + '\n\n' + link
+        assert.equal(await page.evaluate(() => globalThis.lastCopy), expected)
+        await page.locator('#inviteLabel').setTimeout(4000).click()
+        assert.equal(
+          await page.$eval('#inviteMessage', (e) => e.value),
+          expected
+        )
+        assert.ok(
+          await page.$eval(
+            '#copyInvitation',
+            (e) =>
+              e.offsetWidth > 0 &&
+              e.scrollWidth <= e.clientWidth + 1 &&
+              e.getBoundingClientRect().right <= globalThis.innerWidth + 1
+          )
+        )
+        await page.locator('#inviteLabel').setTimeout(4000).click()
+        await page.locator('#view + button').setTimeout(4000).click()
+        assert.equal(await page.evaluate(() => globalThis.lastCopy), link)
+      }
+      console.log(lang, 'invitation and link passed')
+    }
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async () => {
+        throw new Error('denied')
+      }
+    })
+    await page.locator('#copyInvitation').click()
+    await page.waitForSelector('#inviteMessage', {
+      visible: true,
+      timeout: 3000
+    })
+    assert.ok(
+      await page.$eval(
+        '#inviteMessage',
+        (e) => e.selectionStart === 0 && e.selectionEnd === e.value.length
+      )
+    )
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = async (text) => {
+        globalThis.lastCopy = text
+      }
+      document.getElementById('view').value = globalThis.location.href
+      globalThis.lastCopy = null
+    })
+    await page.locator('#copyInvitation').setTimeout(4000).click()
+    assert.equal(await page.evaluate(() => globalThis.lastCopy), null)
+  } finally {
+    await browser.close()
+  }
+}
+run().catch((error) => {
+  console.error(error)
+  process.exitCode = 1
+})

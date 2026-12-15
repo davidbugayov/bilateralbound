@@ -38,7 +38,7 @@
   },
   "links": {
     "heading": "Links permanentes para clientes",
-    "description": "O acesso gratuito de 2 horas terminou. Assine por 1⭐ / 30 dias para acesso ilimitado.",
+    "description": "Com uma assinatura, você pode usar o mesmo link em todas as consultas com o cliente.",
     "formLabelClientId": "ID do cliente (3-32 caracteres: letras latinas, números, _ ou -)",
     "placeholderClientId": "anna_2025 ou client-ivan",
     "generateBtn": "Criar",
@@ -127,6 +127,11 @@
     "reload": "Recarregar página"
   },
   "controller": {
+    "inviteManual": "Copie o texto selecionado manualmente",
+    "invitePreview": "Ver convite",
+    "inviteCopy": "Copiar convite",
+    "inviteCopied": "Convite copiado",
+    "inviteText": "Abra o link no navegador e continue na chamada. Antes de começar, você pode confirmar que vê o ponto e testar o som se estiver ativado. Não é preciso instalar nada nem criar uma conta.",
     "viewerSetupConfirmed": "O cliente consegue ver o ponto.",
     "illustrationTitle": "Illustration",
     "illustrationAnimals": "Animals",
