@@ -1,0 +1,398 @@
+'use strict'
+/* exported practicePanels */
+function practicePanels(ctx) {
+  const { copy: l, options: o, methods, names, tg, save, clock } = ctx
+  const lang = document.documentElement.lang
+  const el = (id) => document.getElementById(id)
+  const sheet = el('sheet'),
+    panel = el('panel')
+  const name = (m) => names[methods.indexOf(m)]
+  function add(parent, tag, text = '', attrs = {}) {
+    const node = document.createElement(tag)
+    node.textContent = text
+    Object.assign(node, attrs)
+    parent.append(node)
+    return node
+  }
+  const button = (parent, text, onclick) =>
+    add(parent, 'button', text, { onclick })
+  function select(parent, items, value, format = (x) => x) {
+    const node = add(parent, 'select')
+    for (const item of items)
+      add(node, 'option', format(item), {
+        value: item,
+        selected: item === value
+      })
+    return node
+  }
+  const row = (text, parent = panel) => add(parent, 'label', text)
+  function theme() {
+    const light =
+      o.theme === 'light' ||
+      (o.theme === 'auto' &&
+        (tg
+          ? tg.colorScheme === 'light'
+          : window.matchMedia('(prefers-color-scheme: light)').matches))
+    document.documentElement.classList.toggle('light', light)
+    if (tg?.isVersionAtLeast('6.9')) {
+      tg.setHeaderColor(light ? '#edf6fa' : '#091524')
+      tg.setBackgroundColor(light ? '#edf6fa' : '#091524')
+    }
+  }
+  theme()
+  tg?.onEvent('themeChanged', theme)
+  window
+    .matchMedia('(prefers-color-scheme: light)')
+    .addEventListener?.('change', theme)
+  function shortcuts() {
+    const bar = el('shortcuts')
+    bar.replaceChildren()
+    const { method } = ctx.current
+    const liked = o.favorites.includes(method)
+    const star = button(bar, liked ? '★' : '☆', () => {
+      o.favorites = liked
+        ? o.favorites.filter((m) => m !== method)
+        : [...o.favorites, method]
+      save()
+      shortcuts()
+    })
+    star.setAttribute('aria-label', l.favorite)
+    star.setAttribute('aria-pressed', liked)
+    if (o.last)
+      button(bar, '↻ ' + name(o.last.method), () =>
+        ctx.run(o.last.method, o.last)
+      ).title = l.last
+    for (const m of o.favorites) button(bar, '★ ' + name(m), () => ctx.run(m))
+  }
+  function settings() {
+    const { method, engine } = ctx.current
+    add(panel, 'strong', name(method))
+    const cycles = add(row(l.cycles), 'input', '', {
+      type: 'number',
+      min: 1,
+      max: method === '478' ? 8 : 120,
+      value: engine.cycles
+    })
+    cycles.onchange = () => {
+      if (!cycles.reportValidity()) return
+      o.cycles[method] = Number(cycles.value)
+      ctx.refresh()
+    }
+    const mode = select(
+      row(l.theme),
+      ['auto', 'light', 'dark'],
+      o.theme,
+      (m) => l[m]
+    )
+    mode.onchange = () => {
+      o.theme = mode.value
+      theme()
+      save()
+    }
+    function toggle(key, text) {
+      const input = add(row(text), 'input', '', {
+        type: 'checkbox',
+        checked: !!o[key]
+      })
+      input.onchange = () => {
+        o[key] = input.checked
+        save()
+      }
+    }
+    const language = select(
+      row(l.languageLabel),
+      Object.keys(l.languages),
+      lang,
+      (k) => l.languages[k]
+    )
+    language.onchange = () => {
+      const url = new URL(location.href)
+      url.search = '?lang=' + language.value
+      location.replace(url)
+    }
+    if (window.speechSynthesis) toggle('voice', l.voice)
+    if (tg?.isVersionAtLeast('6.1')) toggle('haptic', l.vibration)
+    if (tg?.isVersionAtLeast('8.0'))
+      tg.checkHomeScreenStatus((status) => {
+        if (
+          panel.dataset.view === 'settings' &&
+          ['missed', 'unknown'].includes(status)
+        )
+          button(panel, l.install, () => tg.addToHomeScreen())
+      })
+  }
+  function custom() {
+    const fields = [l.inhale, l.hold, l.exhale, l.hold].map((title, i) =>
+      add(row(title), 'input', '', {
+        type: 'number',
+        required: true,
+        min: i % 2 ? 0 : 1,
+        max: 12,
+        value: o.custom[i]
+      })
+    )
+    add(panel, 'small', l.safety)
+    button(panel, l.save, () => {
+      if (!fields.every((field) => field.reportValidity())) return
+      o.custom = fields.map((f) => Number(f.value))
+      delete o.cycles.custom
+      ctx.refresh()
+      sheet.close()
+    })
+  }
+  const key = (date) =>
+    [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0')
+    ].join('-')
+  function record(method, ms) {
+    const date = key(new Date())
+    let item = o.history.find((h) => h.date === date && h.method === method)
+    if (!item) {
+      item = { date, method, ms: 0, count: 0 }
+      o.history.push(item)
+    }
+    item.count++
+    item.ms += ms
+  }
+  const dayNames = () =>
+    Array.from({ length: 7 }, (_, i) =>
+      new Date(2024, 0, i + 1).toLocaleDateString(lang, { weekday: 'short' })
+    )
+  function stats() {
+    const today = new Date()
+    const week = new Date()
+    week.setDate(today.getDate() - ((today.getDay() + 6) % 7))
+    add(panel, 'small', l.history)
+    for (const [title, start] of [
+      [l.today, key(today)],
+      [l.week, key(week)],
+      [l.month, key(today).slice(0, 7)],
+      [l.total, '']
+    ]) {
+      const entries = o.history.filter(
+        (h) => h.date >= start && h.date <= key(today)
+      )
+      const ms = entries.reduce((a, h) => a + h.ms, 0)
+      const count = entries.reduce((a, h) => a + h.count, 0)
+      add(
+        add(panel, 'div', title, { className: 'row' }),
+        'strong',
+        count + ' · ' + clock(ms)
+      )
+    }
+    const dates = new Set(o.history.map((h) => h.date))
+    const cursor = new Date()
+    if (!dates.has(key(cursor))) cursor.setDate(cursor.getDate() - 1)
+    let days = 0
+    while (dates.has(key(cursor))) {
+      days++
+      cursor.setDate(cursor.getDate() - 1)
+    }
+    if (days) add(panel, 'p', l.streak + ' · ' + days)
+    const score = (m) =>
+      o.history.reduce((n, h) => n + (h.method === m ? h.count : 0), 0)
+    if (o.history.length)
+      add(
+        panel,
+        'p',
+        '★ ' + name([...methods].sort((a, b) => score(b) - score(a))[0])
+      )
+    const month = new Date(today.getFullYear(), today.getMonth(), 1)
+    const bar = add(panel, 'div', '', { className: 'row' })
+    const prev = button(bar, '‹', () => move(-1))
+    const title = add(bar, 'strong')
+    const next = button(bar, '›', () => move(1))
+    const grid = add(panel, 'div', '', { className: 'calendar' })
+    function move(step) {
+      month.setMonth(month.getMonth() + step)
+      title.textContent = month.toLocaleDateString(lang, {
+        month: 'long',
+        year: 'numeric'
+      })
+      next.disabled = key(month).slice(0, 7) >= key(today).slice(0, 7)
+      prev.disabled = month.getFullYear() <= 2000
+      grid.replaceChildren()
+      for (const d of dayNames()) add(grid, 'small', d)
+      for (let i = 0; i < (month.getDay() + 6) % 7; i++) add(grid, 'span')
+      for (
+        const d = new Date(month);
+        d.getMonth() === month.getMonth();
+        d.setDate(d.getDate() + 1)
+      )
+        add(grid, dates.has(key(d)) ? 'mark' : 'span', d.getDate())
+    }
+    move(0)
+    if (o.history.length)
+      button(panel, l.clear, () => {
+        if (!window.confirm(l.confirm)) return
+        o.history = []
+        delete o.last
+        save()
+        shortcuts()
+        open('stats')
+      })
+  }
+  async function post(url, body) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token':
+          document.cookie.match(/(?:^|; )csrfToken=([^;]+)/)?.[1] || ''
+      },
+      body: JSON.stringify(body)
+    })
+    if (!res.ok) throw new Error()
+    return res.json()
+  }
+  async function emdr() {
+    const { sessionId } = await post('/api/session', {})
+    if (panel.dataset.view !== 'emdr') return
+    const viewer = location.origin + '/s/' + sessionId + '?lang=' + lang
+    for (const [title, url] of [
+      [l.controller, location.origin + '/c/' + sessionId + '?lang=' + lang],
+      [l.viewer, viewer]
+    ]) {
+      add(panel, 'a', title + ' ↗', { href: url })
+      add(panel, 'input', '', {
+        value: url,
+        readOnly: true,
+        onclick: (event) => event.target.select()
+      })
+    }
+    const share = 'https://t.me/share/url?url=' + encodeURIComponent(viewer)
+    add(panel, 'a', l.share, {
+      href: share,
+      onclick: (event) => {
+        if (tg?.isVersionAtLeast('6.1')) {
+          event.preventDefault()
+          tg.openTelegramLink(share)
+        }
+      }
+    })
+  }
+  async function reminders() {
+    if (!tg?.initData) {
+      add(panel, 'a', l.telegram, {
+        href: 'https://t.me/emdrbilateral_bot?start=breathe__lang_' + lang
+      })
+      return
+    }
+    const request = (prefs) =>
+      post('/api/practice/reminders', { initData: tg.initData, prefs })
+    const { prefs } = await request()
+    if (panel.dataset.view !== 'reminders') return
+    const current =
+      prefs?.zone || Intl.DateTimeFormat().resolvedOptions().timeZone
+    const zones = Intl.supportedValuesOf?.('timeZone') || []
+    const zone = select(
+      row(l.zone),
+      [...new Set([current, 'UTC', ...zones])],
+      current
+    )
+    const fields = [l.morning, l.evening].map((title, i) => {
+      const slot = prefs?.slots[i] || {
+        enabled: false,
+        time: i ? '21:00' : '08:00',
+        method: ctx.current.method,
+        days: [0, 1, 2, 3, 4, 5, 6]
+      }
+      const group = add(panel, 'fieldset')
+      add(group, 'legend', title)
+      const enabled = add(row(l.enable, group), 'input', '', {
+        type: 'checkbox',
+        checked: slot.enabled
+      })
+      const time = add(group, 'input', '', {
+        type: 'time',
+        value: slot.time,
+        required: true
+      })
+      const method = select(group, methods, slot.method, name)
+      const days = add(group, 'div', '', { className: 'calendar' })
+      const choices = dayNames().map((d, j) => {
+        const day = (j + 1) % 7
+        const b = button(days, d, () =>
+          b.setAttribute(
+            'aria-pressed',
+            b.getAttribute('aria-pressed') !== 'true'
+          )
+        )
+        b.setAttribute('aria-pressed', slot.days.includes(day))
+        return b
+      })
+      return () => ({
+        enabled: enabled.checked,
+        time: time.value,
+        method: method.value,
+        days: choices.flatMap((b, j) =>
+          b.getAttribute('aria-pressed') === 'true' ? [(j + 1) % 7] : []
+        )
+      })
+    })
+    const submit = button(panel, l.save, async () => {
+      submit.disabled = true
+      try {
+        const slots = fields.map((f) => f())
+        if (
+          slots.some((s) => s.enabled && !s.days.length) ||
+          (slots.every((s) => s.enabled) && slots[0].time === slots[1].time)
+        ) {
+          status.textContent =
+            l.morning + ' ≠ ' + l.evening + ' · ' + dayNames().join(' / ')
+          return
+        }
+        await request({ slots, zone: zone.value, lang })
+        status.textContent = '✓ ' + l.saved
+      } catch {
+        status.textContent = l.error
+      } finally {
+        submit.disabled = false
+      }
+    })
+    const status = add(panel, 'small', '', { role: 'status' })
+  }
+  const views = { stats, settings, custom, reminders, emdr }
+  async function open(view) {
+    if (!Object.hasOwn(views, view)) return
+    panel.replaceChildren()
+    panel.dataset.view = view
+    el('heading').textContent = l[view]
+    if (!sheet.open) sheet.showModal()
+    try {
+      await views[view]()
+    } catch {
+      if (panel.dataset.view === view) add(panel, 'p', l.error)
+    }
+  }
+  const links = [
+    ['stats', '▥'],
+    ['reminders', '◷'],
+    ['settings', '⚙'],
+    ['emdr', '●']
+  ]
+  function navigation(parent) {
+    for (const [view, icon] of links)
+      button(parent, icon + ' ' + l[view], () => open(view))
+  }
+  navigation(el('sections'))
+  el('menu').setAttribute('aria-label', l.exercises + ' · ' + l.settings)
+  el('menu').onclick = () => {
+    panel.replaceChildren()
+    panel.dataset.view = 'menu'
+    el('heading').textContent = 'BilateralBound'
+    button(panel, '🌙 ' + l.quick + ' 4–7–8', () => {
+      sheet.close()
+      ctx.run('478')
+    })
+    navigation(panel)
+    sheet.showModal()
+  }
+  el('back').textContent = '← ' + l.back
+  el('back').onclick = () => sheet.close()
+  el('website').textContent = l.site + ' ↗'
+  el('website').href = document.querySelector('.home-link').href
+  return { open, shortcuts, record }
+}

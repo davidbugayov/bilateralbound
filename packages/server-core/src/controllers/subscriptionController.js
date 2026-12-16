@@ -17,6 +17,7 @@ const {
   dateLocale,
   autoRenewText
 } = require('../services/bot-translations')
+const { labels, language } = require('../services/PracticeReminders')
 const crypto = require('node:crypto')
 
 function registerSubscriptionRoutes(
@@ -25,6 +26,7 @@ function registerSubscriptionRoutes(
   {
     logger,
     telegramBot,
+    reminders,
     access,
     priceStars,
     testMode,
@@ -344,9 +346,8 @@ function registerSubscriptionRoutes(
     if (!update.message?.successful_payment) res.status(200).json({ ok: true })
 
     // Detect user language
-    const lang = detectLanguage(update)
+    const lang = language(detectLanguage(update))
 
-    // ---- /start command — send welcome + invoice ----
     if (update.message?.text) {
       const { chat, from } = update.message
       const chatId = chat.id
@@ -357,95 +358,50 @@ function registerSubscriptionRoutes(
         text: t('open_site_btn', lang),
         url: siteUrl(lang)
       })
-      const breathingButton = (quick = false) => {
-        const url = new URL('/breathing', (isDev && baseUrl) || siteUrl(lang))
-        url.searchParams.set('lang', lang)
-        if (quick) url.searchParams.set('technique', '478')
-        const link =
-          chat.type === 'private'
-            ? { web_app: { url: url.href } }
-            : { url: url.href }
-        return { text: quick ? '🌙 4–7–8' : t('breathe_button', lang), ...link }
-      }
-
-      if (msgText === '/breathe' || msgText === '/start breathe') {
-        telegramBot?.sendMessage(chatId, t('breathe_msg', lang), {
-          parse_mode: 'HTML',
-          reply_markup: {
-            inline_keyboard: [
-              [breathingButton(true)],
-              [breathingButton()],
-              [siteButton()]
-            ]
-          }
-        })
-        return
-      }
-
-      if (msgText === '/start') {
-        const sUrl = siteUrl(lang)
-        const telegramUserId = from.id
-
-        // Check if already subscribed
-        const isSubscribed = subscriptionService.isActive(telegramUserId)
-
-        if (isSubscribed) {
-          // Already subscribed — show renewal prompt with inline button
-          const status = subscriptionService.getStatus(telegramUserId)
-          const expDate = new Date(status.expiresAt).toLocaleDateString(
-            dateLocale(lang)
+      if (
+        ['/start', '/menu', '/breathe', '/start breathe'].includes(msgText) ||
+        /^\/start breathe__lang_[a-z]{2}(?:-[A-Z]{2})?$/.test(msgText)
+      ) {
+        const l = labels(lang)
+        const open = (text, section = '') => {
+          const url = new URL(
+            '/breathing',
+            (isDev && baseUrl) || 'https://emdrbilateral.online'
           )
-          const statusMsg = t('already_subscribed_renewal', lang, {
-            expDate,
-            clients: String(status.customIds?.length || 0)
-          })
-          telegramBot?.sendMessage(chatId, statusMsg, {
-            parse_mode: 'HTML',
-            reply_markup: {
-              inline_keyboard: [
-                [
-                  {
-                    text: t('support_button', lang),
-                    callback_data: 'support_renew'
-                  }
-                ],
-                [breathingButton()],
-                [siteButton()]
-              ]
-            }
-          })
-          return
-        }
-
-        // Not subscribed — send welcome + invoice
-        const msg = t('welcome_new', lang, { siteUrl: sUrl })
-        const msgResult = telegramBot?.sendMessage(chatId, msg, {
-          parse_mode: 'HTML',
-          reply_markup: {
-            inline_keyboard: [[siteButton()], [breathingButton()]]
+          url.searchParams.set('lang', lang)
+          if (section === 'quick') {
+            url.searchParams.set('technique', '478')
+            url.searchParams.set('go', '1')
+          } else if (section) url.searchParams.set('view', section)
+          return {
+            text,
+            ...(chat.type === 'private'
+              ? { web_app: { url: url.href } }
+              : { url: url.href })
           }
-        })
-        logger.info({ chatId, msgSent: !!msgResult }, '/start welcome sent')
-
-        // Send invoice directly for plain /start (payload = telegramUserId)
-        telegramBot
-          ?.sendInvoice(chatId, String(telegramUserId), STARS_PRICE, {
-            title: t('invoice_title', lang),
-            description: t('invoice_description_plain', lang),
-            label: t('invoice_label_plain', lang)
-          })
-          .then(function (resp) {
-            logger.info(
-              { chatId, respOk: resp?.ok, respCode: resp?.error_code },
-              '/start invoice response'
-            )
-            if (!resp?.ok) {
-              telegramBot?.sendMessage(chatId, t('invoice_failed', lang))
-            }
-          })
-          .catch(function (err) {
-            logger.error({ err, chatId }, '/start invoice sendInvoice failed')
-          })
+        }
+        const rows = [
+          [open('🌙 ' + l.quick + ' 4–7–8', 'quick')],
+          [open('🌬 ' + l.exercises)],
+          [open('🔵 ' + l.emdr, 'emdr')],
+          [
+            open('📊 ' + l.stats, 'stats'),
+            open('⏰ ' + l.reminders, 'reminders')
+          ],
+          [
+            open('⚙️ ' + l.settings, 'settings'),
+            { ...siteButton(), text: '🌐 ' + l.site }
+          ]
+        ]
+        if (msgText === '/start' && chat.type === 'private')
+          rows.push([
+            { text: t('support_button', lang), callback_data: 'support_renew' }
+          ])
+        telegramBot?.sendMessage(
+          chatId,
+          '🔵 <b>BilateralBound</b>\n' + l.gentle,
+          { parse_mode: 'HTML', reply_markup: { inline_keyboard: rows } }
+        )
         return
       }
 
@@ -722,13 +678,25 @@ function registerSubscriptionRoutes(
       } = update.callback_query
       const chatId = cbMessage.chat.id
       const telegramUserId = cbFrom.id
-      const cbLang = subscriptionService.getUserLanguage(telegramUserId) || 'en'
+      const cbLang = language(
+        subscriptionService.getUserLanguage(telegramUserId) ||
+          cbFrom.language_code
+      )
 
       // Answer callback query immediately (Telegram requires this)
       telegramBot?.answerCallbackQuery(callbackId).catch(function (err) {
         logger.error({ err, callbackId }, 'answerCallbackQuery error')
       })
 
+      if (
+        /^(later|skip):[a-f0-9-]{36}$/.test(callbackData) &&
+        chatId === telegramUserId
+      ) {
+        const [action, nonce] = callbackData.split(':')
+        if (reminders?.action(chatId, nonce, action === 'later'))
+          telegramBot?.clearReminder(chatId, cbMessage.message_id)
+        return
+      }
       if (callbackData === 'support_renew') {
         // User clicked "Support with 75 ⭐" — send renewal invoice
         logger.info(
@@ -764,6 +732,9 @@ function registerSubscriptionRoutes(
           require('../services/bot-translations').SUPPORTED_LANGUAGES
         if (supported.includes(chosenLang)) {
           subscriptionService.setUserLanguage(telegramUserId, chosenLang)
+          if (chatId === telegramUserId)
+            telegramBot?.setPracticeMenu(chatId, chosenLang)
+          reminders?.setLanguage(telegramUserId, chosenLang)
           const langName = {
             ru: 'Русский',
             en: 'English',

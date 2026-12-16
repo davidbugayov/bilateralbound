@@ -159,6 +159,7 @@ function setupMiddleware(app, config, logger) {
   app.use(
     helmet({
       contentSecurityPolicy: {
+        // prettier-ignore
         directives: {
           defaultSrc: ['\'self\''],
           styleSrc: ['\'self\'', '\'unsafe-inline\''],
@@ -172,7 +173,8 @@ function setupMiddleware(app, config, logger) {
             '\'unsafe-inline\'',
             'https://mc.yandex.ru',
             'https://mc.yandex.com',
-            'https://yastatic.net'
+            'https://yastatic.net',
+            'https://telegram.org/js/telegram-web-app.js'
           ],
           imgSrc: ['\'self\'', 'data:', 'https:', 'https://*.mc.yandex.ru'],
           connectSrc: [

@@ -1,18 +1,46 @@
-/* global BreathingEngine, breathingPatterns */
+/* global BreathingEngine, breathingPatterns, practicePanels */
 'use strict'
-;(() => {
+;(async () => {
+  await window.telegramReady
   const el = (id) => document.getElementById(id)
   const copy = JSON.parse(el('breath-copy').textContent)
-  const names = ['4–7–8', copy.box, copy.equal, copy.long]
+  const tg = window.Telegram?.WebApp
+  const query = new URLSearchParams(location.search)
+  if (tg) {
+    tg.ready()
+    tg.expand()
+    if (query.has('mini') && !query.has('lang')) {
+      const lang = tg.initDataUnsafe?.user?.language_code?.split('-')[0]
+      if (
+        Object.hasOwn(copy.languages, lang) &&
+        lang !== document.documentElement.lang
+      ) {
+        query.set('lang', lang)
+        location.replace(location.pathname + '?' + query + location.hash)
+        return
+      }
+    }
+  }
+  const names = ['4–7–8', copy.box, copy.equal, copy.long, copy.custom]
   const phases = [copy.inhale, copy.hold, copy.exhale, copy.hold]
   const format = new Intl.NumberFormat(document.documentElement.lang)
-  const methods = Object.keys(breathingPatterns)
-  const key = 'calmflow.settings.v1'
+  const methods = Object.keys(breathingPatterns).concat('custom')
+  const key =
+    'calmflow.settings.v1' +
+    (tg?.initDataUnsafe?.user?.id ? '.' + tg.initDataUnsafe.user.id : '')
   let saved = {}
   try {
     saved = JSON.parse(localStorage.getItem(key)) || {}
   } catch {
     /* Storage may be disabled. */
+  }
+  const options = {
+    custom: [4, 0, 6, 0],
+    favorites: [],
+    cycles: {},
+    history: [],
+    theme: 'auto',
+    ...saved.options
   }
   const requested = new URLSearchParams(location.search).get('technique')
   let method = [requested, saved.method, '478'].find((m) => methods.includes(m))
@@ -31,7 +59,7 @@
     try {
       localStorage.setItem(
         key,
-        JSON.stringify({ method, short, sound, choices })
+        JSON.stringify({ method, short, sound, choices, options })
       )
     } catch {
       /* Keep the in-memory settings. */
@@ -80,14 +108,18 @@
   const tabs = methods.map((m, i) => {
     const b = button('methods', () => {
       method = m
+      if (m === 'custom') panels.open('custom')
     })
     const rhythm = document.createElement('span')
-    rhythm.textContent = breathingPatterns[m].filter(Boolean).join(' · ')
+    rhythm.textContent = (breathingPatterns[m] || options.custom)
+      .filter(Boolean)
+      .join(' · ')
     b.append(rhythm, i === 0 ? copy.withHold : names[i])
     return b
   })
   const durations = [0, 1, 2, 3].map((i) =>
     button('durations', () => {
+      delete options.cycles[method]
       choices[method] = i
     })
   )
@@ -100,14 +132,28 @@
   function setup() {
     const beat = short ? 750 : 1000
     const done = state === 'done'
-    engine = new BreathingEngine(method, beat, choices[method])
+    engine = new BreathingEngine(
+      method,
+      beat,
+      choices[method],
+      options.custom,
+      options.cycles[method]
+    )
+    tabs[4].firstChild.textContent = options.custom.join(' · ')
+    el('shortcuts').hidden = false
+    el('menu').hidden = false
+    el('sections').hidden = false
+    panels.shortcuts()
     tabs.forEach((b, i) =>
       b.setAttribute('aria-pressed', methods[i] === method)
     )
     durations.forEach((b, i) => {
-      const option = new BreathingEngine(method, beat, i)
+      const option = new BreathingEngine(method, beat, i, options.custom)
       b.textContent = clock(option.duration)
-      b.setAttribute('aria-pressed', i === choices[method])
+      b.setAttribute(
+        'aria-pressed',
+        !options.cycles[method] && i === choices[method]
+      )
     })
     label('timerLabel', copy.timer)
     label(
@@ -189,6 +235,7 @@
     }
   }
   function release() {
+    if (options.voice) window.speechSynthesis?.cancel()
     cancelAnimationFrame(frame)
     lock?.release().catch(() => {})
     lock = null
@@ -197,11 +244,21 @@
     release()
     state = done ? 'done' : 'ready'
     elapsed = 0
+    if (done) {
+      panels.record(method, engine.duration)
+      save()
+    }
     setup()
     if (done) tone(660)
   }
   function tick() {
     elapsed = performance.now() - started
+    if (elapsed < 0) {
+      label('phase', copy.prepare)
+      label('count', String(Math.ceil(-elapsed / 1000)))
+      frame = requestAnimationFrame(tick)
+      return
+    }
     const current = engine.at(elapsed)
     if (current.done) {
       finish(true)
@@ -210,6 +267,16 @@
     if (current.phase !== previousPhase) {
       previousPhase = current.phase
       label('phase', phases[current.phase])
+      if (options.haptic && tg?.isVersionAtLeast('6.1'))
+        tg.HapticFeedback.impactOccurred('light')
+      if (options.voice && window.speechSynthesis) {
+        const utterance = new window.SpeechSynthesisUtterance(
+          phases[current.phase]
+        )
+        utterance.lang = document.documentElement.lang
+        window.speechSynthesis.cancel()
+        window.speechSynthesis.speak(utterance)
+      }
       tone([523, 392, 294, 392][current.phase])
     }
     label('count', String(current.count))
@@ -225,7 +292,9 @@
     )
     el('progress').style.strokeDashoffset = 1 - elapsed / engine.duration
     el('flower').style.transform =
-      'scale(' + (0.62 + 0.38 * current.expansion) + ')'
+      'scale(' +
+      (0.62 + 0.19 * (1 - Math.cos(Math.PI * current.expansion))) +
+      ')'
     frame = requestAnimationFrame(tick)
   }
   function pause() {
@@ -246,6 +315,14 @@
       return
     }
     if (state !== 'paused') {
+      elapsed = -3000
+      options.last = {
+        method,
+        short,
+        choice: choices[method],
+        cycles: options.cycles[method],
+        custom: options.custom.slice()
+      }
       save()
       window.dispatchEvent(
         new CustomEvent('bb_metrika_breathing_started', {
@@ -257,7 +334,11 @@
     state = 'running'
     started = performance.now() - elapsed
     previousPhase = null
+    el('shortcuts').hidden = true
+    el('menu').hidden = true
+    el('sections').hidden = true
     el('settings').hidden = true
+    el('practice').scrollIntoView()
     el('stop').hidden = false
     label('stop', copy.stop)
     label('startBtn', copy.pause)
@@ -272,6 +353,46 @@
   window.addEventListener('pagehide', () => {
     if (state === 'running') pause()
   })
+  const panels = practicePanels({
+    copy,
+    options,
+    methods,
+    names,
+    tg,
+    save,
+    clock,
+    get current() {
+      return { method, engine }
+    },
+    refresh() {
+      state = 'ready'
+      save()
+      setup()
+    },
+    run(m, last) {
+      method = m
+      if (last) {
+        short = last.short
+        choices[m] = last.choice
+        options.cycles[m] = last.cycles
+        if (m === 'custom') options.custom = last.custom.slice()
+      }
+      setup()
+      el('startBtn').click()
+    }
+  })
+  tg?.onEvent('deactivated', () => {
+    if (state === 'running') pause()
+  })
+  tg?.BackButton.onClick(() => {
+    if (el('sheet').open) el('sheet').close()
+    else if (state === 'running' || state === 'paused') finish(false)
+    else tg.close()
+  })
+  if (tg?.isVersionAtLeast('6.1')) tg.BackButton.show()
   showSound()
   setup()
+  if (query.get('go') === '1' && methods.includes(requested))
+    el('startBtn').click()
+  else panels.open(query.get('view'))
 })()

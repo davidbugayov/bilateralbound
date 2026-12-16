@@ -1,0 +1,198 @@
+'use strict'
+const assert = require('node:assert/strict')
+const puppeteer = require('puppeteer')
+const base = process.argv[2] || 'http://localhost:3000'
+async function test() {
+  const browser = await puppeteer.launch()
+  try {
+    const p = await browser.newPage()
+    const errors = []
+    p.on('pageerror', (e) => errors.push(e.message))
+    const shot = async (name) => {
+      if (process.env.SHOTS)
+        await p.screenshot({ path: process.env.SHOTS + '/' + name + '.png' })
+    }
+    const go = async (query) => {
+      await p.goto(base + '/breathing?' + query, {
+        waitUntil: 'domcontentloaded'
+      })
+      await p.waitForSelector('#sections button', { timeout: 5000 })
+    }
+    const click = (s) =>
+      p.evaluate((selector) => document.querySelector(selector).click(), s)
+    for (const lang of ['en', 'ja', 'fr', 'es', 'de', 'pt', 'zh', 'ru']) {
+      await go('lang=' + lang)
+      assert.equal(await p.evaluate(() => document.documentElement.lang), lang)
+      const copy = require(
+        '../../packages/web-client/public/locales/' + lang + '/common.json'
+      )
+      assert.equal(
+        await p.$eval('#startBtn', (b) => b.textContent),
+        copy.breathing.start
+      )
+      assert.equal(
+        await p.$eval('.home-link', (a) => a.search),
+        '?lang=' + lang
+      )
+      assert.equal(
+        await p.$eval('.instructions a:last-child', (a) => a.search),
+        '?start=breathe__lang_' + lang
+      )
+      await click('#sections button:nth-child(3)')
+      assert.equal(
+        await p.$eval('#heading', (n) => n.textContent),
+        copy.breathing.settings
+      )
+      assert.equal(
+        await p.$$eval('#panel select:last-of-type', (all) => all.at(-1).value),
+        lang
+      )
+      await click('#back')
+      for (const width of [320, 390, 1280]) {
+        await p.setViewport({ width, height: width === 320 ? 568 : 844 })
+        assert.ok(
+          await p.evaluate(
+            () =>
+              document.body.scrollWidth <= window.innerWidth &&
+              !document.querySelector('main').textContent.includes('undefined')
+          ),
+          lang + width
+        )
+      }
+      console.log(lang, 'OK')
+    }
+    await shot('desktop')
+    await p.setViewport({
+      width: 390,
+      height: 844,
+      isMobile: true,
+      hasTouch: true
+    })
+    await go('lang=ru')
+    await shot('home')
+    await click('#menu')
+    await shot('menu')
+    await click('#back')
+    await click('#methods button:last-child')
+    await p.evaluate(() =>
+      document.querySelectorAll('#panel input').forEach((input, i) => {
+        input.value = i % 2 ? 0 : 1
+      })
+    )
+    await click('#panel button')
+    await click('#shortcuts button')
+    await click('#sections button:nth-child(3)')
+    await p.evaluate(() => {
+      const cycles = document.querySelector('#panel input')
+      cycles.value = 1
+      cycles.dispatchEvent(new Event('change'))
+      const mode = document.querySelector('#panel select')
+      mode.value = 'dark'
+      mode.dispatchEvent(new Event('change'))
+    })
+    await click('#back')
+    await p.reload({ waitUntil: 'domcontentloaded' })
+    assert.equal(await p.$eval('#count', (n) => n.textContent), '0:02')
+    await click('#startBtn')
+    await p.waitForFunction(() => document.querySelector('#stop').hidden, {
+      timeout: 10000
+    })
+    await shot('result')
+    await p.reload({ waitUntil: 'domcontentloaded' })
+    await click('#sections button')
+    assert.equal(await p.$$eval('mark', (m) => m.length), 1)
+    await shot('stats')
+    p.once('dialog', (d) => d.accept())
+    await click('#panel > button:last-child')
+    await p.waitForFunction(() => !document.querySelector('mark'))
+    await click('#back')
+    await click('#sections button:nth-child(4)')
+    await p.waitForSelector('#panel a[href*="/c/"]', { timeout: 6000 })
+    assert.ok(
+      await p.$eval('#panel a:last-child', (a) =>
+        decodeURIComponent(a.href).includes('/s/')
+      )
+    )
+    await click('#back')
+    await go('lang=ru&technique=478&go=1')
+    await p.waitForFunction(
+      () => document.querySelector('#phase').textContent === 'Вдох'
+    )
+    await shot('breath')
+    await click('#startBtn')
+    await click('#stop')
+    await click('.home-link')
+    await p.waitForFunction(() => window.location.pathname === '/')
+    await p.waitForSelector('.breathing-link')
+    await click('.breathing-link')
+    await p.waitForSelector('#startBtn')
+    assert.equal(await p.evaluate(() => document.documentElement.lang), 'ru')
+    if (process.env.SDK_TEST) {
+      const init = new URLSearchParams({
+        user: JSON.stringify({ id: 42, language_code: 'fr-CA' })
+      })
+      const hash = new URLSearchParams({
+        tgWebAppVersion: '8.0',
+        tgWebAppPlatform: 'android',
+        tgWebAppData: init.toString()
+      })
+      await p.setBypassServiceWorker(true)
+      await p.setRequestInterception(true)
+      let saved
+      p.on('request', (req) => {
+        if (req.url().endsWith('/api/practice/reminders')) {
+          const body = JSON.parse(req.postData())
+          if (body.prefs) saved = body.prefs
+          return req.respond({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ prefs: saved })
+          })
+        }
+        return req.continue()
+      })
+      await p.goto(base + '/breathing?mini=1#' + hash)
+      await p.waitForFunction(
+        () =>
+          document.documentElement.lang === 'fr' &&
+          window.Telegram?.WebApp.BackButton.isVisible,
+        { timeout: 30000 }
+      )
+      await click('#sections button:nth-child(2)')
+      await p.waitForSelector('fieldset input')
+      await click('fieldset input')
+      await shot('reminders')
+      await click('#panel > button')
+      await p.waitForFunction(() =>
+        document.querySelector('[role=status]')?.textContent.includes('✓')
+      )
+      assert.equal(saved.lang, 'fr')
+      assert.equal(saved.slots[0].enabled, true)
+      assert.equal(saved.slots[1].enabled, false)
+      await p.evaluate(() =>
+        window.Telegram.WebView.receiveEvent('back_button_pressed')
+      )
+      assert.equal(await p.$eval('#sheet', (n) => n.open), false)
+      await click('#startBtn')
+      await p.evaluate(() =>
+        window.Telegram.WebView.receiveEvent('visibility_changed', {
+          is_visible: false
+        })
+      )
+      await p.waitForFunction(
+        () =>
+          document.querySelector('#startBtn').textContent ===
+          JSON.parse(document.querySelector('#breath-copy').textContent).resume,
+        { timeout: 2000 }
+      )
+    }
+    assert.deepEqual(errors, [])
+    console.log('Practice OK', base)
+  } finally {
+    await browser.close()
+  }
+}
+test().catch((error) => {
+  console.error(error)
+  process.exitCode = 1
+})

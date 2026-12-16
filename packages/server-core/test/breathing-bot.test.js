@@ -13,15 +13,32 @@ const messages = []
 let subscribed = false
 let language = 'ru'
 let invoices = 0
+let paid, checkout, menu
 const telegramBot = {
+  answerCallbackQuery: async () => true,
+  answerPreCheckoutQuery: (id, ok) => {
+    checkout = ok
+  },
+  setPracticeMenu: (id, lang) => {
+    menu = lang
+  },
   sendInvoice: async () => {
     invoices++
     return { ok: true }
   },
   sendMessage: (id, text, options) =>
-    messages.push(options.reply_markup.inline_keyboard)
+    messages.push(options?.reply_markup?.inline_keyboard || text)
 }
 const subscriptions = {
+  setAutoRenew: () => ({ success: true, autoRenew: true }),
+  activate: (...args) => {
+    paid = args
+    return { success: true, expiresAt: Date.now() }
+  },
+  getCustomIdOwner: () => 1,
+  setUserLanguage: (id, lang) => {
+    language = lang
+  },
   getUserLanguage: () => language,
   isActive: () => subscribed,
   getStatus: () => ({ expiresAt: Date.now() + 86400000 }),
@@ -44,37 +61,83 @@ function send(text, type = 'private') {
   )
   return messages.pop()
 }
-for (const command of ['/breathe', '/start breathe']) {
-  const [[quick], [general], [home]] = send(command)
-  assert.equal(home.url, 'https://emdrbilateral.ru/')
-  assert.equal(
-    quick.web_app.url,
-    'https://emdrbilateral.ru/breathing?lang=ru&technique=478'
-  )
-  assert.equal(
-    general.web_app.url,
-    'https://emdrbilateral.ru/breathing?lang=ru'
+function update(body) {
+  webhook(
+    { headers: { 'x-telegram-bot-api-secret-token': 'test' }, body },
+    { status: () => ({ json: () => {} }) }
   )
 }
-assert.equal(
-  send('/breathe', 'group')[0][0].url,
-  'https://emdrbilateral.ru/breathing?lang=ru&technique=478'
-)
-
-assert.equal(invoices, 0)
-for (subscribed of [true, false]) {
-  const links = send('/start').flat()
-  assert.ok(links.some((button) => button.url === 'https://emdrbilateral.ru/'))
-  assert.ok(
-    links.some(
-      (button) =>
-        button.web_app?.url === 'https://emdrbilateral.ru/breathing?lang=ru'
+const { SUPPORTED_LANGUAGES } = require('../src/services/bot-translations')
+const { labels } = require('../src/services/PracticeReminders')
+for (const lang of SUPPORTED_LANGUAGES) {
+  update({
+    callback_query: {
+      id: 1,
+      from: { id: 1 },
+      message: { chat: { id: 1 } },
+      data: 'lang_' + lang
+    }
+  })
+  assert.equal(menu, lang)
+  assert.deepEqual(
+    Object.keys(labels(lang)).sort(),
+    Object.keys(labels('en')).sort()
+  )
+  for (const command of [
+    '/breathe',
+    '/start breathe',
+    '/start',
+    '/menu',
+    '/start breathe__lang_' + lang
+  ]) {
+    const buttons = send(command).flat()
+    assert.equal(
+      buttons[0].web_app.url,
+      'https://emdrbilateral.online/breathing?lang=' +
+        lang +
+        '&technique=478&go=1'
     )
-  )
+    assert.equal(buttons[1].text, '🌬 ' + labels(lang).exercises)
+    assert.deepEqual(
+      buttons
+        .slice(2, 6)
+        .map((b) => new URL(b.web_app.url).searchParams.get('view')),
+      ['emdr', 'stats', 'reminders', 'settings']
+    )
+    assert.ok(buttons[6].url.startsWith('https://emdrbilateral.'))
+  }
 }
-assert.equal(invoices, 1)
-language = 'es'
-assert.equal(
-  send('/breathe')[2][0].url,
-  'https://emdrbilateral.online/?lang=es'
-)
+assert.ok(send('/breathe', 'group')[0][0].url)
+subscribed = true
+send('/start')
+for (const cmd of ['/status', '/lang', '/language', '/autorenew', '/myid'])
+  assert.ok(send(cmd))
+assert.equal(invoices, 0)
+send('/renew')
+subscribed = false
+send('/start demo__lang_ru')
+update({
+  callback_query: {
+    id: 2,
+    from: { id: 1 },
+    message: { chat: { id: 1 } },
+    data: 'support_renew'
+  }
+})
+assert.equal(invoices, 3)
+update({
+  pre_checkout_query: { id: 1, from: { id: 1 }, invoice_payload: 'demo' }
+})
+assert.equal(checkout, true)
+update({
+  message: {
+    chat: { id: 1 },
+    from: { id: 1 },
+    successful_payment: {
+      invoice_payload: 'demo',
+      total_amount: 75,
+      telegram_payment_charge_id: 'fake'
+    }
+  }
+})
+assert.deepEqual(paid, [1, 'fake', 75, 'demo'])

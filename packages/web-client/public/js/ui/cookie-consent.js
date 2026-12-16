@@ -19,6 +19,7 @@ void (function () {
   const hostname = globalThis.location?.hostname || ''
   const query = new URLSearchParams(globalThis.location?.search)
   if (
+    /tgWebApp(Data|Version|Platform)=/.test(globalThis.location?.hash) ||
     query.has('client') ||
     !['emdrbilateral.online', 'emdrbilateral.ru'].includes(hostname)
   ) {

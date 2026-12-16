@@ -85,18 +85,23 @@ const telegramAuthService = new TelegramAuthService({
 })
 
 // Telegram bot — only initialised if a token is provided via env
-const telegramBot = config.subscription.STARS_BOT_TOKEN
-  ? new TelegramBotService({
-      token: config.subscription.STARS_BOT_TOKEN,
-      providerToken: config.subscription.STARS_PROVIDER_TOKEN || '',
-      webhookUrl: config.subscription.WEBHOOK_URL || '',
-      webhookSecret: config.subscription.WEBHOOK_SECRET || '',
-      botUsername: config.subscription.BOT_USERNAME,
-      logger
-    })
-  : null
+const botOwner =
+  config.subscription.WEBHOOK_URL === 'https://emdrbilateral.online' &&
+  !config.subscription.TEST_MODE
+const telegramBot =
+  botOwner && config.subscription.STARS_BOT_TOKEN
+    ? new TelegramBotService({
+        token: config.subscription.STARS_BOT_TOKEN,
+        providerToken: config.subscription.STARS_PROVIDER_TOKEN || '',
+        webhookUrl: config.subscription.WEBHOOK_URL || '',
+        webhookSecret: config.subscription.WEBHOOK_SECRET || '',
+        botUsername: config.subscription.BOT_USERNAME,
+        logger
+      })
+    : null
 if (telegramBot) {
   telegramBot.setWebhook()
+  telegramBot.setPracticeMenu()
   // Set default (English) commands for all users, then language-specific overrides
   telegramBot.setMyCommands()
   const { SUPPORTED_LANGUAGES } = require('./services/bot-translations')
@@ -139,16 +144,47 @@ app.use('/api/', (req, res, next) => {
 
 const access = configureAccess(subscriptionService, telegramAuthService)
 registerSessionRoutes(app, sessionService, apiCache, analytics, mw, access)
+let reminders
+if (telegramBot) {
+  const { PracticeReminders } = require('./services/PracticeReminders')
+  reminders = new PracticeReminders(path.join(dataDir, 'reminders.sqlite'))
+  setInterval(() => {
+    try {
+      reminders.tick(telegramBot.sendMessage.bind(telegramBot))
+    } catch {
+      logger.error('Reminder scheduler failed')
+    }
+  }, 15000).unref()
+  app.post('/api/practice/reminders', (req, res) => {
+    res.set('Cache-Control', 'no-store')
+    const raw = req.body?.initData
+    const user = telegramAuthService.verifyInitData(raw)
+    if (!user || !new URLSearchParams(raw).has('user'))
+      return res.sendStatus(401)
+    try {
+      const prefs =
+        req.body.prefs === undefined
+          ? reminders.read(user.userId)
+          : reminders.save(user.userId, req.body.prefs)
+      return res.json({ prefs })
+    } catch (error) {
+      return res.sendStatus(
+        error instanceof RangeError || error instanceof TypeError ? 400 : 500
+      )
+    }
+  })
+}
 registerSubscriptionRoutes(
   app,
   subscriptionService,
   {
     logger,
     telegramBot,
+    reminders,
     access,
     priceStars: config.subscription.PRICE_STARS,
     testMode: config.subscription.TEST_MODE,
-    webhookSecret: config.subscription.WEBHOOK_SECRET || '',
+    webhookSecret: telegramBot ? config.subscription.WEBHOOK_SECRET : '',
     baseUrl: config.server.PUBLIC_URL || '',
     isDev: config.isDev
   },

@@ -12,7 +12,7 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="version" content="2.39.856-523dab43" />
+    <meta name="version" content="2.39.857-89efd7c0" />
     <meta name="theme-color" content="#091524" />
     <meta
       name="description"
@@ -20,8 +20,8 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://emdrbilateral.online/breathing" />
-    <link rel="manifest" href="/breathing-manifest.json?v=2.39.856-523dab43" />
-    <link rel="icon" href="/favicon.ico?v=2.39.856-523dab43" />
+    <link rel="manifest" href="/breathing-manifest.json?v=2.39.857-89efd7c0" />
+    <link rel="icon" href="/favicon.ico?v=2.39.857-89efd7c0" />
     <title>
       Breathing Timer · 4–7–8 | BilateralBound — Free Online Breathing Tool
     </title>
@@ -57,6 +57,17 @@
       content="https://emdrbilateral.online/calmflow.png"
     />
     <meta name="twitter:image:alt" content="BilateralBound" />
+    <script>
+      if (/tgWebApp(Data|Version|Platform)=/.test(location.hash)) {
+        window.telegramReady = new Promise((resolve) => {
+          const sdk = document.createElement('script')
+          sdk.src = 'https://telegram.org/js/telegram-web-app.js?65'
+          sdk.onload = sdk.onerror = resolve
+          document.head.append(sdk)
+          setTimeout(resolve, 15000)
+        })
+      }
+    </script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -90,27 +101,15 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="/css/breathing.css?v=2.39.856-523dab43" />
+    <link rel="stylesheet" href="/css/breathing.css?v=2.39.857-89efd7c0" />
     <link rel="apple-touch-icon" href="/calmflow.png" />
-    <script src="/js/ui/cookie-consent.js?v=2.39.856-523dab43" defer></script>
+    <script src="/js/ui/cookie-consent.js?v=2.39.857-89efd7c0" defer></script>
     <script
-      src="/js/analytics/metrika-events.js?v=2.39.856-523dab43"
+      src="/js/analytics/metrika-events.js?v=2.39.857-89efd7c0"
       defer
     ></script>
   </head>
   <body>
-    <!-- Telegram Mini App: signal ready IMMEDIATELY — before any heavy rendering -->
-    <script>
-      ;(function () {
-        try {
-          if (window.Telegram && window.Telegram.WebApp) {
-            window.Telegram.WebApp.ready()
-            window.Telegram.WebApp.expand()
-          }
-        } catch (e) {}
-      })()
-    </script>
-
     <main id="practice" tabindex="-1">
       <header>
         <a href="/" class="home-link">
@@ -120,6 +119,7 @@
             <span data-i18n="breathing.homeLink">Back to home</span></span
           >
         </a>
+        <button id="menu">☰</button>
         <button id="sound" aria-pressed="false">
           <svg
             width="20"
@@ -163,6 +163,11 @@
         <p id="pattern"></p>
         <p id="summary"></p>
       </section>
+      <div id="actions">
+        <button id="stop" hidden></button><button id="startBtn"></button>
+      </div>
+      <small id="hint"></small>
+      <div id="shortcuts"></div>
       <section id="settings">
         <div id="methods"></div>
         <div class="row">
@@ -170,10 +175,14 @@
         </div>
         <div id="durations"></div>
       </section>
-      <div id="actions">
-        <button id="stop" hidden></button><button id="startBtn"></button>
-      </div>
-      <small id="hint"></small>
+      <nav id="sections" hidden></nav>
+      <dialog id="sheet">
+        <header>
+          <button id="back"></button><strong id="heading"></strong>
+        </header>
+        <div id="panel"></div>
+        <a id="website" href="/"></a>
+      </dialog>
     </main>
     <article class="instructions">
       <h1 data-i18n="breathing.title">Guided breathing timer</h1>
@@ -197,7 +206,8 @@
     <script id="breath-copy" type="application/json">
       {}
     </script>
-    <script src="/js/breathing/breathing-engine.js?v=2.39.856-523dab43"></script>
-    <script src="/js/breathing/practice.js?v=2.39.856-523dab43"></script>
+    <script src="/js/breathing/breathing-engine.js?v=2.39.857-89efd7c0"></script>
+    <script src="/js/breathing/panels.js?v=2.39.857-89efd7c0"></script>
+    <script src="/js/breathing/practice.js?v=2.39.857-89efd7c0"></script>
   </body>
 </html>

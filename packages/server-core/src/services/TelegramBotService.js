@@ -46,7 +46,37 @@ class TelegramBotService {
   // Webhook setup
   // ---------------------------------------------------------------------------
 
-  /** Register (or update) the webhook URL */
+  async clearReminder(chat_id, message_id) {
+    try {
+      await this._call('editMessageReplyMarkup', {
+        chat_id,
+        message_id,
+        reply_markup: { inline_keyboard: [] }
+      })
+    } catch {
+      this.logger.warn('Reminder buttons unavailable')
+    }
+  }
+
+  async setPracticeMenu(chatId, lang) {
+    try {
+      await this._call('setChatMenuButton', {
+        chat_id: chatId,
+        menu_button: {
+          type: 'web_app',
+          text: 'BilateralBound',
+          web_app: {
+            url:
+              'https://emdrbilateral.online/breathing?mini=1' +
+              (lang ? '&lang=' + lang : '')
+          }
+        }
+      })
+    } catch {
+      this.logger.error('Telegram menu registration failed')
+    }
+  }
+
   async setWebhook() {
     if (!this.isConfigured) return false
     if (!this.webhookUrl) {

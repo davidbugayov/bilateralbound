@@ -355,7 +355,11 @@ class LocalizationService {
     // Localize body content (elements with data-i18n attributes)
     result = this._localizeContent(result, locale)
     if (metaMap === staticMetaMaps['breathing.html']) {
-      const labels = JSON.stringify(locale.breathing).replace(/</g, '\\u003c')
+      const labels = JSON.stringify({
+        ...locale.breathing,
+        languages: locale.common.lang,
+        languageLabel: locale.common.languageSelectorLabel
+      }).replace(/</g, '\\u003c')
       result = result.replace(
         /<script id="breath-copy" type="application\/json">\s*{}\s*<\/script>/,
         () =>
@@ -370,7 +374,9 @@ class LocalizationService {
         (_, page) => 'href="/' + page + '?lang=' + lang + '"'
       )
     } else if (metaMap === staticMetaMaps['breathing.html']) {
-      result = result.replaceAll('href="/"', 'href="/?lang=' + lang + '"')
+      result = result
+        .replaceAll('href="/"', 'href="/?lang=' + lang + '"')
+        .replace('?start=breathe"', '?start=breathe__lang_' + lang + '"')
     }
 
     return result
