@@ -80,7 +80,7 @@ async function test() {
       })
     )
     await click('#panel button')
-    await click('#shortcuts button')
+    await click('#favorite')
     await click('#sections button:nth-child(3)')
     await p.evaluate(() => {
       const cycles = document.querySelector('#panel input')

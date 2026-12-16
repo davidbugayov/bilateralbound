@@ -4,7 +4,7 @@
   "start_url": "/breathing",
   "scope": "/breathing",
   "display": "standalone",
-  "theme_color": "#091524",
-  "background_color": "#091524",
+  "theme_color": "#0f172a",
+  "background_color": "#0f172a",
   "icons": [{ "src": "/calmflow.png", "sizes": "512x512", "type": "image/png" }]
 }

@@ -5,14 +5,14 @@
 :root {
   color-scheme: dark;
 
-  --mint: #94f4d8;
+  --accent: #91caff;
   --dim: #b3c5d6;
 }
 
 body {
   margin: 0;
   background:
-    radial-gradient(ellipse at 50% 25%, #13374a, transparent 58%), #091524;
+    radial-gradient(ellipse at 50% 25%, #193461, transparent 58%), #0f172a;
   color: #f5fbff;
   font:
     16px/1.35 system-ui,
@@ -63,7 +63,7 @@ a {
   gap: 1px;
   min-height: 44px;
   font-size: 14px;
-  color: var(--mint);
+  color: var(--accent);
 }
 
 .site-name {
@@ -84,8 +84,8 @@ a {
 }
 
 .instructions .practice-link {
-  background: var(--mint);
-  color: #082732;
+  background: linear-gradient(120deg, #2057ce, #3369db);
+  color: white;
   justify-content: center;
   border-radius: 24px;
   margin-bottom: 8px;
@@ -116,9 +116,9 @@ a:focus-visible {
 }
 
 button[aria-pressed='true'] {
-  color: var(--mint);
-  background: #194346;
-  border-color: #76dfc4;
+  color: var(--accent);
+  background: #1c3666;
+  border-color: #69aaff;
 }
 
 #sound,
@@ -132,7 +132,7 @@ button[aria-pressed='true'] {
 
 #pace,
 #sound[aria-pressed='true'] {
-  color: var(--mint);
+  color: var(--accent);
 }
 
 #sound[aria-pressed='true'] #cross,
@@ -165,8 +165,8 @@ button[aria-pressed='true'] {
   z-index: -1;
   background: radial-gradient(
     circle,
-    #0b2539 18%,
-    #317b8533 55%,
+    #112349 18%,
+    #2864dc44 55%,
     transparent 69%
   );
 }
@@ -183,7 +183,7 @@ p {
 }
 
 #phase {
-  color: var(--mint);
+  color: var(--accent);
 }
 
 #count {
@@ -237,14 +237,14 @@ small {
 
 #actions button {
   min-height: 56px;
-  border-radius: 28px;
+  border-radius: 16px;
   font-size: 18px;
 }
 
 #startBtn {
   flex: 1;
-  background: var(--mint);
-  color: #082732;
+  background: linear-gradient(120deg, #2057ce, #3369db);
+  color: white;
   font-weight: 700;
 }
 
@@ -377,7 +377,7 @@ main:has(#settings[hidden]) #dial {
 }
 
 .instructions a {
-  color: var(--mint);
+  color: var(--accent);
   font-size: 16px;
   min-height: 44px;
 }
@@ -422,17 +422,18 @@ main {
 }
 
 #shortcuts button {
-  color: var(--mint);
+  color: var(--accent);
   font-size: 14px;
 }
 
 #methods button:last-child {
   grid-column: span 2;
   flex-direction: row;
+  gap: 12px;
 }
 
 #sheet {
-  background: #102639;
+  background: #15223b;
   color: inherit;
   width: min(94vw, 440px);
   max-height: 78dvh;
@@ -456,7 +457,7 @@ main {
 }
 
 #sheet a {
-  color: var(--mint);
+  color: var(--accent);
   min-height: 44px;
   justify-content: center;
   font-size: 16px;
@@ -497,7 +498,7 @@ main {
 
 #panel input[type='checkbox'] {
   width: 26px;
-  accent-color: #278682;
+  accent-color: #245acc;
 }
 
 #panel select {
@@ -531,8 +532,8 @@ main {
 }
 
 .calendar mark {
-  background: var(--mint);
-  color: #082732;
+  background: linear-gradient(120deg, #2057ce, #3369db);
+  color: white;
   border-radius: 12px;
   padding: 5px 0;
 }
@@ -540,22 +541,22 @@ main {
 .light {
   color-scheme: light;
 
-  --mint: #006763;
+  --accent: #174bbb;
   --dim: #405b70;
 }
 
 .light body {
   background:
-    radial-gradient(ellipse at 50% 20%, #c9efeb, transparent 58%), #edf6fa;
+    radial-gradient(ellipse at 50% 20%, #d9eaff, transparent 58%), #f2f6ff;
   color: #112f47;
 }
 
 .light #dial svg {
-  background: radial-gradient(circle, #f0ffff, #77bcb699 65%, transparent 69%);
+  background: radial-gradient(circle, #f0ffff, #92bdff99 65%, transparent 69%);
 }
 
 .light #progress {
-  stroke: #006763;
+  stroke: #174bbb;
 }
 
 .light #sheet {
@@ -568,8 +569,8 @@ main {
 }
 
 .light button[aria-pressed='true'] {
-  background: #c1ede8;
-  border-color: #228282;
+  background: #d6e8ff;
+  border-color: #407ae4;
 }
 
 .light #startBtn,
@@ -591,6 +592,20 @@ main {
   margin-left: auto;
 }
 
-#methods button:last-child {
-  gap: 12px;
+#favorite {
+  width: 56px;
+  color: var(--accent);
+  font-size: 24px;
+}
+
+#shortcuts:empty {
+  display: none;
+}
+
+.light #flower ellipse {
+  stroke: #2463c4;
+}
+
+#startBtn {
+  box-shadow: 0 6px 24px #1555d329;
 }

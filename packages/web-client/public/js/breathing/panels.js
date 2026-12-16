@@ -35,8 +35,8 @@ function practicePanels(ctx) {
           : window.matchMedia('(prefers-color-scheme: light)').matches))
     document.documentElement.classList.toggle('light', light)
     if (tg?.isVersionAtLeast('6.9')) {
-      tg.setHeaderColor(light ? '#edf6fa' : '#091524')
-      tg.setBackgroundColor(light ? '#edf6fa' : '#091524')
+      tg.setHeaderColor(light ? '#f2f6ff' : '#0f172a')
+      tg.setBackgroundColor(light ? '#f2f6ff' : '#0f172a')
     }
   }
   theme()
@@ -49,13 +49,15 @@ function practicePanels(ctx) {
     bar.replaceChildren()
     const { method } = ctx.current
     const liked = o.favorites.includes(method)
-    const star = button(bar, liked ? '★' : '☆', () => {
+    const star = el('favorite')
+    star.textContent = liked ? '★' : '☆'
+    star.onclick = () => {
       o.favorites = liked
         ? o.favorites.filter((m) => m !== method)
         : [...o.favorites, method]
       save()
       shortcuts()
-    })
+    }
     star.setAttribute('aria-label', l.favorite)
     star.setAttribute('aria-pressed', liked)
     if (o.last)

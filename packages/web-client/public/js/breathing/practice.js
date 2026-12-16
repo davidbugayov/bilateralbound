@@ -85,9 +85,9 @@
       rx: 46,
       ry: 65,
       transform: 'rotate(' + i * 36 + ' 100 100)',
-      fill: '#53e8ca',
+      fill: '#428aff',
       'fill-opacity': 0.047,
-      stroke: '#98ffed',
+      stroke: '#94d5ff',
       'stroke-opacity': 0.31,
       'stroke-width': 0.7
     }))
@@ -140,7 +140,7 @@
       options.cycles[method]
     )
     tabs[4].firstChild.textContent = options.custom.join(' · ')
-    el('shortcuts').hidden = false
+    el('favorite').hidden = el('shortcuts').hidden = false
     el('menu').hidden = false
     el('sections').hidden = false
     panels.shortcuts()
@@ -334,7 +334,7 @@
     state = 'running'
     started = performance.now() - elapsed
     previousPhase = null
-    el('shortcuts').hidden = true
+    el('favorite').hidden = el('shortcuts').hidden = true
     el('menu').hidden = true
     el('sections').hidden = true
     el('settings').hidden = true
