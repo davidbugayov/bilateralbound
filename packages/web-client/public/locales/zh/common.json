@@ -635,6 +635,22 @@
     "close": "关闭提示"
   },
   "breathing": {
+    "mixer": {
+      "none": "无背景音",
+      "forest": "林间微风",
+      "rain": "雨声",
+      "waves": "海浪",
+      "birds": "晨间鸟鸣",
+      "fire": "篝火",
+      "stream": "山涧溪流",
+      "music": "冥想音乐",
+      "bowls": "颂钵",
+      "background": "背景音",
+      "cues": "提示音",
+      "loading": "加载中…",
+      "unavailable": "无法播放，请重新选择。",
+      "unlock": "点击声音以启用音频。"
+    },
     "quick": "快速开始",
     "exercises": "呼吸练习",
     "emdr": "创建 EMDR 会话",

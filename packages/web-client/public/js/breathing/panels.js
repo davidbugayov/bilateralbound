@@ -141,6 +141,63 @@ function practicePanels(ctx) {
     button(actions, l.start, () => apply(true))
     wheel.focus({ preventScroll: true })
   }
+  function sound() {
+    const { audio, changeSound } = ctx
+    const labels = l.mixer
+    const grid = add(panel, 'div', '', { className: 'sound-grid' })
+    const choices = ['', ...audio.tracks]
+    const buttons = choices.map((track) => {
+      const b = button(grid, labels[track || 'none'], () => {
+        o.track = track
+        if (track && !o.background) o.background = 45
+        update()
+        changeSound(true)
+      })
+      b.dataset.track = track
+      return b
+    })
+    const controls = []
+    function slider(key, text) {
+      const group = row(text)
+      const value = add(group, 'span')
+      const input = add(group, 'input', '', {
+        type: 'range',
+        min: 0,
+        max: 100,
+        step: 1,
+        id: key + 'Volume'
+      })
+      controls.push(() => {
+        input.value = key === 'speech' && !o.voice ? 0 : o[key]
+        input.disabled = key === 'background' && !o.track
+        value.textContent = input.disabled ? '—' : input.value + '%'
+      })
+      input.oninput = () => {
+        const muted = !o[key]
+        o[key] = Number(input.value)
+        if (key === 'speech') o.voice = !!o[key]
+        update()
+        changeSound(key === 'background' && (muted || !o[key]))
+      }
+      input.onchange = () => {
+        if (key === 'speech') audio.speak(l.inhale)
+        if (key === 'cues') audio.tone(523)
+      }
+    }
+    function update() {
+      buttons.forEach((b, i) =>
+        b.setAttribute('aria-pressed', choices[i] === o.track)
+      )
+      controls.forEach((render) => render())
+    }
+    slider('background', labels.background)
+    slider('cues', labels.cues)
+    if (window.speechSynthesis) slider('speech', l.voice)
+    add(panel, 'small', '', { id: 'audioStatus', role: 'status' })
+    button(panel, l.save, () => sheet.close())
+    update()
+    if (!ctx.running && o.track) changeSound(true)
+  }
   function settings() {
     const { method, engine } = ctx.current
     add(panel, 'strong', name(method))
@@ -174,7 +231,10 @@ function practicePanels(ctx) {
       })
       input.onchange = () => {
         o[key] = input.checked
-        save()
+        if (key === 'voice') {
+          if (input.checked && !o.speech) o.speech = 80
+          ctx.changeSound()
+        } else save()
       }
     }
     const language = select(
@@ -432,7 +492,7 @@ function practicePanels(ctx) {
     })
     const status = add(panel, 'small', '', { role: 'status' })
   }
-  const views = { timer, stats, settings, custom, reminders, emdr }
+  const views = { sound, timer, stats, settings, custom, reminders, emdr }
   async function open(view) {
     if (!Object.hasOwn(views, view)) return
     panel.replaceChildren()

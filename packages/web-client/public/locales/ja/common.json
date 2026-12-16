@@ -635,6 +635,22 @@
     "close": "ヒントを閉じる"
   },
   "breathing": {
+    "mixer": {
+      "none": "背景音なし",
+      "forest": "森のそよ風",
+      "rain": "雨",
+      "waves": "波の音",
+      "birds": "朝の鳥",
+      "fire": "たき火",
+      "stream": "渓流",
+      "music": "瞑想音楽",
+      "bowls": "シンギングボウル",
+      "background": "背景音",
+      "cues": "合図音",
+      "loading": "読み込み中…",
+      "unavailable": "再生できません。もう一度選んでください。",
+      "unlock": "音をタップして有効にしてください。"
+    },
     "quick": "すぐに開始",
     "exercises": "呼吸エクササイズ",
     "emdr": "EMDRセッションを作成",

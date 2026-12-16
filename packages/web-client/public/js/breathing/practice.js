@@ -1,4 +1,4 @@
-/* global BreathingEngine, breathingPatterns, practicePanels */
+/* global BreathingEngine, breathingPatterns, practicePanels, practiceAudio */
 'use strict'
 ;(async () => {
   await window.telegramReady
@@ -38,6 +38,10 @@
     custom: [4, 0, 6, 0],
     favorites: [],
     cycles: {},
+    cues: saved.sound === true ? 60 : 0,
+    speech: 80,
+    background: 45,
+    track: '',
     history: [],
     theme: 'auto',
     ...saved.options
@@ -45,7 +49,6 @@
   const requested = new URLSearchParams(location.search).get('technique')
   let method = [requested, saved.method, '478'].find((m) => methods.includes(m))
   let short = saved.short === true
-  let sound = saved.sound === true
   const presets = [1, 3, 5, 10]
   const minutes = {}
   for (const m of methods) {
@@ -63,7 +66,7 @@
     minutes[m] = presets[index] || 3
     if (m === '478') options.cycles[m] ??= [2, 4, 6, 8][index] || 4
   }
-  let engine, frame, started, previousPhase, lock, audio
+  let engine, frame, started, previousPhase, lock
   let state = 'ready'
   let elapsed = 0
 
@@ -71,7 +74,7 @@
     try {
       localStorage.setItem(
         key,
-        JSON.stringify({ method, short, sound, minutes, options })
+        JSON.stringify({ method, short, minutes, options })
       )
     } catch {
       /* Keep the in-memory settings. */
@@ -217,39 +220,45 @@
     el('flower').style.transform = 'scale(1)'
     el('progress').style.strokeDashoffset = done ? 0 : 1
   }
-  function enableAudio() {
-    if (!sound || !window.AudioContext) return
-    try {
-      audio ??= new window.AudioContext()
-      audio.resume().catch(() => {})
-    } catch {
-      /* The visual timer also works without audio. */
-    }
-  }
-  function tone(hz) {
-    if (!sound || !audio) return
-    const t = audio.currentTime
-    const oscillator = audio.createOscillator()
-    const volume = audio.createGain()
-    oscillator.frequency.value = hz
-    volume.gain.setValueAtTime(0, t)
-    volume.gain.linearRampToValueAtTime(0.09, t + 0.04)
-    volume.gain.exponentialRampToValueAtTime(0.0001, t + 0.7)
-    oscillator.connect(volume).connect(audio.destination)
-    oscillator.start(t)
-    oscillator.stop(t + 0.75)
-  }
+  const audio = practiceAudio(options, (status) => {
+    const message = status ? copy.mixer[status] : ''
+    if (el('audioStatus')) label('audioStatus', message)
+    if (state === 'running' && status !== 'loading')
+      label('hint', message || copy.safety)
+  })
   function showSound() {
-    el('sound').setAttribute('aria-pressed', sound)
+    el('sound').classList.toggle(
+      'audible',
+      Boolean(
+        options.cues ||
+        (options.voice && options.speech) ||
+        (options.track && options.background)
+      )
+    )
     el('sound').querySelector('span').textContent = copy.sound
   }
-  el('sound').onclick = () => {
-    sound = !sound
-    save()
+  const remaining = () =>
+    state === 'running'
+      ? (engine.duration - (performance.now() - started)) / 1000
+      : 15
+  function changeSound(restart = false) {
     showSound()
-    enableAudio()
-    if (sound) tone(440)
-    else audio?.suspend().catch(() => {})
+    save()
+    if (restart) audio.play(remaining)
+    else audio.setLevel()
+  }
+  el('sound').onclick = () => {
+    const ctx = audio.unlock()
+    if (state === 'running' && ctx && ctx.state !== 'running')
+      audio.play(remaining)
+    panels.open('sound')
+  }
+  el('sheet').addEventListener('close', () => {
+    if (state !== 'running') audio.stop()
+  })
+  function backgrounded() {
+    if (state === 'running') pause()
+    else audio.stop()
   }
   async function keepAwake() {
     if (!navigator.wakeLock) return
@@ -262,7 +271,7 @@
     }
   }
   function release() {
-    if (options.voice) window.speechSynthesis?.cancel()
+    audio.stop()
     cancelAnimationFrame(frame)
     lock?.release().catch(() => {})
     lock = null
@@ -276,7 +285,7 @@
       save()
     }
     setup()
-    if (done) tone(660)
+    if (done) audio.tone(660)
   }
   function tick() {
     elapsed = performance.now() - started
@@ -296,15 +305,8 @@
       label('phase', phases[current.phase])
       if (options.haptic && tg?.isVersionAtLeast('6.1'))
         tg.HapticFeedback.impactOccurred('light')
-      if (options.voice && window.speechSynthesis) {
-        const utterance = new window.SpeechSynthesisUtterance(
-          phases[current.phase]
-        )
-        utterance.lang = document.documentElement.lang
-        window.speechSynthesis.cancel()
-        window.speechSynthesis.speak(utterance)
-      }
-      tone([523, 392, 294, 392][current.phase])
+      if (options.voice) audio.speak(phases[current.phase])
+      audio.tone([523, 392, 294, 392][current.phase])
     }
     label('count', String(current.count))
     label(
@@ -357,7 +359,7 @@
         })
       )
     }
-    enableAudio()
+    if (options.cues || options.track) audio.unlock()
     state = 'running'
     started = performance.now() - elapsed
     previousPhase = null
@@ -371,17 +373,21 @@
     label('stop', copy.stop)
     label('startBtn', copy.pause)
     label('hint', copy.safety)
+    audio.play(remaining)
     keepAwake()
     tick()
   }
   el('stop').onclick = () => finish(false)
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && state === 'running') pause()
+    if (document.hidden) backgrounded()
   })
-  window.addEventListener('pagehide', () => {
-    if (state === 'running') pause()
-  })
+  window.addEventListener('pagehide', backgrounded)
   const panels = practicePanels({
+    audio,
+    changeSound,
+    get running() {
+      return state === 'running'
+    },
     copy,
     options,
     methods,
@@ -417,9 +423,7 @@
       el('startBtn').click()
     }
   })
-  tg?.onEvent('deactivated', () => {
-    if (state === 'running') pause()
-  })
+  tg?.onEvent('deactivated', backgrounded)
   tg?.BackButton.onClick(() => {
     if (el('sheet').open) el('sheet').close()
     else if (state === 'running' || state === 'paused') finish(false)

@@ -635,6 +635,22 @@
     "close": "Fechar dica"
   },
   "breathing": {
+    "mixer": {
+      "none": "Sem fundo",
+      "forest": "Floresta",
+      "rain": "Chuva",
+      "waves": "Ondas do mar",
+      "birds": "Aves ao amanhecer",
+      "fire": "Fogueira",
+      "stream": "Riacho",
+      "music": "Meditação",
+      "bowls": "Tigelas tibetanas",
+      "background": "Fundo",
+      "cues": "Sinais",
+      "loading": "Carregando…",
+      "unavailable": "Áudio indisponível. Escolha o som novamente.",
+      "unlock": "Toque em Som para ativar o áudio."
+    },
     "quick": "Início rápido",
     "exercises": "Exercícios respiratórios",
     "emdr": "Criar sessão EMDR",

@@ -635,6 +635,22 @@
     "close": "Fermer le conseil"
   },
   "breathing": {
+    "mixer": {
+      "none": "Sans fond",
+      "forest": "Forêt",
+      "rain": "Pluie",
+      "waves": "Vagues",
+      "birds": "Oiseaux à l’aube",
+      "fire": "Feu de camp",
+      "stream": "Ruisseau",
+      "music": "Méditation",
+      "bowls": "Bols chantants",
+      "background": "Ambiance",
+      "cues": "Signaux",
+      "loading": "Chargement…",
+      "unavailable": "Son indisponible. Sélectionnez-le à nouveau.",
+      "unlock": "Touchez Son pour activer le son."
+    },
     "quick": "Démarrage rapide",
     "exercises": "Exercices respiratoires",
     "emdr": "Créer une séance EMDR",

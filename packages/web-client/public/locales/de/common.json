@@ -635,6 +635,22 @@
     "close": "Hinweis schließen"
   },
   "breathing": {
+    "mixer": {
+      "none": "Ohne Klang",
+      "forest": "Waldrauschen",
+      "rain": "Regen",
+      "waves": "Meereswellen",
+      "birds": "Vogelgesang",
+      "fire": "Lagerfeuer",
+      "stream": "Bergbach",
+      "music": "Meditation",
+      "bowls": "Klangschalen",
+      "background": "Hintergrund",
+      "cues": "Signale",
+      "loading": "Lädt…",
+      "unavailable": "Ton nicht verfügbar. Bitte erneut auswählen.",
+      "unlock": "Tippe auf Ton, um Audio zu aktivieren."
+    },
     "quick": "Schnellstart",
     "exercises": "Atemübungen",
     "emdr": "EMDR-Sitzung erstellen",

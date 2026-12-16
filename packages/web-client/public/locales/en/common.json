@@ -24,6 +24,22 @@
     "remove": "Delete"
   },
   "breathing": {
+    "mixer": {
+      "none": "No background",
+      "forest": "Forest breeze",
+      "rain": "Rain",
+      "waves": "Ocean waves",
+      "birds": "Morning birds",
+      "fire": "Campfire",
+      "stream": "Mountain stream",
+      "music": "Meditation",
+      "bowls": "Singing bowls",
+      "background": "Background",
+      "cues": "Cues",
+      "loading": "Loading…",
+      "unavailable": "Audio unavailable. Select the track again to retry.",
+      "unlock": "Tap Sound to enable audio."
+    },
     "quick": "Quick start",
     "exercises": "Breathing exercises",
     "emdr": "Create EMDR session",

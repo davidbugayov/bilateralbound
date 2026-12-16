@@ -131,12 +131,12 @@ button[aria-pressed='true'] {
 }
 
 #pace,
-#sound[aria-pressed='true'] {
+#sound.audible {
   color: var(--accent);
 }
 
-#sound[aria-pressed='true'] #cross,
-#sound[aria-pressed='false'] #waves {
+#sound.audible #cross,
+#sound:not(.audible) #waves {
   display: none;
 }
 
@@ -712,6 +712,68 @@ main {
 }
 
 .timer-actions button:last-child {
+  color: white;
+  background: #235fd5;
+}
+
+#sheet:has([data-view='sound']) {
+  max-height: 92dvh;
+  padding: 16px;
+}
+
+#sheet:has([data-view='sound']) #website,
+#audioStatus:empty {
+  display: none;
+}
+
+.sound-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sound-grid button {
+  font-size: 14px;
+  padding: 6px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  border-radius: 12px;
+}
+
+.sound-grid button:first-child {
+  grid-column: span 2;
+}
+
+.sound-grid button[aria-pressed='true']::before {
+  content: '✓';
+}
+
+#panel[data-view='sound'] label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0;
+  font-size: 14px;
+}
+
+#panel[data-view='sound'] label span {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+#panel input[type='range'] {
+  grid-column: 1/-1;
+  width: 100%;
+  margin: 0;
+  border: none;
+  padding: 0;
+  accent-color: #408aff;
+}
+
+#panel[data-view='sound'] {
+  gap: 5px;
+}
+
+#panel[data-view='sound'] > button {
   color: white;
   background: #235fd5;
 }
