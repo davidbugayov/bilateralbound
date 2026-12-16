@@ -12,7 +12,7 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="version" content="2.39.850-f2e49d2f" />
+    <meta name="version" content="2.39.851-54b1c4e2" />
     <meta name="theme-color" content="#020617" />
     <meta
       name="description"
@@ -24,8 +24,8 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://emdrbilateral.online/breathing" />
-    <link rel="manifest" href="/manifest.json?v=2.39.850-f2e49d2f" />
-    <link rel="icon" href="/favicon.ico?v=2.39.850-f2e49d2f" />
+    <link rel="manifest" href="/manifest.json?v=2.39.851-54b1c4e2" />
+    <link rel="icon" href="/favicon.ico?v=2.39.851-54b1c4e2" />
     <title>
       Coherent Breathing Exercise | CalmFlow — Free Online Breathing Tool
     </title>
@@ -498,9 +498,9 @@
         }
       }
     </style>
-    <script src="/js/ui/cookie-consent.js?v=2.39.850-f2e49d2f" defer></script>
+    <script src="/js/ui/cookie-consent.js?v=2.39.851-54b1c4e2" defer></script>
     <script
-      src="/js/analytics/metrika-events.js?v=2.39.850-f2e49d2f"
+      src="/js/analytics/metrika-events.js?v=2.39.851-54b1c4e2"
       defer
     ></script>
   </head>
@@ -521,6 +521,7 @@
 
     <!-- SEO: H1 for search engines (visually hidden) -->
     <h1
+      data-i18n="breathing.title"
       style="
         position: absolute;
         left: -9999px;
@@ -545,53 +546,83 @@
       "
     >
       <ol>
-        <li><a href="/">Home</a></li>
-        <li aria-current="page">Breathing Exercise</li>
+        <li><a href="/" data-i18n="common.breadcrumbsHome">Home</a></li>
+        <li aria-current="page" data-i18n="breathing.title">
+          Breathing Exercise
+        </li>
       </ol>
     </nav>
 
     <main>
       <div class="duration-selector" id="durationSelector">
-        <button class="duration-btn" data-minutes="1">1 min</button>
-        <button class="duration-btn active" data-minutes="3">3 min</button>
-        <button class="duration-btn" data-minutes="5">5 min</button>
-        <button class="duration-btn" data-minutes="10">10 min</button>
+        <button class="duration-btn" data-minutes="1">
+          1 <span data-i18n="breathing.unit">min</span>
+        </button>
+        <button class="duration-btn active" data-minutes="3">
+          3 <span data-i18n="breathing.unit">min</span>
+        </button>
+        <button class="duration-btn" data-minutes="5">
+          5 <span data-i18n="breathing.unit">min</span>
+        </button>
+        <button class="duration-btn" data-minutes="10">
+          10 <span data-i18n="breathing.unit">min</span>
+        </button>
       </div>
 
       <div class="overlay">
-        <div class="phase-label" id="phaseLabel">Ready</div>
+        <div class="phase-label" id="phaseLabel" data-i18n="breathing.idle">
+          Ready
+        </div>
         <div class="timer-display" id="timerDisplay">0:00</div>
-        <div class="cycle-counter" id="cycleCounter">0 cycles</div>
+        <div class="cycle-counter" id="cycleCounter">
+          <span data-i18n="breathing.cycles">Cycles</span> 0
+        </div>
       </div>
 
-      <a class="back-link" href="/">← Back</a>
+      <a class="back-link" href="/"
+        >← <span data-i18n="breathing.back">Back</span></a
+      >
       <button class="sound-btn" id="muteBtn" title="Sound">🔊</button>
-      <a class="site-link" id="siteLink">↗ site</a>
+      <a class="site-link" id="siteLink">↗ BilateralBound</a>
 
       <div class="controls">
-        <button class="btn btn-primary" id="startBtn">Start</button>
+        <button
+          class="btn btn-primary"
+          id="startBtn"
+          data-i18n="breathing.start"
+        >
+          Start
+        </button>
       </div>
 
       <!-- Butterfly Hug instruction card -->
       <div class="info-card" id="infoCard">
         <span class="butterfly-icon">🦋</span>
-        <div class="info-title">Butterfly Hug</div>
-        <div class="info-subtitle">
+        <div class="info-title" data-i18n="breathing.butterfly">
+          Butterfly Hug
+        </div>
+        <div class="info-subtitle" data-i18n="breathing.instruction">
           Cross your arms over your chest<br />and breathe in rhythm with the
           animation
         </div>
         <div class="info-subtitle" style="margin-top: 0.6rem">
-          <span>Inhale 5s</span> <span style="opacity: 0.3">⟷</span>
-          <span>Exhale 5s</span>
+          <span><span data-i18n="breathing.inhale">Inhale</span> 5 s</span>
+          <span style="opacity: 0.3">⟷</span>
+          <span><span data-i18n="breathing.exhale">Exhale</span> 5 s</span>
         </div>
       </div>
 
       <!-- Completion message -->
       <div class="complete-message" id="completeMessage">
         <span class="check-icon">✅</span>
-        <div class="complete-text">Session complete</div>
+        <div class="complete-text" data-i18n="breathing.done">
+          Session complete
+        </div>
       </div>
     </main>
+    <script id="breath-copy" type="application/json">
+      {}
+    </script>
 
     <script>
       // ── BreathingEngine (inlined) ──
@@ -703,17 +734,6 @@
         getCircleRadius() {
           const t = Math.max(0, Math.min(1, this.breathProgress))
           return t * t * (3 - 2 * t)
-        }
-        getPhaseLabel(l) {
-          const L = l === 'ru' ? 'ru' : 'en',
-            lb = {
-              idle: { ru: 'Готов', en: 'Ready' },
-              inhale: { ru: 'Вдох', en: 'Inhale' },
-              hold_in: { ru: 'Задержка', en: 'Hold' },
-              exhale: { ru: 'Выдох', en: 'Exhale' },
-              hold_out: { ru: 'Задержка', en: 'Hold' }
-            }
-          return lb[this.phase]?.[L] || lb.idle[L]
         }
         _doVibration(d) {
           if (this.muted) return
@@ -843,6 +863,9 @@
         let windowHeight = window.innerHeight
 
         // ── Engine ──
+        const labels = JSON.parse(
+          document.getElementById('breath-copy').textContent
+        )
         const engine = new BreathingEngine({
           inhaleSec: 5,
           exhaleSec: 5,
@@ -1002,17 +1025,17 @@
         // ── UI update ──
         function updateUI() {
           const stats = engine.getStats()
-          phaseLabel.textContent = engine.getPhaseLabel('ru')
+          phaseLabel.textContent = labels[engine.phase] || labels.hold
 
           if (stats.running) {
             const mins = Math.floor(stats.elapsedSec / 60)
             const secs = stats.elapsedSec % 60
             timerDisplay.textContent =
               mins + ':' + String(secs).padStart(2, '0')
-            cycleCounter.textContent = stats.cycleCount + ' циклов'
+            cycleCounter.textContent = labels.cycles + ' ' + stats.cycleCount
           } else {
             timerDisplay.textContent = '0:00'
-            cycleCounter.textContent = '0 циклов'
+            cycleCounter.textContent = labels.cycles + ' 0'
           }
         }
 
@@ -1042,7 +1065,7 @@
         function startBreathing() {
           if (engine.running) {
             engine.stop()
-            startBtn.textContent = 'Начать'
+            startBtn.textContent = labels.start
             startBtn.classList.remove('active')
             enableDurationButtons()
             infoCard.classList.remove('hidden')
@@ -1070,7 +1093,7 @@
           } catch (_) {
             /* noop */
           }
-          startBtn.textContent = 'Стоп'
+          startBtn.textContent = labels.stop
           startBtn.classList.add('active')
           disableDurationButtons()
           infoCard.classList.add('hidden')
@@ -1100,7 +1123,7 @@
           } else {
             muteBtn.classList.remove('muted')
           }
-          muteBtn.title = nowMuted ? 'Включить звук' : 'Выключить звук'
+          muteBtn.title = nowMuted ? labels.unmute : labels.mute
         })
 
         // ── Events ──
@@ -1140,11 +1163,11 @@
 
         // Engine callbacks
         engine.onPhaseChange = function (phase) {
-          phaseLabel.textContent = engine.getPhaseLabel('ru')
+          phaseLabel.textContent = labels[engine.phase] || labels.hold
         }
 
         engine.onComplete = function () {
-          startBtn.textContent = 'Завершено'
+          startBtn.textContent = labels.done
           startBtn.classList.remove('active')
           startBtn.style.background = '#10b981'
           startBtn.style.borderColor = '#10b981'
@@ -1152,7 +1175,7 @@
           enableDurationButtons()
           completeMessage.classList.add('show')
           setTimeout(function () {
-            startBtn.textContent = 'Начать'
+            startBtn.textContent = labels.start
             startBtn.style.background = ''
             startBtn.style.borderColor = ''
             startBtn.style.display = ''
@@ -1162,6 +1185,7 @@
         }
 
         // ── Init ──
+        muteBtn.title = labels.mute
         drawIdle()
         startAnimation()
       })()

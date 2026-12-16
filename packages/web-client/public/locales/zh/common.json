@@ -47,7 +47,7 @@
     "metaDescription": "用于线上 EMDR 会谈的免费双侧刺激工具。治疗师控制移动圆点，并向来访者发送浏览器链接。无需注册。"
   },
   "emdr": {
-    "heading": "免费访问已过期",
+    "heading": "什么是 EMDR 疗法？",
     "p1": "EMDR（眼动脱敏与再加工）是一种心理治疗方法，被临床指南推荐用于创伤后应激障碍（PTSD）。",
     "p2": "BilateralBound 为受过 EMDR 培训的治疗师提供会谈所需的视觉和声音刺激。远程 EMDR 的研究结果较为积极，但与面对面治疗直接比较的研究仍然有限。"
   },
@@ -94,9 +94,9 @@
     "serverError": "服务器错误："
   },
   "steps": {
-    "step1": "创建会话 - 点击\"开始EMDR会话\"",
-    "step2": "邀请患者 - 发送查看链接",
-    "step3": "进行治疗 - 控制球的运动进行双侧刺激"
+    "step1": "在浏览器中创建会话。",
+    "step2": "保持控制面板打开，只发送来访者专用链接。",
+    "step3": "开始前，请确认来访者能看到小球。"
   },
   "warning": {
     "heading": "⚠️ 重要提醒：",
@@ -540,10 +540,10 @@
   },
   "about": {
     "metaTitle": "关于EMDR疗法 | BilateralBound",
-    "metaDescription": "了解EMDR疗法，BilateralBound如何进行双侧刺激，以及治疗师如何将其用于PTSD、焦虑和创伤治疗。",
+    "metaDescription": "在浏览器中创建会话。 保持控制面板打开，只发送来访者专用链接。 开始前，请确认来访者能看到小球。",
     "backLink": "← Back to home",
     "breadcrumbsCurrent": "关于EMDR",
-    "title": "About EMDR Therapy & BilateralBound",
+    "title": "关于EMDR疗法",
     "s1Title": "What is EMDR Therapy?",
     "s1p1": "EMDR (Eye Movement Desensitization and Reprocessing) is an evidence-based psychotherapy. Recognized by WHO and APA for PTSD treatment.",
     "s1p2": "The patient focuses on a traumatic memory while experiencing bilateral stimulation — typically eye movements.",
@@ -561,9 +561,9 @@
     "s3li5": "Grief and loss",
     "s3li6": "Relationship trauma and couples therapy",
     "s4Title": "How BilateralBound Works",
-    "s4li1": "<strong>Therapist creates a session</strong> — unique ID generated",
-    "s4li2": "<strong>Patient connects</strong> via viewer link on any device",
-    "s4li3": "<strong>Real-time stimulation</strong> — therapist controls ball, patient follows",
+    "s4li1": "在浏览器中创建会话。",
+    "s4li2": "保持控制面板打开，只发送来访者专用链接。",
+    "s4li3": "开始前，请确认来访者能看到小球。",
     "s4li4": "<strong>Full control</strong> — speed, direction, size, color, audio",
     "s5Title": "Key Features",
     "s5li1": "完全免费",
@@ -576,7 +576,7 @@
     "s5li8": "呼吸练习",
     "disclaimerTitle": "Important Medical Disclaimer",
     "disclaimerP1": "BilateralBound is a technical tool, <strong>not</strong> a certified medical device. EMDR should only be conducted by qualified professionals.",
-    "disclaimerP2": "This platform does not provide medical advice. If in crisis, contact emergency services.",
+    "disclaimerP2": "本工具不提供诊断或治疗。遇到危机时，请联系当地紧急服务。",
     "ctaStart": "🚀 Start an EMDR Session",
     "heroSubtitle": "免费的专业双侧刺激工具 — 全球治疗师信赖的选择",
     "s5li1desc": "无需注册，无需订阅",
@@ -635,7 +635,23 @@
     "close": "关闭提示"
   },
   "breathing": {
-    "metaDescription": "连贯呼吸练习 — 引导式呼吸，帮助放松、缓解焦虑和管理压力。免费，无需注册。"
+    "metaDescription": "连贯呼吸练习 — 引导式呼吸，帮助放松、缓解焦虑和管理压力。免费，无需注册。",
+    "title": "协调呼吸练习",
+    "start": "开始",
+    "stop": "停止",
+    "idle": "准备就绪",
+    "inhale": "吸气",
+    "exhale": "呼气",
+    "hold": "屏息",
+    "cycles": "循环次数",
+    "done": "练习结束",
+    "back": "返回",
+    "unmute": "开启声音",
+    "mute": "静音",
+    "butterfly": "蝴蝶拥抱",
+    "instruction": "双臂交叉放在胸前，跟随动画的节奏呼吸。",
+    "unit": "分钟",
+    "metaTitle": "协调呼吸练习 | CalmFlow"
   },
   "faq": {
     "heading": "常见问题",

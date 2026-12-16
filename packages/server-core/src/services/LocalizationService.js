@@ -64,27 +64,22 @@ const indexMetaMap = [
 ]
 
 // Static pages served through LocalizationService: file → meta map
+function pageMetadata(section) {
+  return indexMetaMap.map((entry) => ({
+    ...entry,
+    key:
+      section +
+      (entry.isTitle || entry.attrValue.endsWith('title')
+        ? '.metaTitle'
+        : '.metaDescription')
+  }))
+}
+
 const staticMetaMaps = {
-  'about.html': [
-    { isTitle: true, key: 'about.metaTitle' },
-    { attr: 'name', attrValue: 'description', key: 'about.metaDescription' }
-  ],
-  'privacy.html': [
-    { isTitle: true, key: 'privacy.metaTitle' },
-    { attr: 'name', attrValue: 'description', key: 'privacy.metaDescription' }
-  ],
-  'offer.html': [
-    { isTitle: true, key: 'offer.metaTitle' },
-    { attr: 'name', attrValue: 'description', key: 'offer.metaDescription' }
-  ],
-  'breathing.html': [
-    // Breathing is a standalone CalmFlow page — title stays hardcoded
-    {
-      attr: 'name',
-      attrValue: 'description',
-      key: 'breathing.metaDescription'
-    }
-  ],
+  'about.html': pageMetadata('about'),
+  'privacy.html': pageMetadata('privacy'),
+  'offer.html': pageMetadata('offer'),
+  'breathing.html': pageMetadata('breathing'),
   'paywall.html': [
     // Subscription gate page — title and description localized via i18n keys
     { isTitle: true, key: 'paywall.title' },
@@ -359,6 +354,24 @@ class LocalizationService {
 
     // Localize body content (elements with data-i18n attributes)
     result = this._localizeContent(result, locale)
+    if (metaMap === staticMetaMaps['breathing.html']) {
+      const labels = JSON.stringify(locale.breathing).replace(/</g, '\\u003c')
+      result = result.replace(
+        /<script id="breath-copy" type="application\/json">\s*{}\s*<\/script>/,
+        () =>
+          '<script id="breath-copy" type="application/json">' +
+          labels +
+          '</script>'
+      )
+    }
+    if (metaMap === indexMetaMap) {
+      result = result.replace(
+        /href="\/(about|breathing|privacy|offer)"/g,
+        (_, page) => 'href="/' + page + '?lang=' + lang + '"'
+      )
+    } else if (metaMap === staticMetaMaps['breathing.html']) {
+      result = result.replaceAll('href="/"', 'href="/?lang=' + lang + '"')
+    }
 
     return result
   }
@@ -374,15 +387,16 @@ class LocalizationService {
     const ruBase = 'https://emdrbilateral.ru'
     const onlineBase = 'https://emdrbilateral.online'
     const base = (host || '').endsWith('.ru') ? ruBase : onlineBase
-    const languageUrl = (language) => {
-      if (language === 'ru') return ruBase + path
-      if (language === 'en') return onlineBase + path
-      return onlineBase + path + '?lang=' + language
+    const languageUrl = (language, page = path) => {
+      if (language === 'ru') return ruBase + page
+      if (language === 'en') return onlineBase + page
+      return onlineBase + page + '?lang=' + language
     }
     const canonicalUrl = lang ? languageUrl(lang) : base + path
     const hreflang = [
-      ...SUPPORTED_LANGS.map((language) =>
-        `<link rel="alternate" hreflang="${language}" href="${languageUrl(language)}" />`
+      ...SUPPORTED_LANGS.map(
+        (language) =>
+          `<link rel="alternate" hreflang="${language}" href="${languageUrl(language)}" />`
       ),
       `<link rel="alternate" hreflang="x-default" href="${languageUrl('en')}" />`
     ].join('\n    ')
@@ -446,31 +460,57 @@ class LocalizationService {
       ja: 'ja_JP',
       zh: 'zh_CN'
     }
-    const currentLocale = locales[lang] || (base === ruBase ? locales.ru : locales.en)
+    const currentLocale =
+      locales[lang] || (base === ruBase ? locales.ru : locales.en)
     const alternates = Object.values(locales)
       .filter((locale) => locale !== currentLocale)
-      .map((locale) => `    <meta property="og:locale:alternate" content="${locale}" />`)
+      .map(
+        (locale) =>
+          `    <meta property="og:locale:alternate" content="${locale}" />`
+      )
       .join('\n')
     html = html.replace(
       /(<meta property="og:locale" content=")[^"]*("[^>]*>)/,
       `$1${currentLocale}$2\n${alternates}`
     )
 
-    const copy = path === '/' && lang && this._locales.get(lang)?.home
+    const locale = this._locales.get(lang)
+    const copy = locale?.[path === '/' ? 'home' : path.slice(1)]
     const wrongBase = base === ruBase ? onlineBase : ruBase
     html = html.replace(
       /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g,
       (_, open, contents, close) => {
         let json = contents.split(wrongBase).join(base)
-        if (copy && json.includes('"WebApplication"')) {
+        if (copy?.metaDescription) {
           const schema = JSON.parse(json)
-          const app = (Array.isArray(schema) ? schema : [schema]).find((entry) => entry['@type'] === 'WebApplication')
-          if (app) {
-            app.alternateName = copy.title
-            app.description = copy.metaDescription
-            app.url = canonicalUrl
-            json = '\n' + JSON.stringify(schema, null, 2).replace(/</g, '\\u003c') + '\n'
+          for (const entry of Array.isArray(schema) ? schema : [schema]) {
+            const type = entry['@type']
+            if (type === 'WebApplication' || type === 'Article') {
+              entry.description = copy.metaDescription
+              entry.url = canonicalUrl
+              if (type === 'Article') {
+                entry.headline = copy.title
+                entry.inLanguage = lang
+              } else {
+                entry.alternateName = copy.title
+                if (path === '/breathing') entry.name = copy.metaTitle
+              }
+            }
+            if (
+              type === 'BreadcrumbList' &&
+              entry.itemListElement.length === 2
+            ) {
+              const [home, page] = entry.itemListElement
+              home.item = languageUrl(lang, '/')
+              home.name = locale.common.breadcrumbsHome
+              page.item = canonicalUrl
+              page.name = copy.title
+            }
           }
+          json =
+            '\n' +
+            JSON.stringify(schema, null, 2).replace(/</g, '\\u003c') +
+            '\n'
         }
         return open + json + close
       }

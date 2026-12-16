@@ -47,7 +47,7 @@
     "metaDescription": "Kostenloses Online-Tool für bilaterale Stimulation in EMDR-Sitzungen. Die Therapeutin oder der Therapeut steuert den Punkt und teilt einen Browserlink. Ohne Konto."
   },
   "emdr": {
-    "heading": "Kostenloser Zugang abgelaufen",
+    "heading": "Was ist EMDR-Therapie?",
     "p1": "EMDR (Eye Movement Desensitization and Reprocessing) ist eine Psychotherapie, die in Leitlinien zur Behandlung der posttraumatischen Belastungsstörung (PTBS) empfohlen wird.",
     "p2": "BilateralBound bietet visuelle und akustische Stimulation für Sitzungen mit EMDR-geschulten Fachkräften. Studien zu Online-EMDR zeigen vielversprechende Ergebnisse. Direkte Vergleiche mit Präsenzsitzungen sind noch begrenzt."
   },
@@ -94,9 +94,9 @@
     "linksFound": "Wiederhergestellte Sitzungslinks"
   },
   "steps": {
-    "step1": "Erstellen Sie eine Sitzung - klicken Sie auf \"EMDR-Sitzung starten\"",
-    "step2": "Laden Sie den Patienten ein - senden Sie den Ansichts-Link",
-    "step3": "Führen Sie die Therapie durch - steuern Sie die Ballbewegung für bilaterale Stimulation"
+    "step1": "Erstellen Sie eine Sitzung im Browser.",
+    "step2": "Senden Sie nur den Link für den Klienten und lassen Sie das Bedienfeld geöffnet.",
+    "step3": "Prüfen Sie vor dem Start, ob der Klient den Ball sieht."
   },
   "warning": {
     "heading": "⚠️ Wichtig zu beachten:",
@@ -540,10 +540,10 @@
   },
   "about": {
     "metaTitle": "Über EMDR-Therapie | BilateralBound",
-    "metaDescription": "Erfahren Sie mehr über EMDR-Therapie, wie BilateralBound für bilaterale Stimulation funktioniert und wie Therapeuten es zur Behandlung von PTBS, Angstzuständen und Traumata einsetzen.",
+    "metaDescription": "Erstellen Sie eine Sitzung im Browser. Senden Sie nur den Link für den Klienten und lassen Sie das Bedienfeld geöffnet. Prüfen Sie vor dem Start, ob der Klient den Ball sieht.",
     "backLink": "← Back to home",
     "breadcrumbsCurrent": "Über EMDR",
-    "title": "About EMDR Therapy & BilateralBound",
+    "title": "Über EMDR-Therapie",
     "s1Title": "What is EMDR Therapy?",
     "s1p1": "EMDR (Eye Movement Desensitization and Reprocessing) is an evidence-based psychotherapy. Recognized by WHO and APA for PTSD treatment.",
     "s1p2": "The patient focuses on a traumatic memory while experiencing bilateral stimulation — typically eye movements.",
@@ -561,9 +561,9 @@
     "s3li5": "Grief and loss",
     "s3li6": "Relationship trauma and couples therapy",
     "s4Title": "How BilateralBound Works",
-    "s4li1": "<strong>Therapist creates a session</strong> — unique ID generated",
-    "s4li2": "<strong>Patient connects</strong> via viewer link on any device",
-    "s4li3": "<strong>Real-time stimulation</strong> — therapist controls ball, patient follows",
+    "s4li1": "Erstellen Sie eine Sitzung im Browser.",
+    "s4li2": "Senden Sie nur den Link für den Klienten und lassen Sie das Bedienfeld geöffnet.",
+    "s4li3": "Prüfen Sie vor dem Start, ob der Klient den Ball sieht.",
     "s4li4": "<strong>Full control</strong> — speed, direction, size, color, audio",
     "s5Title": "Key Features",
     "s5li1": "Komplett kostenlos",
@@ -576,7 +576,7 @@
     "s5li8": "Atemübung",
     "disclaimerTitle": "Important Medical Disclaimer",
     "disclaimerP1": "BilateralBound is a technical tool, <strong>not</strong> a certified medical device. EMDR should only be conducted by qualified professionals.",
-    "disclaimerP2": "This platform does not provide medical advice. If in crisis, contact emergency services.",
+    "disclaimerP2": "Das Tool bietet keine Diagnose oder Behandlung. Wenden Sie sich in einer Krise an den örtlichen Notdienst.",
     "ctaStart": "🚀 Start an EMDR Session",
     "heroSubtitle": "Ein kostenloses, professionelles Tool für bilaterale Stimulation — von Therapeuten weltweit genutzt",
     "s5li1desc": "Keine Registrierung, kein Abo",
@@ -635,7 +635,23 @@
     "close": "Hinweis schließen"
   },
   "breathing": {
-    "metaDescription": "Kohärente Atemübung — geführte Atmung für Entspannung, Angstabbau und Stressbewältigung. Kostenlos, ohne Registrierung."
+    "metaDescription": "Kohärente Atemübung — geführte Atmung für Entspannung, Angstabbau und Stressbewältigung. Kostenlos, ohne Registrierung.",
+    "title": "Übung zur kohärenten Atmung",
+    "start": "Start",
+    "stop": "Stopp",
+    "idle": "Bereit",
+    "inhale": "Einatmen",
+    "exhale": "Ausatmen",
+    "hold": "Halten",
+    "cycles": "Zyklen",
+    "done": "Übung beendet",
+    "back": "Zurück",
+    "unmute": "Ton an",
+    "mute": "Ton aus",
+    "butterfly": "Schmetterlingsumarmung",
+    "instruction": "Verschränken Sie die Arme vor der Brust und atmen Sie im Rhythmus der Animation.",
+    "unit": "Min.",
+    "metaTitle": "Übung zur kohärenten Atmung | CalmFlow"
   },
   "faq": {
     "heading": "Häufige Fragen",

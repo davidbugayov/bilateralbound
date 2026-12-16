@@ -47,7 +47,7 @@
     "metaDescription": "EMDRセッションで使える無料のオンライン両側性刺激ツールです。セラピストが動く点を操作し、クライアントに閲覧リンクを共有します。アカウントは不要です。"
   },
   "emdr": {
-    "heading": "無料アクセス期間が終了しました",
+    "heading": "EMDR療法とは？",
     "p1": "EMDR（眼球運動による脱感作と再処理）は、心的外傷後ストレス障害（PTSD）に対して診療ガイドラインで推奨される心理療法の一つです。",
     "p2": "BilateralBoundは、EMDRの訓練を受けたセラピストが行うセッションに視覚刺激と音刺激を提供します。遠隔EMDRの研究では有望な結果が報告されていますが、対面との直接比較はまだ限られています。"
   },
@@ -94,9 +94,9 @@
     "linksFound": "復元されたセッションリンク"
   },
   "steps": {
-    "step1": "セッションを作成 - 「EMDRセッション開始」をクリック",
-    "step2": "患者を招待 - 閲覧リンクを送信",
-    "step3": "療法を実施 - ボールの動きを制御して両側性刺激を行う"
+    "step1": "ブラウザでセッションを作成します。",
+    "step2": "操作画面を開いたまま、クライアント用のリンクだけを送ります。",
+    "step3": "開始前にクライアントにボールが見えるか確認します。"
   },
   "warning": {
     "heading": "⚠️ 重要な注意事項：",
@@ -540,10 +540,10 @@
   },
   "about": {
     "metaTitle": "EMDR療法について | BilateralBound",
-    "metaDescription": "EMDR療法、BilateralBoundの両側性刺激の仕組み、セラピストがPTSD、不安、トラウマ治療にどのように使用するかについて学びましょう。",
+    "metaDescription": "ブラウザでセッションを作成します。 操作画面を開いたまま、クライアント用のリンクだけを送ります。 開始前にクライアントにボールが見えるか確認します。",
     "backLink": "← Back to home",
     "breadcrumbsCurrent": "EMDRについて",
-    "title": "About EMDR Therapy & BilateralBound",
+    "title": "EMDR療法について",
     "s1Title": "What is EMDR Therapy?",
     "s1p1": "EMDR (Eye Movement Desensitization and Reprocessing) is an evidence-based psychotherapy. Recognized by WHO and APA for PTSD treatment.",
     "s1p2": "The patient focuses on a traumatic memory while experiencing bilateral stimulation — typically eye movements.",
@@ -561,9 +561,9 @@
     "s3li5": "Grief and loss",
     "s3li6": "Relationship trauma and couples therapy",
     "s4Title": "How BilateralBound Works",
-    "s4li1": "<strong>Therapist creates a session</strong> — unique ID generated",
-    "s4li2": "<strong>Patient connects</strong> via viewer link on any device",
-    "s4li3": "<strong>Real-time stimulation</strong> — therapist controls ball, patient follows",
+    "s4li1": "ブラウザでセッションを作成します。",
+    "s4li2": "操作画面を開いたまま、クライアント用のリンクだけを送ります。",
+    "s4li3": "開始前にクライアントにボールが見えるか確認します。",
     "s4li4": "<strong>Full control</strong> — speed, direction, size, color, audio",
     "s5Title": "Key Features",
     "s5li1": "完全無料",
@@ -576,7 +576,7 @@
     "s5li8": "呼吸エクササイズ",
     "disclaimerTitle": "Important Medical Disclaimer",
     "disclaimerP1": "BilateralBound is a technical tool, <strong>not</strong> a certified medical device. EMDR should only be conducted by qualified professionals.",
-    "disclaimerP2": "This platform does not provide medical advice. If in crisis, contact emergency services.",
+    "disclaimerP2": "このツールは診断や治療を行いません。緊急時は地域の救急サービスに連絡してください。",
     "ctaStart": "🚀 Start an EMDR Session",
     "heroSubtitle": "世界中のセラピストに信頼される、無料のプロフェッショナルな両側性刺激ツール",
     "s5li1desc": "登録不要、サブスクリプション不要",
@@ -635,7 +635,23 @@
     "close": "ヒントを閉じる"
   },
   "breathing": {
-    "metaDescription": "コヒーレント呼吸エクササイズ — リラクゼーション、不安緩和、ストレス管理のためのガイド付き呼吸法。無料、登録不要。"
+    "metaDescription": "コヒーレント呼吸エクササイズ — リラクゼーション、不安緩和、ストレス管理のためのガイド付き呼吸法。無料、登録不要。",
+    "title": "コヒーレント呼吸の練習",
+    "start": "開始",
+    "stop": "停止",
+    "idle": "準備完了",
+    "inhale": "吸う",
+    "exhale": "吐く",
+    "hold": "止める",
+    "cycles": "サイクル数",
+    "done": "練習終了",
+    "back": "戻る",
+    "unmute": "音をオン",
+    "mute": "消音",
+    "butterfly": "バタフライハグ",
+    "instruction": "胸の前で腕を交差し、アニメーションに合わせて呼吸します。",
+    "unit": "分",
+    "metaTitle": "コヒーレント呼吸の練習 | CalmFlow"
   },
   "faq": {
     "heading": "よくある質問",

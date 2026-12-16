@@ -39,9 +39,55 @@ async function verifyHome(lang) {
   assert.ok(app.description)
   assert.equal(html.match(/<h1\b/g)?.length, 1)
   assert.equal(html.match(/<summary data-i18n="(?:faq|emdr)\./g)?.length, 3)
-  assert.ok(html.includes('href="/about"'))
-  assert.ok(html.includes('href="/privacy"'))
-  assert.ok(html.includes('href="/offer"'))
+  const locale = require(
+    '../../packages/web-client/public/locales/' + lang + '/common.json'
+  )
+  assert.match(locale.emdr.heading, /EMDR/)
+  assert.ok(html.includes('data-i18n="emdr.heading">' + locale.emdr.heading))
+  for (const section of ['about', 'privacy', 'offer', 'breathing']) {
+    const path = '/' + section + '?lang=' + lang
+    assert.ok(html.includes('href="' + path + '"'))
+    const res = await fetch(base + path)
+    assert.equal(res.status, 200, path)
+    const page = await res.text()
+    const copy = locale[section]
+    const link = new URL(canonical)
+    link.pathname = '/' + section
+    assert.ok(page.includes('rel="canonical" href="' + link.href + '"'), path)
+    assert.equal(page.match(/hreflang=/g)?.length, 9)
+    assert.ok(page.includes('>' + copy.metaTitle + '</title>'), path)
+    assert.ok(page.includes('>' + copy.title + '</h1>'), path)
+    for (const field of [
+      'og:title',
+      'og:description',
+      'twitter:title',
+      'twitter:description'
+    ]) {
+      const expected = field.endsWith('title')
+        ? copy.metaTitle
+        : copy.metaDescription
+      assert.ok(
+        new RegExp(field + '"\\s+content="([^"]+)"').exec(page)?.[1] ===
+          expected.replaceAll('"', '&quot;'),
+        path + field
+      )
+    }
+    const schema = [
+      ...page.matchAll(
+        /<script type="application\/ld\+json">([\s\S]+?)<\/script>/g
+      )
+    ].flatMap(([, body]) => JSON.parse(body))
+    const data = schema.find((x) =>
+      ['Article', 'WebApplication'].includes(x['@type'])
+    )
+    assert.equal(data.url, link.href)
+    assert.equal(data.description, copy.metaDescription)
+    const crumbs = schema.find(
+      (x) => x['@type'] === 'BreadcrumbList'
+    ).itemListElement
+    assert.equal(crumbs[0].item, canonical)
+    assert.equal(crumbs[1].item, link.href)
+  }
   if (lang === 'en') {
     const {
       home,
@@ -110,6 +156,21 @@ async function verifyGuides() {
     headings.add(html.match(/<h1>([^<]+)<\/h1>/)[1])
   }
   assert.equal(headings.size, 3)
+  const es = '/estimulacion-bilateral-online'
+  const en = '/bilateral-stimulation-online'
+  assert.ok(xml.includes('<loc>' + domain + es + '</loc>'))
+  assert.ok(
+    (await (await fetch(base + '/?lang=es')).text()).includes(
+      'href="' + es + '"'
+    )
+  )
+  for (const path of [es, en]) {
+    const page = await (await fetch(base + path)).text()
+    assert.ok(page.includes('hreflang="es" href="' + domain + es + '"'))
+    assert.ok(page.includes('hreflang="en" href="' + domain + en + '"'))
+    if (path === es)
+      assert.ok(page.includes('href="/?lang=es#createSessionBtn"'))
+  }
   console.log('English guide pages, links and sitemap passed')
 }
 Promise.all([...SUPPORTED_LANGUAGES.map(verifyHome), verifyGuides()]).catch(

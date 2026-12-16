@@ -817,7 +817,21 @@ void (function () {
     window.addEventListener('focus', resetCreateSessionButton)
 
     // Language change handlers
-    globalThis.addEventListener('i18nLanguageChanged', resetCreateSessionButton)
+    globalThis.addEventListener('i18nLanguageChanged', () => {
+      resetCreateSessionButton()
+      document
+        .querySelectorAll('a[href^="/"][href*="?lang="]')
+        .forEach((link) => {
+          if (
+            ['/about', '/breathing', '/privacy', '/offer'].includes(
+              link.pathname
+            )
+          ) {
+            link.search =
+              '?lang=' + encodeURIComponent(document.documentElement.lang)
+          }
+        })
+    })
     globalThis.addEventListener('pageshow', function (e) {
       if (e.persisted && globalThis.i18n?.applyTranslations) {
         globalThis.i18n.applyTranslations()

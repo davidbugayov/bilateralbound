@@ -41,18 +41,18 @@
     "breadcrumbsHome": "Inicio"
   },
   "home": {
-    "title": "Herramienta EMDR Online Gratis — Estimulación Bilateral",
-    "subtitle": "Herramienta gratuita de estimulación bilateral para sesiones EMDR en línea. El terapeuta controla el punto y comparte un enlace que se abre en el navegador. Sin cuenta.",
-    "pageTitle": "Herramienta EMDR Online Gratis — Estimulación Bilateral | BilateralBound",
-    "metaDescription": "Herramienta gratuita de estimulación bilateral para sesiones EMDR en línea. El terapeuta controla el punto y comparte un enlace que se abre en el navegador. Sin cuenta."
+    "title": "Estimulación bilateral online para EMDR",
+    "subtitle": "Controla la pelota y el sonido desde tu pantalla. El cliente abre un enlace en su navegador, sin registrarse ni instalar nada.",
+    "pageTitle": "EMDR online gratis con pelota y sonido | BilateralBound",
+    "metaDescription": "Crea una sesión de estimulación bilateral online gratis para EMDR. Ajusta la velocidad de la pelota y el sonido. El cliente se conecta por enlace, sin registro."
   },
   "emdr": {
-    "heading": "El acceso gratuito ha expirado",
+    "heading": "¿Qué es la terapia EMDR?",
     "p1": "El EMDR (desensibilización y reprocesamiento por movimientos oculares) es una psicoterapia recomendada en guías clínicas para el trastorno de estrés postraumático (TEPT).",
     "p2": "BilateralBound ofrece estimulación visual y sonora para sesiones dirigidas por profesionales formados en EMDR. La investigación sobre EMDR a distancia es prometedora y aún hay pocos estudios que la comparen directamente con las sesiones presenciales."
   },
   "session": {
-    "start": "🚀 Iniciar sesión EMDR",
+    "start": "Crear sesión EMDR",
     "creating": "⏳ Creando...",
     "loading": "⏳ Cargando...",
     "createError": "No se pudo crear la sesión",
@@ -94,9 +94,9 @@
     "linksFound": "Enlaces de sesión restaurados"
   },
   "steps": {
-    "step1": "Cree una sesión - haga clic en \"Iniciar sesión EMDR\"",
-    "step2": "Invite al paciente - envíe el enlace de visualización",
-    "step3": "Realice la terapia - controle el movimiento de la pelota para estimulación bilateral"
+    "step1": "Crea una sesión en el navegador.",
+    "step2": "Envía solo el enlace para el cliente y deja abierto el panel de control.",
+    "step3": "Antes de empezar, comprueba que el cliente ve la pelota."
   },
   "warning": {
     "heading": "⚠️ Importante recordar:",
@@ -540,10 +540,10 @@
   },
   "about": {
     "metaTitle": "Acerca de la Terapia EMDR | BilateralBound",
-    "metaDescription": "Aprenda sobre la terapia EMDR, cómo funciona BilateralBound para la estimulación bilateral y cómo los terapeutas la utilizan para el tratamiento del TEPT, la ansiedad y el trauma.",
+    "metaDescription": "Crea una sesión en el navegador. Envía solo el enlace para el cliente y deja abierto el panel de control. Antes de empezar, comprueba que el cliente ve la pelota.",
     "backLink": "← Back to home",
     "breadcrumbsCurrent": "Sobre EMDR",
-    "title": "About EMDR Therapy & BilateralBound",
+    "title": "Acerca de la Terapia EMDR",
     "s1Title": "What is EMDR Therapy?",
     "s1p1": "EMDR (Eye Movement Desensitization and Reprocessing) is an evidence-based psychotherapy. Recognized by WHO and APA for PTSD treatment.",
     "s1p2": "The patient focuses on a traumatic memory while experiencing bilateral stimulation — typically eye movements.",
@@ -561,9 +561,9 @@
     "s3li5": "Grief and loss",
     "s3li6": "Relationship trauma and couples therapy",
     "s4Title": "How BilateralBound Works",
-    "s4li1": "<strong>Therapist creates a session</strong> — unique ID generated",
-    "s4li2": "<strong>Patient connects</strong> via viewer link on any device",
-    "s4li3": "<strong>Real-time stimulation</strong> — therapist controls ball, patient follows",
+    "s4li1": "Crea una sesión en el navegador.",
+    "s4li2": "Envía solo el enlace para el cliente y deja abierto el panel de control.",
+    "s4li3": "Antes de empezar, comprueba que el cliente ve la pelota.",
     "s4li4": "<strong>Full control</strong> — speed, direction, size, color, audio",
     "s5Title": "Key Features",
     "s5li1": "Completamente gratis",
@@ -576,7 +576,7 @@
     "s5li8": "Ejercicio de respiración",
     "disclaimerTitle": "Important Medical Disclaimer",
     "disclaimerP1": "BilateralBound is a technical tool, <strong>not</strong> a certified medical device. EMDR should only be conducted by qualified professionals.",
-    "disclaimerP2": "This platform does not provide medical advice. If in crisis, contact emergency services.",
+    "disclaimerP2": "La herramienta no ofrece diagnóstico ni tratamiento. En caso de crisis, contacta con los servicios de emergencia locales.",
     "ctaStart": "🚀 Start an EMDR Session",
     "heroSubtitle": "Herramienta profesional gratuita de estimulación bilateral — utilizada por terapeutas en todo el mundo",
     "s5li1desc": "Sin registro, sin suscripción",
@@ -635,7 +635,23 @@
     "close": "Cerrar sugerencia"
   },
   "breathing": {
-    "metaDescription": "Ejercicio de respiración coherente — respiración guiada para relajarse, aliviar la ansiedad y el estrés. Gratis, sin registro."
+    "metaDescription": "Ejercicio de respiración coherente — respiración guiada para relajarse, aliviar la ansiedad y el estrés. Gratis, sin registro.",
+    "title": "Ejercicio de respiración coherente",
+    "start": "Empezar",
+    "stop": "Detener",
+    "idle": "Listo",
+    "inhale": "Inhala",
+    "exhale": "Exhala",
+    "hold": "Pausa",
+    "cycles": "Ciclos",
+    "done": "Ejercicio completado",
+    "back": "Volver",
+    "unmute": "Activar sonido",
+    "mute": "Silenciar",
+    "butterfly": "Abrazo de mariposa",
+    "instruction": "Cruza los brazos sobre el pecho y respira al ritmo de la animación.",
+    "unit": "min",
+    "metaTitle": "Ejercicio de respiración coherente | CalmFlow"
   },
   "faq": {
     "heading": "Preguntas frecuentes",

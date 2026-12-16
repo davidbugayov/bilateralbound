@@ -47,7 +47,7 @@
     "metaDescription": "Outil gratuit de stimulation bilatérale pour les séances EMDR en ligne. Le thérapeute contrôle le point et partage un lien à ouvrir dans le navigateur. Sans compte."
   },
   "emdr": {
-    "heading": "Accès gratuit expiré",
+    "heading": "Qu’est-ce que la thérapie EMDR ?",
     "p1": "L’EMDR (désensibilisation et retraitement par les mouvements oculaires) est une psychothérapie recommandée dans les guides cliniques pour le trouble de stress post-traumatique (TSPT).",
     "p2": "BilateralBound propose une stimulation visuelle et sonore lors de séances menées par un thérapeute formé à l’EMDR. Les études sur l’EMDR à distance sont encourageantes. Les comparaisons directes avec les séances en présentiel restent limitées."
   },
@@ -94,9 +94,9 @@
     "linksFound": "Liens de session restaurés"
   },
   "steps": {
-    "step1": "Créez une séance - cliquez sur \"Démarrer la séance EMDR\"",
-    "step2": "Invitez le patient - envoyez le lien de visualisation",
-    "step3": "Effectuez la thérapie - contrôlez le mouvement de la balle pour la stimulation bilatérale"
+    "step1": "Créez une séance dans votre navigateur.",
+    "step2": "Envoyez uniquement le lien du client et gardez le panneau de commande ouvert.",
+    "step3": "Avant de commencer, vérifiez que le client voit la balle."
   },
   "warning": {
     "heading": "⚠️ Important à retenir:",
@@ -540,10 +540,10 @@
   },
   "about": {
     "metaTitle": "À propos de la Thérapie EMDR | BilateralBound",
-    "metaDescription": "Découvrez la thérapie EMDR, comment BilateralBound fonctionne pour la stimulation bilatérale et comment les thérapeutes l'utilisent pour le traitement du TSPT, de l'anxiété et des traumatismes.",
+    "metaDescription": "Créez une séance dans votre navigateur. Envoyez uniquement le lien du client et gardez le panneau de commande ouvert. Avant de commencer, vérifiez que le client voit la balle.",
     "backLink": "← Back to home",
     "breadcrumbsCurrent": "À propos d'EMDR",
-    "title": "About EMDR Therapy & BilateralBound",
+    "title": "À propos de la Thérapie EMDR",
     "s1Title": "What is EMDR Therapy?",
     "s1p1": "EMDR (Eye Movement Desensitization and Reprocessing) is an evidence-based psychotherapy. Recognized by WHO and APA for PTSD treatment.",
     "s1p2": "The patient focuses on a traumatic memory while experiencing bilateral stimulation — typically eye movements.",
@@ -561,9 +561,9 @@
     "s3li5": "Grief and loss",
     "s3li6": "Relationship trauma and couples therapy",
     "s4Title": "How BilateralBound Works",
-    "s4li1": "<strong>Therapist creates a session</strong> — unique ID generated",
-    "s4li2": "<strong>Patient connects</strong> via viewer link on any device",
-    "s4li3": "<strong>Real-time stimulation</strong> — therapist controls ball, patient follows",
+    "s4li1": "Créez une séance dans votre navigateur.",
+    "s4li2": "Envoyez uniquement le lien du client et gardez le panneau de commande ouvert.",
+    "s4li3": "Avant de commencer, vérifiez que le client voit la balle.",
     "s4li4": "<strong>Full control</strong> — speed, direction, size, color, audio",
     "s5Title": "Key Features",
     "s5li1": "Gratuit",
@@ -576,7 +576,7 @@
     "s5li8": "Exercice de respiration",
     "disclaimerTitle": "Important Medical Disclaimer",
     "disclaimerP1": "BilateralBound is a technical tool, <strong>not</strong> a certified medical device. EMDR should only be conducted by qualified professionals.",
-    "disclaimerP2": "This platform does not provide medical advice. If in crisis, contact emergency services.",
+    "disclaimerP2": "Cet outil ne fournit ni diagnostic ni traitement. En cas de crise, contactez les services d’urgence locaux.",
     "ctaStart": "🚀 Start an EMDR Session",
     "heroSubtitle": "Un outil professionnel gratuit de stimulation bilatérale — utilisé par les thérapeutes du monde entier",
     "s5li1desc": "Sans inscription, sans abonnement",
@@ -635,7 +635,23 @@
     "close": "Fermer le conseil"
   },
   "breathing": {
-    "metaDescription": "Exercice de respiration cohérente — respiration guidée pour la relaxation, l'apaisement de l'anxiété et la gestion du stress. Gratuit, sans inscription."
+    "metaDescription": "Exercice de respiration cohérente — respiration guidée pour la relaxation, l'apaisement de l'anxiété et la gestion du stress. Gratuit, sans inscription.",
+    "title": "Exercice de cohérence cardiaque",
+    "start": "Commencer",
+    "stop": "Arrêter",
+    "idle": "Prêt",
+    "inhale": "Inspirez",
+    "exhale": "Expirez",
+    "hold": "Pause",
+    "cycles": "Cycles",
+    "done": "Exercice terminé",
+    "back": "Retour",
+    "unmute": "Activer le son",
+    "mute": "Couper le son",
+    "butterfly": "Câlin papillon",
+    "instruction": "Croisez les bras sur la poitrine et respirez au rythme de l’animation.",
+    "unit": "min",
+    "metaTitle": "Exercice de cohérence cardiaque | CalmFlow"
   },
   "faq": {
     "heading": "Questions fréquentes",

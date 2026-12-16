@@ -20,6 +20,7 @@ const guides = [
   },
   {
     slug: 'bilateral-stimulation-online',
+    alternate: 'estimulacion-bilateral-online',
     label: 'Bilateral stimulation online',
     title: 'Bilateral stimulation online for remote sessions',
     description:
@@ -49,14 +50,41 @@ const guides = [
       'Select horizontal movement on the controller. Adjust the background and target colours for contrast and use Pause to stop the sweep.'
     ],
     tip: 'Screen width determines the physical length of the sweep. After rotating a tablet or changing displays, check the endpoints and speed again.'
+  },
+  {
+    lang: 'es',
+    slug: 'estimulacion-bilateral-online',
+    alternate: 'bilateral-stimulation-online',
+    label: 'Guía de estimulación bilateral online',
+    title: 'Estimulación bilateral online para sesiones EMDR',
+    description:
+      'Cómo compartir la pelota de EMDR con el cliente, comprobar la conexión y probar el sonido alterno desde dos dispositivos sin instalar aplicaciones.',
+    intro:
+      'Puedes controlar la pelota desde el móvil mientras el cliente la ve en el ordenador. Mantén abierta la videollamada habitual para hablar. El enlace de BilateralBound abre el ejercicio en otra pestaña.',
+    question: '¿Cómo compruebo la conexión y el sonido?',
+    steps: [
+      'Crea una sesión y conserva el panel de control abierto. Envía al cliente solo su enlace por un canal privado.',
+      'Espera a que el panel indique que el cliente se ha conectado. Si sigue en espera, pídele que abra el enlace completo en el navegador y vuelva a la pestaña del ejercicio.',
+      'Comprueba que el cliente ve la pelota. Si vas a usar sonido, pídele que active el audio del navegador y confirme que lo oye.',
+      'Acordad cómo hacer una pausa. El cliente puede solicitarla en pantalla y tú puedes detener el movimiento desde el panel.'
+    ],
+    tip: 'La vista previa se adapta al panel de control. Si el cliente gira el teléfono, comprueba de nuevo que ve ambos extremos del recorrido.'
   }
 ]
 
-function links(exclude) {
+function links(exclude, lang = 'en') {
+  const related = guides.filter(
+    (g) => g !== exclude && (g.lang || 'en') === lang
+  )
+  if (!related.length) return ''
+  const label = lang === 'es' ? 'Guías de uso' : 'Tool guides'
   return (
-    '<nav aria-label="Tool guides" style="display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;padding:1rem">' +
-    guides
-      .filter((g) => g !== exclude)
+    '<nav lang="' +
+    lang +
+    '" aria-label="' +
+    label +
+    '" style="display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;padding:1rem">' +
+    related
       .map(
         (g) =>
           '<a style="color:inherit;text-decoration:underline" href="/' +
@@ -75,10 +103,25 @@ function register(app) {
     app.get('/' + guide.slug, (req, res) => {
       const url = domain + '/' + guide.slug
       if (req.hostname.endsWith('.ru')) return res.redirect(301, url)
+      const lang = guide.lang || 'en'
+      const es = lang === 'es'
+      const other = domain + '/' + guide.alternate
+      const variants = guide.alternate
+        ? ['en', 'es', 'x-default']
+            .map(
+              (code) =>
+                '<link rel="alternate" hreflang="' +
+                code +
+                '" href="' +
+                ((code === 'es') === es ? url : other) +
+                '">'
+            )
+            .join('')
+        : ''
       const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${guide.title} | BilateralBound</title>
-<meta name="description" content="${guide.description}"><link rel="canonical" href="${url}">
+<meta name="description" content="${guide.description}"><link rel="canonical" href="${url}">${variants}
 <meta property="og:title" content="${guide.title}"><meta property="og:description" content="${guide.description}"><meta property="og:url" content="${url}">
 <style>
 body{background:#0f172a;color:#e2e8f0;font:1.08rem/1.65 system-ui;margin:0 auto;max-width:42rem;padding:clamp(1rem,4vw,3rem)}
@@ -86,12 +129,12 @@ a{color:#67e8f9}h1,h2{line-height:1.15;text-wrap:balance;color:#f8fafc}h1{font-s
 .start{display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:.75rem 1.25rem;border-radius:.85rem;font-weight:600}
 li{margin-block:.65rem}aside{border-left:3px solid #22d3ee;padding:1rem;background:#1e293b}footer{margin-top:2rem;border-top:1px solid #475569}
 </style></head>
-<body><a href="/?lang=en">BilateralBound</a>
+<body><a href="/?lang=${lang}">BilateralBound</a>
 <main><h1>${guide.title}</h1><p>${guide.intro}</p>
-<a class="start" href="/?lang=en#createSessionBtn">Open the free tool</a>
+<a class="start" href="/?lang=${lang}#createSessionBtn">${es ? 'Abrir la herramienta gratuita' : 'Open the free tool'}</a>
 <h2>${guide.question}</h2><ol>${guide.steps.map((step) => '<li>' + step + '</li>').join('')}</ol>
-<aside>${guide.tip}</aside><p>Standard sessions are free without registration. A subscription adds reusable links and personal presets.</p>
-</main><footer>${links(guide)}</footer></body></html>`
+<aside>${guide.tip}</aside><p>${es ? 'Las sesiones estándar son gratuitas y no requieren registro. La suscripción permite reutilizar enlaces y guardar ajustes personales.' : 'Standard sessions are free without registration. A subscription adds reusable links and personal presets.'}</p>
+</main>${es ? '' : '<footer>' + links(guide) + '</footer>'}</body></html>`
       return res.type('html').send(html)
     })
   }
