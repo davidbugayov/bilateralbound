@@ -10,12 +10,21 @@ const app = {
   get: () => {}
 }
 const messages = []
+let subscribed = false
+let language = 'ru'
+let invoices = 0
 const telegramBot = {
+  sendInvoice: async () => {
+    invoices++
+    return { ok: true }
+  },
   sendMessage: (id, text, options) =>
     messages.push(options.reply_markup.inline_keyboard)
 }
 const subscriptions = {
-  getUserLanguage: () => 'ru',
+  getUserLanguage: () => language,
+  isActive: () => subscribed,
+  getStatus: () => ({ expiresAt: Date.now() + 86400000 }),
   getExpiringAutoRenewSubscriptions: () => []
 }
 registerSubscriptionRoutes(app, subscriptions, {
@@ -36,14 +45,36 @@ function send(text, type = 'private') {
   return messages.pop()
 }
 for (const command of ['/breathe', '/start breathe']) {
-  const [[quick], [general]] = send(command)
+  const [[quick], [general], [home]] = send(command)
+  assert.equal(home.url, 'https://emdrbilateral.ru/')
   assert.equal(
     quick.web_app.url,
-    'https://example.org/breathing?lang=ru&technique=478'
+    'https://emdrbilateral.ru/breathing?lang=ru&technique=478'
   )
-  assert.equal(general.web_app.url, 'https://example.org/breathing?lang=ru')
+  assert.equal(
+    general.web_app.url,
+    'https://emdrbilateral.ru/breathing?lang=ru'
+  )
 }
 assert.equal(
   send('/breathe', 'group')[0][0].url,
-  'https://example.org/breathing?lang=ru&technique=478'
+  'https://emdrbilateral.ru/breathing?lang=ru&technique=478'
+)
+
+assert.equal(invoices, 0)
+for (subscribed of [true, false]) {
+  const links = send('/start').flat()
+  assert.ok(links.some((button) => button.url === 'https://emdrbilateral.ru/'))
+  assert.ok(
+    links.some(
+      (button) =>
+        button.web_app?.url === 'https://emdrbilateral.ru/breathing?lang=ru'
+    )
+  )
+}
+assert.equal(invoices, 1)
+language = 'es'
+assert.equal(
+  send('/breathe')[2][0].url,
+  'https://emdrbilateral.online/?lang=es'
 )

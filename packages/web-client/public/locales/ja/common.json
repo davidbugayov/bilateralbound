@@ -635,6 +635,9 @@
     "close": "ヒントを閉じる"
   },
   "breathing": {
+    "nav": "呼吸法",
+    "homeLink": "ホームへ",
+    "returnLink": "呼吸練習に戻る",
     "metaDescription": "無料の呼吸タイマー。4–7–8呼吸法、ボックス呼吸、5–5、4–6から選び、時間やテンポ、合図音を設定できます。",
     "title": "タイマー付き呼吸法",
     "start": "開始",
@@ -651,7 +654,7 @@
     "butterfly": "バタフライハグ",
     "instruction": "胸の前で腕を交差し、アニメーションに合わせて呼吸します。",
     "unit": "分",
-    "metaTitle": "タイマー付き呼吸法 · 4–7–8 | CalmFlow",
+    "metaTitle": "タイマー付き呼吸法 · 4–7–8 | BilateralBound",
     "withHold": "息を止める",
     "box": "ボックス呼吸",
     "equal": "均等呼吸",

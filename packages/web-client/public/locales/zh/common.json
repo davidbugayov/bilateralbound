@@ -635,6 +635,9 @@
     "close": "关闭提示"
   },
   "breathing": {
+    "nav": "呼吸训练",
+    "homeLink": "返回首页",
+    "returnLink": "返回呼吸训练",
     "metaDescription": "免费在线呼吸计时器，支持4–7–8、方块呼吸、5–5和4–6。可设置时长、节奏和提示音。",
     "title": "呼吸训练计时器",
     "start": "开始",
@@ -651,7 +654,7 @@
     "butterfly": "蝴蝶拥抱",
     "instruction": "双臂交叉放在胸前，跟随动画的节奏呼吸。",
     "unit": "分钟",
-    "metaTitle": "呼吸训练计时器 · 4–7–8 | CalmFlow",
+    "metaTitle": "呼吸训练计时器 · 4–7–8 | BilateralBound",
     "withHold": "屏息呼吸",
     "box": "方块呼吸",
     "equal": "均衡呼吸",

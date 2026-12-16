@@ -635,6 +635,9 @@
     "close": "Fermer le conseil"
   },
   "breathing": {
+    "nav": "Respiration",
+    "homeLink": "Accueil",
+    "returnLink": "Retour à la respiration",
     "metaDescription": "Minuteur gratuit pour la respiration 4–7–8, carrée, 5–5 ou 4–6. Réglez la durée, le rythme et les signaux sonores.",
     "title": "Exercices de respiration avec minuteur",
     "start": "Commencer",
@@ -651,7 +654,7 @@
     "butterfly": "Câlin papillon",
     "instruction": "Croisez les bras sur la poitrine et respirez au rythme de l’animation.",
     "unit": "min",
-    "metaTitle": "Exercices de respiration avec minuteur · 4–7–8 | CalmFlow",
+    "metaTitle": "Exercices de respiration avec minuteur · 4–7–8 | BilateralBound",
     "withHold": "Avec rétention",
     "box": "Carrée",
     "equal": "Équilibrée",

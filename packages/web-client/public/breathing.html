@@ -12,7 +12,7 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="version" content="2.39.854-78037c71" />
+    <meta name="version" content="2.39.855-0fd54bb1" />
     <meta name="theme-color" content="#091524" />
     <meta
       name="description"
@@ -20,13 +20,16 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://emdrbilateral.online/breathing" />
-    <link rel="manifest" href="/breathing-manifest.json?v=2.39.854-78037c71" />
-    <link rel="icon" href="/favicon.ico?v=2.39.854-78037c71" />
+    <link rel="manifest" href="/breathing-manifest.json?v=2.39.855-0fd54bb1" />
+    <link rel="icon" href="/favicon.ico?v=2.39.855-0fd54bb1" />
     <title>
-      Breathing Timer · 4–7–8 | CalmFlow — Free Online Breathing Tool
+      Breathing Timer · 4–7–8 | BilateralBound — Free Online Breathing Tool
     </title>
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Breathing Timer · 4–7–8 | CalmFlow" />
+    <meta
+      property="og:title"
+      content="Breathing Timer · 4–7–8 | BilateralBound"
+    />
     <meta
       property="og:description"
       content="Guided coherent breathing practice for relaxation, anxiety and stress relief. Free, no registration."
@@ -35,13 +38,16 @@
       property="og:image"
       content="https://emdrbilateral.online/calmflow.png"
     />
-    <meta property="og:image:alt" content="CalmFlow" />
+    <meta property="og:image:alt" content="BilateralBound" />
     <meta property="og:url" content="https://emdrbilateral.online/breathing" />
     <meta property="og:site_name" content="BilateralBound" />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:site" content="@bilateralbound" />
-    <meta name="twitter:title" content="Breathing Timer · 4–7–8 | CalmFlow" />
+    <meta
+      name="twitter:title"
+      content="Breathing Timer · 4–7–8 | BilateralBound"
+    />
     <meta
       name="twitter:description"
       content="Guided coherent breathing practice for relaxation, anxiety and stress relief. Free, no registration."
@@ -50,12 +56,12 @@
       name="twitter:image"
       content="https://emdrbilateral.online/calmflow.png"
     />
-    <meta name="twitter:image:alt" content="CalmFlow" />
+    <meta name="twitter:image:alt" content="BilateralBound" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "CalmFlow — Guided Breathing",
+        "name": "BilateralBound — Guided Breathing",
         "description": "Free online coherent breathing exercise tool for relaxation and stress relief",
         "url": "https://emdrbilateral.online/breathing",
         "applicationCategory": "HealthApplication",
@@ -84,11 +90,11 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="/css/breathing.css?v=2.39.854-78037c71" />
+    <link rel="stylesheet" href="/css/breathing.css?v=2.39.855-0fd54bb1" />
     <link rel="apple-touch-icon" href="/calmflow.png" />
-    <script src="/js/ui/cookie-consent.js?v=2.39.854-78037c71" defer></script>
+    <script src="/js/ui/cookie-consent.js?v=2.39.855-0fd54bb1" defer></script>
     <script
-      src="/js/analytics/metrika-events.js?v=2.39.854-78037c71"
+      src="/js/analytics/metrika-events.js?v=2.39.855-0fd54bb1"
       defer
     ></script>
   </head>
@@ -105,34 +111,15 @@
       })()
     </script>
 
-    <main>
+    <main id="practice" tabindex="-1">
       <header>
-        <a href="/" aria-label="BilateralBound"
-          ><svg
-            width="30"
-            height="30"
-            viewBox="0 0 32 32"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            aria-hidden="true"
+        <a href="/" class="home-link">
+          <strong class="site-name">BilateralBound</strong>
+          <span
+            ><span aria-hidden="true">←</span>
+            <span data-i18n="breathing.homeLink">Back to home</span></span
           >
-            <ellipse
-              cx="16"
-              cy="16"
-              rx="8"
-              ry="14"
-              transform="rotate(45 16 16)"
-            />
-            <ellipse
-              cx="16"
-              cy="16"
-              rx="8"
-              ry="14"
-              transform="rotate(-45 16 16)"
-            /></svg
-          >CalmFlow</a
-        >
+        </a>
         <button id="sound" aria-pressed="false">
           <svg
             width="20"
@@ -197,6 +184,10 @@
       <h2 data-i18n="breathing.noHold">Breathing without holds</h2>
       <p data-i18n="breathing.stepsNoHold"></p>
       <p data-i18n="breathing.safety"></p>
+      <a href="#practice" class="practice-link"
+        ><span aria-hidden="true">↑</span
+        ><span data-i18n="breathing.returnLink">Back to breathing</span></a
+      >
       <a
         href="https://t.me/emdrbilateral_bot?start=breathe"
         data-i18n="breathing.telegram"
@@ -206,7 +197,7 @@
     <script id="breath-copy" type="application/json">
       {}
     </script>
-    <script src="/js/breathing/breathing-engine.js?v=2.39.854-78037c71"></script>
-    <script src="/js/breathing/practice.js?v=2.39.854-78037c71"></script>
+    <script src="/js/breathing/breathing-engine.js?v=2.39.855-0fd54bb1"></script>
+    <script src="/js/breathing/practice.js?v=2.39.855-0fd54bb1"></script>
   </body>
 </html>

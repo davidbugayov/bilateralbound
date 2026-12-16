@@ -635,6 +635,9 @@
     "close": "Hinweis schließen"
   },
   "breathing": {
+    "nav": "Atemübungen",
+    "homeLink": "Zur Startseite",
+    "returnLink": "Zurück zur Atemübung",
     "metaDescription": "Kostenloser Atemtimer für 4–7–8, Boxatmung, 5–5 und 4–6. Dauer, Tempo und Tonsignale einstellen.",
     "title": "Atemübungen mit Timer",
     "start": "Start",
@@ -651,7 +654,7 @@
     "butterfly": "Schmetterlingsumarmung",
     "instruction": "Verschränken Sie die Arme vor der Brust und atmen Sie im Rhythmus der Animation.",
     "unit": "Min.",
-    "metaTitle": "Atemübungen mit Timer · 4–7–8 | CalmFlow",
+    "metaTitle": "Atemübungen mit Timer · 4–7–8 | BilateralBound",
     "withHold": "Mit Halten",
     "box": "Quadrat",
     "equal": "Gleichmäßig",

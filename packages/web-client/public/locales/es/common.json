@@ -635,6 +635,9 @@
     "close": "Cerrar sugerencia"
   },
   "breathing": {
+    "nav": "Respiración",
+    "homeLink": "Volver al inicio",
+    "returnLink": "Volver al ejercicio",
     "metaDescription": "Temporizador de respiración gratis para 4–7–8, respiración cuadrada, 5–5 y 4–6. Ajusta la duración, el ritmo y los sonidos.",
     "title": "Ejercicios de respiración con temporizador",
     "start": "Empezar",
@@ -651,7 +654,7 @@
     "butterfly": "Abrazo de mariposa",
     "instruction": "Cruza los brazos sobre el pecho y respira al ritmo de la animación.",
     "unit": "min",
-    "metaTitle": "Ejercicios de respiración con temporizador · 4–7–8 | CalmFlow",
+    "metaTitle": "Ejercicios de respiración con temporizador · 4–7–8 | BilateralBound",
     "withHold": "Con retención",
     "box": "Cuadrada",
     "equal": "Equilibrada",

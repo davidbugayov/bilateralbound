@@ -122,7 +122,7 @@
     label(
       'pattern',
       engine.pattern
-        .map((n, i) => (n ? phases[i] + ' ' + n : ''))
+        .map((n, i) => (n ? phases[i] + '\u00a0' + n : ''))
         .filter(Boolean)
         .join(' · ')
     )

@@ -3139,8 +3139,30 @@ body.light-theme {
   color: var(--mp-muted);
 }
 
-.hero .cta-btn {
+.hero-actions {
   grid-area: start;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.breathing-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 18px;
+  color: var(--link);
+  border: 1px solid currentcolor;
+  border-radius: 14px;
+  text-decoration: none;
+  font-weight: 650;
+}
+.breathing-link:hover {
+  background: var(--hover-bg);
+}
+.hero .cta-btn {
   justify-self: start;
   min-height: 50px;
   border-radius: 14px;
@@ -3352,6 +3374,13 @@ html:not(:lang(en)) .main-wrap > nav[lang='en'] {
     font-size: 0.86rem;
   }
 
+  .hero-actions {
+    gap: 4px;
+  }
+  .breathing-link {
+    width: 100%;
+    min-height: 44px;
+  }
   .hero .cta-btn {
     width: 100%;
     margin: 4px 0;

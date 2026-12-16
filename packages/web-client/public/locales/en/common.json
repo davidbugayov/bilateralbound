@@ -24,6 +24,9 @@
     "remove": "Delete"
   },
   "breathing": {
+    "nav": "Breathing",
+    "homeLink": "Back to home",
+    "returnLink": "Back to breathing",
     "metaDescription": "Free online breathing timer with 4–7–8, box breathing, balanced 5–5 and a longer 4–6 exhale. Choose the pace, duration and optional sound cues.",
     "title": "Guided breathing timer",
     "start": "Start",
@@ -40,7 +43,7 @@
     "butterfly": "Butterfly hug",
     "instruction": "Cross your arms over your chest and breathe with the animation.",
     "unit": "min",
-    "metaTitle": "Guided breathing timer · 4–7–8 | CalmFlow",
+    "metaTitle": "Guided breathing timer · 4–7–8 | BilateralBound",
     "withHold": "With hold",
     "box": "Box",
     "equal": "Balanced",

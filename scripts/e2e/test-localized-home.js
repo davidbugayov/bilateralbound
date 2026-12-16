@@ -83,6 +83,11 @@ async function verifyHome(lang) {
     assert.equal(data.url, link.href)
     assert.equal(data.description, copy.metaDescription)
     if (section === 'breathing') {
+      assert.ok(html.includes('>' + copy.nav + '</span>'))
+      assert.ok(page.includes('href="/?lang=' + lang + '" class="home-link"'))
+      assert.ok(page.includes('>' + copy.homeLink + '</span>'))
+      assert.ok(page.includes('href="#practice"'))
+      assert.ok(page.includes('>' + copy.returnLink + '</span>'))
       const article = page.match(
         /<article class="instructions">([\s\S]*?)<\/article>/
       )?.[1]

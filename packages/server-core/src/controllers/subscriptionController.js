@@ -353,8 +353,12 @@ function registerSubscriptionRoutes(
 
       const msgText = update.message.text
 
+      const siteButton = () => ({
+        text: t('open_site_btn', lang),
+        url: siteUrl(lang)
+      })
       const breathingButton = (quick = false) => {
-        const url = new URL('/breathing', baseUrl || siteUrl(lang))
+        const url = new URL('/breathing', (isDev && baseUrl) || siteUrl(lang))
         url.searchParams.set('lang', lang)
         if (quick) url.searchParams.set('technique', '478')
         const link =
@@ -368,7 +372,11 @@ function registerSubscriptionRoutes(
         telegramBot?.sendMessage(chatId, t('breathe_msg', lang), {
           parse_mode: 'HTML',
           reply_markup: {
-            inline_keyboard: [[breathingButton(true)], [breathingButton()]]
+            inline_keyboard: [
+              [breathingButton(true)],
+              [breathingButton()],
+              [siteButton()]
+            ]
           }
         })
         return
@@ -401,7 +409,8 @@ function registerSubscriptionRoutes(
                     callback_data: 'support_renew'
                   }
                 ],
-                [breathingButton()]
+                [breathingButton()],
+                [siteButton()]
               ]
             }
           })
@@ -413,10 +422,7 @@ function registerSubscriptionRoutes(
         const msgResult = telegramBot?.sendMessage(chatId, msg, {
           parse_mode: 'HTML',
           reply_markup: {
-            inline_keyboard: [
-              [{ text: t('open_site_btn', lang), url: sUrl }],
-              [breathingButton()]
-            ]
+            inline_keyboard: [[siteButton()], [breathingButton()]]
           }
         })
         logger.info({ chatId, msgSent: !!msgResult }, '/start welcome sent')
