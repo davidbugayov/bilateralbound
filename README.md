@@ -96,6 +96,22 @@ npm run deploy:prod      # На emdrbilateral.online + emdrbilateral.ru
 
 См. [устройство Mini App, источники и проверку](docs/telegram-practice.md).
 
+### SEO страницы дыхания
+
+Для [русской](https://emdrbilateral.ru/breathing) и [английской](https://emdrbilateral.online/breathing) страниц и ещё шести языковых версий SEO уже настроено. Сервер отдаёт заголовки, описание и инструкции в HTML до запуска JavaScript.
+
+- В `packages/web-client/public/locales/<язык>/common.json` раздел `breathing` задаёт заголовок вкладки и превью (`metaTitle`), описание (`metaDescription`), H1 (`title`) и инструкции по техникам. При изменении упражнений проверьте тексты во всех восьми локалях.
+- В `packages/web-client/public/breathing.html` находятся шаблон страницы и JSON-LD. Файл `packages/server-core/src/services/LocalizationService.js` подставляет переводы, адрес основной страницы (`canonical`), языковые ссылки (`hreflang`) и данные для Open Graph, Twitter и Schema.org.
+- В `packages/server-core/src/controllers/seoController.js` формируются `sitemap.xml`, `robots.txt` и `llms.txt`. В [карту сайта .ru](https://emdrbilateral.ru/sitemap.xml) входит русская версия, в [карту сайта .online](https://emdrbilateral.online/sitemap.xml) — остальные семь. Ссылки с параметрами запуска `technique`, `mini` и `go` ведут на тот же тренажёр и не требуют отдельных записей.
+
+После изменений проверьте dev, а после публикации оба домена. Эти команды проверяют разметку и карту сайта. Фактическую индексацию проверяйте отдельно в Google Search Console и Яндекс Вебмастере.
+
+```sh
+node scripts/e2e/test-localized-home.js https://dev.emdrbilateral.online
+node scripts/e2e/test-localized-home.js https://emdrbilateral.online
+node scripts/e2e/test-localized-home.js https://emdrbilateral.ru
+```
+
 ## Telegram-бот
 
 В личном чате с [@emdrbilateral_bot](https://t.me/emdrbilateral_bot) отправьте `/breathe`. Кнопка **BilateralBound** рядом с полем ввода открывает Mini App. Из меню бота **Быстрый старт 4–7–8** сразу запускает трёхсекундный отсчёт. [Ссылка на дыхание](https://t.me/emdrbilateral_bot?start=breathe) открывает то же меню без счёта на оплату.
