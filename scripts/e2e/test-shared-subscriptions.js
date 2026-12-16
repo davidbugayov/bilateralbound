@@ -230,6 +230,11 @@ test('paid renewals survive expiry, duplicate delivery, disk failure and restart
   }
   assert.equal(pay('a', 'personal'), 200)
   assert.equal(ledger.getCustomIdOwner('personal'), 123)
+  ledger.setAutoRenew(123, true)
+  assert.equal(ledger.getExpiringAutoRenewSubscriptions(2000, 5000).length, 1)
+  ledger.markAutoRenewInvoiceSent(123)
+  ledger = load()
+  assert.equal(ledger.getExpiringAutoRenewSubscriptions(2000, 5000).length, 0)
   assert.equal(pay('b'), 200)
   assert.equal(ledger.getStatus(123).expiresAt, 12000)
   ledger = load()

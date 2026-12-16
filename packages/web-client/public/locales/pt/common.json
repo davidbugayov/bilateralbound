@@ -641,6 +641,7 @@
     "connect": "Sincronizar",
     "disconnect": "Desconectar este aparelho",
     "privacy": "A sincronização salva datas, técnicas, quantidade e duração no servidor para sua conta do Telegram. A cópia permanece após a desconexão.",
+    "changed": "O histórico mudou em outro dispositivo.",
     "erase": "Excluir o histórico em todos os dispositivos sincronizados?",
     "hours": "Horas",
     "minutes": "Minutos",

@@ -70,6 +70,7 @@ class PracticeHistory {
         )
         .all(uid, device)
       db.exec('COMMIT')
+      if (clear && stale) return { epoch: current, others, conflict: true }
       return { epoch: current, others }
     } catch (error) {
       db.exec('ROLLBACK')

@@ -181,7 +181,7 @@ function practicePanels(ctx) {
         changeSound(key === 'background' && (muted || !o[key]))
       }
       input.onchange = () => {
-        if (key === 'speech') audio.speak('inhale')
+        if (key === 'speech' && !ctx.inSession) audio.speak('inhale')
         if (key === 'cues') audio.tone(523)
       }
     }
@@ -235,7 +235,7 @@ function practicePanels(ctx) {
         if (key === 'voice') {
           if (input.checked && !o.speech) o.speech = 80
           ctx.changeSound()
-          ctx.audio.speak('inhale')
+          if (!ctx.inSession) ctx.audio.speak('inhale')
         } else save()
       }
     }
@@ -307,7 +307,7 @@ function practicePanels(ctx) {
   let pending = Promise.resolve()
   const available =
     tg?.initData && tg.initDataUnsafe?.user?.id && window.crypto?.randomUUID
-  function sync(clear = false) {
+  function sync(clear = false, confirmedEpoch) {
     const run = async () => {
       if (!available || !o.sync) return
       o.device ??= window.crypto.randomUUID()
@@ -316,7 +316,7 @@ function practicePanels(ctx) {
         post('/api/practice/history', {
           initData: tg.initData,
           device: o.device,
-          epoch: o.epoch,
+          epoch: reset ? confirmedEpoch : o.epoch,
           entries,
           clear: reset
         })
@@ -338,10 +338,14 @@ function practicePanels(ctx) {
       async function sendBatch(i) {
         const result = await request(clear ? [] : rows.slice(i, i + 200), clear)
         others = result.others
-        if (clear || result.epoch !== o.epoch) return resetHistory(result.epoch)
+        if (clear || result.epoch !== o.epoch) {
+          if (!result.conflict || result.epoch !== o.epoch)
+            resetHistory(result.epoch)
+          return result
+        }
         if (i + 200 < rows.length) return sendBatch(i + 200)
       }
-      await sendBatch(0)
+      return sendBatch(0)
     }
     pending = pending.catch(() => {}).then(run)
     return pending
@@ -350,7 +354,7 @@ function practicePanels(ctx) {
     if (o.sync) sync().catch(() => {})
   }
   backgroundSync()
-  async function stats() {
+  async function stats(reconfirm = false) {
     const slot = add(panel, 'div', '', { className: 'sync' })
     if (available) {
       const toggle = button(slot, o.sync ? l.disconnect : l.connect, () => {
@@ -374,6 +378,7 @@ function practicePanels(ctx) {
         }
       }
     }
+    const displayedEpoch = o.epoch
     const history = o.history.concat(o.sync ? others : [])
     const today = new Date()
     const week = new Date()
@@ -485,14 +490,25 @@ function practicePanels(ctx) {
       selectDay(data[next.disabled ? today.getDate() - 1 : 0])
     }
     move(0)
-    if (history.length || o.sync)
-      button(panel, l.clear, async (event) => {
-        if (!window.confirm(o.sync ? l.erase : l.confirm)) return
+    if (history.length || o.sync) {
+      const clearButton = button(panel, l.clear, async (event) => {
+        if (
+          !window.confirm(
+            o.sync ? (reconfirm ? l.changed + '\n' : '') + l.erase : l.confirm
+          )
+        )
+          return
         if (o.sync) {
           event.currentTarget.disabled = true
           slot.querySelector('button').disabled = true
           try {
-            await sync(true)
+            const result = await sync(true, displayedEpoch)
+            if (result?.conflict) {
+              if (!slot.isConnected || !sheet.open) return
+              panel.replaceChildren()
+              await stats(true)
+              return
+            }
           } catch {
             if (slot.isConnected) {
               slot.querySelector('button').disabled = false
@@ -510,18 +526,25 @@ function practicePanels(ctx) {
         shortcuts()
         if (slot.isConnected) open('stats')
       })
+      if (reconfirm && slot.isConnected && sheet.open && o.sync)
+        clearButton.click()
+    }
   }
-  async function post(url, body) {
+  async function post(url, body, retry = true) {
+    const csrf = () =>
+      document.cookie.match(/(?:^|; )csrfToken=([^;]+)/)?.[1] || ''
+    const token = csrf()
     const res = await fetch(url, {
       method: 'POST',
       signal: window.AbortSignal?.timeout?.(15000),
       headers: {
         'Content-Type': 'application/json',
-        'X-CSRF-Token':
-          document.cookie.match(/(?:^|; )csrfToken=([^;]+)/)?.[1] || ''
+        'X-CSRF-Token': token
       },
       body: JSON.stringify(body)
     })
+    if (res.status === 403 && retry && csrf() && csrf() !== token)
+      return post(url, body, false)
     if (!res.ok) throw new Error()
     return res.json()
   }

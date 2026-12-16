@@ -44,9 +44,6 @@ class SubscriptionService {
     /** Map<telegramUserId, string> — user's language preference (from /start payload) */
     this._userLanguages = new Map()
 
-    /** Map<telegramUserId, number> — timestamp when auto-renew invoice was last sent */
-    this._autoRenewInvoiceSent = new Map()
-
     // Total Stars received (for analytics)
     this.totalStars = 0
 
@@ -171,6 +168,7 @@ class SubscriptionService {
    */
   getCustomIdOwner(customId) {
     if (!customId) return null
+    this._purgeExpired()
     return this._customIdIndex.get(customId) || null
   }
 
@@ -338,7 +336,7 @@ class SubscriptionService {
       if (!sub.autoRenew) continue
       const timeUntilExpiry = sub.expiresAt - now
       if (timeUntilExpiry > 0 && timeUntilExpiry <= thresholdMs) {
-        const lastSent = this._autoRenewInvoiceSent.get(userId) || 0
+        const lastSent = sub.invoiceSentAt || 0
         if (now - lastSent >= cooldownMs) {
           results.push({
             telegramUserId: userId,
@@ -356,7 +354,10 @@ class SubscriptionService {
    * @param {number} telegramUserId
    */
   markAutoRenewInvoiceSent(telegramUserId) {
-    this._autoRenewInvoiceSent.set(telegramUserId, Date.now())
+    const sub = this._subscriptions.get(telegramUserId)
+    if (!sub) return
+    sub.invoiceSentAt = Date.now()
+    if (!this._saveImmediately()) this._scheduleSave()
   }
 
   // ---------------------------------------------------------------------------
@@ -370,7 +371,6 @@ class SubscriptionService {
     for (const [userId, sub] of this._subscriptions) {
       if (sub.expiresAt <= now) {
         this._subscriptions.delete(userId)
-        this._autoRenewInvoiceSent.delete(userId)
         this._removeCustomIdsForUser(userId)
         dirty = true
       }
@@ -422,6 +422,7 @@ class SubscriptionService {
             activatedAt: entry.activatedAt,
             expiresAt: entry.expiresAt,
             starsAmount: entry.starsAmount || 0,
+            invoiceSentAt: entry.invoiceSentAt || 0,
             autoRenew: entry.autoRenew || false
           })
           if (entry.token) this._charges.add(chargeKey(entry.token))
@@ -491,6 +492,7 @@ class SubscriptionService {
           activatedAt: sub.activatedAt,
           expiresAt: sub.expiresAt,
           starsAmount: sub.starsAmount,
+          invoiceSentAt: sub.invoiceSentAt || 0,
           autoRenew: sub.autoRenew || false
         })
       ),

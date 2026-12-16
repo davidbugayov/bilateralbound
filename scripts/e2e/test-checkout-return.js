@@ -36,6 +36,15 @@ async function main() {
       }
     })
     await page.goto(baseUrl)
+    await page.click('#subscribeBtnTop')
+    assert.equal(
+      await page.evaluate(() => document.activeElement.id),
+      'customClientId'
+    )
+    assert.equal(
+      await page.evaluate(() => globalThis.testTelegramUrl),
+      undefined
+    )
     await page.type('#subCustomId', clientId)
     await page.click('#subCheckBtn')
     await page.waitForSelector('#subActivateBtnInline', { visible: true })
@@ -46,7 +55,7 @@ async function main() {
     assert.equal(telegramUrl.hostname, 't.me')
     assert.match(
       telegramUrl.searchParams.get('start'),
-      new RegExp('^' + clientId + '__lang_')
+      new RegExp('^' + clientId + '__lang_[a-z]{2}_client$')
     )
 
     const activation = await fetch(
@@ -77,6 +86,20 @@ async function main() {
       { timeout: 5000 },
       clientId
     )
+    const clean = await browser.createBrowserContext()
+    const fresh = await clean.newPage()
+    await fresh.goto(baseUrl + '?client=' + clientId)
+    await fresh.waitForFunction(
+      (id) => document.getElementById('customClientId').value === id,
+      {},
+      clientId
+    )
+    await fresh.click('#generateLinksBtn')
+    await fresh.waitForSelector('#generatedLinksContainer', {
+      visible: true,
+      timeout: 5000
+    })
+    await clean.close()
     await page.type('#customClientId', clientId)
     await page.click('#generateLinksBtn')
     await page.waitForSelector('#generatedLinksContainer', { visible: true })

@@ -184,6 +184,29 @@ void (function () {
     }
   }
 
+  function validatePurchaseId(input, clientId) {
+    if (!clientId) {
+      updateValidationMessage(
+        globalThis.i18n?.t('links.validationEmpty') ||
+          '❌ Please enter a client ID',
+        true
+      )
+      input.focus()
+      return false
+    }
+    if (!validateClientId(clientId)) {
+      updateValidationMessage(
+        globalThis.i18n?.t('links.validationFormat') ||
+          '❌ Invalid format. Use only latin letters, numbers, _ or - (3-32 characters)',
+        true
+      )
+      input.focus()
+      return false
+    }
+
+    return true
+  }
+
   /**
    * Generate permanent links for client
    */
@@ -197,24 +220,7 @@ void (function () {
     if (!input || !btn) return
     const clientId = input.value.trim()
 
-    if (!clientId) {
-      updateValidationMessage(
-        globalThis.i18n?.t('links.validationEmpty') ||
-          '❌ Please enter a client ID',
-        true
-      )
-      input.focus()
-      return
-    }
-    if (!validateClientId(clientId)) {
-      updateValidationMessage(
-        globalThis.i18n?.t('links.validationFormat') ||
-          '❌ Invalid format. Use only latin letters, numbers, _ or - (3-32 characters)',
-        true
-      )
-      input.focus()
-      return
-    }
+    if (!validatePurchaseId(input, clientId)) return
 
     const originalBtnText = btn.innerHTML
     try {
@@ -437,19 +443,22 @@ void (function () {
     } catch (_) {
       /* noop */
     }
-    const customId =
-      document.getElementById('customClientId')?.value.trim() || ''
-    openSubscriptionBot(validateClientId(customId) ? customId : '')
+    const input = document.getElementById('customClientId')
+    if (!input) return
+    const customId = input.value.trim()
+    if (validatePurchaseId(input, customId)) openSubscriptionBot(customId)
   }
 
   function openSubscriptionBot(customId) {
     const botLink =
       globalThis.__config?.telegramBotLink || 'https://t.me/emdrbilateral_bot'
     const siteLang = globalThis.i18n?.currentLanguage || 'en'
-    const payload = encodeURIComponent(customId + '__lang_' + siteLang)
+    const payload = encodeURIComponent(
+      customId + '__lang_' + siteLang + '_client'
+    )
     openTelegramBot(botLink + '?start=' + payload)
 
-    if (customId) startSubscriptionPolling(customId)
+    startSubscriptionPolling(customId)
   }
 
   /**

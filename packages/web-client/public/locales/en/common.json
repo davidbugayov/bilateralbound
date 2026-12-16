@@ -30,6 +30,7 @@
     "connect": "Enable sync",
     "disconnect": "Disconnect this device",
     "privacy": "Sync stores dates, techniques, counts and durations on the server for your Telegram account. Disconnecting keeps the server copy.",
+    "changed": "History changed on another device.",
     "erase": "Clear history on all synced devices?",
     "hours": "Hours",
     "minutes": "Minutes",

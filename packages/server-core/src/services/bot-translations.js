@@ -710,6 +710,36 @@ const TRANSLATIONS = {
   },
 
   // ── Bot commands (for setMyCommands) ──
+  command_hint: {
+    en: 'Type / in the chat to see commands, or tap /help.',
+    ru: 'Чтобы увидеть команды, набери / в чате или нажми /help.',
+    es: 'Escribe / en el chat para ver los comandos o pulsa /help.',
+    fr: 'Tapez / dans le chat pour voir les commandes ou touchez /help.',
+    de: 'Gib / im Chat ein oder tippe auf /help, um die Befehle zu sehen.',
+    pt: 'Digite / no chat para ver os comandos ou toque em /help.',
+    ja: 'チャットで / を入力するか、/help をタップするとコマンドが表示されます。',
+    zh: '在聊天中输入 / 或点击 /help 查看命令。'
+  },
+  cmd_help: {
+    en: 'Show commands',
+    ru: 'Показать список команд',
+    es: 'Ver comandos',
+    fr: 'Afficher les commandes',
+    de: 'Befehle anzeigen',
+    pt: 'Ver comandos',
+    ja: 'コマンド一覧を表示',
+    zh: '查看命令'
+  },
+  cmd_menu: {
+    en: 'Open the main menu',
+    ru: 'Открыть главное меню',
+    es: 'Abrir el menú principal',
+    fr: 'Ouvrir le menu principal',
+    de: 'Hauptmenü öffnen',
+    pt: 'Abrir o menu principal',
+    ja: 'メインメニューを開く',
+    zh: '打开主菜单'
+  },
   cmd_start: {
     en: 'Start the bot / get subscription info',
     ru: 'Запустить бота / информация о подписке',
@@ -917,6 +947,8 @@ function autoRenewText(lang, enabled) {
  */
 function getCommandsForLang(lang) {
   return [
+    { command: 'menu', description: t('cmd_menu', lang) },
+    { command: 'help', description: t('cmd_help', lang) },
     { command: 'start', description: t('cmd_start', lang) },
     { command: 'status', description: t('cmd_status', lang) },
     { command: 'renew', description: t('cmd_renew', lang) },

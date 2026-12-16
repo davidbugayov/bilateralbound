@@ -641,6 +641,7 @@
     "connect": "Synchronisieren",
     "disconnect": "Dieses Gerät trennen",
     "privacy": "Bei der Synchronisierung speichert der Server Datum, Technik, Anzahl und Dauer für dein Telegram-Konto. Die Kopie bleibt nach dem Trennen erhalten.",
+    "changed": "Der Verlauf wurde auf einem anderen Gerät geändert.",
     "erase": "Verlauf auf allen synchronisierten Geräten löschen?",
     "hours": "Stunden",
     "minutes": "Minuten",

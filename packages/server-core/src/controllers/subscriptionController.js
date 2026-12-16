@@ -15,6 +15,7 @@ const {
   t,
   siteUrl,
   dateLocale,
+  getCommandsForLang,
   autoRenewText
 } = require('../services/bot-translations')
 const { labels, language } = require('../services/PracticeReminders')
@@ -239,22 +240,44 @@ function registerSubscriptionRoutes(
   })
 
   // ------------------------------------------------------------------
-  // Helper: detect user language from update and persist it
-  // Priority: 1) stored preference, 2) __lang_XX from payload, 3) Telegram language_code, 4) 'en'
-  // ------------------------------------------------------------------
+  function validClientId(id) {
+    return typeof id === 'string' && /^[A-Za-z0-9_-]{3,64}$/.test(id)
+  }
+  function taken(id, userId) {
+    const owner = subscriptionService.getCustomIdOwner(id)
+    return owner != null && owner !== userId
+  }
+  function parseInvoice(payload, userId) {
+    if (!userId || typeof payload !== 'string') return null
+    if (payload === 'renew_' + userId) return { renewal: true, clientId: null }
+    if (payload === 'subscription:' + userId) return { clientId: null }
+    // Older invoices used the raw client ID.
+    const clientId = payload.replace(/^client:/, '')
+    return validClientId(clientId) ? { clientId } : null
+  }
+
+  function applyLanguage(userId, chatId, lang) {
+    subscriptionService.setUserLanguage(userId, lang)
+    if (chatId === userId) {
+      telegramBot?.setPracticeMenu(chatId, lang)
+      telegramBot?.setMyCommands(lang, chatId)
+    }
+    reminders?.setLanguage(userId, lang)
+  }
+
   function detectLanguage(update) {
     let lang = update.message?.from?.language_code || 'en'
     let langFromPayload = null
     if (update.message?.text && update.message.text.startsWith('/start ')) {
       const payloadMatch = update.message.text.match(
-        /__lang_([a-z]{2}(-[A-Z]{2})?)$/
+        /__lang_([a-z]{2}(?:-[A-Z]{2})?)(?:_client)?$/
       )
       if (payloadMatch) {
-        langFromPayload = payloadMatch[1]
+        langFromPayload = language(payloadMatch[1])
         lang = langFromPayload
         const senderId = update.message?.from?.id
         if (senderId) {
-          subscriptionService.setUserLanguage(senderId, lang)
+          applyLanguage(senderId, update.message.chat.id, lang)
         }
       }
     }
@@ -354,6 +377,13 @@ function registerSubscriptionRoutes(
 
       const msgText = update.message.text
 
+      if (msgText === '/help') {
+        const commands = getCommandsForLang(lang).map(
+          ({ command, description }) => '/' + command + ' — ' + description
+        )
+        telegramBot?.sendMessage(chatId, commands.join('\n'))
+        return
+      }
       const siteButton = () => ({
         text: t('open_site_btn', lang),
         url: siteUrl(lang)
@@ -399,7 +429,11 @@ function registerSubscriptionRoutes(
           ])
         telegramBot?.sendMessage(
           chatId,
-          '🔵 <b>BilateralBound</b>\n' + l.gentle,
+          '🔵 <b>BilateralBound</b>\n' +
+            l.gentle +
+            (chat.type === 'private'
+              ? '\n\n💡 ' + t('command_hint', lang)
+              : ''),
           { parse_mode: 'HTML', reply_markup: { inline_keyboard: rows } }
         )
         return
@@ -408,12 +442,13 @@ function registerSubscriptionRoutes(
       // Handle /start customId deep links from the site
       if (msgText.startsWith('/start ')) {
         const telegramUserId = from.id
-        let rest = msgText.slice(7).trim()
-        // Strip language suffix from customId if present (e.g. "anna_2025__lang_ru" → "anna_2025")
-        const payloadMatch = msgText.match(/__lang_([a-z]{2}(-[A-Z]{2})?)$/)
-        if (payloadMatch) {
-          rest = rest.replace(/__lang_[a-z]{2}(-[A-Z]{2})?$/, '')
-        }
+        const payload = msgText.slice(7).trim()
+        const client = payload.match(
+          /^([A-Za-z0-9_-]{3,32})__lang_[a-z]{2}(?:-[A-Z]{2})?_client$/
+        )
+        const rest = client
+          ? client[1]
+          : payload.replace(/__lang_[a-z]{2}(?:-[A-Z]{2})?$/, '')
 
         // If after stripping lang suffix rest is empty, treat as from site
         if (!rest) {
@@ -446,11 +481,16 @@ function registerSubscriptionRoutes(
           } else {
             // Not subscribed — send invoice immediately
             telegramBot
-              ?.sendInvoice(chatId, String(telegramUserId), STARS_PRICE, {
-                title: t('invoice_title', lang),
-                description: t('invoice_description_plain', lang),
-                label: t('invoice_label_plain', lang)
-              })
+              ?.sendInvoice(
+                chatId,
+                'subscription:' + telegramUserId,
+                STARS_PRICE,
+                {
+                  title: t('invoice_title', lang),
+                  description: t('invoice_description_plain', lang),
+                  label: t('invoice_label_plain', lang)
+                }
+              )
               .then(function (resp) {
                 if (!resp?.ok) {
                   telegramBot?.sendMessage(chatId, t('invoice_failed', lang))
@@ -463,6 +503,44 @@ function registerSubscriptionRoutes(
                 )
               })
           }
+          return
+        }
+
+        // Check if this is a renewal request (renew_ prefix)
+        if (!client && rest.startsWith('renew_')) {
+          // Send renewal invoice
+          telegramBot
+            ?.sendInvoice(
+              chatId,
+              'renew_' + String(telegramUserId),
+              STARS_PRICE,
+              {
+                title: t('renew_invoice_title', lang),
+                description: t('renew_invoice_description', lang),
+                label: t('renew_invoice_label', lang)
+              }
+            )
+            .then(function (resp) {
+              if (!resp?.ok) {
+                telegramBot?.sendMessage(chatId, t('invoice_failed', lang))
+              }
+            })
+            .catch(function (err) {
+              logger.error({ err, chatId }, 'sendInvoice failed (renew_)')
+            })
+          return
+        }
+
+        if (!validClientId(rest) || taken(rest, telegramUserId)) {
+          telegramBot?.sendMessage(
+            chatId,
+            t(
+              validClientId(rest)
+                ? 'client_already_linked'
+                : 'pre_checkout_invalid',
+              lang
+            )
+          )
           return
         }
 
@@ -505,35 +583,9 @@ function registerSubscriptionRoutes(
           return
         }
 
-        // Check if this is a renewal request (renew_ prefix)
-        if (rest.startsWith('renew_')) {
-          // remove 'renew_' prefix
-          // Send renewal invoice
-          telegramBot
-            ?.sendInvoice(
-              chatId,
-              'renew_' + String(telegramUserId),
-              STARS_PRICE,
-              {
-                title: t('renew_invoice_title', lang),
-                description: t('renew_invoice_description', lang),
-                label: t('renew_invoice_label', lang)
-              }
-            )
-            .then(function (resp) {
-              if (!resp?.ok) {
-                telegramBot?.sendMessage(chatId, t('invoice_failed', lang))
-              }
-            })
-            .catch(function (err) {
-              logger.error({ err, chatId }, 'sendInvoice failed (renew_)')
-            })
-          return
-        }
-
         // Not subscribed — send invoice
         telegramBot
-          ?.sendInvoice(chatId, rest, STARS_PRICE, {
+          ?.sendInvoice(chatId, 'client:' + rest, STARS_PRICE, {
             title: t('invoice_title', lang),
             description: t('invoice_description_custom', lang),
             label: t('invoice_label_custom', lang)
@@ -731,10 +783,7 @@ function registerSubscriptionRoutes(
         const supported =
           require('../services/bot-translations').SUPPORTED_LANGUAGES
         if (supported.includes(chosenLang)) {
-          subscriptionService.setUserLanguage(telegramUserId, chosenLang)
-          if (chatId === telegramUserId)
-            telegramBot?.setPracticeMenu(chatId, chosenLang)
-          reminders?.setLanguage(telegramUserId, chosenLang)
+          applyLanguage(telegramUserId, chatId, chosenLang)
           const langName = {
             ru: 'Русский',
             en: 'English',
@@ -747,7 +796,9 @@ function registerSubscriptionRoutes(
           }[chosenLang]
           telegramBot?.sendMessage(
             chatId,
-            t('lang_changed', chosenLang, { langName }),
+            t('lang_changed', chosenLang, { langName }) +
+              '\n\n💡 ' +
+              t('command_hint', chosenLang),
             {
               parse_mode: 'HTML'
             }
@@ -763,30 +814,30 @@ function registerSubscriptionRoutes(
 
     // ---- pre_checkout_query — validate ----
     if (update.pre_checkout_query) {
-      const { id, invoice_payload: customId } = update.pre_checkout_query
-      const qLang = update.pre_checkout_query.from?.language_code || 'en'
-      const storedQLang = subscriptionService.getUserLanguage(
-        update.pre_checkout_query.from?.id
+      const { id, from, invoice_payload, currency, total_amount } =
+        update.pre_checkout_query
+      const qLang =
+        subscriptionService.getUserLanguage(from?.id) ||
+        from?.language_code ||
+        'en'
+      const invoice = parseInvoice(invoice_payload, from?.id)
+      const conflict = invoice?.clientId && taken(invoice.clientId, from.id)
+      const approved =
+        !!invoice &&
+        !conflict &&
+        currency === 'XTR' &&
+        total_amount === STARS_PRICE
+      telegramBot?.answerPreCheckoutQuery(
+        id,
+        approved,
+        approved
+          ? undefined
+          : t(
+              conflict ? 'client_already_linked' : 'pre_checkout_invalid',
+              qLang
+            )
       )
-      const effectiveQLang = storedQLang || qLang
-
-      if (customId) {
-        telegramBot?.answerPreCheckoutQuery(id, true)
-        logger.info(
-          { preCheckoutQueryId: id, customId },
-          'Pre-checkout approved'
-        )
-      } else {
-        telegramBot?.answerPreCheckoutQuery(
-          id,
-          false,
-          t('pre_checkout_invalid', effectiveQLang)
-        )
-        logger.warn(
-          { preCheckoutQueryId: id, customId },
-          'Pre-checkout rejected'
-        )
-      }
+      logger.info({ preCheckoutQueryId: id, approved }, 'Pre-checkout decision')
       return
     }
 
@@ -795,25 +846,21 @@ function registerSubscriptionRoutes(
       const chatId = update.message.chat.id
       const telegramUserId = update.message.from.id
       const {
-        invoice_payload: customId,
+        invoice_payload: payload,
         telegram_payment_charge_id: chargeId,
         total_amount: starsAmount
       } = update.message.successful_payment
       const pLang = subscriptionService.getUserLanguage(telegramUserId) || 'en'
 
-      logger.info(
-        { telegramUserId, customId, starsAmount },
-        'Telegram Stars payment received'
-      )
-
-      // Check if this is a renewal (payload starts with 'renew_')
-      const isRenewal = customId === 'renew_' + String(telegramUserId)
+      const invoice = parseInvoice(payload, telegramUserId)
+      const customId = invoice?.clientId || null
+      const isRenewal = invoice?.renewal
 
       const result = subscriptionService.activate(
         telegramUserId,
         chargeId,
         starsAmount,
-        isRenewal ? null : customId
+        customId && !taken(customId, telegramUserId) ? customId : null
       )
       if (result.duplicate) return res.status(200).json({ ok: true })
       if (!result.success) {
@@ -830,7 +877,7 @@ function registerSubscriptionRoutes(
         },
         isRenewal
           ? 'Subscription renewed via payment'
-          : 'Subscription activated and customId linked'
+          : 'Subscription activated'
       )
 
       const msg = isRenewal
@@ -847,7 +894,7 @@ function registerSubscriptionRoutes(
           })
 
       const linkedId =
-        !isRenewal &&
+        customId &&
         subscriptionService.getCustomIdOwner(customId) === telegramUserId
           ? customId
           : null
@@ -864,7 +911,9 @@ function registerSubscriptionRoutes(
         }
       }
 
-      telegramBot?.sendMessage(chatId, msg, replyMarkup)
+      const notice =
+        customId && !linkedId ? '\n\n' + t('client_already_linked', pLang) : ''
+      telegramBot?.sendMessage(chatId, msg + notice, replyMarkup)
       return
     }
   })

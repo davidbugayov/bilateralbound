@@ -155,8 +155,17 @@ async function test() {
     await click('#panel > button:last-child')
     await p.waitForFunction(() => !document.querySelector('mark'))
     await click('#back')
+    const statuses = []
+    p.on('response', (r) => {
+      if (r.url().endsWith('/api/session')) statuses.push(r.status())
+    })
+    await p.evaluate(() => {
+      document.cookie = 'csrfToken=; Max-Age=0; Path=/'
+    })
     await click('#sections button:nth-child(4)')
     await p.waitForSelector('#panel a[href*="/c/"]', { timeout: 6000 })
+    assert.equal(statuses.length, 2)
+    assert.equal(statuses[0], 403)
     assert.ok(
       await p.$eval('#panel a:last-child', (a) =>
         decodeURIComponent(a.href).includes('/s/')
@@ -187,17 +196,20 @@ async function test() {
       })
       await p.setBypassServiceWorker(true)
       await p.setRequestInterception(true)
+      let clears = 0
       let saved,
         syncCalls = 0
       p.on('request', (req) => {
         if (req.url().endsWith('/api/practice/history')) {
           syncCalls++
           const body = JSON.parse(req.postData())
+          if (body.clear) clears++
           return req.respond({
             status: 200,
             contentType: 'application/json',
             body: JSON.stringify({
-              epoch: body.clear ? '1' : '0',
+              epoch: clears ? '1' : '0',
+              conflict: body.clear,
               others: body.clear
                 ? []
                 : [{ date: '2025-01-01', method: '478', count: 1, ms: 76000 }]
@@ -242,6 +254,22 @@ async function test() {
       await click('.sync button')
       await p.waitForSelector('.activity')
       assert.equal(syncCalls, 2)
+      const prompts = []
+      const prompt = (d) => {
+        prompts.push(d.message())
+        return prompts.length === 1 ? d.accept() : d.dismiss()
+      }
+      p.on('dialog', prompt)
+      await click('#panel > button:last-child')
+      await p.waitForFunction(
+        () =>
+          document.querySelector('.activity') &&
+          !document.querySelector('.sync button').disabled
+      )
+      p.off('dialog', prompt)
+      assert.equal(clears, 1)
+      assert.equal(prompts.length, 2)
+      assert.match(prompts[1], /другом устройстве/)
       assert.match(await p.$eval('#panel', (n) => n.textContent), /1:16/)
       await click('.sync button')
       assert.doesNotMatch(await p.$eval('#panel', (n) => n.textContent), /1:16/)

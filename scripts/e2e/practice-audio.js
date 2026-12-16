@@ -112,6 +112,15 @@ async function test() {
     await click('#back')
     await click('#startBtn')
     await audible()
+    await page.waitForFunction(() => window.spoken > 0)
+    await click('#sound')
+    await page.evaluate(() => {
+      window.spoken = 0
+    })
+    await slider('speech', 45)
+    await new Promise((resolve) => setTimeout(resolve, 350))
+    assert.equal(await page.evaluate(() => window.spoken), 0)
+    await click('#back')
     await click('#startBtn')
     await quiet()
     await click('#startBtn')

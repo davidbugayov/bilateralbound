@@ -398,6 +398,9 @@
   const panels = practicePanels({
     audio,
     changeSound,
+    get inSession() {
+      return state === 'running' || state === 'paused'
+    },
     get running() {
       return state === 'running'
     },

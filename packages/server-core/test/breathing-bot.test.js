@@ -13,8 +13,21 @@ const messages = []
 let subscribed = false
 let language = 'ru'
 let invoices = 0
-let paid, checkout, menu
+let paid, checkout, menu, payload, lastMessage
+let owner = null
+const Bot = require('../src/services/TelegramBotService')
+const bot = new Bot({ token: 'mock', logger: { info() {}, error() {} } })
+let commands
+bot._call = async (method, body) => {
+  assert.equal(method, 'setMyCommands')
+  commands = body
+  return { ok: true }
+}
+bot.setMyCommands('ru')
+assert.equal(commands.language_code, 'ru')
+assert.equal(commands.scope.type, 'all_private_chats')
 const telegramBot = {
+  setMyCommands: bot.setMyCommands.bind(bot),
   answerCallbackQuery: async () => true,
   answerPreCheckoutQuery: (id, ok) => {
     checkout = ok
@@ -22,20 +35,24 @@ const telegramBot = {
   setPracticeMenu: (id, lang) => {
     menu = lang
   },
-  sendInvoice: async () => {
+  sendInvoice: async (chat, invoice) => {
+    payload = invoice
     invoices++
     return { ok: true }
   },
-  sendMessage: (id, text, options) =>
+  sendMessage: (id, text, options) => {
+    lastMessage = text
     messages.push(options?.reply_markup?.inline_keyboard || text)
+  }
 }
 const subscriptions = {
   setAutoRenew: () => ({ success: true, autoRenew: true }),
   activate: (...args) => {
+    if (args[3]) owner = args[0]
     paid = args
     return { success: true, expiresAt: Date.now() }
   },
-  getCustomIdOwner: () => 1,
+  getCustomIdOwner: () => owner,
   setUserLanguage: (id, lang) => {
     language = lang
   },
@@ -79,6 +96,26 @@ for (const lang of SUPPORTED_LANGUAGES) {
     }
   })
   assert.equal(menu, lang)
+  assert.deepEqual(commands.scope, { type: 'chat', chat_id: 1 })
+  assert.equal(commands.language_code, undefined)
+  assert.match(lastMessage, /\/help/)
+  const help = send('/help')
+  for (const { command, description } of commands.commands)
+    assert.ok(help.includes('/' + command + ' — ' + description))
+  if (lang === 'ru') assert.match(help, /Показать список команд/)
+  for (const cmd of [
+    'menu',
+    'help',
+    'status',
+    'autorenew',
+    'lang',
+    'breathe',
+    'myid',
+    'renew',
+    'start'
+  ])
+    assert.match(help, new RegExp('/' + cmd + ' — .+'))
+
   assert.deepEqual(
     Object.keys(labels(lang)).sort(),
     Object.keys(labels('en')).sort()
@@ -91,6 +128,7 @@ for (const lang of SUPPORTED_LANGUAGES) {
     '/start breathe__lang_' + lang
   ]) {
     const buttons = send(command).flat()
+    assert.match(lastMessage, /\/help/)
     assert.equal(
       buttons[0].web_app.url,
       'https://emdrbilateral.online/breathing?lang=' +
@@ -126,7 +164,13 @@ update({
 })
 assert.equal(invoices, 3)
 update({
-  pre_checkout_query: { id: 1, from: { id: 1 }, invoice_payload: 'demo' }
+  pre_checkout_query: {
+    id: 1,
+    from: { id: 1 },
+    invoice_payload: 'demo',
+    currency: 'XTR',
+    total_amount: 75
+  }
 })
 assert.equal(checkout, true)
 update({
@@ -141,3 +185,54 @@ update({
   }
 })
 assert.deepEqual(paid, [1, 'fake', 75, 'demo'])
+
+owner = null
+for (const id of ['breathe', 'renew_demo', 'renew_1', 'abc__lang_ru']) {
+  send('/start ' + id + '__lang_ru_client')
+  assert.equal(payload, 'client:' + id)
+}
+send('/start __lang_ru')
+assert.equal(payload, 'subscription:1')
+send('/start breathe__lang_ru_client')
+const invoice = payload
+function approve(id, amount = 75, currency = 'XTR') {
+  update({
+    pre_checkout_query: {
+      id,
+      from: { id },
+      invoice_payload: invoice,
+      total_amount: amount,
+      currency
+    }
+  })
+  return checkout
+}
+assert.equal(approve(1, 74), false)
+assert.equal(approve(1, 75, 'USD'), false)
+assert.equal(approve(1), true)
+assert.equal(approve(2), true)
+function pay(id) {
+  update({
+    message: {
+      chat: { id },
+      from: { id },
+      successful_payment: {
+        invoice_payload: invoice,
+        total_amount: 75,
+        telegram_payment_charge_id: 'fake' + id
+      }
+    }
+  })
+}
+pay(2)
+assert.deepEqual(paid, [2, 'fake2', 75, 'breathe'])
+assert.equal(approve(1), false)
+const before = invoices
+send('/start breathe__lang_ru_client')
+assert.equal(invoices, before)
+assert.match(lastMessage, /уже привязан/)
+pay(1)
+assert.deepEqual(paid, [1, 'fake1', 75, null])
+assert.equal(owner, 2)
+assert.match(lastMessage, /уже привязан/)
+assert.doesNotMatch(messages.pop()[0][0].url, /breathe/)
