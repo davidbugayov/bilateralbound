@@ -53,6 +53,8 @@ async function test() {
         assert.ok(
           await p.evaluate(
             () =>
+              document.querySelector('#durations').getBoundingClientRect()
+                .bottom <= window.innerHeight &&
               document.body.scrollWidth <= window.innerWidth &&
               !document.querySelector('main').textContent.includes('undefined')
           ),
@@ -182,15 +184,39 @@ async function test() {
           window.Telegram?.WebApp.BackButton.isVisible,
         { timeout: 30000 }
       )
+      await click('#sections button:nth-child(3)')
+      await p.evaluate(() => {
+        const selector = document.querySelectorAll('#panel select')[1]
+        selector.value = 'ru'
+        selector.dispatchEvent(new Event('change'))
+      })
+      const russian = () =>
+        p.waitForFunction(
+          () =>
+            document.documentElement.lang === 'ru' &&
+            window.Telegram?.WebApp.BackButton.isVisible
+        )
+      await russian()
+      await p.goto(base + '/breathing?mini=1#' + hash)
+      await russian()
       await click('#sections button:nth-child(2)')
       await p.waitForSelector('fieldset input')
       await click('fieldset input')
+      assert.deepEqual(
+        await p.$$eval('fieldset .schedule select', (nodes) =>
+          nodes.map((n) => n.value)
+        ),
+        ['08', '00', '478', '21', '00', '478']
+      )
+      await p.select('fieldset .schedule select:nth-child(1)', '23')
+      await p.select('fieldset .schedule select:nth-child(3)', '07')
       await shot('reminders')
       await click('#panel > button')
       await p.waitForFunction(() =>
         document.querySelector('[role=status]')?.textContent.includes('✓')
       )
-      assert.equal(saved.lang, 'fr')
+      assert.equal(saved.lang, 'ru')
+      assert.equal(saved.slots[0].time, '23:07')
       assert.equal(saved.slots[0].enabled, true)
       assert.equal(saved.slots[1].enabled, false)
       await p.evaluate(() =>

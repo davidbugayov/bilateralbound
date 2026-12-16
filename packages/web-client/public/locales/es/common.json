@@ -635,6 +635,8 @@
     "close": "Cerrar sugerencia"
   },
   "breathing": {
+    "hours": "Horas",
+    "minutes": "Minutos",
     "mixer": {
       "none": "Sin fondo",
       "forest": "Bosque",

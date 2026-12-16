@@ -635,6 +635,8 @@
     "close": "关闭提示"
   },
   "breathing": {
+    "hours": "时",
+    "minutes": "分",
     "mixer": {
       "none": "无背景音",
       "forest": "林间微风",

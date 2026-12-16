@@ -24,6 +24,8 @@
     "remove": "Удалить"
   },
   "breathing": {
+    "hours": "Часы",
+    "minutes": "Минуты",
     "mixer": {
       "none": "Без фона",
       "forest": "Шёпот леса",

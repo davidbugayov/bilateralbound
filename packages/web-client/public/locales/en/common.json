@@ -24,6 +24,8 @@
     "remove": "Delete"
   },
   "breathing": {
+    "hours": "Hours",
+    "minutes": "Minutes",
     "mixer": {
       "none": "No background",
       "forest": "Forest breeze",

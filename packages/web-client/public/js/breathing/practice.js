@@ -9,17 +9,6 @@
   if (tg) {
     tg.ready()
     tg.expand()
-    if (query.has('mini') && !query.has('lang')) {
-      const lang = tg.initDataUnsafe?.user?.language_code?.split('-')[0]
-      if (
-        Object.hasOwn(copy.languages, lang) &&
-        lang !== document.documentElement.lang
-      ) {
-        query.set('lang', lang)
-        location.replace(location.pathname + '?' + query + location.hash)
-        return
-      }
-    }
   }
   const names = ['4–7–8', copy.box, copy.equal, copy.long, copy.custom]
   const phases = [copy.inhale, copy.hold, copy.exhale, copy.hold]
@@ -45,6 +34,20 @@
     history: [],
     theme: 'auto',
     ...saved.options
+  }
+  const telegramLanguage =
+    tg?.initDataUnsafe?.user?.language_code?.split('-')[0]
+  const preferred =
+    options.language ||
+    (query.has('mini') && !query.has('lang') ? telegramLanguage : null)
+  if (
+    (tg || !query.has('lang')) &&
+    Object.hasOwn(copy.languages, preferred) &&
+    preferred !== document.documentElement.lang
+  ) {
+    query.set('lang', preferred)
+    location.replace(location.pathname + '?' + query + location.hash)
+    return
   }
   const requested = new URLSearchParams(location.search).get('technique')
   let method = [requested, saved.method, '478'].find((m) => methods.includes(m))
@@ -215,7 +218,7 @@
           ? copy.butterfly + ' · ' + copy.instruction
           : copy.gentle
     )
-    el('settings').hidden = false
+    el('timerSettings').hidden = el('settings').hidden = false
     el('stop').hidden = true
     el('flower').style.transform = 'scale(1)'
     el('progress').style.strokeDashoffset = done ? 0 : 1
@@ -305,7 +308,8 @@
       label('phase', phases[current.phase])
       if (options.haptic && tg?.isVersionAtLeast('6.1'))
         tg.HapticFeedback.impactOccurred('light')
-      if (options.voice) audio.speak(phases[current.phase])
+      if (options.voice)
+        audio.speak(['inhale', 'hold', 'exhale', 'hold'][current.phase])
       audio.tone([523, 392, 294, 392][current.phase])
     }
     label('count', String(current.count))
@@ -359,14 +363,15 @@
         })
       )
     }
-    if (options.cues || options.track) audio.unlock()
+    if (options.cues || options.track || options.voice) audio.unlock()
+    if (options.voice) audio.prepareVoice()
     state = 'running'
     started = performance.now() - elapsed
     previousPhase = null
     el('favorite').hidden = el('shortcuts').hidden = true
     el('menu').hidden = true
     el('sections').hidden = true
-    el('settings').hidden = true
+    el('timerSettings').hidden = el('settings').hidden = true
     el('editTime').hidden = true
     el('practice').scrollIntoView()
     el('stop').hidden = false

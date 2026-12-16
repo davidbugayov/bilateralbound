@@ -117,24 +117,67 @@ function practiceAudio(options, report) {
     oscillator.start(t)
     oscillator.stop(t + 0.75)
   }
-  function speak(text) {
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return
-    window.speechSynthesis.cancel()
+  const prompts = new Map()
+  let spoken,
+    generation = 0
+  function prompt(phase) {
+    if (!prompts.has(phase)) {
+      const lang = document.documentElement.lang
+      const request = fetch(
+        '/sounds/breathing/voice/' + lang + '/' + phase + '.mp3?v=1'
+      )
+        .then(async (response) => {
+          if (!response.ok) throw Error('voice')
+          return context.decodeAudioData(await response.arrayBuffer())
+        })
+        .catch(() => {
+          prompts.delete(phase)
+          return null
+        })
+      prompts.set(phase, request)
+    }
+    return prompts.get(phase)
+  }
+  function prepareVoice() {
+    if (!unlock()) return
+    for (const phase of ['inhale', 'hold', 'exhale']) prompt(phase)
+  }
+  function stopVoice() {
+    generation++
+    spoken?.stop()
+    spoken = null
+  }
+  async function speak(phase) {
+    stopVoice()
     if (!options.voice || !options.speech) return
-    const utterance = new window.SpeechSynthesisUtterance(text)
-    utterance.lang = document.documentElement.lang
-    utterance.volume = options.speech / 100
-    window.speechSynthesis.speak(utterance)
+    const ctx = unlock()
+    if (!ctx) return report('unavailable')
+    const request = generation
+    const buffer = await prompt(phase)
+    // A slow download must never announce an earlier phase after pause or stop.
+    if (request !== generation || !options.voice || !options.speech) return
+    if (!buffer) return report('unavailable')
+    if (ctx.state !== 'running') return report('unlock')
+    const source = ctx.createBufferSource()
+    const gain = ctx.createGain()
+    gain.gain.value = options.speech / 100
+    source.buffer = buffer
+    source.connect(gain).connect(ctx.destination)
+    spoken = source
+    source.onended = () => {
+      if (spoken === source) spoken = null
+    }
+    source.start()
   }
   function stop() {
     stopBackground()
     report('')
-    if (options.voice) window.speechSynthesis?.cancel()
+    stopVoice()
     if (cue) {
       cue.gain.cancelScheduledValues(context.currentTime)
       cue.gain.setTargetAtTime(0, context.currentTime, 0.01)
       cue = null
     }
   }
-  return { tracks, unlock, play, setLevel, stop, tone, speak }
+  return { tracks, unlock, play, setLevel, stop, tone, prepareVoice, speak }
 }

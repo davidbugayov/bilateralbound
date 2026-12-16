@@ -635,6 +635,8 @@
     "close": "ヒントを閉じる"
   },
   "breathing": {
+    "hours": "時",
+    "minutes": "分",
     "mixer": {
       "none": "背景音なし",
       "forest": "森のそよ風",

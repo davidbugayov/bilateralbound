@@ -635,6 +635,8 @@
     "close": "Hinweis schließen"
   },
   "breathing": {
+    "hours": "Stunden",
+    "minutes": "Minuten",
     "mixer": {
       "none": "Ohne Klang",
       "forest": "Waldrauschen",

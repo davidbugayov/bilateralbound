@@ -513,8 +513,43 @@ main {
   padding: 8px;
 }
 
-#panel fieldset select {
-  width: 48%;
+#panel .schedule {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#panel .schedule select {
+  max-width: none;
+}
+
+#panel .schedule select:last-child {
+  flex: 1;
+}
+
+#panel .schedule select:not(:last-child) {
+  appearance: none;
+  text-align: center;
+  width: 44px;
+  padding: 0;
+}
+
+#panel .schedule input {
+  max-width: 52%;
+}
+
+#timerSettings .row {
+  margin: 0;
+}
+
+@media (height <= 620px) {
+  main:has(#settings:not([hidden])) {
+    gap: 5px;
+  }
+
+  #dial {
+    width: min(48vw, 22dvh);
+  }
 }
 
 .calendar {

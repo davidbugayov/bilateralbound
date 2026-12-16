@@ -39,11 +39,11 @@ async function test() {
       const start = window.AudioBufferSourceNode.prototype.start
       window.AudioBufferSourceNode.prototype.start = function (...args) {
         if (this.loop && this.buffer.duration > 47) window.decoded++
+        if (!this.loop && this.buffer.duration < 2)
+          window.spoken = window.outputGain.value
         return start.apply(this, args)
       }
-      window.speechSynthesis.speak = (utterance) => {
-        window.spoken = utterance.volume
-      }
+      Object.defineProperty(window, 'speechSynthesis', { value: undefined })
     })
     await page.goto(base + '/breathing?lang=ru')
     await page.waitForSelector('#moreTime')
@@ -63,6 +63,15 @@ async function test() {
         },
         level
       )
+    await click('#sections button:nth-child(3)')
+    await click('#panel input[type=checkbox]')
+    await audible()
+    assert.ok(
+      Math.abs((await page.evaluate(() => window.spoken)) - 0.8) < 0.001
+    )
+    await click('#panel input[type=checkbox]')
+    await click('#back')
+    await quiet()
     await click('#sound')
     const tracks = await page.$$eval('[data-track]', (nodes) =>
       nodes.map((n) => n.dataset.track).filter(Boolean)
@@ -84,7 +93,10 @@ async function test() {
     await quiet()
     await slider('cues', 40)
     await audible()
+    await quiet()
     await slider('speech', 30)
+    await page.waitForFunction(() => window.spoken > 0, { timeout: 6500 })
+    await audible()
     assert.ok(
       Math.abs((await page.evaluate(() => window.spoken)) - 0.3) < 0.001
     )
@@ -138,6 +150,29 @@ async function test() {
     )
     await page.waitForFunction(() => document.querySelector('#stop').hidden)
     await quiet()
+    const recordings = await page.evaluate(async () => {
+      const ctx = new window.OfflineAudioContext(1, 24000, 24000)
+      const langs = Object.keys(
+        JSON.parse(document.querySelector('#breath-copy').textContent).languages
+      )
+      return Promise.all(
+        langs.flatMap((language) =>
+          ['inhale', 'hold', 'exhale'].map(async (phase) => {
+            const url =
+              '/sounds/breathing/voice/' + language + '/' + phase + '.mp3?v=1'
+            const res = await window.fetch(url)
+            const clip = await ctx.decodeAudioData(await res.arrayBuffer())
+            return (
+              clip.duration > 0.25 &&
+              clip.duration < 2 &&
+              clip.getChannelData(0).some((v) => Math.abs(v) > 0.01)
+            )
+          })
+        )
+      )
+    })
+    assert.deepEqual(recordings, Array(24).fill(true))
+    console.log('Decoded 24 voice prompts')
     assert.deepEqual(errors, [])
     console.log('PASS mixer, preview, pause, fade and finish', base)
   } finally {

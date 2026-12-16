@@ -635,6 +635,8 @@
     "close": "Fermer le conseil"
   },
   "breathing": {
+    "hours": "Heures",
+    "minutes": "Minutes",
     "mixer": {
       "none": "Sans fond",
       "forest": "Forêt",

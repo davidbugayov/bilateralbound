@@ -180,7 +180,7 @@ function practicePanels(ctx) {
         changeSound(key === 'background' && (muted || !o[key]))
       }
       input.onchange = () => {
-        if (key === 'speech') audio.speak(l.inhale)
+        if (key === 'speech') audio.speak('inhale')
         if (key === 'cues') audio.tone(523)
       }
     }
@@ -192,7 +192,7 @@ function practicePanels(ctx) {
     }
     slider('background', labels.background)
     slider('cues', labels.cues)
-    if (window.speechSynthesis) slider('speech', l.voice)
+    slider('speech', l.voice)
     add(panel, 'small', '', { id: 'audioStatus', role: 'status' })
     button(panel, l.save, () => sheet.close())
     update()
@@ -234,6 +234,7 @@ function practicePanels(ctx) {
         if (key === 'voice') {
           if (input.checked && !o.speech) o.speech = 80
           ctx.changeSound()
+          ctx.audio.speak('inhale')
         } else save()
       }
     }
@@ -244,11 +245,13 @@ function practicePanels(ctx) {
       (k) => l.languages[k]
     )
     language.onchange = () => {
+      o.language = language.value
+      save()
       const url = new URL(location.href)
       url.search = '?lang=' + language.value
       location.replace(url)
     }
-    if (window.speechSynthesis) toggle('voice', l.voice)
+    toggle('voice', l.voice)
     if (tg?.isVersionAtLeast('6.1')) toggle('haptic', l.vibration)
     if (tg?.isVersionAtLeast('8.0'))
       tg.checkHomeScreenStatus((status) => {
@@ -443,12 +446,27 @@ function practicePanels(ctx) {
         type: 'checkbox',
         checked: slot.enabled
       })
-      const time = add(group, 'input', '', {
-        type: 'time',
-        value: slot.time,
-        required: true
-      })
-      const method = select(group, methods, slot.method, name)
+      const controls = add(group, 'div', '', { className: 'schedule' })
+      let readTime
+      if (lang === 'ru') {
+        const [h, m] = slot.time.split(':')
+        const digits = (n) =>
+          Array.from({ length: n }, (_, i) => String(i).padStart(2, '0'))
+        const hours = select(controls, digits(24), h)
+        hours.setAttribute('aria-label', title + ' · ' + l.hours)
+        add(controls, 'span', ':')
+        const minutes = select(controls, digits(60), m)
+        minutes.setAttribute('aria-label', title + ' · ' + l.minutes)
+        readTime = () => hours.value + ':' + minutes.value
+      } else {
+        const time = add(controls, 'input', '', {
+          type: 'time',
+          value: slot.time,
+          required: true
+        })
+        readTime = () => time.value
+      }
+      const method = select(controls, methods, slot.method, name)
       const days = add(group, 'div', '', { className: 'calendar' })
       const choices = dayNames().map((d, j) => {
         const day = (j + 1) % 7
@@ -463,7 +481,7 @@ function practicePanels(ctx) {
       })
       return () => ({
         enabled: enabled.checked,
-        time: time.value,
+        time: readTime(),
         method: method.value,
         days: choices.flatMap((b, j) =>
           b.getAttribute('aria-pressed') === 'true' ? [(j + 1) % 7] : []

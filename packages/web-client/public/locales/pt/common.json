@@ -635,6 +635,8 @@
     "close": "Fechar dica"
   },
   "breathing": {
+    "hours": "Horas",
+    "minutes": "Minutos",
     "mixer": {
       "none": "Sem fundo",
       "forest": "Floresta",
