@@ -635,7 +635,7 @@
     "close": "Cerrar sugerencia"
   },
   "breathing": {
-    "metaDescription": "Ejercicios de respiración con temporizador. 4–7–8 · Cuadrada 4–4–4–4 · Equilibrada 5–5 · Exhalación larga 4–6.",
+    "metaDescription": "Temporizador de respiración gratis para 4–7–8, respiración cuadrada, 5–5 y 4–6. Ajusta la duración, el ritmo y los sonidos.",
     "title": "Ejercicios de respiración con temporizador",
     "start": "Empezar",
     "stop": "Detener",
@@ -667,7 +667,14 @@
     "resume": "Continuar",
     "guide": "Inhala por la nariz y exhala por la boca. Empieza con 2–4 ciclos.",
     "gentle": "Respira suavemente, sin forzar.",
-    "safety": "Si sientes molestias, para y respira con normalidad."
+    "safety": "Si sientes molestias, para y respira con normalidad.",
+    "how478": "Cómo respirar con el método 4–7–8",
+    "steps478": "Inhala por la nariz en 4 tiempos, retén el aire durante 7 y exhala por la boca en 8. A un segundo por tiempo, cuatro ciclos duran 1 minuto y 16 segundos.",
+    "howBox": "Respiración cuadrada 4–4–4–4",
+    "stepsBox": "Inhala, retén el aire, exhala y haz una pausa. Cada fase dura 4 tiempos.",
+    "noHold": "Respiración sin pausas",
+    "stepsNoHold": "En 5–5, inhala y exhala en 5 tiempos cada vez. Para alargar la exhalación, inhala en 4 y exhala en 6.",
+    "telegram": "Abrir el temporizador en Telegram"
   },
   "faq": {
     "heading": "Preguntas frecuentes",

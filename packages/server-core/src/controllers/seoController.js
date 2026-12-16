@@ -111,30 +111,25 @@ function registerSeoRoutes(app) {
       : 'Professional EMDR therapy platform with bilateral stimulation'
 
     // hreflang alternates: ru lives on .ru, other languages on .online (with ?lang=)
-    const buildHreflang = (path) => {
-      const langs = [
-        'ru',
-        'en',
-        'de',
-        'es',
-        'fr',
-        'pt',
-        'ja',
-        'zh',
-        'x-default'
-      ]
-      return langs
-        .map((l) => {
-          const domain =
-            l === 'ru'
-              ? 'https://emdrbilateral.ru'
-              : 'https://emdrbilateral.online'
-          const suffix =
-            l === 'ru' || l === 'en' || l === 'x-default' ? '' : `?lang=${l}`
-          return `    <xhtml:link rel="alternate" hreflang="${l}" href="${domain}${path}${suffix}" />`
-        })
-        .join('\n')
+    const languages = ['ru', 'en', 'de', 'es', 'fr', 'pt', 'ja', 'zh']
+    function pageUrl(lang, path) {
+      const domain =
+        lang === 'ru'
+          ? 'https://emdrbilateral.ru'
+          : 'https://emdrbilateral.online'
+      const suffix = ['ru', 'en', 'x-default'].includes(lang)
+        ? ''
+        : '?lang=' + lang
+      return domain + path + suffix
     }
+    const buildHreflang = (path) =>
+      [...languages, 'x-default']
+        .map(
+          (lang) =>
+            `    <xhtml:link rel="alternate" hreflang="${lang}" href="${pageUrl(lang, path)}" />`
+        )
+        .join('\n')
+    const breathingPages = languages.filter((lang) => (lang === 'ru') === isRu)
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml"
@@ -162,12 +157,16 @@ ${buildHreflang('/privacy')}
     <priority>0.3</priority>
 ${buildHreflang('/offer')}
   </url>
-  <url>
-    <loc>${base}/breathing</loc>
+${breathingPages
+  .map(
+    (lang) => `  <url>
+    <loc>${pageUrl(lang, '/breathing')}</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
 ${buildHreflang('/breathing')}
-  </url>
+  </url>`
+  )
+  .join('\n')}
   <url>
     <loc>${base}/about</loc>
     <changefreq>weekly</changefreq>
@@ -199,7 +198,7 @@ ${isRu ? '' : englishGuides.guides.map((g) => '<url><loc>' + base + '/' + g.slug
 ## Быстрые ссылки
 - [Главная](${base}/) — Начать или восстановить EMDR сессию
 - [О EMDR терапии](${base}/about) — Узнайте, как работает билатеральная стимуляция
-- [Дыхательное упражнение](${base}/breathing) — Бесплатная сессия когерентного дыхания (5с/5с + Butterfly Hug)
+- [Дыхательные упражнения с таймером](${base}/breathing) — 4–7–8, квадратное дыхание, 5–5 и 4–6. Настройка темпа и звука.
 - [Политика конфиденциальности](${base}/privacy)
 - [Условия использования](${base}/offer)
 - [GitHub](https://github.com/davidbugayov) — Проект с открытым исходным кодом
@@ -243,7 +242,7 @@ ${isRu ? '' : englishGuides.guides.map((g) => '<url><loc>' + base + '/' + g.slug
 ## Quick Links
 - [Main Page](${base}/) — Start or restore an EMDR session
 - [About EMDR Therapy](${base}/about) — Learn how bilateral stimulation works
-- [Breathing Exercise](${base}/breathing) — Free coherent breathing session (5s/5s + Butterfly Hug)
+- [Free breathing timer](${base}/breathing) — 4–7–8, box breathing, 5–5 and 4–6 with adjustable pace and sound cues.
 - [Privacy Policy](${base}/privacy)
 - [Terms of Service](${base}/offer)
 - [GitHub](https://github.com/davidbugayov) — Open-source project

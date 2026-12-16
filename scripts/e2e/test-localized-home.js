@@ -82,6 +82,26 @@ async function verifyHome(lang) {
     )
     assert.equal(data.url, link.href)
     assert.equal(data.description, copy.metaDescription)
+    if (section === 'breathing') {
+      const article = page.match(
+        /<article class="instructions">([\s\S]*?)<\/article>/
+      )?.[1]
+      for (const field of [
+        'how478',
+        'steps478',
+        'howBox',
+        'stepsBox',
+        'noHold',
+        'stepsNoHold'
+      ])
+        assert.ok(article?.includes(copy[field]), lang + ' ' + field)
+      assert.equal(data.inLanguage, lang)
+      assert.ok(data.featureList.includes(copy.box))
+      assert.equal(data.image, link.origin + '/calmflow.png')
+      assert.ok(
+        article.includes('https://t.me/emdrbilateral_bot?start=breathe')
+      )
+    }
     const crumbs = schema.find(
       (x) => x['@type'] === 'BreadcrumbList'
     ).itemListElement
@@ -136,7 +156,19 @@ async function verifyGuides() {
   assert.ok(
     xml.includes('hreflang="x-default" href="https://emdrbilateral.online/"')
   )
-  if (new URL(base).hostname.endsWith('.ru')) return
+  const ru = new URL(base).hostname.endsWith('.ru')
+  const breathingUrls = [
+    ...xml.matchAll(/<loc>([^<]+\/breathing[^<]*)<\/loc>/g)
+  ].map((m) => m[1])
+  const expected = SUPPORTED_LANGUAGES.filter(
+    (lang) => (lang === 'ru') === ru
+  ).map((lang) => {
+    const url = new URL(siteUrl(lang))
+    url.pathname = '/breathing'
+    return url.href
+  })
+  assert.deepEqual(breathingUrls.sort(), expected.sort())
+  if (ru) return
   const domain = 'https://emdrbilateral.online'
   const home = await (await fetch(base + '/?lang=en')).text()
   const headings = new Set()

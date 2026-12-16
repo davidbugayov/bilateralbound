@@ -635,7 +635,7 @@
     "close": "Fermer le conseil"
   },
   "breathing": {
-    "metaDescription": "Exercices de respiration avec minuteur. 4–7–8 · Carrée 4–4–4–4 · Équilibrée 5–5 · Expiration longue 4–6.",
+    "metaDescription": "Minuteur gratuit pour la respiration 4–7–8, carrée, 5–5 ou 4–6. Réglez la durée, le rythme et les signaux sonores.",
     "title": "Exercices de respiration avec minuteur",
     "start": "Commencer",
     "stop": "Arrêter",
@@ -667,7 +667,14 @@
     "resume": "Reprendre",
     "guide": "Inspirez par le nez et expirez par la bouche. Commencez par 2 à 4 cycles.",
     "gentle": "Respirez doucement, sans forcer.",
-    "safety": "En cas de gêne, arrêtez et respirez normalement."
+    "safety": "En cas de gêne, arrêtez et respirez normalement.",
+    "how478": "Comment pratiquer la respiration 4–7–8",
+    "steps478": "Inspirez par le nez sur 4 temps, retenez votre souffle pendant 7 temps et expirez par la bouche sur 8 temps. À une seconde par temps, quatre cycles durent 1 minute et 16 secondes.",
+    "howBox": "Respiration carrée 4–4–4–4",
+    "stepsBox": "Inspirez, retenez votre souffle, expirez puis marquez une pause. Chaque phase dure 4 temps.",
+    "noHold": "Respirer sans pause",
+    "stepsNoHold": "En 5–5, inspirez et expirez sur 5 temps chacun. Pour prolonger l’expiration, inspirez sur 4 temps et expirez sur 6.",
+    "telegram": "Ouvrir le minuteur dans Telegram"
   },
   "faq": {
     "heading": "Questions fréquentes",

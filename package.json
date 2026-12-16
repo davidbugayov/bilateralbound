@@ -1,6 +1,6 @@
 {
   "name": "emdr-therapy-platform",
-  "version": "2.39.853",
+  "version": "2.39.854",
   "description": "Distributed EMDR therapy platform with modular architecture",
   "private": true,
   "workspaces": [

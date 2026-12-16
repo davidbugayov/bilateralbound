@@ -386,7 +386,14 @@ class LocalizationService {
   _injectCanonicalHreflang(html, host, path = '/', lang = null) {
     const ruBase = 'https://emdrbilateral.ru'
     const onlineBase = 'https://emdrbilateral.online'
-    const base = (host || '').endsWith('.ru') ? ruBase : onlineBase
+    const base =
+      path === '/breathing' && lang
+        ? lang === 'ru'
+          ? ruBase
+          : onlineBase
+        : (host || '').endsWith('.ru')
+          ? ruBase
+          : onlineBase
     const languageUrl = (language, page = path) => {
       if (language === 'ru') return ruBase + page
       if (language === 'en') return onlineBase + page
@@ -493,7 +500,19 @@ class LocalizationService {
                 entry.inLanguage = lang
               } else {
                 entry.alternateName = copy.title
-                if (path === '/breathing') entry.name = copy.metaTitle
+                if (path === '/breathing') {
+                  entry.name = copy.metaTitle
+                  entry.inLanguage = lang
+                  entry.image = base + '/calmflow.png'
+                  entry.featureList = [
+                    '4–7–8',
+                    copy.box,
+                    copy.equal,
+                    copy.long,
+                    copy.timer,
+                    copy.sound
+                  ]
+                }
               }
             }
             if (

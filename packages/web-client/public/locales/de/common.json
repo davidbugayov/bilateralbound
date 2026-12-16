@@ -635,7 +635,7 @@
     "close": "Hinweis schließen"
   },
   "breathing": {
-    "metaDescription": "Atemübungen mit Timer. 4–7–8 · Quadrat 4–4–4–4 · Gleichmäßig 5–5 · Lang ausatmen 4–6.",
+    "metaDescription": "Kostenloser Atemtimer für 4–7–8, Boxatmung, 5–5 und 4–6. Dauer, Tempo und Tonsignale einstellen.",
     "title": "Atemübungen mit Timer",
     "start": "Start",
     "stop": "Stopp",
@@ -667,7 +667,14 @@
     "resume": "Fortsetzen",
     "guide": "Durch die Nase einatmen, durch den Mund ausatmen. Beginne mit 2–4 Zyklen.",
     "gentle": "Atme ruhig und ohne Anstrengung.",
-    "safety": "Bei Unwohlsein aufhören und normal atmen."
+    "safety": "Bei Unwohlsein aufhören und normal atmen.",
+    "how478": "So funktioniert die 4–7–8-Atmung",
+    "steps478": "4 Takte durch die Nase einatmen, 7 Takte halten und 8 Takte durch den Mund ausatmen. Bei einem Sekundentakt dauern vier Runden 1 Minute und 16 Sekunden.",
+    "howBox": "Boxatmung 4–4–4–4",
+    "stepsBox": "Einatmen, halten, ausatmen und nach dem Ausatmen pausieren. Jede Phase dauert 4 Takte.",
+    "noHold": "Atmen ohne Pausen",
+    "stepsNoHold": "Bei 5–5 jeweils 5 Takte ein- und ausatmen. Für eine längere Ausatmung 4 Takte ein- und 6 Takte ausatmen.",
+    "telegram": "Timer in Telegram öffnen"
   },
   "faq": {
     "heading": "Häufige Fragen",

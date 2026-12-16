@@ -264,12 +264,33 @@ main:has(#settings[hidden]) #dial {
 .cookie-consent--hidden {
   display: none;
 }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+.instructions {
+  width: min(100%, 620px);
+  margin: auto;
+  padding: 24px 18px 48px;
+  border-top: 1px solid #ffffff20;
+}
+.instructions h1 {
+  font-size: 24px;
+  margin: 0;
+}
+.instructions h2 {
+  font-size: 18px;
+  margin: 24px 0 8px;
+}
+.instructions p {
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--dim);
+  margin-bottom: 16px;
+}
+.instructions a {
+  color: var(--mint);
+  font-size: 16px;
+  min-height: 44px;
+}
+main:has(#settings[hidden]) + .instructions {
+  display: none;
 }
 #phase {
   max-width: 95%;

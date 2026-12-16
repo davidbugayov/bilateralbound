@@ -635,7 +635,7 @@
     "close": "Fechar dica"
   },
   "breathing": {
-    "metaDescription": "Exercícios de respiração com temporizador. 4–7–8 · Quadrada 4–4–4–4 · Equilibrada 5–5 · Expiração longa 4–6.",
+    "metaDescription": "Temporizador gratuito para respiração 4–7–8, quadrada, 5–5 e 4–6. Ajuste a duração, o ritmo e os sinais sonoros.",
     "title": "Exercícios de respiração com temporizador",
     "start": "Iniciar",
     "stop": "Parar",
@@ -667,7 +667,14 @@
     "resume": "Continuar",
     "guide": "Inspire pelo nariz e expire pela boca. Comece com 2 a 4 ciclos.",
     "gentle": "Respire devagar, sem forçar.",
-    "safety": "Se sentir desconforto, pare e respire normalmente."
+    "safety": "Se sentir desconforto, pare e respire normalmente.",
+    "how478": "Como praticar a respiração 4–7–8",
+    "steps478": "Inspire pelo nariz em 4 tempos, segure o ar por 7 e expire pela boca em 8. Com um segundo por tempo, quatro ciclos duram 1 minuto e 16 segundos.",
+    "howBox": "Respiração quadrada 4–4–4–4",
+    "stepsBox": "Inspire, segure o ar, expire e faça uma pausa. Cada fase dura 4 tempos.",
+    "noHold": "Respiração sem pausas",
+    "stepsNoHold": "Em 5–5, inspire e expire em 5 tempos cada. Para prolongar a expiração, inspire em 4 e expire em 6.",
+    "telegram": "Abrir o temporizador no Telegram"
   },
   "faq": {
     "heading": "Perguntas frequentes",

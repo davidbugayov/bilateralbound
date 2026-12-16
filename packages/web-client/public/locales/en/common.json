@@ -24,7 +24,7 @@
     "remove": "Delete"
   },
   "breathing": {
-    "metaDescription": "Guided breathing timer. 4–7–8 · Box 4–4–4–4 · Balanced 5–5 · Long exhale 4–6.",
+    "metaDescription": "Free online breathing timer with 4–7–8, box breathing, balanced 5–5 and a longer 4–6 exhale. Choose the pace, duration and optional sound cues.",
     "title": "Guided breathing timer",
     "start": "Start",
     "stop": "Stop",
@@ -56,7 +56,14 @@
     "resume": "Resume",
     "guide": "In through your nose, out through your mouth. Start with 2–4 cycles.",
     "gentle": "Breathe gently, without forcing it.",
-    "safety": "If uncomfortable, stop and breathe normally."
+    "safety": "If uncomfortable, stop and breathe normally.",
+    "how478": "How to practise 4–7–8 breathing",
+    "steps478": "Inhale through your nose for 4 counts, hold for 7 and exhale through your mouth for 8. At one second per count, four cycles take 1 minute 16 seconds.",
+    "howBox": "Box breathing 4–4–4–4",
+    "stepsBox": "Inhale, hold, exhale and pause after exhaling for 4 counts each.",
+    "noHold": "Breathing without holds",
+    "stepsNoHold": "For balanced 5–5 breathing, breathe in and out for 5 counts each. For a longer exhale, breathe in for 4 and out for 6.",
+    "telegram": "Open the timer in Telegram"
   },
   "common": {
     "themeToggleLabel": "Toggle theme",
