@@ -155,23 +155,29 @@ async function test() {
       const langs = Object.keys(
         JSON.parse(document.querySelector('#breath-copy').textContent).languages
       )
-      return Promise.all(
-        langs.flatMap((language) =>
+      const checked = []
+      for (const language of langs) {
+        const clips = await Promise.all(
           ['inhale', 'hold', 'exhale'].map(async (phase) => {
             const url =
               '/sounds/breathing/voice/' + language + '/' + phase + '.mp3?v=1'
             const res = await window.fetch(url)
+            if (!res.ok) throw Error(url + ' HTTP ' + res.status)
             const clip = await ctx.decodeAudioData(await res.arrayBuffer())
-            return (
-              clip.duration > 0.25 &&
-              clip.duration < 2 &&
-              clip.getChannelData(0).some((v) => Math.abs(v) > 0.01)
+            if (
+              clip.duration <= 0.25 ||
+              clip.duration >= 2 ||
+              !clip.getChannelData(0).some((v) => Math.abs(v) > 0.01)
             )
+              throw Error('Invalid recording ' + url)
+            return url
           })
         )
-      )
+        checked.push(...clips)
+      }
+      return checked
     })
-    assert.deepEqual(recordings, Array(24).fill(true))
+    assert.equal(new Set(recordings).size, 24)
     console.log('Decoded 24 voice prompts')
     assert.deepEqual(errors, [])
     console.log('PASS mixer, preview, pause, fade and finish', base)
