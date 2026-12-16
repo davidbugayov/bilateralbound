@@ -2,7 +2,7 @@
 
 Профессиональная платформа для EMDR-терапии с билатеральной стимуляцией в реальном времени.
 
-[![Version](https://img.shields.io/badge/version-2.39.553-blue.svg)](https://github.com/davidbugaev/bilateral_bound)
+[![Version](https://img.shields.io/github/package-json/v/davidbugayov/bilateralbound)](package.json)
 [![License](https://img.shields.io/badge/license-ISC-green.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen.svg)](https://nodejs.org/)
 
@@ -10,7 +10,7 @@
 
 Терапевт (controller) управляет движением шара через bilateral stimulation; пациент (viewer) наблюдает в реальном времени через WebSocket. Движение шара синхронизируется детерминированно — оба клиента запускают одинаковую физику локально, сервер передаёт только параметры (скорость, направление, цвет).
 
-Дополнительно: Telegram бот (@emdrbilateral_bot) для подписок через Telegram Stars (75 Stars / 30 дней).
+[Дыхательный тренажёр](https://emdrbilateral.ru/breathing) работает бесплатно без регистрации. Его можно открыть и [в Telegram](https://t.me/emdrbilateral_bot?start=breathe).
 
 ## 📡 Архитектура синхронизации
 
@@ -82,12 +82,35 @@ npm run deploy:prod      # На emdrbilateral.online + emdrbilateral.ru
 **SSH**: `ssh -i ~/.ssh/id_rsa_emdr root@144.31.254.153`
 **VPN**: StrongSwan IKEv2 (Wi-Fi) + VLESS/Xray (мобильная сеть, порт 443, маскировка кинопоиск)
 
-## Telegram Bot / Подписки
+## Дыхание на телефоне
 
-- **Бот**: [@emdrbilateral_bot](https://t.me/emdrbilateral_bot)
-- **Платежи**: Telegram Stars (валюта XTR)
-- **Цена**: 75 Stars за 30 дней подписки
-- **Переменные**: `STARS_BOT_TOKEN` (обязательно), `STARS_PROVIDER_TOKEN` (опционально, для XTR обычно пустой)
+На главной нажмите **Дыхание** или откройте [4–7–8](https://emdrbilateral.ru/breathing?technique=478). Выберите длительность, при желании включите звук и нажмите **Начать**. При темпе в одну секунду четыре цикла 4–7–8 занимают 1 минуту 16 секунд.
+
+Также доступны квадратное дыхание 4–4–4–4, ровное дыхание 5–5 и длинный выдох 4–6. Таймер показывает длительность целых циклов. При скрытии вкладки упражнение ставится на паузу.
+
+Кнопка **На главную** находится под логотипом BilateralBound. Из инструкций под таймером можно **вернуться к дыханию**. Техника, длительность для каждой техники, темп и звук сохраняются локально. В браузере и Telegram настройки могут различаться.
+
+## Telegram-бот
+
+В личном чате с [@emdrbilateral_bot](https://t.me/emdrbilateral_bot) отправьте `/breathe`. Чтобы запускать тренажёр без ввода команды, закрепите ответ с кнопками в чате. [Ссылка на дыхание](https://t.me/emdrbilateral_bot?start=breathe) открывает то же меню без счёта на оплату.
+
+| Команда      | Что делает бот                                                                                                             |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `/breathe`   | Предлагает открыть 4–7–8, тренажёр с сохранёнными настройками или сайт.                                                    |
+| `/start`     | Показывает кнопки сайта и дыхания. Без активной подписки также присылает счёт, с подпиской предлагает продление.           |
+| `/lang`      | Меняет язык бота. Доступны восемь языков. Также работает `/language`.                                                      |
+| `/status`    | Показывает статус подписки. Для активной подписки указывает срок действия, число привязанных ссылок и настройку продления. |
+| `/renew`     | Присылает счёт на продление действующей подписки.                                                                          |
+| `/autorenew` | Включает или выключает отправку счёта в последние 24 часа подписки. Оплату нужно подтвердить вручную.                      |
+| `/myid`      | Показывает ваш Telegram ID для привязки подписки на сайте.                                                                 |
+
+### Настройка и проверка бота
+
+По умолчанию подписка стоит 75 Telegram Stars за 30 дней. Цена задаётся через `PRICE_STARS`. Для дыхательных упражнений подписка не нужна.
+
+- Задайте `STARS_BOT_TOKEN`, `WEBHOOK_SECRET` и `WEBHOOK_URL` в окружении сервера. В `WEBHOOK_URL` укажите базовый HTTPS-адрес без завершающего слеша. Сервер сам добавляет `/api/subscription/webhook`.
+- В продакшене бот работает на `.online`. Для второго домена см. [схему общей проверки подписок](docs/shared-subscriptions.md). Для разработки используйте отдельного бота, чтобы не переключить рабочий webhook.
+- Запустите `node packages/server-core/test/breathing-bot.test.js` для проверки кнопок и переходов без отправки сообщений в Telegram. Тест таймера запускается командой `node packages/web-client/test/breathing.test.js`.
 
 ## 🔧 Технологии
 
@@ -110,5 +133,5 @@ npm run deploy:prod      # На emdrbilateral.online + emdrbilateral.ru
 ---
 
 <div align="center">
-⚡ <b>BilateralBound v2.39.553</b> — Made with ❤️ for EMDR therapists
+⚡ <b>BilateralBound</b> — Made with ❤️ for EMDR therapists
 </div>
