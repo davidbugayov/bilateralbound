@@ -353,6 +353,27 @@ function registerSubscriptionRoutes(
 
       const msgText = update.message.text
 
+      const breathingButton = (quick = false) => {
+        const url = new URL('/breathing', baseUrl || siteUrl(lang))
+        url.searchParams.set('lang', lang)
+        if (quick) url.searchParams.set('technique', '478')
+        const link =
+          chat.type === 'private'
+            ? { web_app: { url: url.href } }
+            : { url: url.href }
+        return { text: quick ? '🌙 4–7–8' : t('breathe_button', lang), ...link }
+      }
+
+      if (msgText === '/breathe' || msgText === '/start breathe') {
+        telegramBot?.sendMessage(chatId, t('breathe_msg', lang), {
+          parse_mode: 'HTML',
+          reply_markup: {
+            inline_keyboard: [[breathingButton(true)], [breathingButton()]]
+          }
+        })
+        return
+      }
+
       if (msgText === '/start') {
         const sUrl = siteUrl(lang)
         const telegramUserId = from.id
@@ -379,7 +400,8 @@ function registerSubscriptionRoutes(
                     text: t('support_button', lang),
                     callback_data: 'support_renew'
                   }
-                ]
+                ],
+                [breathingButton()]
               ]
             }
           })
@@ -391,7 +413,10 @@ function registerSubscriptionRoutes(
         const msgResult = telegramBot?.sendMessage(chatId, msg, {
           parse_mode: 'HTML',
           reply_markup: {
-            inline_keyboard: [[{ text: t('open_site_btn', lang), url: sUrl }]]
+            inline_keyboard: [
+              [{ text: t('open_site_btn', lang), url: sUrl }],
+              [breathingButton()]
+            ]
           }
         })
         logger.info({ chatId, msgSent: !!msgResult }, '/start welcome sent')
@@ -667,34 +692,6 @@ function registerSubscriptionRoutes(
           parse_mode: 'HTML',
           reply_markup: { inline_keyboard: keyboard }
         })
-        return
-      }
-
-      // ---- /breathe — launch coherent breathing Mini App ----
-      if (msgText === '/breathe') {
-        const bUrl = baseUrl || 'https://emdrbilateral.online'
-        const webAppUrl = bUrl + '/breathing'
-
-        telegramBot?.sendMessage(
-          chatId,
-          t('breathe_msg', lang) +
-            '\n\n' +
-            '🌐 <a href="https://emdrbilateral.online">emdrbilateral.online</a>  ·  <a href="https://emdrbilateral.ru">emdrbilateral.ru</a>',
-          {
-            reply_markup: {
-              inline_keyboard: [
-                [
-                  {
-                    text: t('breathe_button', lang),
-                    web_app: { url: webAppUrl }
-                  }
-                ]
-              ]
-            },
-            parse_mode: 'HTML',
-            link_preview_options: { is_disabled: true }
-          }
-        )
         return
       }
 

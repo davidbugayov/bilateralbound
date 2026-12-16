@@ -24,8 +24,8 @@
     "remove": "Delete"
   },
   "breathing": {
-    "metaDescription": "Coherent breathing exercise — guided breathing for relaxation, anxiety relief and stress management. Free, no registration.",
-    "title": "Coherent breathing exercise",
+    "metaDescription": "Guided breathing timer. 4–7–8 · Box 4–4–4–4 · Balanced 5–5 · Long exhale 4–6.",
+    "title": "Guided breathing timer",
     "start": "Start",
     "stop": "Stop",
     "idle": "Ready",
@@ -40,7 +40,23 @@
     "butterfly": "Butterfly hug",
     "instruction": "Cross your arms over your chest and breathe with the animation.",
     "unit": "min",
-    "metaTitle": "Coherent breathing exercise | CalmFlow"
+    "metaTitle": "Guided breathing timer · 4–7–8 | CalmFlow",
+    "withHold": "With hold",
+    "box": "Box",
+    "equal": "Balanced",
+    "long": "Long exhale",
+    "timer": "Timer",
+    "beat": "Beat",
+    "second": "s",
+    "complete": "Complete",
+    "repeat": "Repeat",
+    "sound": "Sound",
+    "cycle": "Cycle",
+    "pause": "Pause",
+    "resume": "Resume",
+    "guide": "In through your nose, out through your mouth. Start with 2–4 cycles.",
+    "gentle": "Breathe gently, without forcing it.",
+    "safety": "If uncomfortable, stop and breathe normally."
   },
   "common": {
     "themeToggleLabel": "Toggle theme",
@@ -340,7 +356,7 @@
     "audio": "Bilateral audio",
     "audioDesc": "Play alternating left and right tones through stereo headphones.",
     "breathing": "🌬️ Breathing Exercise",
-    "breathingDesc": "Coherent breathing + butterfly hug for self-regulation",
+    "breathingDesc": "4–7–8 · Box · 5–5 · 4–6",
     "free": "No account needed",
     "freeDesc": "Create a free session link for each appointment.",
     "heading": "EMDR Tool Features"
