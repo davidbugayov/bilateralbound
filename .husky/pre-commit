@@ -3,7 +3,7 @@ echo "🔄 Обновление версии..."
 node scripts/update-version.js
 
 # Добавляем обновленные файлы
-git add package.json packages/*/package.json packages/web-client/public/*.html
+git add package.json packages/*/package.json packages/web-client/public/*.html packages/web-client/public/sw.js
 
 echo "✅ Версия обновлена"
 
