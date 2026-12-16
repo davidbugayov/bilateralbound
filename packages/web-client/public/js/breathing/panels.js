@@ -178,11 +178,14 @@ function practicePanels(ctx) {
         o[key] = Number(input.value)
         if (key === 'speech') o.voice = !!o[key]
         update()
-        changeSound(key === 'background' && (muted || !o[key]))
+        changeSound(
+          key === 'background' && (muted || !o[key]),
+          key === 'cues' && muted
+        )
       }
       input.onchange = () => {
         if (key === 'speech' && !ctx.inSession) audio.speak('inhale')
-        if (key === 'cues') audio.tone(523)
+        if (key === 'cues' && !ctx.inSession) audio.tone(220, 440)
       }
     }
     function update() {

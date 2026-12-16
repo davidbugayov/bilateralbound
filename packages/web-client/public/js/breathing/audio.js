@@ -36,7 +36,14 @@ function practiceAudio(options, report) {
     volume.gain.setTargetAtTime(0, t, 0.045)
     source.stop(t + 0.25)
   }
+  let expansion = 1
+  function breathe(value) {
+    expansion = value
+    if (current) current.swell.gain.value = 0.5 + 0.5 * value
+  }
   function setLevel() {
+    if (cue)
+      cue.gain.setTargetAtTime(options.cues / 100, context.currentTime, 0.015)
     if (!current) return
     current.volume.gain.setTargetAtTime(
       (options.background / 100) * levels[current.track],
@@ -78,7 +85,13 @@ function practiceAudio(options, report) {
       source.loop = true
       const volume = ctx.createGain()
       const envelope = ctx.createGain()
-      source.connect(volume).connect(envelope).connect(ctx.destination)
+      const swell = ctx.createGain()
+      swell.gain.value = 0.5 + 0.5 * expansion
+      source
+        .connect(volume)
+        .connect(swell)
+        .connect(envelope)
+        .connect(ctx.destination)
       const now = ctx.currentTime
       volume.gain.value = 0
       envelope.gain.setValueAtTime(0, now)
@@ -88,7 +101,7 @@ function practiceAudio(options, report) {
       )
       envelope.gain.setValueAtTime(1, now + seconds - Math.min(3, seconds / 2))
       envelope.gain.linearRampToValueAtTime(0, now + seconds)
-      current = { track, source, volume }
+      current = { track, source, volume, swell }
       setLevel()
       source.start(now)
       source.stop(now + seconds)
@@ -102,20 +115,45 @@ function practiceAudio(options, report) {
       if (loading === request) loading = null
     }
   }
-  function tone(hz) {
-    if (!options.cues || !unlock() || context.state === 'suspended') return
+  function stopCue() {
+    if (!cue) return
+    const now = context.currentTime
+    cue.gain.setTargetAtTime(0, now, 0.007)
+    cue = null
+  }
+  function tone(hz, endHz = hz, seconds = 0.75) {
+    stopCue()
+    if (!options.cues || !unlock() || seconds <= 0) return
     const t = context.currentTime
     const oscillator = context.createOscillator()
-    const volume = context.createGain()
-    oscillator.frequency.value = hz
-    volume.gain.setValueAtTime(0, t)
-    volume.gain.linearRampToValueAtTime(0.0015 * options.cues, t + 0.04)
-    volume.gain.exponentialRampToValueAtTime(0.0001, t + 0.7)
-    oscillator.connect(volume).connect(context.destination)
-    cue?.gain.setTargetAtTime(0, t, 0.01)
-    cue = volume
+    const envelope = context.createGain()
+    cue = context.createGain()
+    cue.gain.value = options.cues / 100
+    oscillator.frequency.setValueAtTime(hz, t)
+    oscillator.frequency.linearRampToValueAtTime(endHz, t + seconds)
+    const peak = hz === endHz ? 0.15 : 0.12
+    envelope.gain.setValueAtTime(0, t)
+    envelope.gain.linearRampToValueAtTime(peak, t + Math.min(0.04, seconds / 3))
+    if (hz === endHz) {
+      envelope.gain.exponentialRampToValueAtTime(0.0001, t + seconds)
+    } else {
+      envelope.gain.setValueAtTime(
+        peak,
+        t + seconds - Math.min(0.15, seconds / 3)
+      )
+      envelope.gain.linearRampToValueAtTime(0, t + seconds)
+    }
+    oscillator.connect(envelope).connect(cue).connect(context.destination)
     oscillator.start(t)
-    oscillator.stop(t + 0.75)
+    oscillator.stop(t + seconds)
+  }
+  function guide({ phase, expansion, remainingMs }) {
+    const seconds = remainingMs / 1000
+    if (phase === 0 || phase === 2) {
+      tone(220 + 220 * expansion, phase === 0 ? 440 : 220, seconds)
+    } else {
+      tone(330, 330, Math.min(0.75, seconds))
+    }
   }
   const prompts = new Map()
   let spoken,
@@ -173,11 +211,19 @@ function practiceAudio(options, report) {
     stopBackground()
     report('')
     stopVoice()
-    if (cue) {
-      cue.gain.cancelScheduledValues(context.currentTime)
-      cue.gain.setTargetAtTime(0, context.currentTime, 0.01)
-      cue = null
-    }
+    stopCue()
+    expansion = 1
   }
-  return { tracks, unlock, play, setLevel, stop, tone, prepareVoice, speak }
+  return {
+    tracks,
+    unlock,
+    play,
+    setLevel,
+    stop,
+    tone,
+    guide,
+    breathe,
+    prepareVoice,
+    speak
+  }
 }

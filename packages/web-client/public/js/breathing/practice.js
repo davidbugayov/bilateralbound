@@ -27,7 +27,7 @@
     custom: [4, 0, 6, 0],
     favorites: [],
     cycles: {},
-    cues: saved.sound === true ? 60 : 0,
+    cues: saved.sound === undefined ? 45 : saved.sound ? 60 : 0,
     speech: 80,
     background: 45,
     track: '',
@@ -255,7 +255,10 @@
     state === 'running'
       ? (engine.duration - (performance.now() - started)) / 1000
       : 15
-  function changeSound(restart = false) {
+  function changeSound(restart = false, enableCues = false) {
+    if (enableCues && state === 'running' && elapsed >= 0) {
+      audio.guide(engine.at(elapsed))
+    }
     showSound()
     save()
     if (restart) audio.play(remaining)
@@ -321,7 +324,7 @@
         tg.HapticFeedback.impactOccurred('light')
       if (options.voice)
         audio.speak(['inhale', 'hold', 'exhale', 'hold'][current.phase])
-      audio.tone([523, 392, 294, 392][current.phase])
+      audio.guide(current)
     }
     label('count', String(current.count))
     label(
@@ -335,6 +338,7 @@
         clock(engine.duration - elapsed)
     )
     el('progress').style.strokeDashoffset = 1 - elapsed / engine.duration
+    audio.breathe(current.expansion)
     bloom(current.expansion)
     frame = requestAnimationFrame(tick)
   }

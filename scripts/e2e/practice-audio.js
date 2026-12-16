@@ -63,6 +63,47 @@ async function test() {
         },
         level
       )
+    const pitch = async () => {
+      // Fill the analyser window after an onset or a resume.
+      await new Promise((resolve) => setTimeout(resolve, 120))
+      return page.evaluate(() => {
+        const samples = new Float32Array(window.meter.fftSize)
+        window.meter.getFloatTimeDomainData(samples)
+        let crossings = 0
+        for (let i = 1; i < samples.length; i++) {
+          if (samples[i - 1] < 0 && samples[i] >= 0) crossings++
+        }
+        return (crossings * window.meter.context.sampleRate) / samples.length
+      })
+    }
+    const count = (n) =>
+      page.waitForFunction(
+        (value) => document.querySelector('#count').textContent === value,
+        { timeout: 11000 },
+        String(n)
+      )
+    await click('#startBtn')
+    await audible()
+    const low = await pitch()
+    assert.ok(low > 175 && low < 290, 'Initial frequency: ' + low)
+    await count(2)
+    assert.ok((await pitch()) > low + 60)
+    await click('#startBtn')
+    await quiet()
+    await click('#startBtn')
+    await audible()
+    assert.ok((await pitch()) > low + 60)
+    await count(7)
+    await quiet()
+    await count(8)
+    await audible()
+    const high = await pitch()
+    assert.ok(high > 375)
+    await count(4)
+    assert.ok((await pitch()) < high - 60)
+    await click('#stop')
+    await quiet()
+    console.log('PASS rising inhale, resume, hold and falling exhale')
     await click('#sections button:nth-child(3)')
     await click('#panel input[type=checkbox]')
     await audible()

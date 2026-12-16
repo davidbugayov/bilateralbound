@@ -34,6 +34,7 @@ class BreathingEngine {
         const fraction = offset / length
         return {
           phase,
+          remainingMs: length - offset,
           count: Math.ceil((length - offset) / this.beat),
           expansion: [fraction, 1, 1 - fraction, 0][phase],
           completed: Math.floor(elapsed / this.cycle)
