@@ -46,15 +46,15 @@ test('reminders require Mini App signature and isolate users', async (t) => {
   }
   assert.ok(response?.ok)
   const cookie = response.headers.get('set-cookie').split(';')[0]
-  const post = (initData, prefs) =>
-    fetch(base + '/api/practice/reminders', {
+  const post = (initData, prefs, history) =>
+    fetch(base + '/api/practice/' + (history ? 'history' : 'reminders'), {
       method: 'POST',
       headers: {
         cookie,
         'x-csrf-token': cookie.split('=')[1],
         'content-type': 'application/json'
       },
-      body: JSON.stringify({ initData, prefs, userId: 123 })
+      body: JSON.stringify({ initData, prefs, userId: 123, ...history })
     })
   const sign = (id) => {
     const params = new URLSearchParams({
@@ -84,4 +84,33 @@ test('reminders require Mini App signature and isolate users', async (t) => {
   )
   assert.deepEqual((await (await post(sign(1))).json()).prefs.slots, slots)
   assert.equal((await (await post(sign(123))).json()).prefs, null)
+
+  const device = crypto.randomUUID(),
+    second = crypto.randomUUID()
+  const row = { date: '2026-01-02', method: '478', ms: 76000, count: 1 }
+  const upload = { device, epoch: '0', entries: [row] }
+  const sync = async (body, id = 1) =>
+    (await post(sign(id), undefined, body)).json()
+  assert.equal((await post('invalid', undefined, upload)).status, 401)
+  assert.equal(
+    (
+      await post(sign(1), undefined, {
+        ...upload,
+        entries: [{ ...row, date: '2026-02-31' }]
+      })
+    ).status,
+    400
+  )
+  await sync(upload)
+  assert.deepEqual((await sync(upload)).others, [])
+  assert.deepEqual((await sync({ device: second })).others, [row])
+  assert.deepEqual((await sync({ device: second }, 123)).others, [])
+  await sync({ ...upload, device: second })
+  assert.deepEqual((await sync({ device: crypto.randomUUID() })).others, [
+    { ...row, count: 2, ms: 152000 }
+  ])
+  const reset = await sync({ device, epoch: '0', clear: true })
+  assert.notEqual(reset.epoch, '0')
+  assert.deepEqual(await sync(upload), reset)
+  assert.deepEqual(await sync({ device: second }), reset)
 })

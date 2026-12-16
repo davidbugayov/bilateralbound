@@ -61,6 +61,18 @@ async function test() {
           lang + width
         )
       }
+      assert.deepEqual(
+        await p.$$eval('#scenarios small', (nodes) =>
+          nodes.map((n) => n.textContent.trim().slice(-4))
+        ),
+        ['1:16', '2:00', '1:04']
+      )
+      assert.deepEqual(
+        await p.$$eval('#scenarios button', (nodes) =>
+          nodes.map((n) => n.firstChild.textContent)
+        ),
+        [copy.breathing.sleep, copy.breathing.calm, copy.breathing.focus]
+      )
       console.log(lang, 'OK')
     }
     await shot('desktop')
@@ -96,6 +108,12 @@ async function test() {
     await click('.timer-actions button:last-child')
     assert.equal(await p.$eval('#phase', (n) => n.textContent), 'Приготовьтесь')
     await click('#stop')
+    for (const [index, duration] of ['1:16', '2:00', '1:04'].entries()) {
+      await click('#scenarios button:nth-child(' + (index + 1) + ')')
+      assert.equal(await p.$eval('#stop', (n) => n.hidden), false)
+      await click('#stop')
+      assert.equal(await time(), duration)
+    }
     await click('#menu')
     await shot('menu')
     await click('#back')
@@ -127,6 +145,11 @@ async function test() {
     await p.reload({ waitUntil: 'domcontentloaded' })
     await click('#sections button')
     assert.equal(await p.$$eval('mark', (m) => m.length), 1)
+    assert.match(await p.$eval('.day-detail', (n) => n.textContent), /0:02/)
+    await click('.activity button[aria-pressed=false]')
+    assert.match(await p.$eval('.day-detail', (n) => n.textContent), /0:00/)
+    await click('.calendar mark')
+    assert.match(await p.$eval('.day-detail', (n) => n.textContent), /0:02/)
     await shot('stats')
     p.once('dialog', (d) => d.accept())
     await click('#panel > button:last-child')
@@ -164,8 +187,23 @@ async function test() {
       })
       await p.setBypassServiceWorker(true)
       await p.setRequestInterception(true)
-      let saved
+      let saved,
+        syncCalls = 0
       p.on('request', (req) => {
+        if (req.url().endsWith('/api/practice/history')) {
+          syncCalls++
+          const body = JSON.parse(req.postData())
+          return req.respond({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              epoch: body.clear ? '1' : '0',
+              others: body.clear
+                ? []
+                : [{ date: '2025-01-01', method: '478', count: 1, ms: 76000 }]
+            })
+          })
+        }
         if (req.url().endsWith('/api/practice/reminders')) {
           const body = JSON.parse(req.postData())
           if (body.prefs) saved = body.prefs
@@ -199,6 +237,15 @@ async function test() {
       await russian()
       await p.goto(base + '/breathing?mini=1#' + hash)
       await russian()
+      assert.equal(syncCalls, 0)
+      await click('#sections button')
+      await click('.sync button')
+      await p.waitForSelector('.activity')
+      assert.equal(syncCalls, 2)
+      assert.match(await p.$eval('#panel', (n) => n.textContent), /1:16/)
+      await click('.sync button')
+      assert.doesNotMatch(await p.$eval('#panel', (n) => n.textContent), /1:16/)
+      await click('#back')
       await click('#sections button:nth-child(2)')
       await p.waitForSelector('fieldset input')
       await click('fieldset input')

@@ -1,3 +1,4 @@
+/* global BreathingEngine */
 'use strict'
 /* exported practicePanels */
 function practicePanels(ctx) {
@@ -296,23 +297,95 @@ function practicePanels(ctx) {
     }
     item.count++
     item.ms += ms
+    backgroundSync()
   }
   const dayNames = () =>
     Array.from({ length: 7 }, (_, i) =>
       new Date(2024, 0, i + 1).toLocaleDateString(lang, { weekday: 'short' })
     )
-  function stats() {
+  let others = []
+  let pending = Promise.resolve()
+  const available =
+    tg?.initData && tg.initDataUnsafe?.user?.id && window.crypto?.randomUUID
+  function sync(clear = false) {
+    const run = async () => {
+      if (!available || !o.sync) return
+      o.device ??= window.crypto.randomUUID()
+      save()
+      const request = (entries, reset = false) =>
+        post('/api/practice/history', {
+          initData: tg.initData,
+          device: o.device,
+          epoch: o.epoch,
+          entries,
+          clear: reset
+        })
+      function setEpoch(epoch) {
+        o.epoch = epoch
+      }
+      function resetHistory(epoch) {
+        setEpoch(epoch)
+        o.history = []
+        delete o.last
+        shortcuts()
+        save()
+      }
+      if (o.epoch === undefined) {
+        setEpoch((await request([])).epoch)
+        save()
+      }
+      const rows = o.history.slice()
+      async function sendBatch(i) {
+        const result = await request(clear ? [] : rows.slice(i, i + 200), clear)
+        others = result.others
+        if (clear || result.epoch !== o.epoch) return resetHistory(result.epoch)
+        if (i + 200 < rows.length) return sendBatch(i + 200)
+      }
+      await sendBatch(0)
+    }
+    pending = pending.catch(() => {}).then(run)
+    return pending
+  }
+  function backgroundSync() {
+    if (o.sync) sync().catch(() => {})
+  }
+  backgroundSync()
+  async function stats() {
+    const slot = add(panel, 'div', '', { className: 'sync' })
+    if (available) {
+      const toggle = button(slot, o.sync ? l.disconnect : l.connect, () => {
+        o.sync = !o.sync
+        others = []
+        save()
+        open('stats')
+      })
+      add(slot, 'small', l.privacy)
+      if (o.sync) {
+        toggle.disabled = true
+        try {
+          await sync()
+          if (!slot.isConnected) return
+          add(slot, 'small', '✓ Telegram')
+        } catch {
+          if (!slot.isConnected) return
+          add(slot, 'small', l.error)
+        } finally {
+          toggle.disabled = false
+        }
+      }
+    }
+    const history = o.history.concat(o.sync ? others : [])
     const today = new Date()
     const week = new Date()
     week.setDate(today.getDate() - ((today.getDay() + 6) % 7))
-    add(panel, 'small', l.history)
+    if (!o.sync) add(panel, 'small', l.history)
     for (const [title, start] of [
       [l.today, key(today)],
       [l.week, key(week)],
       [l.month, key(today).slice(0, 7)],
       [l.total, '']
     ]) {
-      const entries = o.history.filter(
+      const entries = history.filter(
         (h) => h.date >= start && h.date <= key(today)
       )
       const ms = entries.reduce((a, h) => a + h.ms, 0)
@@ -323,7 +396,7 @@ function practicePanels(ctx) {
         count + ' · ' + clock(ms)
       )
     }
-    const dates = new Set(o.history.map((h) => h.date))
+    const dates = new Set(history.map((h) => h.date))
     const cursor = new Date()
     if (!dates.has(key(cursor))) cursor.setDate(cursor.getDate() - 1)
     let days = 0
@@ -333,8 +406,8 @@ function practicePanels(ctx) {
     }
     if (days) add(panel, 'p', l.streak + ' · ' + days)
     const score = (m) =>
-      o.history.reduce((n, h) => n + (h.method === m ? h.count : 0), 0)
-    if (o.history.length)
+      history.reduce((n, h) => n + (h.method === m ? h.count : 0), 0)
+    if (history.length)
       add(
         panel,
         'p',
@@ -345,6 +418,8 @@ function practicePanels(ctx) {
     const prev = button(bar, '‹', () => move(-1))
     const title = add(bar, 'strong')
     const next = button(bar, '›', () => move(1))
+    const chart = add(panel, 'div', '', { className: 'activity' })
+    const detail = add(panel, 'output', '', { className: 'day-detail' })
     const grid = add(panel, 'div', '', { className: 'calendar' })
     function move(step) {
       month.setMonth(month.getMonth() + step)
@@ -357,27 +432,89 @@ function practicePanels(ctx) {
       grid.replaceChildren()
       for (const d of dayNames()) add(grid, 'small', d)
       for (let i = 0; i < (month.getDay() + 6) % 7; i++) add(grid, 'span')
+      const data = []
       for (
         const d = new Date(month);
         d.getMonth() === month.getMonth();
         d.setDate(d.getDate() + 1)
-      )
-        add(grid, dates.has(key(d)) ? 'mark' : 'span', d.getDate())
+      ) {
+        const entries = history.filter((h) => h.date === key(d))
+        const ms = entries.reduce((a, h) => a + h.ms, 0)
+        const count = entries.reduce((a, h) => a + h.count, 0)
+        const desc =
+          d.toLocaleDateString(lang, { day: 'numeric', month: 'short' }) +
+          ' · ' +
+          count +
+          ' × · ' +
+          clock(ms)
+        data.push({
+          ms,
+          desc,
+          day: d.getDate(),
+          techniques: [...new Set(entries.map((h) => name(h.method)))].join(
+            ', '
+          )
+        })
+      }
+      const max = Math.max(1, ...data.map((h) => h.ms))
+      chart.replaceChildren()
+      function selectDay(item) {
+        detail.textContent = [item.desc, item.techniques]
+          .filter(Boolean)
+          .join(' · ')
+        for (const node of panel.querySelectorAll('[data-day]'))
+          node.setAttribute(
+            'aria-pressed',
+            String(node.dataset.day === String(item.day))
+          )
+      }
+      for (const item of data) {
+        const col = button(chart, '', () => selectDay(item))
+        const cell = button(grid, '', () => selectDay(item))
+        add(cell, item.ms ? 'mark' : 'span', item.day)
+        for (const node of [cell, col]) {
+          node.dataset.day = item.day
+          node.setAttribute('aria-label', item.desc)
+        }
+        col.style.setProperty(
+          '--height',
+          Math.max(3, (100 * item.ms) / max) + '%'
+        )
+        col.title = item.desc
+      }
+      selectDay(data[next.disabled ? today.getDate() - 1 : 0])
     }
     move(0)
-    if (o.history.length)
-      button(panel, l.clear, () => {
-        if (!window.confirm(l.confirm)) return
-        o.history = []
+    if (history.length || o.sync)
+      button(panel, l.clear, async (event) => {
+        if (!window.confirm(o.sync ? l.erase : l.confirm)) return
+        if (o.sync) {
+          event.currentTarget.disabled = true
+          slot.querySelector('button').disabled = true
+          try {
+            await sync(true)
+          } catch {
+            if (slot.isConnected) {
+              slot.querySelector('button').disabled = false
+              panel.lastElementChild.disabled = false
+              add(slot, 'small', l.error)
+            }
+            return
+          }
+        } else {
+          delete o.device
+          o.history = []
+        }
         delete o.last
         save()
         shortcuts()
-        open('stats')
+        if (slot.isConnected) open('stats')
       })
   }
   async function post(url, body) {
     const res = await fetch(url, {
       method: 'POST',
+      signal: window.AbortSignal?.timeout?.(15000),
       headers: {
         'Content-Type': 'application/json',
         'X-CSRF-Token':
@@ -534,6 +671,20 @@ function practicePanels(ctx) {
       button(parent, icon + ' ' + l[view], () => open(view))
   }
   navigation(el('sections'))
+  for (const [title, m, cycles, icon] of [
+    [l.sleep, '478', 4, '☾'],
+    [l.calm, 'long', 12, '≈'],
+    [l.focus, 'box', 4, '◎']
+  ]) {
+    const scenario = button(el('scenarios'), title, () =>
+      ctx.run(m, { short: false, cycles })
+    )
+    add(
+      scenario,
+      'small',
+      icon + '  ' + clock(new BreathingEngine(m, 1000, { cycles }).duration)
+    )
+  }
   el('menu').setAttribute('aria-label', l.exercises + ' · ' + l.settings)
   el('menu').onclick = () => {
     panel.replaceChildren()

@@ -561,12 +561,6 @@ main {
   font-size: 14px;
 }
 
-.calendar button {
-  padding: 0;
-  font-size: 12px;
-  border-radius: 10px;
-}
-
 .calendar mark {
   background: linear-gradient(120deg, #2057ce, #3369db);
   color: white;
@@ -811,4 +805,116 @@ main {
 #panel[data-view='sound'] > button {
   color: white;
   background: #235fd5;
+}
+
+#halo {
+  transform-origin: center;
+  opacity: 0.62;
+}
+
+#halo ellipse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #halo {
+    transform: none !important;
+  }
+}
+
+#scenarios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+main:has(#settings[hidden]) #scenarios,
+.sync:empty {
+  display: none;
+}
+
+#scenarios button {
+  flex-direction: column-reverse;
+  justify-content: center;
+  padding: 8px 3px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  gap: 4px;
+  background: linear-gradient(135deg, #337ff52b, #57c7ff0a);
+}
+
+#scenarios small,
+.day-detail {
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.sync {
+  display: grid;
+  gap: 6px;
+}
+
+.activity {
+  display: flex;
+  height: 76px;
+  gap: 0;
+  align-items: stretch;
+}
+
+.activity button,
+.calendar button {
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+}
+
+.activity button {
+  align-items: end;
+  flex: 1;
+}
+
+.activity button::before {
+  content: '';
+  height: var(--height);
+  width: 76%;
+  border-radius: 6px;
+  background: linear-gradient(#79cdff, #2361de);
+}
+
+.activity button[aria-pressed='true'],
+.calendar button[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+}
+
+.calendar button {
+  min-height: 34px;
+  font-size: 14px;
+}
+
+.day-detail {
+  min-height: 38px;
+}
+
+:lang(ru) #scenarios {
+  grid-template-columns: 0.9fr 1.05fr 1.35fr;
+}
+
+@media (width <= 367px) {
+  :lang(ru) #scenarios {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  :lang(ru) #scenarios button:last-child {
+    grid-column: span 2;
+    flex-direction: row-reverse;
+    gap: 8px;
+  }
+}
+
+.calendar mark {
+  width: 100%;
 }

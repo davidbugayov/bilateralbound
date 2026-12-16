@@ -112,6 +112,17 @@
       petal.setAttribute(attr, value)
     el('flower').append(petal)
   }
+  const flower = el('flower')
+  const halo = flower.cloneNode(true)
+  halo.id = 'halo'
+  flower.before(halo)
+  function bloom(expansion) {
+    const t = (1 - Math.cos(Math.PI * expansion)) / 2
+    flower.style.transform =
+      'scale(' + (0.62 + 0.38 * t) + ') rotate(' + 30 * t + 'deg)'
+    halo.style.transform =
+      'scale(' + (0.78 + 0.21 * t) + ') rotate(' + (18 - 24 * t) + 'deg)'
+  }
   function button(parent, action) {
     const b = document.createElement('button')
     b.onclick = () => {
@@ -220,7 +231,7 @@
     )
     el('timerSettings').hidden = el('settings').hidden = false
     el('stop').hidden = true
-    el('flower').style.transform = 'scale(1)'
+    bloom(1)
     el('progress').style.strokeDashoffset = done ? 0 : 1
   }
   const audio = practiceAudio(options, (status) => {
@@ -324,10 +335,7 @@
         clock(engine.duration - elapsed)
     )
     el('progress').style.strokeDashoffset = 1 - elapsed / engine.duration
-    el('flower').style.transform =
-      'scale(' +
-      (0.62 + 0.19 * (1 - Math.cos(Math.PI * current.expansion))) +
-      ')'
+    bloom(current.expansion)
     frame = requestAnimationFrame(tick)
   }
   function pause() {

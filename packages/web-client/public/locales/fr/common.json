@@ -635,6 +635,13 @@
     "close": "Fermer le conseil"
   },
   "breathing": {
+    "sleep": "Avant de dormir",
+    "calm": "Se calmer",
+    "focus": "Se concentrer",
+    "connect": "Synchroniser",
+    "disconnect": "Déconnecter cet appareil",
+    "privacy": "La synchronisation enregistre les dates, techniques, nombres et durées sur le serveur pour votre compte Telegram. La copie reste après déconnexion.",
+    "erase": "Effacer l’historique sur tous les appareils synchronisés ?",
     "hours": "Heures",
     "minutes": "Minutes",
     "mixer": {

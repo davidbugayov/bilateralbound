@@ -635,6 +635,13 @@
     "close": "关闭提示"
   },
   "breathing": {
+    "sleep": "睡前",
+    "calm": "平静",
+    "focus": "专注",
+    "connect": "开启同步",
+    "disconnect": "断开此设备",
+    "privacy": "同步会将日期、呼吸法、次数和时长保存到服务器并关联你的 Telegram 账号。断开后服务器仍保留副本。",
+    "erase": "清除所有已同步设备上的历史记录？",
     "hours": "时",
     "minutes": "分",
     "mixer": {

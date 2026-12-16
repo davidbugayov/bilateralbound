@@ -155,13 +155,17 @@ if (telegramBot) {
       logger.error('Reminder scheduler failed')
     }
   }, 15000).unref()
-  app.post('/api/practice/reminders', (req, res) => {
+  const { PracticeHistory } = require('./services/PracticeHistory')
+  const history = new PracticeHistory(reminders.db)
+  app.post(['/api/practice/reminders', '/api/practice/history'], (req, res) => {
     res.set('Cache-Control', 'no-store')
     const raw = req.body?.initData
     const user = telegramAuthService.verifyInitData(raw)
     if (!user || !new URLSearchParams(raw).has('user'))
       return res.sendStatus(401)
     try {
+      if (req.path === '/api/practice/history')
+        return res.json(history.sync(user.userId, req.body))
       const prefs =
         req.body.prefs === undefined
           ? reminders.read(user.userId)
