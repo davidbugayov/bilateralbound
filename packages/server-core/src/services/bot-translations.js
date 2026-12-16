@@ -27,7 +27,7 @@ const TRANSLATIONS = {
       '<b>👋 Welcome to BilateralBound!</b>\n\n' +
       'This bot handles subscriptions & free EMDR tools.\n\n' +
       '🌬 <b>Free breathing — /breathe</b>\n' +
-      'Coherent breathing 5s/5s + Butterfly Hug\n\n' +
+      '4–7–8 · 4–4–4–4 · 5–5 · 4–6\n\n' +
       '👉 <b>Premium subscription:</b>\n' +
       '1. Go to <a href="{siteUrl}">{siteUrl}</a>\n' +
       '2. Enter a Client Name (e.g. anna_2025)\n' +
@@ -39,7 +39,7 @@ const TRANSLATIONS = {
       '<b>👋 Добро пожаловать в BilateralBound!</b>\n\n' +
       'Бот для подписки и бесплатных EMDR-инструментов.\n\n' +
       '🌬 <b>Бесплатное дыхание — /breathe</b>\n' +
-      'Когерентное дыхание 5с/5с + Butterfly Hug\n\n' +
+      '4–7–8 · 4–4–4–4 · 5–5 · 4–6\n\n' +
       '👉 <b>Premium подписка:</b>\n' +
       '1. Перейдите на <a href="{siteUrl}">{siteUrl}</a>\n' +
       '2. Введите название клиента (например, anna_2025)\n' +
@@ -51,7 +51,7 @@ const TRANSLATIONS = {
       '<b>👋 ¡Bienvenido a BilateralBound!</b>\n\n' +
       'Bot para suscripción y herramientas EMDR gratuitas.\n\n' +
       '🌬 <b>Respiración gratis — /breathe</b>\n' +
-      'Respiración coherente 5s/5s + Butterfly Hug\n\n' +
+      '4–7–8 · 4–4–4–4 · 5–5 · 4–6\n\n' +
       '👉 <b>Suscripción Premium:</b>\n' +
       '1. Ve a <a href="{siteUrl}">{siteUrl}</a>\n' +
       '2. Ingresa un nombre de cliente (ej. anna_2025)\n' +
@@ -63,7 +63,7 @@ const TRANSLATIONS = {
       '<b>👋 Bienvenue chez BilateralBound!</b>\n\n' +
       'Bot pour abonnement et outils EMDR gratuits.\n\n' +
       '🌬 <b>Respiration gratuite — /breathe</b>\n' +
-      'Respiration cohérente 5s/5s + Butterfly Hug\n\n' +
+      '4–7–8 · 4–4–4–4 · 5–5 · 4–6\n\n' +
       '👉 <b>Abonnement Premium :</b>\n' +
       '1. Allez sur <a href="{siteUrl}">{siteUrl}</a>\n' +
       '2. Entrez un nom de client (ex. anna_2025)\n' +
@@ -75,7 +75,7 @@ const TRANSLATIONS = {
       '<b>👋 Willkommen bei BilateralBound!</b>\n\n' +
       'Bot für Abos & kostenlose EMDR-Tools.\n\n' +
       '🌬 <b>Kostenloses Atmen — /breathe</b>\n' +
-      'Kohärentes Atmen 5s/5s + Butterfly Hug\n\n' +
+      '4–7–8 · 4–4–4–4 · 5–5 · 4–6\n\n' +
       '👉 <b>Premium-Abo:</b>\n' +
       '1. Gehen Sie zu <a href="{siteUrl}">{siteUrl}</a>\n' +
       '2. Geben Sie einen Kundennamen ein (z.B. anna_2025)\n' +
@@ -87,7 +87,7 @@ const TRANSLATIONS = {
       '<b>👋 Bem-vindo ao BilateralBound!</b>\n\n' +
       'Bot para assinatura e ferramentas EMDR gratuitas.\n\n' +
       '🌬 <b>Respiração grátis — /breathe</b>\n' +
-      'Respiração coerente 5s/5s + Butterfly Hug\n\n' +
+      '4–7–8 · 4–4–4–4 · 5–5 · 4–6\n\n' +
       '👉 <b>Assinatura Premium:</b>\n' +
       '1. Acesse <a href="{siteUrl}">{siteUrl}</a>\n' +
       '2. Insira um nome de cliente (ex. anna_2025)\n' +
@@ -99,7 +99,7 @@ const TRANSLATIONS = {
       '<b>👋 BilateralBoundへようこそ！</b>\n\n' +
       'サブスクリプションと無料EMDRツールのボットです。\n\n' +
       '🌬 <b>無料呼吸 — /breathe</b>\n' +
-      'コヒーレント呼吸 5秒/5秒 + Butterfly Hug\n\n' +
+      '4–7–8 · 4–4–4–4 · 5–5 · 4–6\n\n' +
       '👉 <b>プレミアム購読：</b>\n' +
       '1. <a href="{siteUrl}">{siteUrl}</a>にアクセス\n' +
       '2. クライアント名を入力（例：anna_2025）\n' +
@@ -111,7 +111,7 @@ const TRANSLATIONS = {
       '<b>👋 欢迎使用BilateralBound！</b>\n\n' +
       '此机器人管理订阅和免费EMDR工具。\n\n' +
       '🌬 <b>免费呼吸 — /breathe</b>\n' +
-      '连贯呼吸 5秒/5秒 + Butterfly Hug\n\n' +
+      '4–7–8 · 4–4–4–4 · 5–5 · 4–6\n\n' +
       '👉 <b>高级订阅：</b>\n' +
       '1. 前往<a href="{siteUrl}">{siteUrl}</a>\n' +
       '2. 输入客户名称（例如：anna_2025）\n' +
@@ -170,7 +170,7 @@ const TRANSLATIONS = {
     en:
       '✅ <b>Subscription already active!</b>\n\n' +
       'Expires: {expDate}  ·  Clients: {clients}\n\n' +
-      '🌬 <b>/breathe</b> — free coherent breathing session\n' +
+      '🌬 <b>/breathe</b> — free breathing timer\n' +
       '📋 <b>/status</b> — check subscription\n' +
       '🔄 <b>/renew</b> — extend subscription\n\n' +
       '🔗 <b>Link clients:</b>\n' +
@@ -180,7 +180,7 @@ const TRANSLATIONS = {
     ru:
       '✅ <b>Подписка активна!</b>\n\n' +
       'Истекает: {expDate}  ·  Клиентов: {clients}\n\n' +
-      '🌬 <b>/breathe</b> — бесплатная сессия когерентного дыхания\n' +
+      '🌬 <b>/breathe</b> — дыхательные упражнения с таймером\n' +
       '📋 <b>/status</b> — статус подписки\n' +
       '🔄 <b>/renew</b> — продлить подписку\n\n' +
       '🔗 <b>Как привязать клиентов:</b>\n' +
@@ -751,14 +751,14 @@ const TRANSLATIONS = {
     zh: '开启/关闭自动续费'
   },
   cmd_breathe: {
-    en: 'Coherent breathing session (5s/5s)',
-    ru: 'Когерентное дыхание (5с/5с)',
-    es: 'Respiración coherente (5s/5s)',
-    fr: 'Respiration cohérente (5s/5s)',
-    de: 'Kohärentes Atmen (5s/5s)',
-    pt: 'Respiração coerente (5s/5s)',
-    ja: 'コヒーレント呼吸 (5秒/5秒)',
-    zh: '连贯呼吸 (5秒/5秒)'
+    en: 'Breathing timer · 4–7–8',
+    ru: 'Дыхание с таймером · 4–7–8',
+    es: 'Temporizador de respiración · 4–7–8',
+    fr: 'Minuteur de respiration · 4–7–8',
+    de: 'Atemtimer · 4–7–8',
+    pt: 'Temporizador de respiração · 4–7–8',
+    ja: '呼吸タイマー · 4–7–8',
+    zh: '呼吸计时器 · 4–7–8'
   },
   cmd_myid: {
     en: 'Get your Telegram User ID',
@@ -785,38 +785,14 @@ const TRANSLATIONS = {
 
   // ── /breathe ──
   breathe_msg: {
-    en:
-      '🌬 <b>Coherent Breathing</b>\n\n' +
-      'Inhale 5s / Exhale 5s — the optimal rhythm for calming the nervous system.\n\n' +
-      '🦋 Cross your arms over your chest (Butterfly Hug) and breathe in rhythm with the animation.',
-    ru:
-      '🌬 <b>Когерентное дыхание</b>\n\n' +
-      'Вдох 5с / Выдох 5с — оптимальный ритм для успокоения нервной системы.\n\n' +
-      '🦋 Скрести руки на груди (Butterfly Hug) и дыши в ритм анимации.',
-    es:
-      '🌬 <b>Respiración coherente</b>\n\n' +
-      'Inhala 5s / Exhala 5s — el ritmo óptimo para calmar el sistema nervioso.\n\n' +
-      '🦋 Cruza los brazos sobre el pecho (Butterfly Hug) y respira al ritmo de la animación.',
-    fr:
-      '🌬 <b>Respiration cohérente</b>\n\n' +
-      'Inspirez 5s / Expirez 5s — le rythme optimal pour calmer le système nerveux.\n\n' +
-      '🦋 Croisez les bras sur la poitrine (Butterfly Hug) et respirez au rythme de l\'animation.',
-    de:
-      '🌬 <b>Kohärentes Atmen</b>\n\n' +
-      'Einatmen 5s / Ausatmen 5s — der optimale Rhythmus zur Beruhigung des Nervensystems.\n\n' +
-      '🦋 Arme auf der Brust kreuzen (Butterfly Hug) und im Rhythmus der Animation atmen.',
-    pt:
-      '🌬 <b>Respiração coerente</b>\n\n' +
-      'Inspire 5s / Expire 5s — o ritmo ideal para acalmar o sistema nervoso.\n\n' +
-      '🦋 Cruze os braços sobre o peito (Butterfly Hug) e respire no ritmo da animação.',
-    ja:
-      '🌬 <b>コヒーレント呼吸</b>\n\n' +
-      '吸う5秒 / 吐く5秒 — 神経系を落ち着かせる最適なリズムです。\n\n' +
-      '🦋 胸の前で腕を組んで（バタフライハグ）、アニメーションのリズムに合わせて呼吸します。',
-    zh:
-      '🌬 <b>连贯呼吸</b>\n\n' +
-      '吸气5秒 / 呼气5秒 — 平静神经系统的理想节奏。\n\n' +
-      '🦋 双臂交叉在胸前（蝴蝶拥抱），跟随动画节奏呼吸。'
+    en: 'Choose your rhythm and set the timer.\n\n4–7–8 · 4–4–4–4 · 5–5 · 4–6',
+    ru: 'Выберите ритм и время. Для 4–7–8 сделайте вдох на 4 счёта, задержите дыхание на 7 и выдохните на 8.\n\n4–7–8 · 4–4–4–4 · 5–5 · 4–6',
+    es: 'Elige el ritmo y ajusta el temporizador.\n\n4–7–8 · 4–4–4–4 · 5–5 · 4–6',
+    fr: 'Choisissez le rythme et la durée.\n\n4–7–8 · 4–4–4–4 · 5–5 · 4–6',
+    de: 'Wähle Rhythmus und Dauer.\n\n4–7–8 · 4–4–4–4 · 5–5 · 4–6',
+    pt: 'Escolha o ritmo e a duração.\n\n4–7–8 · 4–4–4–4 · 5–5 · 4–6',
+    ja: 'リズムと時間を選んでください。\n\n4–7–8 · 4–4–4–4 · 5–5 · 4–6',
+    zh: '选择节奏和时长。\n\n4–7–8 · 4–4–4–4 · 5–5 · 4–6'
   },
   breathe_button: {
     en: '🌬 Open breathing session',

@@ -1,0 +1,266 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --mint: #94f4d8;
+  --dim: #b3c5d6;
+}
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% 25%, #13374a, transparent 58%), #091524;
+  color: #f5fbff;
+  font:
+    16px/1.35 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main {
+  width: min(100%, 470px);
+  padding: max(10px, env(safe-area-inset-top)) 18px
+    max(14px, env(safe-area-inset-bottom));
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+header,
+.row,
+a,
+button,
+#actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header,
+.row {
+  justify-content: space-between;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 650;
+  font-size: 19px;
+}
+a svg {
+  color: var(--mint);
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  justify-content: center;
+  border: 1px solid #ffffff20;
+  background: #ffffff08;
+  color: inherit;
+  font: inherit;
+  font-weight: 550;
+  min-height: 44px;
+  border-radius: 16px;
+  padding: 6px 10px;
+}
+button:active {
+  opacity: 0.75;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+button[aria-pressed='true'] {
+  color: var(--mint);
+  background: #194346;
+  border-color: #76dfc4;
+}
+#sound,
+#pace {
+  font-size: 14px;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--dim);
+}
+#pace,
+#sound[aria-pressed='true'] {
+  color: var(--mint);
+}
+#sound[aria-pressed='true'] #cross,
+#sound[aria-pressed='false'] #waves {
+  display: none;
+}
+#guide {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+}
+#dial {
+  position: relative;
+  display: grid;
+  align-content: center;
+  width: min(64vw, 31dvh, 285px);
+  aspect-ratio: 1;
+  margin-bottom: 6px;
+  isolation: isolate;
+}
+#dial svg {
+  position: absolute;
+  width: 100%;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    circle,
+    #0b2539 18%,
+    #317b8533 55%,
+    transparent 69%
+  );
+}
+#flower {
+  transform-origin: center;
+}
+#phase,
+p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+#phase {
+  color: var(--mint);
+}
+#count {
+  font-size: clamp(28px, 5dvh, 44px);
+  letter-spacing: -0.04em;
+  font-weight: 550;
+}
+#summary,
+small {
+  font-size: 14px;
+  color: var(--dim);
+}
+#methods,
+#durations {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+#methods button {
+  flex-direction: column;
+  gap: 1px;
+  font-size: 14px;
+  padding: 9px 3px;
+}
+#methods span {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+#durations {
+  grid-template-columns: repeat(4, 1fr);
+}
+#durations button {
+  padding: 4px;
+  font-size: 15px;
+}
+.row {
+  margin: 6px 0 2px;
+}
+#actions button {
+  min-height: 56px;
+  border-radius: 28px;
+  font-size: 18px;
+}
+#startBtn {
+  flex: 1;
+  background: var(--mint);
+  color: #082732;
+  font-weight: 700;
+}
+#stop {
+  padding-inline: 20px;
+}
+small {
+  font-size: 13px;
+}
+[hidden] {
+  display: none !important;
+}
+main:has(#settings[hidden]) #dial {
+  width: min(82vw, 48dvh, 350px);
+}
+@media (max-height: 740px), (max-width: 360px) {
+  main {
+    gap: 7px;
+    padding-inline: 12px;
+  }
+  #dial {
+    width: min(53vw, 26dvh);
+  }
+  #methods button {
+    padding-block: 5px;
+  }
+  #guide {
+    gap: 3px;
+  }
+  .row {
+    margin: 0;
+  }
+  #pattern {
+    font-size: 14px;
+  }
+  #actions button {
+    min-height: 48px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  main {
+    display: grid;
+    width: min(100%, 850px);
+    grid-template-columns: 1fr 1.15fr;
+    align-content: center;
+  }
+  header,
+  small {
+    grid-column: 1/-1;
+  }
+  #guide {
+    grid-row: 2/4;
+  }
+  #dial {
+    width: min(35vw, 46dvh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #flower {
+    transform: none !important;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  main {
+    gap: 4px;
+    padding-block: max(4px, env(safe-area-inset-top))
+      max(5px, env(safe-area-inset-bottom));
+  }
+  #dial {
+    width: 23dvh;
+  }
+}
+.cookie-consent {
+  max-width: 470px;
+  margin: auto;
+  padding: 18px;
+  color: var(--dim);
+}
+.cookie-consent__actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+}
+.cookie-consent--hidden {
+  display: none;
+}

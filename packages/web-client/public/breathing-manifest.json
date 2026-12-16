@@ -1,0 +1,10 @@
+{
+  "name": "CalmFlow · 4–7–8",
+  "short_name": "CalmFlow",
+  "start_url": "/breathing",
+  "scope": "/breathing",
+  "display": "standalone",
+  "theme_color": "#091524",
+  "background_color": "#091524",
+  "icons": [{ "src": "/calmflow.png", "sizes": "512x512", "type": "image/png" }]
+}

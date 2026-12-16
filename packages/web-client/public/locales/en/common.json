@@ -24,7 +24,7 @@
     "remove": "Delete"
   },
   "breathing": {
-    "metaDescription": "Coherent breathing exercise — guided breathing for relaxation, anxiety relief and stress management. Free, no registration."
+    "metaDescription": "Guided breathing timer with optional sound. Choose 4–7–8, box breathing, balanced breathing or a longer exhale."
   },
   "common": {
     "themeToggleLabel": "Toggle theme",
@@ -324,7 +324,7 @@
     "audio": "Bilateral audio",
     "audioDesc": "Play alternating left and right tones through stereo headphones.",
     "breathing": "🌬️ Breathing Exercise",
-    "breathingDesc": "Coherent breathing + butterfly hug for self-regulation",
+    "breathingDesc": "4–7–8, box breathing, 5–5 and 4–6 with a timer",
     "free": "No account needed",
     "freeDesc": "Create a free session link for each appointment.",
     "heading": "EMDR Tool Features"
