@@ -819,18 +819,14 @@ void (function () {
     // Language change handlers
     globalThis.addEventListener('i18nLanguageChanged', () => {
       resetCreateSessionButton()
-      document
-        .querySelectorAll('a[href^="/"][href*="?lang="]')
-        .forEach((link) => {
-          if (
-            ['/about', '/breathing', '/privacy', '/offer'].includes(
-              link.pathname
-            )
-          ) {
-            link.search =
-              '?lang=' + encodeURIComponent(document.documentElement.lang)
-          }
-        })
+      const lang = encodeURIComponent(document.documentElement.lang)
+      for (const page of ['about', 'breathing', 'privacy', 'offer']) {
+        document
+          .querySelectorAll('a[href^="/' + page + '?"]')
+          .forEach((link) => {
+            link.setAttribute('href', '/' + page + '?lang=' + lang)
+          })
+      }
     })
     globalThis.addEventListener('pageshow', function (e) {
       if (e.persisted && globalThis.i18n?.applyTranslations) {
