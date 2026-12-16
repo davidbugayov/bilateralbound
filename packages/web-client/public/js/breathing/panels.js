@@ -66,13 +66,89 @@ function practicePanels(ctx) {
       ).title = l.last
     for (const m of o.favorites) button(bar, '★ ' + name(m), () => ctx.run(m))
   }
+  function timer() {
+    const { method, engine, minutes } = ctx.current
+    const limit = ctx.maxMinutes
+    const unit = new Intl.NumberFormat(lang, {
+      style: 'unit',
+      unit: 'minute',
+      unitDisplay: 'long'
+    })
+    const rhythm = engine.pattern.filter(Boolean).join('–')
+    add(
+      panel,
+      'strong',
+      method === '478' ? name(method) : name(method) + ' · ' + rhythm
+    )
+    const face = add(panel, 'div', '', { className: 'time-face' })
+    const wheel = add(face, 'div', '', { id: 'minuteWheel', tabIndex: 0 })
+    wheel.setAttribute('role', 'spinbutton')
+    wheel.setAttribute('aria-label', l.timer)
+    wheel.setAttribute('aria-valuemin', 1)
+    wheel.setAttribute('aria-valuemax', limit)
+    const preview = add(panel, 'p', '', { id: 'timePreview' })
+    const step = 52
+    wheel.style.setProperty('--step', step + 'px')
+    let selected
+    function render(value) {
+      if (value === selected) return
+      if (selected) wheel.children[selected - 1].classList.remove('chosen')
+      selected = value
+      wheel.children[value - 1].classList.add('chosen')
+      wheel.setAttribute('aria-valuenow', value)
+      wheel.setAttribute('aria-valuetext', unit.format(value))
+      const total = engine.cyclesFor(value)
+      preview.textContent =
+        l.cycles + ': ' + total + ' · ' + clock(total * engine.cycle)
+    }
+    function choose(value) {
+      const next = Math.max(1, Math.min(limit, value))
+      wheel.scrollTop = (next - 1) * step
+      render(next)
+    }
+    for (let n = 1; n <= limit; n++) {
+      const item = add(wheel, 'div', unit.format(n))
+      item.setAttribute('aria-hidden', 'true')
+      item.onclick = () => choose(n)
+    }
+    wheel.onscroll = () =>
+      render(
+        Math.min(limit, Math.max(1, 1 + Math.round(wheel.scrollTop / step)))
+      )
+    wheel.onkeydown = (e) => {
+      const delta = {
+        ArrowDown: 1,
+        ArrowUp: -1,
+        PageDown: 5,
+        PageUp: -5,
+        Home: 1 - selected,
+        End: limit - selected
+      }
+      if (!Object.hasOwn(delta, e.key)) return
+      e.preventDefault()
+      choose(selected + delta[e.key])
+    }
+    choose(minutes || Math.round(engine.duration / 60000))
+    if (method === '478') add(panel, 'small', l.guide)
+    const apply = (start) => {
+      ctx.selectMinutes(selected)
+      ctx.refresh()
+      sheet.close()
+      if (start) el('startBtn').click()
+    }
+    const actions = add(panel, 'div', '', { className: 'timer-actions' })
+    button(actions, l.save, () => apply(false))
+    button(actions, l.start, () => apply(true))
+    wheel.focus({ preventScroll: true })
+  }
   function settings() {
     const { method, engine } = ctx.current
     add(panel, 'strong', name(method))
     const cycles = add(row(l.cycles), 'input', '', {
       type: 'number',
       min: 1,
-      max: method === '478' ? 8 : 120,
+      required: true,
+      max: engine.maxCycles,
       value: engine.cycles
     })
     cycles.onchange = () => {
@@ -356,7 +432,7 @@ function practicePanels(ctx) {
     })
     const status = add(panel, 'small', '', { role: 'status' })
   }
-  const views = { stats, settings, custom, reminders, emdr }
+  const views = { timer, stats, settings, custom, reminders, emdr }
   async function open(view) {
     if (!Object.hasOwn(views, view)) return
     panel.replaceChildren()

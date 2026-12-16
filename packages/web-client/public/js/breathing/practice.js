@@ -46,11 +46,23 @@
   let method = [requested, saved.method, '478'].find((m) => methods.includes(m))
   let short = saved.short === true
   let sound = saved.sound === true
-  const choices = {}
-  for (const m of methods)
-    choices[m] = [0, 1, 2, 3].includes(saved.choices?.[m])
-      ? saved.choices[m]
-      : 1
+  const presets = [1, 3, 5, 10]
+  const minutes = {}
+  for (const m of methods) {
+    const value = saved.minutes?.[m]
+    if (
+      Number.isInteger(value) &&
+      value >= 1 &&
+      value <= BreathingEngine.maxMinutes
+    ) {
+      minutes[m] = value
+      continue
+    }
+    // Older versions stored a preset index. For 4–7–8 it represented cycles.
+    const index = saved.choices?.[m] ?? 1
+    minutes[m] = presets[index] || 3
+    if (m === '478') options.cycles[m] ??= [2, 4, 6, 8][index] || 4
+  }
   let engine, frame, started, previousPhase, lock, audio
   let state = 'ready'
   let elapsed = 0
@@ -59,7 +71,7 @@
     try {
       localStorage.setItem(
         key,
-        JSON.stringify({ method, short, sound, choices, options })
+        JSON.stringify({ method, short, sound, minutes, options })
       )
     } catch {
       /* Keep the in-memory settings. */
@@ -117,12 +129,18 @@
     b.append(rhythm, i === 0 ? copy.withHold : names[i])
     return b
   })
-  const durations = [0, 1, 2, 3].map((i) =>
-    button('durations', () => {
-      delete options.cycles[method]
-      choices[method] = i
-    })
+  function selectMinutes(value) {
+    delete options.cycles[method]
+    minutes[method] = value
+  }
+  const durations = presets.map((value) =>
+    button('durations', () => selectMinutes(value))
   )
+  const more = document.createElement('button')
+  more.id = 'moreTime'
+  more.onclick = el('editTime').onclick = () => panels.open('timer')
+  more.setAttribute('aria-haspopup', 'dialog')
+  el('durations').append(more)
   el('pace').onclick = () => {
     short = !short
     state = 'ready'
@@ -132,13 +150,11 @@
   function setup() {
     const beat = short ? 750 : 1000
     const done = state === 'done'
-    engine = new BreathingEngine(
-      method,
-      beat,
-      choices[method],
-      options.custom,
-      options.cycles[method]
-    )
+    engine = new BreathingEngine(method, beat, {
+      minutes: minutes[method],
+      custom: options.custom,
+      cycles: options.cycles[method]
+    })
     tabs[4].firstChild.textContent = options.custom.join(' · ')
     el('favorite').hidden = el('shortcuts').hidden = false
     el('menu').hidden = false
@@ -147,14 +163,25 @@
     tabs.forEach((b, i) =>
       b.setAttribute('aria-pressed', methods[i] === method)
     )
+    const selected = options.cycles[method]
+      ? presets.find((n) => engine.cyclesFor(n) === engine.cycles)
+      : minutes[method]
     durations.forEach((b, i) => {
-      const option = new BreathingEngine(method, beat, i, options.custom)
-      b.textContent = clock(option.duration)
-      b.setAttribute(
-        'aria-pressed',
-        !options.cycles[method] && i === choices[method]
-      )
+      b.textContent = presets[i] + ' ' + copy.unit
+      b.setAttribute('aria-pressed', selected === presets[i])
     })
+    const other = selected && !presets.includes(selected)
+    more.textContent = other ? selected + ' ' + copy.unit : '•••'
+    more.setAttribute('aria-pressed', Boolean(other))
+    more.setAttribute(
+      'aria-label',
+      copy.timer + ' · 1–' + BreathingEngine.maxMinutes + ' ' + copy.unit
+    )
+    el('editTime').setAttribute(
+      'aria-label',
+      copy.timer + ' · ' + clock(engine.duration)
+    )
+    el('editTime').hidden = false
     label('timerLabel', copy.timer)
     label(
       'pace',
@@ -319,7 +346,7 @@
       options.last = {
         method,
         short,
-        choice: choices[method],
+        minutes: minutes[method],
         cycles: options.cycles[method],
         custom: options.custom.slice()
       }
@@ -338,6 +365,7 @@
     el('menu').hidden = true
     el('sections').hidden = true
     el('settings').hidden = true
+    el('editTime').hidden = true
     el('practice').scrollIntoView()
     el('stop').hidden = false
     label('stop', copy.stop)
@@ -361,8 +389,14 @@
     tg,
     save,
     clock,
+    maxMinutes: BreathingEngine.maxMinutes,
+    selectMinutes,
     get current() {
-      return { method, engine }
+      return {
+        method,
+        engine,
+        minutes: options.cycles[method] ? null : minutes[method]
+      }
     },
     refresh() {
       state = 'ready'
@@ -373,8 +407,10 @@
       method = m
       if (last) {
         short = last.short
-        choices[m] = last.choice
-        options.cycles[m] = last.cycles
+        minutes[m] = last.minutes || presets[last.choice] || 3
+        options.cycles[m] =
+          last.cycles ||
+          (!last.minutes && m === '478' ? [2, 4, 6, 8][last.choice] : undefined)
         if (m === 'custom') options.custom = last.custom.slice()
       }
       setup()
