@@ -123,6 +123,7 @@ body:not(.light-theme) #deskInvite .copy-btn,
   from {
     transform: translateX(-355px);
   }
+
   to {
     transform: translateX(355px);
   }
@@ -226,30 +227,57 @@ body:not(.light-theme, [data-accent='mint'], [data-accent='plum'])
   color: #072829;
 }
 
+body.light-theme:not([data-accent='mint'], [data-accent='plum'])
+  .controller-layout
+  #playPauseBtn:not(.playing, :disabled) {
+  background: #14665e !important;
+  color: #fff;
+}
+
+body .controller-layout #playPauseBtn,
+body #previewFsPanel #fsPlayPauseBtn {
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+body .controller-layout #playPauseBtn.playing,
+body #previewFsPanel #fsPlayPauseBtn.playing {
+  background: #ffcb9c !important;
+  color: #482507;
+}
+
+body.light-theme .controller-layout #playPauseBtn.playing,
+body.light-theme #previewFsPanel #fsPlayPauseBtn.playing {
+  background: #993e13 !important;
+  color: #fff;
+}
+
 .controller-layout :is(.copy-btn, .session-reset-btn),
 .viewer-container
   :is(.fullscreen-btn, .request-pause, .viewer-setup button, .unmute-btn) {
   border-radius: 100px;
 }
 
-:is(
-  #preview,
-  #miniPreview,
-  #previewFullscreenCanvas,
-  #viewerCanvas
-)[data-scene='night'],
+body
+  canvas:is(
+    #preview,
+    #miniPreview,
+    #previewFullscreenCanvas,
+    #viewerCanvas
+  )[data-scene='night'],
 .scene-choices [data-scene='night'] {
   background: #080f1e url('/night-sky.svg?design=2') center / 100% 100%
     no-repeat;
   color: white;
 }
 
-:is(
-  #preview,
-  #miniPreview,
-  #previewFullscreenCanvas,
-  #viewerCanvas
-)[data-scene='morning'],
+body
+  canvas:is(
+    #preview,
+    #miniPreview,
+    #previewFullscreenCanvas,
+    #viewerCanvas
+  )[data-scene='morning'],
 .scene-choices [data-scene='morning'] {
   background: #f4f8fc url('/night-sky.svg?design=2#morning') center / 100% 100%
     no-repeat;
@@ -320,7 +348,15 @@ body:not(.light-theme, [data-accent='mint'], [data-accent='plum'])
 
 @media (width > 900px), (orientation: landscape) and (height > 500px) {
   main.wrap.controller-layout {
-    padding-top: 64px;
+    padding-top: 59px;
+  }
+
+  .controller-center-col .control-section:has(#session-heading) {
+    padding-top: 12px;
+  }
+
+  .controller-center-col .control-section #session-heading {
+    margin-top: 0;
   }
 
   .controller-layout :is(.controller-left-col, .controller-right-col) {
@@ -398,6 +434,65 @@ body.light-theme > header.controller-header {
   border: none;
   padding: 4px 0;
   gap: 8px;
+  overflow: visible;
+  border-radius: 0;
+}
+
+#speedControl #speedRange {
+  max-width: none;
+  margin-inline: 0;
+}
+
+#speedControl .speed-step {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  flex-basis: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  font: 500 24px/1 system-ui;
+  background: #192c45;
+  border-color: #476482;
+  color: #dcedff;
+}
+
+.light-theme #speedControl .speed-step {
+  background: #edf5ff;
+  border-color: #b7cdea;
+  color: #194993;
+}
+
+#speedControl .speed-step:is(:hover, :focus-visible) {
+  border-color: #60a5fa;
+  box-shadow: inset 0 0 0 1px #60a5fa;
+}
+
+#previewWrap #viewerInfo {
+  border: 0;
+  background: transparent;
+  padding: 6px 12px 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (width > 900px) and (height <= 760px) {
+  .controller-layout .controller-center-col {
+    gap: 10px;
+  }
+
+  .controller-center-col #previewWrap {
+    gap: 4px;
+    min-height: 0;
+  }
+
+  #previewWrap #preview {
+    width: auto !important;
+    height: auto !important;
+    max-width: 100%;
+    max-height: min(45svh, 340px);
+    aspect-ratio: auto;
+  }
 }
 
 #speedControl .speed-control::before,
@@ -427,15 +522,19 @@ body.light-theme > header.controller-header {
     color: #b7dafa !important;
     text-shadow: none;
   }
+
   .light-theme #speedControl .speed-value {
     color: #1e4f82 !important;
   }
+
   .controller-layout .dir-btns {
     gap: 6px;
   }
+
   .controller-layout .dir-infinity-btn {
     grid-column: span 2;
   }
+
   .controller-layout .session-actions-row .session-start-btn {
     border-radius: 100px !important;
   }
@@ -447,6 +546,7 @@ body.light-theme > header.controller-header {
     .dir-icon {
     display: block;
   }
+
   .controller-layout
     .dir-btn:is([data-mode='diagRL'], [data-mode='diagRLL'])
     .dir-lbl {

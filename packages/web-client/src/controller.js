@@ -288,22 +288,31 @@ async function initializeController() {
   } catch (error) {
     if (globalThis.__current) globalThis.__current.isInitializing = false
     debugError('Error initializing controller:', error)
-    let errorMsg = error?.message || error
+    const errorMsg = String(error?.message || error)
     if (
-      errorMsg?.includes('Session with this ID not found') ||
-      errorMsg?.includes('not found')
+      /Realtime connection|failed to fetch|networkerror|load failed/i.test(
+        errorMsg
+      )
     ) {
-      errorMsg =
-        globalThis.i18n?.t('restore.notFound') ||
-        'Session with this ID not found. Please check the URL and try again.'
-    } else if (errorMsg?.includes('Realtime connection')) {
-      errorMsg =
+      _Notifications.showConnectionError()
+      return
+    }
+    if (!/not found/i.test(errorMsg)) {
+      showCriticalError(
+        globalThis.i18n?.t('controller.errorTitle') || 'Error',
         globalThis.i18n?.t('controller.connectionError') ||
-        'Failed to connect to session. Please reload the page and try again.'
+          'Reload the page and try again.',
+        {
+          label: globalThis.i18n?.t('viewer.reload') || 'Reload page',
+          callback: () => globalThis.location.reload()
+        }
+      )
+      return
     }
     showCriticalError(
-      globalThis.i18n?.t('controller.errorTitle') || 'Error',
-      errorMsg
+      globalThis.i18n?.t('hint.sessionNotFound') || 'Session not found',
+      globalThis.i18n?.t('hint.sessionNotFoundMsg') ||
+        'Check the link or create a new session.'
     )
   }
 }
@@ -497,6 +506,7 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
     }
   })
   wsClient.on('open', (event) => {
+    _Notifications.clearCriticalError()
     startSyncMonitor()
     // isInitializing stays true until initial_state arrives (prevents warning on page open).
     // On reconnection reset immediately — initial_state won't arrive again.
@@ -569,6 +579,7 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
     })
   })
   wsClient.on('close', (event) => {
+    _PlayPause.confirmPreviewPause()
     cancelDirectionRestart()
     stopSyncMonitor()
     updateConnectionStatus(false)
@@ -666,62 +677,66 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
     // Update session timestamp display after initial state is received
     updateSessionTimestampDisplay()
   })
-  wsClient.on(WS_MSG.stateUpdate, (state) => {
-    lastServerState = state // Кэшируем состояние
-    if (typeof state.viewerConnected === 'boolean') {
-      const wasConnected = globalThis.__current.viewerConnected
-      globalThis.__current.viewerConnected = state.viewerConnected
-      if (wasConnected !== state.viewerConnected) {
-        _ViewerStatus.updateStatusUI()
-      }
-      // FIXED: Always keep preview in clientSimulation mode for consistent physics.
-      // The viewer also runs in clientSimulation: true — both sides use the same physics
-      // engine with the same speed/direction params. Drift correction keeps them in sync.
-      // Previously, we toggled clientSimulation which caused mode-switching artifacts
-      // (preview would jump from local physics to "follow server" without interpolation).
-    }
-    // A delayed resize can still carry the previous viewer's dimensions after disconnect.
-    if (
-      globalThis.__current.viewerConnected &&
-      state.viewerScreenSize?.width > 0
-    ) {
-      const prevSize = globalThis.__current?.viewerScreenSize || {
-        width: 0,
-        height: 0
-      }
-      const nextSize = state.viewerScreenSize
-      const sizeChanged =
-        !prevSize ||
-        prevSize.width !== nextSize.width ||
-        prevSize.height !== nextSize.height
-      globalThis.__current.viewerScreenSize = nextSize
-      if (sizeChanged) {
-        updatePhysicsEngineWorldSize(nextSize)
-        const canvas = document.getElementById('preview')
-        if (canvas) {
-          const { previewWidth, previewHeight } = calculatePreviewDimensions(
-            canvas,
-            nextSize
-          )
-          setCanvasDimensions(canvas, previewWidth, previewHeight)
+  attachLinearPlayback.onUpdate(
+    wsClient,
+    () => linearPlayback,
+    (state) => {
+      lastServerState = state // Кэшируем состояние
+      if (typeof state.viewerConnected === 'boolean') {
+        const wasConnected = globalThis.__current.viewerConnected
+        globalThis.__current.viewerConnected = state.viewerConnected
+        if (wasConnected !== state.viewerConnected) {
+          _ViewerStatus.updateStatusUI()
         }
-        updateViewerInfo(nextSize)
-        _ViewerStatus.updateStatusUI()
-        if (isPreviewFullscreen) {
-          _ViewerStatus.updateFullscreenStatus()
+        // FIXED: Always keep preview in clientSimulation mode for consistent physics.
+        // The viewer also runs in clientSimulation: true — both sides use the same physics
+        // engine with the same speed/direction params. Drift correction keeps them in sync.
+        // Previously, we toggled clientSimulation which caused mode-switching artifacts
+        // (preview would jump from local physics to "follow server" without interpolation).
+      }
+      // A delayed resize can still carry the previous viewer's dimensions after disconnect.
+      if (
+        globalThis.__current.viewerConnected &&
+        state.viewerScreenSize?.width > 0
+      ) {
+        const prevSize = globalThis.__current?.viewerScreenSize || {
+          width: 0,
+          height: 0
+        }
+        const nextSize = state.viewerScreenSize
+        const sizeChanged =
+          !prevSize ||
+          prevSize.width !== nextSize.width ||
+          prevSize.height !== nextSize.height
+        globalThis.__current.viewerScreenSize = nextSize
+        if (sizeChanged) {
+          updatePhysicsEngineWorldSize(nextSize)
+          const canvas = document.getElementById('preview')
+          if (canvas) {
+            const { previewWidth, previewHeight } = calculatePreviewDimensions(
+              canvas,
+              nextSize
+            )
+            setCanvasDimensions(canvas, previewWidth, previewHeight)
+          }
+          updateViewerInfo(nextSize)
+          _ViewerStatus.updateStatusUI()
+          if (isPreviewFullscreen) {
+            _ViewerStatus.updateFullscreenStatus()
+          }
         }
       }
+      applyServerStateToPreview(state)
+      _ViewerStatus.updateAudioIndicators() // Обновляем индикаторы звука при каждом обновлении состояния
+      _UISync.syncSpeed(state)
+      _UISync.syncSize(state)
+      _UISync.syncColors(state)
+      _UISync.syncSound(state)
+      _UISync.syncPause(state)
+      _UISync.syncInfinity(state)
+      _UISync.syncDirection(state)
     }
-    applyServerStateToPreview(state)
-    _ViewerStatus.updateAudioIndicators() // Обновляем индикаторы звука при каждом обновлении состояния
-    _UISync.syncSpeed(state)
-    _UISync.syncSize(state)
-    _UISync.syncColors(state)
-    _UISync.syncSound(state)
-    _UISync.syncPause(state)
-    _UISync.syncInfinity(state)
-    _UISync.syncDirection(state)
-  })
+  )
   wsClient.on(WS_MSG.netMetrics, ({ jitterMs }) => {
     applyAdaptiveSmoothing(previewPhysicsEngine, jitterMs)
   })
@@ -799,18 +814,14 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
   })
   wsClient.on('maxReconnectAttemptsReached', () => {
     logger.error('Max reconnect attempts reached')
-    showCriticalError(
-      globalThis.i18n?.t('controller.connectionFailed') || 'Connection Failed',
-      globalThis.i18n?.t('controller.connectionFailed') ||
-        'Cannot connect to server. Please check your internet connection and reload the page.'
-    )
+    _Notifications.showConnectionError()
   })
   wsClient.on('session_lost', () => {
     logger.error('Session lost (evicted by server)')
     showCriticalError(
-      globalThis.i18n?.t('controller.sessionLost') || 'Session Expired',
-      globalThis.i18n?.t('controller.sessionLostMsg') ||
-        'Your session has expired or was removed from the server. Please reload the page.'
+      globalThis.i18n?.t('hint.sessionNotFound') || 'Session expired',
+      globalThis.i18n?.t('hint.sessionNotFoundMsg') ||
+        'This session has ended. Create a new session to continue.'
     )
   })
 }
@@ -1240,7 +1251,9 @@ async function initializePreview() {
     linearPlayback = attachLinearPlayback(
       previewPhysicsEngine,
       () => wsClient?.serverNow() ?? Date.now(),
-      (side) => dispatchBounceEvent(side, previewPhysicsEngine.ball)
+      (side) => dispatchBounceEvent(side, previewPhysicsEngine.ball),
+      50,
+      attachLinearPlayback.PLAYOUT_MS
     )
     try {
       globalThis.__previewPhysics = previewPhysicsEngine

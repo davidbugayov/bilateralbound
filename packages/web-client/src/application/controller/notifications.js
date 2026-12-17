@@ -10,47 +10,65 @@ function _t(key, fallback) {
   return v && v !== key ? v : fallback
 }
 
-function showCriticalError(title, message) {
+let criticalBanner
+
+function clearCriticalError() {
+  criticalBanner?.el?.remove()
+  criticalBanner = null
+  globalThis.errorStateManager?.hide?.('critical-error')
+}
+
+function showConnectionError() {
+  showCriticalError(
+    _t('viewer.connectionError', 'Connection error'),
+    _t(
+      'controller.connectionFailed',
+      'Check your internet connection and try again.'
+    ),
+    {
+      label: _t('desk.retry', 'Try again'),
+      callback: () => globalThis.location.reload()
+    }
+  )
+}
+
+function showCriticalError(
+  title,
+  message,
+  action = {
+    label: _t('hint.createNewSession', 'Create new session'),
+    callback: () => {
+      globalThis.location.href = '/'
+    }
+  }
+) {
+  clearCriticalError()
   if (typeof globalThis.HintBanner === 'function') {
     const container = document.getElementById('errorStatesContainer')
     if (container) container.style.display = 'block'
-    new globalThis.HintBanner({
+    criticalBanner = new globalThis.HintBanner({
       container: container || document.body,
       type: 'error',
-      title: title,
-      message: message,
-      ctaLabel: _t('hint.createNewSession', 'Create new session'),
-      onCta: () => {
-        globalThis.location.href = '/'
-      },
+      title,
+      message: title === message ? '' : message,
+      ctaLabel: action.label,
+      onCta: action.callback,
       closeLabel: _t('hint.close', 'Close hint'),
       ariaLive: 'assertive'
-    }).show()
-    return
-  }
-  if (globalThis.errorStateManager?.show) {
+    })
+    criticalBanner.show()
+  } else if (globalThis.errorStateManager?.show) {
     globalThis.errorStateManager.show('critical-error', {
-      title: title,
-      message: message,
-      actions: [
-        {
-          label: _t('hint.createNewSession', 'Create new session'),
-          callback: () => {
-            globalThis.location.href = '/'
-          }
-        },
-        {
-          label: _t('viewer.reload', 'Reload page'),
-          callback: () => globalThis.location.reload()
-        }
-      ]
+      title,
+      message,
+      actions: [action]
     })
   } else if (globalThis.emdrErrorOverlay) {
     globalThis.emdrErrorOverlay.show({
       title,
       message,
-      actionText: _t('viewer.reload', 'Reload page'),
-      onAction: () => globalThis.location.reload()
+      actionText: action.label,
+      onAction: action.callback
     })
   } else {
     alert(`${title}\n\n${message}`)
@@ -177,6 +195,8 @@ function toggleDebugOverlay() {
 
 const ControllerNotifications = {
   showCriticalError,
+  showConnectionError,
+  clearCriticalError,
   showNotification,
   showViewerNotConnectedWarning,
   showViewerSizeNotReadyWarning,

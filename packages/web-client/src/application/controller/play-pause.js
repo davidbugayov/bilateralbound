@@ -20,6 +20,9 @@ const { bbCounters } = require('../../domain/counters')
 let _isPlaying = false
 let _ignoreServerPausedUntilTs = 0
 
+// Allow one delayed delivery plus the shared playout buffer. A socket close
+// ends the wait immediately, and a missing acknowledgement still has a cap.
+const PAUSE_ACK_TIMEOUT_MS = 450
 let pauseTimer = null
 
 function cancelPreviewPause() {
@@ -176,7 +179,7 @@ function setPlayPauseState(shouldPlay) {
       // for an acknowledgement if the connection drops.
       if (previewPhysicsEngine.state.paused)
         previewPhysicsEngine.applyCommand(payload)
-      else pauseTimer = setTimeout(confirmPreviewPause, 180)
+      else pauseTimer = setTimeout(confirmPreviewPause, PAUSE_ACK_TIMEOUT_MS)
     }
   }
 

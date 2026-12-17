@@ -2416,9 +2416,10 @@ html {
   display: none;
   position: fixed;
   bottom: 20px;
-  left: 20px;
-  max-width: 350px;
-  z-index: 100;
+  left: 12px;
+  right: 12px;
+  max-width: 380px;
+  z-index: 2000;
 }
 .fs-fullscreen-btn {
   padding: 6px 10px;
@@ -3293,13 +3294,14 @@ main.wrap.controller-layout {
     top: var(--toolbar-height);
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     z-index: 20;
-    background: #0f172a;
-    padding: 4px 0;
+    background: rgb(13 25 46 / 92%);
+    border-radius: 20px;
+    padding: 5px;
     gap: 8px;
   }
 
   .light-theme .session-actions-row {
-    background: #f8fafc;
+    background: rgb(255 255 255 / 94%);
   }
 
   .session-actions-row .btn {

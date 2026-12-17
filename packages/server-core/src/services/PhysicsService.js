@@ -38,6 +38,8 @@ class PhysicsService {
       ballRadius: session.ballState.radius || 40,
       maxSpeed: 5000
     })
+    // The engine shallow-copies its defaults and mutates this vector in place.
+    session.physicsEngine.state.lastDirection = { x: 1, y: 0 }
     session.physicsEngine.setBgColor(session.ballState.colorBg)
     this._initCallbacks(session)
     const engineState = session.physicsEngine.getState()

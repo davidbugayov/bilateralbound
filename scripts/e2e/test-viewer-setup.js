@@ -54,6 +54,28 @@ async function run() {
     await viewer.goto(viewerUrl, navigation)
     await viewer.bringToFront()
     await viewer.waitForSelector('#viewerSetup', { visible: true })
+    await therapist.waitForFunction(
+      () => globalThis.__current.viewerScreenSize?.height === 640,
+      polling
+    )
+    // A link preview can execute scripts without opening a session socket.
+    const reader = await context.newPage()
+    await reader.setViewport({ width: 400, height: 400 })
+    await reader.evaluateOnNewDocument(() => {
+      globalThis.WebSocket = class {
+        constructor() {
+          throw new Error('No socket in a link preview')
+        }
+      }
+    })
+    await reader.goto(viewerUrl, navigation)
+    await reader.waitForFunction(() => globalThis.wsClient, polling)
+    await reader.close()
+    await viewer.bringToFront()
+    assert.deepEqual(
+      await therapist.evaluate(() => globalThis.__current.viewerScreenSize),
+      { width: 320, height: 640 }
+    )
     const backgroundAlpha = () =>
       document
         .querySelector('#viewerCanvas')

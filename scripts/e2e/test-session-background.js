@@ -45,9 +45,20 @@ async function run() {
       }
       console.log(scene || 'solid', paused ? 'paused' : 'playing')
     }
+    await c.evaluateOnNewDocument(() => {
+      if (!globalThis.location.pathname.startsWith('/c/')) return
+      globalThis.firstTheme = new Promise((resolve) => {
+        function capture() {
+          if (!document.body) return globalThis.requestAnimationFrame(capture)
+          resolve(document.body.classList.contains('light-theme'))
+        }
+        globalThis.requestAnimationFrame(capture)
+      })
+    })
     await c.goto(base + '/?lang=ru')
     await Promise.all([c.waitForNavigation(), c.click('#createSessionBtn')])
     await c.waitForFunction(() => document.querySelector('#view')?.value)
+    assert.equal(await c.evaluate(() => globalThis.firstTheme), false)
     await v.goto(await c.$eval('#view', (e) => e.value))
     await c.waitForFunction(
       () => !document.querySelector('#playPauseBtn').disabled,
@@ -63,6 +74,15 @@ async function run() {
     await c.click('#playPauseBtn')
     await expectBackground('night', false)
     await c.click('#bgColorControl [data-scene="morning"]')
+    await expectBackground('morning', false)
+    await c.click('#playPauseBtn')
+    await expectBackground('morning', true)
+    await c.evaluate(() => {
+      document.body.classList.remove('dark-theme')
+      document.body.classList.add('light-theme')
+    })
+    await expectBackground('morning', true)
+    await c.click('#playPauseBtn')
     await expectBackground('morning', false)
     await c.click('#playPauseBtn')
     await expectBackground('morning', true)
@@ -86,6 +106,16 @@ async function run() {
     await v.waitForSelector('#viewerCanvas[data-scene="morning"]', polling)
     await c.click('#exitPreviewFullscreenBtn')
     await expectBackground('morning', true)
+    await c.evaluate(() => localStorage.setItem('bb_theme', 'light'))
+    await c.setCacheEnabled(false)
+    await c.setRequestInterception(true)
+    c.on('request', (request) => {
+      if (request.url().includes('/dist/controller.bundle.js'))
+        setTimeout(() => request.continue(), 500)
+      else request.continue()
+    })
+    await c.reload()
+    assert.equal(await c.evaluate(() => globalThis.firstTheme), true)
   } finally {
     await browser.close()
   }

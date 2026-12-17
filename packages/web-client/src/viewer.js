@@ -210,31 +210,6 @@ function resizeCanvas() {
   }
 }
 
-async function connectToSession(sessionId) {
-  try {
-    const response = await globalThis.csrfFetch(
-      `/api/session/${sessionId}/viewer/connect`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          screenSize: {
-            width: globalThis.innerWidth,
-            height: globalThis.innerHeight
-          }
-        })
-      }
-    )
-    if (response.ok) {
-      debugLog('✅ Viewer connected to session')
-    } else {
-      debugWarn('⚠️ Failed to connect viewer to session')
-    }
-  } catch (error) {
-    debugWarn('⚠️ Error connecting to session:', error)
-  }
-}
-
 function updateStatus(data) {
   if (!globalThis.__current) {
     globalThis.__current = {}
@@ -974,7 +949,9 @@ async function initializeViewer(sessionId) {
     linearPlayback = attachLinearPlayback(
       physicsEngine,
       () => wsClient?.serverNow() ?? Date.now(),
-      playBounce
+      playBounce,
+      50,
+      attachLinearPlayback.PLAYOUT_MS
     )
     globalThis.physicsEngine = physicsEngine
     viewerSetup = createViewerSetup(sessionId, {
@@ -995,9 +972,8 @@ async function initializeViewer(sessionId) {
     })
     ballRenderer.onFrameCallback = maybeSendPositionAnchor
     physicsEngine.setRenderer(ballRenderer)
-    await connectToSession(sessionId)
+    // Only a connected viewer should publish dimensions. Link readers can run page scripts.
     wsClient = new RealtimeClient(sessionId, 'viewer')
-    // eslint-disable-next-line require-atomic-updates
     globalThis.wsClient = wsClient
     debugLog('✅ WebSocketClient создан')
     setupWebSocketHandlers(wsClient, sessionId)
@@ -1216,11 +1192,15 @@ function setupWebSocketHandlers(wsClient, sessionId) {
     }, CONTROLLER_DISCONNECT_DEBOUNCE_MS)
   })
 
-  wsClient.on('state_update', (state) => {
-    // Hide disconnected modal if we are receiving updates
-    hideConnectionBanner()
-    onStateUpdate(state)
-  })
+  attachLinearPlayback.onUpdate(
+    wsClient,
+    () => linearPlayback,
+    (state) => {
+      // Hide disconnected modal if we are receiving updates
+      hideConnectionBanner()
+      onStateUpdate(state)
+    }
+  )
   wsClient.on('initial_state', onStateUpdate)
   wsClient.on('viewer_status', updateStatus)
   wsClient.on('language_updated', onLanguageUpdate)
