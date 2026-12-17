@@ -37,6 +37,15 @@ class SessionClock {
     return rtt
   }
 
+  needsCalibration() {
+    // At 150 ms RTT, asymmetric delivery alone can consume the 75 ms
+    // playout buffer. Require two fast samples supporting the chosen offset.
+    const reliable = this.samples.filter(
+      ({ rtt, offset }) => rtt < 150 && Math.abs(offset - this.offset) <= 15
+    )
+    return reliable.length < 2
+  }
+
   now() {
     return this.offset === null ? Date.now() : epoch() + this.offset
   }

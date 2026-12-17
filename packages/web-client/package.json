@@ -1,6 +1,6 @@
 {
   "name": "@emdr/web-client",
-  "version": "2.39.873",
+  "version": "2.39.874",
   "description": "EMDR therapy web client",
   "main": "public/index.html",
   "type": "commonjs",

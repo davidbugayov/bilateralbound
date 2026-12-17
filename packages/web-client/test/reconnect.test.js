@@ -152,3 +152,46 @@ test('background suspension grants a fresh heartbeat on return and an ACK keeps 
   t.mock.timers.tick(25001)
   assert.equal(client.isConnected, false)
 })
+
+test('slow asymmetric startup is recalibrated before the next heartbeat', async (t) => {
+  const { client, sockets } = harness(t)
+  delete client._startHeartbeat
+  const ready = client.connect()
+  const socket = sockets[0]
+  socket.onopen()
+  await ready
+  const tickBurst = () => {
+    for (const delay of [250, 175, 175, 175, 175]) t.mock.timers.tick(delay)
+  }
+  tickBurst()
+  const sent = socket.last.id
+  // Six probes delayed 290 ms outbound, with a normal 25 ms return trip.
+  for (let i = 0; i < 6; i++) client.clock.sample(1000, 1315, 1340)
+  assert.equal(client.clock.offset, 145.5)
+  t.mock.timers.tick(250)
+  assert.equal(socket.last.id, sent + 1)
+  client.clock.sample(2000, 2025, 2050)
+  t.mock.timers.tick(350)
+  assert.equal(socket.last.id, sent + 2)
+  client.clock.sample(2500, 2525, 2550)
+  assert.equal(client.clock.offset, 0.5)
+  t.mock.timers.tick(10000)
+  assert.equal(socket.last.id, sent + 2)
+  client.close()
+})
+
+test('clock retries are bounded and cancelled on socket close', async (t) => {
+  const { client, sockets } = harness(t)
+  delete client._startHeartbeat
+  const ready = client.connect()
+  const socket = sockets[0]
+  socket.onopen()
+  await ready
+  for (let i = 0; i < 80; i++) t.mock.timers.tick(250)
+  assert.equal(socket.last.id, 11)
+  client.refreshHeartbeat()
+  const last = socket.last.id
+  client.close()
+  t.mock.timers.tick(25000)
+  assert.equal(socket.last.id, last)
+})

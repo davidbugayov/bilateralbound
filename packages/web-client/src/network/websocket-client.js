@@ -5,6 +5,8 @@
 'use strict'
 
 const { SessionClock, epoch } = require('./session-clock')
+const CLOCK_RETRY_DELAYS = [250, 350, 700, 1400, 2800]
+
 class WebSocketClient {
   constructor(sessionId, role, options = {}) {
     if (!sessionId || typeof sessionId !== 'string') {
@@ -456,21 +458,37 @@ class WebSocketClient {
         this.config.heartbeatInterval
       )
     }
+    // Keep clock probes independent of the heartbeat watchdog. A slow initial
+    // burst should not leave both screens on different clocks for 25 seconds.
+    const calibrate = (remaining) => {
+      clearTimeout(this.clockProbeTimer)
+      let retry = 0
+      const probe = () => {
+        if (
+          this.ws !== socket ||
+          !this.isConnected ||
+          globalThis.document?.hidden
+        )
+          return
+        if (!remaining && !this.clock.needsCalibration()) return
+        this.send('heartbeat', { timestamp: Math.round(epoch()) }).catch(
+          () => {}
+        )
+        if (remaining) remaining--
+        const delay = remaining ? 175 : CLOCK_RETRY_DELAYS[retry++]
+        if (delay !== undefined) this.clockProbeTimer = setTimeout(probe, delay)
+      }
+      this.clockProbeTimer = setTimeout(probe, 250)
+    }
     // A suspended tab may resume before the browser delivers its queued ACK.
     this.refreshHeartbeat = () => {
       clearTimeout(this.heartbeatTimer)
       this.awaitingHeartbeat = false
       sendHeartbeat()
+      calibrate(2)
     }
     sendHeartbeat()
-    // A short startup burst calibrates both screens without per-frame traffic.
-    let remaining = 5
-    const probe = () => {
-      if (!this.isConnected) return
-      this.send('heartbeat', { timestamp: Math.round(epoch()) }).catch(() => {})
-      if (--remaining) this.clockProbeTimer = setTimeout(probe, 175)
-    }
-    this.clockProbeTimer = setTimeout(probe, 250)
+    calibrate(5)
   }
   _sendMessage(message) {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
