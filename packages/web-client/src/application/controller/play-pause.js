@@ -20,6 +20,22 @@ const { bbCounters } = require('../../domain/counters')
 let _isPlaying = false
 let _ignoreServerPausedUntilTs = 0
 
+let pauseTimer = null
+
+function cancelPreviewPause() {
+  clearTimeout(pauseTimer)
+  pauseTimer = null
+}
+
+function confirmPreviewPause() {
+  if (pauseTimer === null) return
+  cancelPreviewPause()
+  globalThis.__previewPhysics?.applyCommand({
+    paused: true,
+    returnToCenter: true
+  })
+}
+
 function init() {
   _isPlaying = false
   _ignoreServerPausedUntilTs = 0
@@ -144,6 +160,7 @@ function setPlayPauseState(shouldPlay) {
     }
   }
 
+  cancelPreviewPause()
   if (previewPhysicsEngine) {
     if (shouldPlay) {
       // Don't unpause preview yet — wait for first server state_update to sync position.
@@ -155,9 +172,11 @@ function setPlayPauseState(shouldPlay) {
       previewPhysicsEngine._hasReceivedFirstMovingUpdate = false
     } else {
       previewPhysicsEngine._pendingPlaySync = false
-      // applyCommand with returnToCenter: true will trigger smooth seek-center animation.
-      // Don't call centerBallInViewer() — it uses setPosition() which kills the animation.
-      previewPhysicsEngine.applyCommand(payload)
+      // Start both return animations on the server echo. Never wait indefinitely
+      // for an acknowledgement if the connection drops.
+      if (previewPhysicsEngine.state.paused)
+        previewPhysicsEngine.applyCommand(payload)
+      else pauseTimer = setTimeout(confirmPreviewPause, 180)
     }
   }
 
@@ -188,6 +207,7 @@ if (typeof globalThis !== 'undefined') {
 
 module.exports = {
   init,
+  confirmPreviewPause,
   getIsPlaying,
   setIsPlaying,
   updatePlayPauseButton,

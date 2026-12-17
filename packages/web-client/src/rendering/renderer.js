@@ -4,6 +4,11 @@
  * Отвечает за отрисовку шарика и фона
  * Оптимизирован для производительности и поддержки переиспользования
  */
+const backgrounds = require('@emdr/shared/session-backgrounds')
+const scenes = new Map(
+  Object.entries(backgrounds).map(([name, color]) => [color, name])
+)
+
 class BallRenderer {
   constructor(canvas, physicsEngine, options = {}) {
     if (!canvas) {
@@ -139,6 +144,21 @@ class BallRenderer {
       this.stop()
     }
   }
+  _drawBackground(color, width, height) {
+    if (this._backgroundColor !== color) {
+      this._backgroundColor = color
+      this._scene = scenes.get(color)
+      if (this._scene) this.canvas.dataset.scene = this._scene
+      else this.canvas.removeAttribute('data-scene')
+    }
+    if (this._scene) {
+      this.ctx.clearRect(0, 0, width, height)
+    } else {
+      this.ctx.fillStyle = color
+      this.fillRect(0, 0, width, height)
+    }
+  }
+
   /**
    * Renders the scene using a full repaint strategy.
    * @param {number} alpha - The interpolation factor.
@@ -148,8 +168,7 @@ class BallRenderer {
     // Use world dimensions for fill so background covers full canvas even when scaled
     const w = this.physics.options.worldWidth || this.canvas.width
     const h = this.physics.options.worldHeight || this.canvas.height
-    this.ctx.fillStyle = this.colors.bg
-    this.fillRect(0, 0, w, h)
+    this._drawBackground(this.colors.bg, w, h)
     const ballState = this.physics.getInterpolatedBall
       ? this.physics.getInterpolatedBall(alpha)
       : this.physics.ball
@@ -541,8 +560,11 @@ class BallRenderer {
       return
     }
     try {
-      this.ctx.fillStyle = state.colorBg || this.colors.bg
-      this.fillRect(0, 0, this.canvas.width, this.canvas.height)
+      this._drawBackground(
+        state.colorBg || this.colors.bg,
+        this.canvas.width,
+        this.canvas.height
+      )
       this.renderBall(state)
     } catch (err) {
       if (typeof globalThis?.logger?.warn === 'function') {

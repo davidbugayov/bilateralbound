@@ -829,6 +829,7 @@ function projectAnchorAxis(position, direction, travel, min, max) {
  * АРХИТЕКТУРА: Превью в viewer режиме (isViewer: true) следует за состоянием от viewer через WebSocket
  */
 function applyServerStateToPreview(state) {
+  if (state?.paused === true) _PlayPause.confirmPreviewPause()
   if (state?.motion !== undefined || state?.infinityMotion !== undefined)
     linearPlayback?.setMotion(state.infinityMotion ?? state.motion)
   if (!previewPhysicsEngine || !state) return
@@ -1035,7 +1036,7 @@ function applyServerStateToPreview(state) {
  * _prevPos and _currPos using the accumulator fraction for smooth motion.
  */
 let drawMini
-let lastPreviewDraw = 0
+let lastIdleDraw = 0
 function renderPreviewLoop(timestamp) {
   bbCounters.tick(timestamp)
   if (!previewPhysicsEngine || !globalThis.__previewRenderer) {
@@ -1055,17 +1056,14 @@ function renderPreviewLoop(timestamp) {
     // Reset so there's no dt spike when exiting fullscreen
     _previewRafLast = 0
   }
-  // Keep the controls responsive while avoiding full canvas repaints at rest.
-  if (
-    !isPreviewFullscreen &&
-    previewPhysicsEngine.state.paused &&
-    !previewPhysicsEngine.state.stopping &&
-    timestamp - lastPreviewDraw < 80
-  ) {
+  // Pause is set before the animated return to center has finished.
+  const { paused, stopping, seekingCenter } = previewPhysicsEngine.state
+  const atRest = !isPreviewFullscreen && paused && !stopping && !seekingCenter
+  if (atRest && lastIdleDraw && timestamp - lastIdleDraw < 80) {
     requestAnimationFrame(renderPreviewLoop)
     return
   }
-  lastPreviewDraw = timestamp
+  lastIdleDraw = atRest ? timestamp : 0
   const alpha = previewPhysicsEngine.getInterpolationAlpha
     ? previewPhysicsEngine.getInterpolationAlpha()
     : 1
@@ -1161,13 +1159,18 @@ function _initializeControllerAudio() {
   }
 
   // Play sound on bounce when monitoring is active
-  globalThis.addEventListener('bb_bounce', () => {
-    if (!_controllerAudioManager?.enabled) return
+  globalThis.addEventListener('bb_bounce', ({ detail }) => {
+    if (
+      !_controllerAudioManager?.enabled ||
+      !wsClient?.canPlayBounce ||
+      previewPhysicsEngine?.state.paused
+    )
+      return
     const soundType = lastServerState?.soundType || 'soft'
     if (_controllerAudioManager.soundType !== soundType) {
       _controllerAudioManager.setSoundType(soundType)
     }
-    _controllerAudioManager.playTick()
+    _controllerAudioManager.playTick(undefined, detail?.side)
   })
 }
 function initializeComponents() {

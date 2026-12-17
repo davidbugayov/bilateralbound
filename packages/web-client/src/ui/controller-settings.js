@@ -25,17 +25,11 @@ function normalizeStoredColor(color) {
   const rgb = /^rgb\(\s*(\d{1,3}),\s*(\d{1,3}),\s*(\d{1,3})\s*\)$/i.exec(color)
   const channels = rgb?.slice(1).map(Number)
   if (!channels || channels.some((channel) => channel > 255)) return null
-  return '#' + channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')
+  return (
+    '#' +
+    channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')
+  )
 }
-
-const quickPresetIds = [
-  'slowCalming',
-  'fastIntensive',
-  'standardProcessing',
-  'infinityFlow',
-  'diagonalProcessing',
-  'verticalActivation'
-]
 
 class ControllerSettingsManager {
   constructor() {
@@ -199,9 +193,8 @@ class ControllerSettingsManager {
   }
   addPresetControls() {
     const container = document.getElementById('presetControls')
-    if (container) this.renderPresetButtons(container, Object.keys(this.presets))
-    const quick = document.getElementById('presetsQuickPills')
-    if (quick) this.renderPresetButtons(quick, quickPresetIds)
+    if (container)
+      this.renderPresetButtons(container, Object.keys(this.presets))
     if (globalThis.i18n?.applyTranslations) {
       globalThis.i18n.applyTranslations()
     }
@@ -309,7 +302,8 @@ class ControllerSettingsManager {
       globalThis.i18n?.t('controller.presetNamePrompt') || 'New preset name:'
     )
     if (!name || name.trim() === '') return
-    const { isPlaying: _isPlaying, ...settings } = this._getCurrentSessionData().settings
+    const { isPlaying: _isPlaying, ...settings } =
+      this._getCurrentSessionData().settings
     this.presets[name.trim()] = settings
     this.savePresets()
     this.addPresetControls()
@@ -410,11 +404,14 @@ class ControllerSettingsManager {
     const radius = Number(settings.ballSize ?? settings.size)
     if (radius > 0) updates.radius = radius
 
-    const colorBall = normalizeStoredColor(settings.ballColor ?? settings.colorBall)
+    const colorBall = normalizeStoredColor(
+      settings.ballColor ?? settings.colorBall
+    )
     const colorBg = normalizeStoredColor(settings.bgColor ?? settings.colorBg)
     if (colorBall) updates.colorBall = colorBall
     if (colorBg) updates.colorBg = colorBg
-    if (typeof settings.soundEnabled === 'boolean') updates.soundEnabled = settings.soundEnabled
+    if (typeof settings.soundEnabled === 'boolean')
+      updates.soundEnabled = settings.soundEnabled
     if (settings.soundType) updates.soundType = settings.soundType
     if (settings.trackBand) updates.trackBand = settings.trackBand
     if (settings.ballEmoji !== undefined) updates.ballEmoji = settings.ballEmoji
@@ -454,12 +451,16 @@ class ControllerSettingsManager {
    * Захват текущих настроек
    */
   captureCurrentSettings() {
-    const colorBtn = document.querySelector('.color-btn.active')
+    const colorBtn = document.querySelector(
+      '#ballColorControl .color-btn.active'
+    )
     return {
       speed: globalThis.components?.speed?.getSpeed() ?? 40,
       direction: globalThis.currentDirectionMode || 'horizontal',
       ballColor: colorBtn?.style?.backgroundColor ?? '#60a5fa',
-      bgColor: document.body.style.backgroundColor || '#020617',
+      bgColor:
+        document.querySelector('#bgColorControl .color-btn.active')?.dataset
+          .color ?? '#020617',
       ballSize: document.querySelector('.size-btn.active')?.dataset?.size ?? 40
     }
   }
@@ -595,8 +596,7 @@ class ControllerSettingsManager {
     const saveBtn = document.createElement('button')
     saveBtn.className = 'btn'
     saveBtn.textContent =
-      globalThis.i18n?.t('controller.sessionManagement.saveButton') ||
-      '💾 Save'
+      globalThis.i18n?.t('controller.sessionManagement.saveButton') || '💾 Save'
     saveBtn.onclick = () => this.saveNamedSession('Session')
     const deleteBtn = document.createElement('button')
     deleteBtn.className = 'btn outline'

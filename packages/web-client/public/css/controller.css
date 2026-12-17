@@ -14,7 +14,6 @@
     0 0 0 1px rgb(0 0 0 / 20%),
     0 20px 60px rgb(0 0 0 / 60%),
     0 0 40px rgb(6 182 212 / 8%);
-  position: relative;
 }
 #previewFsPanel::before {
   content: '';
@@ -298,8 +297,8 @@ input:checked + .slider::before {
   inset: 0;
   z-index: 2000;
 }
-body.fullscreen-active .back-btn {
-  display: none !important;
+body.fullscreen-active > header.controller-header {
+  visibility: hidden;
 }
 .fullscreen-canvas {
   display: block;
@@ -455,6 +454,7 @@ body.fullscreen-active .back-btn {
   gap: 6px;
 }
 .fs-control-group--colors {
+  flex-wrap: wrap;
   gap: 5px;
   margin-bottom: 4px;
 }
@@ -988,8 +988,9 @@ body:has(.controller-header) .success-toast-container {
   inset-inline-end: 0;
   display: grid;
   gap: 6px;
-  width: min(230px, calc(100vw - 24px));
-  max-height: min(360px, calc(100vh - 60px));
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(560px, calc(100dvh - 80px));
+  grid-template-columns: minmax(0, 1fr);
   padding: 6px;
   overflow: auto;
   background: #0f172a;
@@ -1003,33 +1004,25 @@ body:has(.controller-header) .success-toast-container {
   border-color: #cbd5e1;
 }
 
+.controller-presets .preset-name {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.controller-presets .preset-icon {
+  width: 1.5em;
+  flex: none;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
 .controller-presets .preset-card {
+  flex-shrink: 0;
+  min-height: 44px;
   flex-direction: row;
   justify-content: flex-start;
-  min-height: 40px;
-  padding: 6px 9px;
+  padding: 8px 12px;
   text-align: start;
-}
-.presets-quick-pills {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-
-@media (width >= 640px) {
-  .presets-quick-pills {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.presets-quick-pills .preset-card {
-  min-height: 60px;
-  padding: 8px 4px;
-}
-
-.presets-quick-pills .preset-name {
-  max-width: 100%;
-  overflow-wrap: anywhere;
 }
 
 .preset-card {
@@ -1168,11 +1161,6 @@ body:has(.controller-header) .success-toast-container {
   box-shadow: 0 4px 12px rgb(37 99 235 / 20%);
 }
 @media (width <= 480px) {
-  #presetControls {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    max-width: 100%;
-  }
   .preset-card {
     padding: 12px 8px 10px;
     min-height: 70px;
@@ -3231,7 +3219,6 @@ main.wrap.controller-layout {
 
   .session-unified-block::before,
   #hotkeysHintContainer,
-  .controller-right-col > section:has(#presetsQuickPills),
   #sessionInfo,
   #viewerSessionId {
     display: none;

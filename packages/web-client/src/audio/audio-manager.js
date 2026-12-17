@@ -185,8 +185,9 @@ class AudioManager {
   /**
    * Plays a tick sound using current or override type.
    * @param {string} [overrideType] - Optional: override the current sound type
+   * @param {string} [side] - Wall reached by the ball. Test sounds stay centered.
    */
-  playTick(overrideType) {
+  playTick(overrideType, side) {
     if (!this.enabled || !this.audioContext) {
       return
     }
@@ -201,17 +202,28 @@ class AudioManager {
     if (this.useAudioFiles && this.filesLoaded) {
       const url = this.soundFiles[soundType]
       if (url && this.audioBuffers.has(url)) {
-        this.playBufferedSound(url)
+        this.playBufferedSound(url, side)
         return
       }
     }
-    this.playSynthesizedSound()
+    this.playSynthesizedSound(side)
+  }
+  connectOutput(gain, side) {
+    const context = this.audioContext
+    if (!side || !context.createStereoPanner) {
+      gain.connect(context.destination)
+      return
+    }
+    const panner = context.createStereoPanner()
+    panner.pan.value = side === 'left' || side === 'top' ? -1 : 1
+    gain.connect(panner)
+    panner.connect(context.destination)
   }
   /**
    * Воспроизводит загруженный звук из буфера
    * @param {string} url - URL звукового файла
    */
-  playBufferedSound(url) {
+  playBufferedSound(url, side) {
     try {
       const buffer = this.audioBuffers.get(url)
       if (!buffer) {
@@ -222,22 +234,22 @@ class AudioManager {
       source.buffer = buffer
       gainNode.gain.value = this.volume
       source.connect(gainNode)
-      gainNode.connect(this.audioContext.destination)
+      this.connectOutput(gainNode, side)
       source.start()
     } catch (error) {
       if (typeof logger !== 'undefined') {
         logger.error('Error playing buffered sound:', error)
       }
-      this.playSynthesizedSound()
+      this.playSynthesizedSound(side)
     }
   }
   /**
    * Воспроизводит синтезированный звук (оригинальный метод)
    */
-  playSynthesizedSound() {
+  playSynthesizedSound(side) {
     try {
       if (this.soundType === 'soft') {
-        this.playSoftWoodenSound()
+        this.playSoftWoodenSound(side)
         return
       }
       const oscillator = this.audioContext.createOscillator()
@@ -257,7 +269,7 @@ class AudioManager {
         this.audioContext.currentTime + this.duration
       )
       oscillator.connect(gainNode)
-      gainNode.connect(this.audioContext.destination)
+      this.connectOutput(gainNode, side)
       oscillator.start()
       oscillator.stop(this.audioContext.currentTime + this.duration)
     } catch (error) {
@@ -270,7 +282,7 @@ class AudioManager {
    * Plays a soft low-frequency thud — default EMDR bilateral stimulation sound.
    * Pure sine sweep (120→60 Hz) with smooth decay. No harsh transients.
    */
-  playSoftWoodenSound() {
+  playSoftWoodenSound(side) {
     try {
       const now = this.audioContext.currentTime
       const duration = 0.16
@@ -284,7 +296,7 @@ class AudioManager {
       gain.gain.linearRampToValueAtTime(this.volume * 0.8, now + 0.004)
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration)
       osc.connect(gain)
-      gain.connect(this.audioContext.destination)
+      this.connectOutput(gain, side)
       osc.start(now)
       osc.stop(now + duration)
     } catch (error) {

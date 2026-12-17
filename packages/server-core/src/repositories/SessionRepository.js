@@ -1,4 +1,5 @@
 'use strict'
+const backgrounds = require('@emdr/shared/session-backgrounds')
 // Интерфейс для управления данными сессий
 
 // Maximum number of sessions to prevent memory exhaustion
@@ -84,7 +85,7 @@ class SessionRepository {
       speed: 30,
       radius: 40,
       colorBall: '#60a5fa',
-      colorBg: '#020617',
+      colorBg: backgrounds.night,
       paused: true,
       soundEnabled: false,
       soundType: 'soft',
@@ -173,8 +174,7 @@ class SessionRepository {
     for (const [id, session] of this.sessions) {
       const age = now - session.createdAt
       const inactiveTime = now - (session.lastActivity || session.createdAt)
-      const noUpdatesTime =
-        now - (session.lastStateUpdate || session.createdAt)
+      const noUpdatesTime = now - (session.lastStateUpdate || session.createdAt)
 
       // Причины удаления сессии:
       // 1. Сессия старше 1 часа (maxAge)

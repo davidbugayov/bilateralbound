@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 800" preserveAspectRatio="none">
+  <style>
+    #morning:target .sky { fill: url(#dawn); }
+    #morning:target .stars { display: none; }
+    #morning:target .far { fill: #d7e5ef; }
+    #morning:target .ridge { fill: #bfd4e6; }
+    #morning:target .valley { fill: #a7c7dd; }
+    #morning:target .hills { fill: #93b7d1; }
+    #morning:target .forest { fill: #82a6c4; }
+    #morning:target .near { fill: url(#fog); }
+  </style>
+  <defs>
+    <linearGradient id="dawn" x2="0" y2="1">
+      <stop stop-color="#dceefa"/>
+      <stop offset=".38" stop-color="#f8f6f2"/>
+      <stop offset=".65" stop-color="#ffe4cf"/>
+      <stop offset="1" stop-color="#b3d5ec"/>
+    </linearGradient>
+    <linearGradient id="fog" x2="0" y2="1">
+      <stop stop-color="#a9c7d9"/>
+      <stop offset="1" stop-color="#f4f8fc"/>
+    </linearGradient>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#070e1e"/>
+      <stop offset=".45" stop-color="#1b345b"/>
+      <stop offset=".72" stop-color="#527dad"/>
+      <stop offset="1" stop-color="#091121"/>
+    </linearGradient>
+    <pattern id="stars" width="369" height="231" patternUnits="userSpaceOnUse">
+      <path stroke="#d3eaff" stroke-linecap="round" stroke-width="1.8" opacity=".58" d="M37 67h.1M201 37h.1M324 169h.1M131 201h.1M93 9h.1M260 105h.1M153 115h.1"/>
+      <path stroke="white" opacity=".44" stroke-linecap="round" d="M10 28h.1M198 205h.1M308 71h.1M61 176h.1M90 90h.1M118 56h.1M234 172h.1M289 211h.1M352 16h.1M276 26h.1M32 117h.1M178 79h.1M96 165h.1M211 132h.1M15 213h.1M357 107h.1"/>
+    </pattern>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#355889"/><stop offset="1" stop-color="#6992b5"/>
+    </linearGradient>
+  </defs>
+  <g id="morning">
+    <path class="sky" fill="url(#sky)" d="M0 0h1440v800H0z"/>
+    <path class="stars" fill="url(#stars)" d="M0 0h1440v610H0z"/>
+    <path class="far" fill="url(#mist)" d="M0 333l65 49 29-8 71 52 46-22 26 6 36-19 92 77 25-6 69 37 38-9 85 43 68-24 47 15 38-4 107 34 58-43 42-19 46-40 54 22 38-16 65 4 87-70 34 9 50-37 23 6 98-71v460H0z"/>
+    <path class="ridge" fill="#284873" d="M0 420l51-26 82 40 14-3 72 38 42-8 63 45 64 6 58 41 92-17 84 47 54-7 50 21 78-31 45 8 72-37 75 4 132-64 61-5 80-44 56 1 74-42 101 31v380H0z"/>
+    <path class="valley" fill="#1b365a" d="M0 430l78 45 57 8 58 39 34-7 88 34 72-13 68 37 94 27 74 9 54 28 120-29 91-50 47 5 78-36 60 17 75-44 67-8 60-27 53 4 66-29 56-46v406H0z"/>
+    <path class="hills" fill="#122743" d="M0 474l106 51 49 7 110 68 84-9 123 31 88 3 98 33 131-2 86-27 77-11 110-51 88-4 109-45 60-3 121-51v336H0z"/>
+    <path class="forest" fill="#0c1a31" d="M0 533q120 22 253 88l145 16 127 43 124 9 120 22 138-66 128-7 72-40 134-28 199-77v307H0z"/>
+    <path class="near" fill="#080f1e" d="M0 594l79 19 123 59 134 14 92 31 168 17 182-13 101-26 159-17 137-58 73-3 192-71v254H0z"/>
+  </g>
+</svg>

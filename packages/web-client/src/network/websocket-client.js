@@ -52,7 +52,10 @@ class WebSocketClient {
       _lastRttSamples: []
     }
     // Фоновая живучесть: отслеживаем visibility для немедленного переподключения
+    this.audioResumeTime = null
     this._visibilityHandler = () => {
+      // A fresh heartbeat ACK follows any pause queued while the tab was frozen.
+      this.audioResumeTime = document.hidden ? Infinity : Math.round(epoch())
       if (document.visibilityState === 'visible' && this.isConnected) {
         this.refreshHeartbeat?.()
         return
@@ -321,6 +324,8 @@ class WebSocketClient {
       if (message.type === 'heartbeat_ack') {
         const { clientTime, serverTime } = message.payload || {}
         if (!Number.isFinite(clientTime) || !Number.isFinite(serverTime)) return
+        if (this.audioResumeTime !== null && clientTime >= this.audioResumeTime)
+          this.audioResumeTime = null
         if (clientTime >= this.lastHeartbeat) this.awaitingHeartbeat = false
         // An open socket alone cannot prove that the server receives messages.
         if (this._stats.reconnectCount && this.stableTimer === null) {

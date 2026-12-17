@@ -140,7 +140,12 @@ test('background suspension grants a fresh heartbeat on return and an ACK keeps 
   assert.equal(client.isConnected, true)
   globalThis.document = { hidden: false, visibilityState: 'visible' }
   client._visibilityHandler()
+  const resumeTime = client.audioResumeTime
+  assert.ok(Number.isFinite(resumeTime))
+  acknowledge(sockets[0], resumeTime - 1)
+  assert.equal(client.audioResumeTime, resumeTime)
   acknowledge(sockets[0], sockets[0].last.payload.timestamp)
+  assert.equal(client.audioResumeTime, null)
   t.mock.timers.tick(25001)
   assert.equal(client.isConnected, true)
   acknowledge(sockets[0], 0)

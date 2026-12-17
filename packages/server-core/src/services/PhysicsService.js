@@ -38,6 +38,7 @@ class PhysicsService {
       ballRadius: session.ballState.radius || 40,
       maxSpeed: 5000
     })
+    session.physicsEngine.setBgColor(session.ballState.colorBg)
     this._initCallbacks(session)
     const engineState = session.physicsEngine.getState()
     this._withSoundPreserved(session, () => {
@@ -304,19 +305,13 @@ class PhysicsService {
 
           if (!session.physicsEngine) continue
 
-          const hasViewers = this.webSocketManager.hasRole(
-            session.id,
-            'viewer'
-          )
+          const hasViewers = this.webSocketManager.hasRole(session.id, 'viewer')
           if (!hasViewers) continue
 
           try {
             this._withSoundPreserved(session, () => {
               session.physicsEngine.update(actualDt)
-              Object.assign(
-                session.ballState,
-                session.physicsEngine.getState()
-              )
+              Object.assign(session.ballState, session.physicsEngine.getState())
             })
 
             if (!session.ticks) session.ticks = 0

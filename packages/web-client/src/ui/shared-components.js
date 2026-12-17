@@ -282,7 +282,9 @@ class SharedComponents {
         this.currentColor = color
         const buttons = container.querySelectorAll('.color-btn')
         for (const btn of buttons) {
-          btn.classList.toggle('active', btn.dataset.color === color)
+          const active = btn.dataset.color === color
+          btn.classList.toggle('active', active)
+          btn.setAttribute('aria-pressed', String(active))
         }
         if (!silent) this.options.onColorChange?.(color)
       }

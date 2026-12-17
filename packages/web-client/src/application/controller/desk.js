@@ -71,7 +71,7 @@ function profiles(id, state) {
   document.addEventListener('click', (e) => {
     if (
       e.target.closest(
-        '.pos-btn,.illus-emoji-btn,.dir-btn,.color-btn,.size-btn,#presetControls,#presetsQuickPills,#playPauseBtn,#deskRestore,#deskList button:first-child'
+        '.pos-btn,.illus-emoji-btn,.dir-btn,.color-btn,.size-btn,#presetControls,#playPauseBtn,#deskRestore,#deskList button:first-child'
       )
     )
       remember()
@@ -308,6 +308,10 @@ module.exports = function desk(client, id, state) {
     )
     const w = preview.width * scale,
       h = preview.height * scale
+    if (mini.dataset.scene !== preview.dataset.scene) {
+      if (preview.dataset.scene) mini.dataset.scene = preview.dataset.scene
+      else delete mini.dataset.scene
+    }
     ctx.clearRect(0, 0, mini.width, mini.height)
     ctx.drawImage(preview, (mini.width - w) / 2, (mini.height - h) / 2, w, h)
   }

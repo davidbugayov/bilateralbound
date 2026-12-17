@@ -30,6 +30,13 @@ class RealtimeClient {
   get isConnected() {
     return this.client.isConnected
   }
+  get canPlayBounce() {
+    return (
+      this.isConnected &&
+      !document.hidden &&
+      this.client.audioResumeTime === null
+    )
+  }
   serverNow() {
     return this.client.clock?.now() ?? Date.now()
   }

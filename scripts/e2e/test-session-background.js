@@ -1,0 +1,96 @@
+'use strict'
+const assert = require('node:assert/strict')
+const puppeteer = require('puppeteer')
+const base = process.argv[2] || 'http://localhost:3000'
+
+async function run() {
+  const browser = await puppeteer.launch()
+  try {
+    const c = await browser.newPage()
+    const v = await (await browser.createBrowserContext()).newPage()
+    for (const page of [c, v])
+      await page.evaluateOnNewDocument(() =>
+        localStorage.setItem('bb_cookie_consent', 'declined')
+      )
+    await c.setViewport({ width: 1366, height: 820 })
+    await v.setViewport({ width: 390, height: 740, isMobile: true })
+    const polling = { polling: 100, timeout: 6000 }
+    const expectBackground = async (scene, paused) => {
+      for (const page of [v, c]) {
+        await page.waitForFunction(
+          (scene, paused) => {
+            const engine =
+              globalThis.__previewPhysics || globalThis.physicsEngine
+            const canvas = document.querySelector('#viewerCanvas, #preview')
+            if (!engine || !canvas || engine.state.paused !== paused)
+              return false
+            const pixel = canvas.getContext('2d').getImageData(1, 1, 1, 1).data
+            if (!scene)
+              return (
+                !canvas.dataset.scene &&
+                Array.from(pixel).join(',') === '10,37,64,255'
+              )
+            return (
+              canvas.dataset.scene === scene &&
+              globalThis
+                .getComputedStyle(canvas)
+                .backgroundImage.includes('night-sky.svg') &&
+              pixel[3] === 0
+            )
+          },
+          polling,
+          scene,
+          paused
+        )
+      }
+      console.log(scene || 'solid', paused ? 'paused' : 'playing')
+    }
+    await c.goto(base + '/?lang=ru')
+    await Promise.all([c.waitForNavigation(), c.click('#createSessionBtn')])
+    await c.waitForFunction(() => document.querySelector('#view')?.value)
+    await v.goto(await c.$eval('#view', (e) => e.value))
+    await c.waitForFunction(
+      () => !document.querySelector('#playPauseBtn').disabled,
+      polling
+    )
+    await expectBackground('night', true)
+    assert.deepEqual(
+      await c.$$eval('#bgColorControl [data-scene]', (buttons) =>
+        buttons.map((b) => b.textContent)
+      ),
+      ['Ночь', 'Рассвет']
+    )
+    await c.click('#playPauseBtn')
+    await expectBackground('night', false)
+    await c.click('#bgColorControl [data-scene="morning"]')
+    await expectBackground('morning', false)
+    await c.click('#playPauseBtn')
+    await expectBackground('morning', true)
+    await v.reload()
+    await expectBackground('morning', true)
+    await c.click('#bgColorControl [data-color="#0a2540"]')
+    await expectBackground(null, true)
+    await c.click('#playPauseBtn')
+    await expectBackground(null, false)
+    await c.click('#bgColorControl [data-scene="night"]')
+    await expectBackground('night', false)
+    await c.click('#playPauseBtn')
+    await expectBackground('night', true)
+    await c.bringToFront()
+    await c.click('#openPreviewFullscreenBtn')
+    await c.click('#fsScenes [data-scene="morning"]')
+    await c.waitForSelector(
+      '#previewFullscreenCanvas[data-scene="morning"]',
+      polling
+    )
+    await v.waitForSelector('#viewerCanvas[data-scene="morning"]', polling)
+    await c.click('#exitPreviewFullscreenBtn')
+    await expectBackground('morning', true)
+  } finally {
+    await browser.close()
+  }
+}
+run().catch((e) => {
+  console.error(e)
+  process.exitCode = 1
+})

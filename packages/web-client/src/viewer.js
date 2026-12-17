@@ -937,10 +937,13 @@ function maybeSendPositionAnchor() {
   sendPositionAnchor(undefined, x, y)
 }
 
+function playBounce(side) {
+  if (wsClient?.canPlayBounce && !physicsEngine.state.paused && audioActivated)
+    audioManager?.playTick(undefined, side)
+}
+
 function onBounce(side, dirX, dirY) {
-  if (audioManager && audioManager.enabled && audioActivated) {
-    audioManager.playTick()
-  }
+  playBounce(side)
   sendPositionAnchor(side, dirX, dirY)
 }
 
@@ -971,9 +974,7 @@ async function initializeViewer(sessionId) {
     linearPlayback = attachLinearPlayback(
       physicsEngine,
       () => wsClient?.serverNow() ?? Date.now(),
-      () => {
-        if (audioManager?.enabled && audioActivated) audioManager.playTick()
-      }
+      playBounce
     )
     globalThis.physicsEngine = physicsEngine
     viewerSetup = createViewerSetup(sessionId, {

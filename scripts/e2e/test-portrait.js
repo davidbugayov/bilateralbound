@@ -76,7 +76,7 @@ async function run() {
             box('#speedRange').bottom <= globalThis.innerHeight &&
             box('.dir-btns').bottom <= globalThis.innerHeight,
           singleMenu:
-            box('#presetsQuickPills').width === 0 &&
+            !document.querySelector('#presetsQuickPills') &&
             box('#controllerPresets').width > 0
         }
       })
@@ -121,6 +121,19 @@ async function run() {
     await controller.tap('#controllerPresets summary')
     const preset = '#controllerPresets[open] [data-preset-id="activation"]'
     await controller.waitForSelector(preset, { visible: true })
+    const ids = await controller.$$eval('[data-preset-id]', (buttons) =>
+      buttons.map((button) => button.dataset.presetId)
+    )
+    assert.equal(new Set(ids).size, ids.length)
+    for (const id of [
+      'slowCalming',
+      'fastIntensive',
+      'standardProcessing',
+      'infinityFlow',
+      'diagonalProcessing',
+      'verticalActivation'
+    ])
+      assert.ok(ids.includes(id), id)
     await controller.tap(preset)
     await viewer.waitForFunction(
       () => globalThis.physicsEngine.getState().speed === 80,

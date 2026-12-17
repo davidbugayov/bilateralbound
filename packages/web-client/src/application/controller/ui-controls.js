@@ -4,6 +4,7 @@
  * @module application/controller/ui-controls
  */
 /* global sharedComponents, throttle */
+const backgrounds = require('@emdr/shared/session-backgrounds')
 const components = {}
 /**
  * Инициализация контрола скорости
@@ -80,6 +81,28 @@ function _initializeBallColorControl(onColorChange) {
 function _initializeBgColorControl(onColorChange) {
   const container = document.getElementById('bgColorControl')
   if (!container) return
+  const choices = document.createElement('div')
+  choices.className = 'scene-choices'
+  for (const [name, color] of Object.entries(backgrounds)) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'color-btn'
+    button.dataset.scene = name
+    button.dataset.color = color
+    button.dataset.i18n = 'controller.scene_' + name
+    button.textContent = globalThis.i18n?.t(button.dataset.i18n) || name
+    choices.appendChild(button)
+  }
+  container.appendChild(choices)
+  const fullscreen = document.getElementById('fsScenes')
+  if (fullscreen) {
+    const copy = choices.cloneNode(true)
+    copy.onclick = (event) => {
+      const color = event.target.dataset.color
+      if (color) components.bgColor.setColor(color)
+    }
+    fullscreen.replaceChildren(copy)
+  }
   components.bgColor = sharedComponents.createColorControl(container, {
     colors: [
       '#020617',
@@ -95,7 +118,7 @@ function _initializeBgColorControl(onColorChange) {
       '#e5e7eb',
       '#d1d5db'
     ],
-    defaultValue: '#020617',
+    defaultValue: backgrounds.night,
     title: '',
     onColorChange: (color) => {
       if (onColorChange) onColorChange(color)
