@@ -36,9 +36,12 @@ async function run() {
     await viewer.waitForSelector('#viewerSetup', { visible: true })
     await viewer.tap('#viewerSetup summary')
     const polling = { polling: 100, timeout: 10000 }
-    await viewer.waitForSelector('#viewerSetup[open] #viewerSetupConfirm', {
-      visible: true
-    })
+    await viewer.waitForSelector(
+      '#viewerSetup:has(details[open]) #viewerSetupConfirm',
+      {
+        visible: true
+      }
+    )
     await controller.waitForFunction(
       () => !document.querySelector('#playPauseBtn').disabled,
       polling

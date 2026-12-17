@@ -62,6 +62,7 @@ test('separate ended drop-offs, delay and confirmed browser returns from play/pa
       controllers: 4,
       paired: 3,
       started: 2,
+      repeatStarts: 2,
       endedBeforePair: 1,
       endedAfterPairBeforeStart: 1,
       startDelayMs: 162000,

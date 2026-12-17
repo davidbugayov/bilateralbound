@@ -27,6 +27,8 @@ function report(sites, from, to) {
       started: a.started || 0,
       confirmed: a.confirmed || 0,
       returning: a.returning || 0,
+      firstStarts: f.started || 0,
+      repeatStarts: f.repeatStarts || 0,
       viewerRejoins: f.viewerRejoins || 0,
       controllerRejoins: f.controllerRejoins || 0
     }
@@ -77,7 +79,7 @@ if (require.main === module) {
   )
   console.table(report(sites, from, to))
   console.log(
-    'Rejoins — повторные подключения роли во всех сессиях по дате создания. Сумма доменов не является числом уникальных людей.'
+    'firstStarts и repeatStarts — первые и повторные запуски всех сессий по дате создания, включая тесты. Rejoins — повторные подключения. Сумма доменов не является числом уникальных людей.'
   )
 }
 module.exports = report

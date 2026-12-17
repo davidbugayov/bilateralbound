@@ -140,6 +140,8 @@ function setPlayPauseState(shouldPlay) {
       const clientSetupConfirmed = Boolean(
         setupStatus && !setupStatus.classList.contains('hidden')
       )
+      const pending = document.getElementById('setupPending')
+      if (pending) pending.hidden = true
       trackSessionStart(clientSetupConfirmed)
       globalThis.dispatchEvent(
         new CustomEvent('bb_metrika_session_started', {

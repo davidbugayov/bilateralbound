@@ -2,6 +2,7 @@ void (function () {
   'use strict'
 
   const id = 104698530
+  let started = false
 
   function initMetrika() {
     if (typeof globalThis.ym === 'function') return
@@ -39,7 +40,9 @@ void (function () {
     // Store both values as categories in the goal parameters report.
     globalThis.ym?.(id, 'reachGoal', 'session_started', {
       clientSetupConfirmed: String(event.data.clientSetupConfirmed),
-      site: location.hostname
+      site: location.hostname,
+      startKind: started ? 'repeat_on_page' : 'first_on_page'
     })
+    started = true
   })
 })()

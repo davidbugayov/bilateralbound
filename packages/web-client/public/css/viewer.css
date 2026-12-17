@@ -633,6 +633,30 @@ body.light-theme .error-bar-close:hover {
   font-size: 0.95rem;
 }
 
+.viewer-setup {
+  box-sizing: border-box;
+  max-height: 44dvh;
+  overflow: auto;
+}
+
+.setup-actions {
+  display: flex;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.viewer-setup .setup-actions button {
+  min-height: 44px;
+  margin: 0;
+  width: auto;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+#viewerSetupConfirm {
+  flex: 1;
+}
+
 .viewer-setup summary,
 .viewer-setup button {
   cursor: pointer;
@@ -656,7 +680,7 @@ body.light-theme .error-bar-close:hover {
   opacity: 0.65;
 }
 
-.viewer-setup[open]:not([hidden]) + .unmute-overlay {
+.viewer-setup:has(details[open]):not([hidden]) + .unmute-overlay {
   display: none;
 }
 
@@ -666,9 +690,7 @@ body.light-theme .error-bar-close:hover {
     inset-block-end: max(12px, env(safe-area-inset-bottom));
     margin-inline: auto;
     box-sizing: border-box;
-    padding: 0;
-    max-height: 44dvh;
-    overflow: auto;
+    padding: 0 12px 6px;
   }
 
   .viewer-setup summary {
@@ -677,11 +699,7 @@ body.light-theme .error-bar-close:hover {
     line-height: 22px;
   }
 
-  .viewer-setup[open] {
-    padding: 0 12px 12px;
-  }
-
-  .viewer-setup[open] summary {
+  .viewer-setup:has(details[open]) summary {
     border-bottom: 1px solid #334155;
   }
 

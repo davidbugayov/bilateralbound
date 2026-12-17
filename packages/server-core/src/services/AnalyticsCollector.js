@@ -279,7 +279,12 @@ class AnalyticsCollector {
 
   recordFirstStart(sessionId) {
     const meta = this._sessionMeta.get(sessionId)
-    if (!meta || meta.started || meta.preview) return
+    if (!meta || meta.preview) return
+    if (meta.started) {
+      meta.funnel.repeatStarts = (meta.funnel.repeatStarts || 0) + 1
+      this._persist()
+      return
+    }
     meta.started = true
     const delay = Math.max(0, Date.now() - meta.startTs)
     meta.funnel.started++

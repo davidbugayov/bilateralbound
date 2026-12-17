@@ -2,6 +2,13 @@
 
 function createViewerSetup(sessionId, { canTestSound, playTestSound }) {
   const panel = document.getElementById('viewerSetup')
+  const details = panel.querySelector('details')
+  const skip = document.getElementById('viewerSetupSkip')
+  let skipped = false
+  skip.addEventListener('click', () => {
+    skipped = true
+    panel.hidden = true
+  })
   const sound = document.getElementById('viewerSetupSound')
   const confirm = document.getElementById('viewerSetupConfirm')
   const feedback = document.getElementById('viewerSetupFeedback')
@@ -21,7 +28,7 @@ function createViewerSetup(sessionId, { canTestSound, playTestSound }) {
       rect.top >= globalThis.innerHeight
     )
       return
-    const stage = panel.open ? 'opened' : 'shown'
+    const stage = details.open ? 'opened' : 'shown'
     if (reported.has(stage)) return
     reported.add('shown')
     reported.add(stage)
@@ -33,7 +40,7 @@ function createViewerSetup(sessionId, { canTestSound, playTestSound }) {
       })
       .catch(() => {})
   }
-  panel.addEventListener('toggle', reportVisibility)
+  details.addEventListener('toggle', reportVisibility)
   document.addEventListener('visibilitychange', reportVisibility)
 
   sound.addEventListener('click', playTestSound)
@@ -52,7 +59,10 @@ function createViewerSetup(sessionId, { canTestSound, playTestSound }) {
 
   confirm.addEventListener('click', async () => {
     confirm.disabled = true
+    skip.disabled = true
     checked = await notifyTherapist()
+    skip.disabled = false
+    skip.hidden = checked
     confirm.disabled = checked
     feedback.hidden = false
     success.hidden = !checked
@@ -63,7 +73,7 @@ function createViewerSetup(sessionId, { canTestSound, playTestSound }) {
     update({ connected, paused }) {
       if (paused === false) started = true
       const wasHidden = panel.hidden
-      panel.hidden = !connected || started
+      panel.hidden = !connected || started || skipped
       if (wasHidden && !panel.hidden) requestAnimationFrame(reportVisibility)
       sound.hidden = !canTestSound()
     },

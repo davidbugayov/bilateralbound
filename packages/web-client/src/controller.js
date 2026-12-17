@@ -500,6 +500,11 @@ async function initializeWebSocketClient(sessionId) {
 function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
   let lastPlayingState = false
   const viewerSetupConfirmed = document.getElementById('viewerSetupConfirmed')
+  function resetViewerSetup() {
+    viewerSetupConfirmed?.classList.add('hidden')
+    const pending = document.getElementById('setupPending')
+    if (pending) pending.hidden = false
+  }
   wsClient.on('viewer_check', (data) => {
     if (data?.confirmed === true && globalThis.__current?.viewerConnected) {
       viewerSetupConfirmed?.classList.remove('hidden')
@@ -598,7 +603,7 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
       }
       isPlaying = false
       globalThis.__current.viewerConnected = false
-      viewerSetupConfirmed?.classList.add('hidden')
+      resetViewerSetup()
       _PlayPause.updatePlayPauseButton()
     }
     _ViewerStatus.updateStatusUI()
@@ -622,7 +627,7 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
       }
       _ViewerStatus.updateStatusUI()
     }
-    if (!isConnected) viewerSetupConfirmed?.classList.add('hidden')
+    if (!isConnected) resetViewerSetup()
     if (wasConnected && !isConnected) {
       cancelDirectionRestart()
       globalThis.__current.viewerAudioActivated = false
@@ -686,6 +691,7 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
         const wasConnected = globalThis.__current.viewerConnected
         globalThis.__current.viewerConnected = state.viewerConnected
         if (wasConnected !== state.viewerConnected) {
+          if (!state.viewerConnected) resetViewerSetup()
           _ViewerStatus.updateStatusUI()
         }
         // FIXED: Always keep preview in clientSimulation mode for consistent physics.

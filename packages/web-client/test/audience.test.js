@@ -104,7 +104,11 @@ test('session metrics send a sanitized hit and both goal values only from the sa
         104698530,
         'reachGoal',
         'session_started',
-        { site: hostname, clientSetupConfirmed: value }
+        {
+          site: hostname,
+          clientSetupConfirmed: value,
+          startKind: value === 'true' ? 'first_on_page' : 'repeat_on_page'
+        }
       ])
     )
   }

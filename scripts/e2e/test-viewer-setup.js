@@ -82,6 +82,8 @@ async function run() {
         .getContext('2d')
         .getImageData(1, 1, 1, 1).data[3]
     assert.equal(await viewer.evaluate(backgroundAlpha), 0)
+    await viewer.waitForSelector('#viewerSetupConfirm', { visible: true })
+    await therapist.waitForSelector('#setupPending', { visible: true })
     await viewer.click('#viewerSetup summary')
     await viewer.waitForFunction(
       () => document.getElementById('viewerSetupSound').hidden,
@@ -145,6 +147,9 @@ async function run() {
     const nextViewer = await context.newPage()
     await nextViewer.goto(viewerUrl, navigation)
     await nextViewer.waitForSelector('#viewerSetup', { visible: true })
+    await nextViewer.click('#viewerSetupSkip')
+    await nextViewer.waitForSelector('#viewerSetup', { hidden: true })
+    await therapist.waitForSelector('#setupPending', { visible: true })
     await therapist.waitForFunction(
       () => !document.getElementById('playPauseBtn').disabled,
       polling
@@ -159,6 +164,7 @@ async function run() {
       await therapist.evaluate(() => globalThis.testSetupConfirmed),
       false
     )
+    await therapist.waitForSelector('#setupStatus', { hidden: true })
     const metricsFrame = therapist
       .frames()
       .find(
@@ -210,13 +216,21 @@ async function run() {
             104698530,
             'reachGoal',
             'session_started',
-            { clientSetupConfirmed: 'true', site: new URL(base).hostname }
+            {
+              clientSetupConfirmed: 'true',
+              site: new URL(base).hostname,
+              startKind: 'first_on_page'
+            }
           ],
           [
             104698530,
             'reachGoal',
             'session_started',
-            { clientSetupConfirmed: 'false', site: new URL(base).hostname }
+            {
+              clientSetupConfirmed: 'false',
+              site: new URL(base).hostname,
+              startKind: 'repeat_on_page'
+            }
           ]
         ]
       )
