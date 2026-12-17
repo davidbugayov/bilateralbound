@@ -14,7 +14,7 @@ function practiceAudio(options, report) {
   }
   const tracks = Object.keys(levels)
   if (!tracks.includes(options.track)) options.track = ''
-  let context, current, loading, cue
+  let context, current, loading, cue, guideSource
   const buffers = new Map()
   function unlock() {
     if (!window.AudioContext) return
@@ -118,99 +118,87 @@ function practiceAudio(options, report) {
   function stopCue() {
     if (!cue) return
     const now = context.currentTime
+    cue.gain.cancelScheduledValues(now)
     cue.gain.setTargetAtTime(0, now, 0.007)
+    guideSource?.stop(now + 0.04)
+    guideSource = null
     cue = null
   }
-  function tone(hz, endHz = hz, seconds = 0.75) {
+  function tone(hz) {
+    const seconds = 0.65
+    const peak = 0.15
     stopCue()
-    if (!options.cues || !unlock() || seconds <= 0) return
+    if (!options.cues || !unlock()) return
     const t = context.currentTime
     const oscillator = context.createOscillator()
     const envelope = context.createGain()
     cue = context.createGain()
     cue.gain.value = options.cues / 100
-    oscillator.frequency.setValueAtTime(hz, t)
-    oscillator.frequency.linearRampToValueAtTime(endHz, t + seconds)
-    const peak = hz === endHz ? 0.15 : 0.12
+    oscillator.frequency.value = hz
     envelope.gain.setValueAtTime(0, t)
-    envelope.gain.linearRampToValueAtTime(peak, t + Math.min(0.04, seconds / 3))
-    if (hz === endHz) {
-      envelope.gain.exponentialRampToValueAtTime(0.0001, t + seconds)
-    } else {
-      envelope.gain.setValueAtTime(
-        peak,
-        t + seconds - Math.min(0.15, seconds / 3)
-      )
-      envelope.gain.linearRampToValueAtTime(0, t + seconds)
-    }
+    envelope.gain.linearRampToValueAtTime(peak, t + 0.025)
+    envelope.gain.exponentialRampToValueAtTime(peak * 0.25, t + seconds * 0.55)
+    envelope.gain.exponentialRampToValueAtTime(0.0001, t + seconds)
     oscillator.connect(envelope).connect(cue).connect(context.destination)
     oscillator.start(t)
     oscillator.stop(t + seconds)
   }
-  function guide({ phase, expansion, remainingMs }) {
-    const seconds = remainingMs / 1000
-    if (phase === 0 || phase === 2) {
-      tone(220 + 220 * expansion, phase === 0 ? 440 : 220, seconds)
-    } else {
-      tone(330, 330, Math.min(0.75, seconds))
+  // Render once per phase and tempo. A resumed phase starts at its original offset.
+  const guides = new Map()
+  function guideBuffer(phase, beats, beatMs) {
+    const cached = guides.get(phase)
+    if (cached?.beats === beats && cached.beatMs === beatMs)
+      return cached.buffer
+    const rate = 24000
+    const stride = (rate * beatMs) / 1000
+    const buffer = context.createBuffer(1, beats * stride, rate)
+    const samples = buffer.getChannelData(0)
+    const hz = [659.26, 587.33, 554.37, 493.88][phase]
+    const hold = phase === 1 || phase === 3
+    const inhale = phase === 0
+    const peak = inhale ? 0.58 : hold ? 0.18 : 0.32
+    let low = 0
+    let high = 0
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / rate
+      const x = i / samples.length
+      const angle = 2 * Math.PI * hz * t
+      const fade = Math.min(1, t / 0.08, (samples.length - i) / (rate * 0.14))
+      const swell =
+        x < peak
+          ? Math.sin((Math.PI * x) / (2 * peak))
+          : Math.exp((-(hold ? 2.2 : 1.8) * (x - peak)) / (1 - peak))
+      const pulse = 0.86 + 0.14 * Math.cos((2 * Math.PI * i) / stride)
+      const bell =
+        Math.sin(angle) +
+        0.25 * Math.sin(angle * 2.002) +
+        0.17 * Math.sin(angle * 4.985) +
+        0.12 * Math.sin(angle * 5.013)
+      const noise = Math.random() * 2 - 1
+      high += 0.55 * (noise - high)
+      low += 0.16 * (noise - low)
+      const air = (high - low) * (hold ? 0 : inhale ? 1.7 * (1 - x) : 0.8)
+      samples[i] = 0.13 * fade * pulse * (bell * (0.12 + 0.88 * swell) + air)
     }
+    guides.set(phase, { beats, beatMs, buffer })
+    return buffer
   }
-  const prompts = new Map()
-  let spoken,
-    generation = 0
-  function prompt(phase) {
-    if (!prompts.has(phase)) {
-      const lang = document.documentElement.lang
-      const request = fetch(
-        '/sounds/breathing/voice/' + lang + '/' + phase + '.mp3?v=1'
-      )
-        .then(async (response) => {
-          if (!response.ok) throw Error('voice')
-          return context.decodeAudioData(await response.arrayBuffer())
-        })
-        .catch(() => {
-          prompts.delete(phase)
-          return null
-        })
-      prompts.set(phase, request)
-    }
-    return prompts.get(phase)
-  }
-  function prepareVoice() {
-    if (!unlock()) return
-    for (const phase of ['inhale', 'hold', 'exhale']) prompt(phase)
-  }
-  function stopVoice() {
-    generation++
-    spoken?.stop()
-    spoken = null
-  }
-  async function speak(phase) {
-    stopVoice()
-    if (!options.voice || !options.speech) return
-    const ctx = unlock()
-    if (!ctx) return report('unavailable')
-    const request = generation
-    const buffer = await prompt(phase)
-    // A slow download must never announce an earlier phase after pause or stop.
-    if (request !== generation || !options.voice || !options.speech) return
-    if (!buffer) return report('unavailable')
-    if (ctx.state !== 'running') return report('unlock')
-    const source = ctx.createBufferSource()
-    const gain = ctx.createGain()
-    gain.gain.value = options.speech / 100
-    source.buffer = buffer
-    source.connect(gain).connect(ctx.destination)
-    spoken = source
-    source.onended = () => {
-      if (spoken === source) spoken = null
-    }
-    source.start()
+  function guide({ phase, remainingMs, beats, beatMs }) {
+    stopCue()
+    if (!options.cues || !unlock()) return
+    const source = context.createBufferSource()
+    guideSource = source
+    source.buffer = guideBuffer(phase, beats, beatMs)
+    cue = context.createGain()
+    const t = context.currentTime
+    cue.gain.setValueAtTime(0, t)
+    cue.gain.linearRampToValueAtTime(options.cues / 100, t + 0.015)
+    source.connect(cue).connect(context.destination)
+    source.start(t, Math.max(0, source.buffer.duration - remainingMs / 1000))
   }
   function stop() {
     stopBackground()
     report('')
-    stopVoice()
     stopCue()
     expansion = 1
   }
@@ -222,8 +210,6 @@ function practiceAudio(options, report) {
     stop,
     tone,
     guide,
-    breathe,
-    prepareVoice,
-    speak
+    breathe
   }
 }

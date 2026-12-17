@@ -28,12 +28,20 @@
     favorites: [],
     cycles: {},
     cues: saved.sound === undefined ? 45 : saved.sound ? 60 : 0,
-    speech: 80,
     background: 45,
     track: '',
     history: [],
     theme: 'auto',
-    ...saved.options
+    language: undefined,
+    haptic: false,
+    last: undefined,
+    device: undefined,
+    epoch: undefined,
+    sync: undefined
+  }
+  for (const setting of Object.keys(options)) {
+    if (Object.hasOwn(saved.options || {}, setting))
+      options[setting] = saved.options[setting]
   }
   const telegramLanguage =
     tg?.initDataUnsafe?.user?.language_code?.split('-')[0]
@@ -243,11 +251,7 @@
   function showSound() {
     el('sound').classList.toggle(
       'audible',
-      Boolean(
-        options.cues ||
-        (options.voice && options.speech) ||
-        (options.track && options.background)
-      )
+      Boolean(options.cues || (options.track && options.background))
     )
     el('sound').querySelector('span').textContent = copy.sound
   }
@@ -322,8 +326,6 @@
       label('phase', phases[current.phase])
       if (options.haptic && tg?.isVersionAtLeast('6.1'))
         tg.HapticFeedback.impactOccurred('light')
-      if (options.voice)
-        audio.speak(['inhale', 'hold', 'exhale', 'hold'][current.phase])
       audio.guide(current)
     }
     label('count', String(current.count))
@@ -375,8 +377,7 @@
         })
       )
     }
-    if (options.cues || options.track || options.voice) audio.unlock()
-    if (options.voice) audio.prepareVoice()
+    if (options.cues || options.track) audio.unlock()
     state = 'running'
     started = performance.now() - elapsed
     previousPhase = null

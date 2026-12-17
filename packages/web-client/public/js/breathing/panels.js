@@ -169,14 +169,13 @@ function practicePanels(ctx) {
         id: key + 'Volume'
       })
       controls.push(() => {
-        input.value = key === 'speech' && !o.voice ? 0 : o[key]
+        input.value = o[key]
         input.disabled = key === 'background' && !o.track
         value.textContent = input.disabled ? '—' : input.value + '%'
       })
       input.oninput = () => {
         const muted = !o[key]
         o[key] = Number(input.value)
-        if (key === 'speech') o.voice = !!o[key]
         update()
         changeSound(
           key === 'background' && (muted || !o[key]),
@@ -184,8 +183,8 @@ function practicePanels(ctx) {
         )
       }
       input.onchange = () => {
-        if (key === 'speech' && !ctx.inSession) audio.speak('inhale')
-        if (key === 'cues' && !ctx.inSession) audio.tone(220, 440)
+        if (key === 'cues' && !ctx.inSession)
+          audio.guide({ phase: 0, remainingMs: 1500, beats: 2, beatMs: 750 })
       }
     }
     function update() {
@@ -196,7 +195,6 @@ function practicePanels(ctx) {
     }
     slider('background', labels.background)
     slider('cues', labels.cues)
-    slider('speech', l.voice)
     add(panel, 'small', '', { id: 'audioStatus', role: 'status' })
     button(panel, l.save, () => sheet.close())
     update()
@@ -228,20 +226,6 @@ function practicePanels(ctx) {
       theme()
       save()
     }
-    function toggle(key, text) {
-      const input = add(row(text), 'input', '', {
-        type: 'checkbox',
-        checked: !!o[key]
-      })
-      input.onchange = () => {
-        o[key] = input.checked
-        if (key === 'voice') {
-          if (input.checked && !o.speech) o.speech = 80
-          ctx.changeSound()
-          if (!ctx.inSession) ctx.audio.speak('inhale')
-        } else save()
-      }
-    }
     const language = select(
       row(l.languageLabel),
       Object.keys(l.languages),
@@ -255,8 +239,16 @@ function practicePanels(ctx) {
       url.search = '?lang=' + language.value
       location.replace(url)
     }
-    toggle('voice', l.voice)
-    if (tg?.isVersionAtLeast('6.1')) toggle('haptic', l.vibration)
+    if (tg?.isVersionAtLeast('6.1')) {
+      const haptic = add(row(l.vibration), 'input', '', {
+        type: 'checkbox',
+        checked: !!o.haptic
+      })
+      haptic.onchange = () => {
+        o.haptic = haptic.checked
+        save()
+      }
+    }
     if (tg?.isVersionAtLeast('8.0'))
       tg.checkHomeScreenStatus((status) => {
         if (

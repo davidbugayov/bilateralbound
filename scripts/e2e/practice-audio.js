@@ -9,9 +9,10 @@ async function test() {
     const page = await browser.newPage()
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
-    let loads = 0
+    const loads = new Set()
     page.on('request', (req) => {
-      if (req.url().includes('/sounds/breathing/')) loads++
+      const path = new URL(req.url()).pathname
+      if (path.startsWith('/sounds/breathing/')) loads.add(path)
     })
     await page.setViewport({
       width: 390,
@@ -30,7 +31,9 @@ async function test() {
       }
       window.AudioNode.prototype.connect = function (destination, ...args) {
         if (destination === this.context.destination) {
-          window.meter ??= this.context.createAnalyser()
+          if (window.meter?.context !== this.context)
+            window.meter = this.context.createAnalyser()
+          window.meter.smoothingTimeConstant = 0
           connect.call(this, window.meter)
           if (this instanceof window.GainNode) window.outputGain = this.gain
         }
@@ -39,15 +42,12 @@ async function test() {
       const start = window.AudioBufferSourceNode.prototype.start
       window.AudioBufferSourceNode.prototype.start = function (...args) {
         if (this.loop && this.buffer.duration > 47) window.decoded++
-        if (!this.loop && this.buffer.duration < 2)
-          window.spoken = window.outputGain.value
         return start.apply(this, args)
       }
-      Object.defineProperty(window, 'speechSynthesis', { value: undefined })
     })
     await page.goto(base + '/breathing?lang=ru')
     await page.waitForSelector('#moreTime')
-    assert.equal(loads, 0)
+    assert.equal(loads.size, 0)
     const click = (selector) => page.click(selector)
     const audible = () =>
       page.waitForFunction(() => window.level() > 0.001, { timeout: 6000 })
@@ -63,56 +63,43 @@ async function test() {
         },
         level
       )
-    const pitch = async () => {
-      // Fill the analyser window after an onset or a resume.
-      await new Promise((resolve) => setTimeout(resolve, 120))
-      return page.evaluate(() => {
-        const samples = new Float32Array(window.meter.fftSize)
-        window.meter.getFloatTimeDomainData(samples)
-        let crossings = 0
-        for (let i = 1; i < samples.length; i++) {
-          if (samples[i - 1] < 0 && samples[i] >= 0) crossings++
-        }
-        return (crossings * window.meter.context.sampleRate) / samples.length
-      })
-    }
-    const count = (n) =>
-      page.waitForFunction(
+    const checkCue = async (count, hz) => {
+      await page.waitForFunction(
         (value) => document.querySelector('#count').textContent === value,
         { timeout: 11000 },
-        String(n)
+        String(count)
       )
+      await audible()
+      await new Promise((resolve) => setTimeout(resolve, 220))
+      const pitch = await page.evaluate(() => {
+        const meter = window.meter
+        const spectrum = new Float32Array(meter.frequencyBinCount)
+        meter.getFloatFrequencyData(spectrum)
+        return (
+          (spectrum.indexOf(Math.max(...spectrum)) * meter.context.sampleRate) /
+          meter.fftSize
+        )
+      })
+      assert.ok(
+        Math.abs(pitch - hz) < 30,
+        'Expected ' + hz + ' Hz, got ' + pitch
+      )
+    }
     await click('#startBtn')
-    await audible()
-    const low = await pitch()
-    assert.ok(low > 175 && low < 290, 'Initial frequency: ' + low)
-    await count(2)
-    assert.ok((await pitch()) > low + 60)
+    await checkCue(4, 659)
+    await checkCue(2, 659)
     await click('#startBtn')
     await quiet()
     await click('#startBtn')
-    await audible()
-    assert.ok((await pitch()) > low + 60)
-    await count(7)
-    await quiet()
-    await count(8)
-    await audible()
-    const high = await pitch()
-    assert.ok(high > 375)
-    await count(4)
-    assert.ok((await pitch()) < high - 60)
+    await checkCue(2, 659)
+    await checkCue(7, 587)
+    await checkCue(1, 587)
+    await checkCue(8, 554)
+    await checkCue(1, 554)
+    await checkCue(4, 659)
     await click('#stop')
     await quiet()
-    console.log('PASS rising inhale, resume, hold and falling exhale')
-    await click('#sections button:nth-child(3)')
-    await click('#panel input[type=checkbox]')
-    await audible()
-    assert.ok(
-      Math.abs((await page.evaluate(() => window.spoken)) - 0.8) < 0.001
-    )
-    await click('#panel input[type=checkbox]')
-    await click('#back')
-    await quiet()
+    console.log('PASS inhale, resume, hold, exhale and next cycle')
     await click('#sound')
     const tracks = await page.$$eval('[data-track]', (nodes) =>
       nodes.map((n) => n.dataset.track).filter(Boolean)
@@ -135,12 +122,6 @@ async function test() {
     await slider('cues', 40)
     await audible()
     await quiet()
-    await slider('speech', 30)
-    await page.waitForFunction(() => window.spoken > 0, { timeout: 6500 })
-    await audible()
-    assert.ok(
-      Math.abs((await page.evaluate(() => window.spoken)) - 0.3) < 0.001
-    )
     await slider('background', 55)
     await click('#back')
     await quiet()
@@ -148,20 +129,11 @@ async function test() {
     await click('#sound')
     assert.deepEqual(
       await page.$$eval('#panel input', (all) => all.map((n) => n.value)),
-      ['55', '40', '30']
+      ['55', '40']
     )
     await click('#back')
     await click('#startBtn')
     await audible()
-    await page.waitForFunction(() => window.spoken > 0)
-    await click('#sound')
-    await page.evaluate(() => {
-      window.spoken = 0
-    })
-    await slider('speech', 45)
-    await new Promise((resolve) => setTimeout(resolve, 350))
-    assert.equal(await page.evaluate(() => window.spoken), 0)
-    await click('#back')
     await click('#startBtn')
     await quiet()
     await click('#startBtn')
@@ -188,7 +160,6 @@ async function test() {
     await click('#back')
     await click('#sound')
     await slider('cues', 0)
-    await slider('speech', 0)
     await click('[data-track="music"]')
     await audible()
     await click('#back')
@@ -200,35 +171,10 @@ async function test() {
     )
     await page.waitForFunction(() => document.querySelector('#stop').hidden)
     await quiet()
-    const recordings = await page.evaluate(async () => {
-      const ctx = new window.OfflineAudioContext(1, 24000, 24000)
-      const langs = Object.keys(
-        JSON.parse(document.querySelector('#breath-copy').textContent).languages
-      )
-      const checked = []
-      for (const language of langs) {
-        const clips = await Promise.all(
-          ['inhale', 'hold', 'exhale'].map(async (phase) => {
-            const url =
-              '/sounds/breathing/voice/' + language + '/' + phase + '.mp3?v=1'
-            const res = await window.fetch(url)
-            if (!res.ok) throw Error(url + ' HTTP ' + res.status)
-            const clip = await ctx.decodeAudioData(await res.arrayBuffer())
-            if (
-              clip.duration <= 0.25 ||
-              clip.duration >= 2 ||
-              !clip.getChannelData(0).some((v) => Math.abs(v) > 0.01)
-            )
-              throw Error('Invalid recording ' + url)
-            return url
-          })
-        )
-        checked.push(...clips)
-      }
-      return checked
-    })
-    assert.equal(new Set(recordings).size, 24)
-    console.log('Decoded 24 voice prompts')
+    assert.deepEqual(
+      loads,
+      new Set(tracks.map((track) => '/sounds/breathing/' + track + '.mp3'))
+    )
     assert.deepEqual(errors, [])
     console.log('PASS mixer, preview, pause, fade and finish', base)
   } finally {
