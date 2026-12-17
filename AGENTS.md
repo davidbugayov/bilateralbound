@@ -46,3 +46,7 @@ npm run build            # Production build
 - Reconnect fixes and verified production releases to both emdrbilateral.online and emdrbilateral.ru are authorized without repeated confirmation. This permission is specific to BilateralBound.
 - Test on dev first, including controller/viewer sync, phone background recovery and bounded retries for reconnect changes. Commit and push the verified release to stable and main.
 - Back up each production service, wait for connected participants to leave before restarting, then verify health and a controller/viewer session on each domain. Roll back on failure.
+
+## SEO и аналитика
+
+Для проверки SEO и аудитории сначала прочитайте [docs/seo.md](docs/seo.md). Откройте Google Chrome в профиле snjq (фиолетовая S), используйте авторизованные вкладки Search Console, Яндекс Вебмастера и Метрики. Проверьте оба домена отдельно.
