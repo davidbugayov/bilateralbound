@@ -3425,6 +3425,11 @@ main.wrap.controller-layout {
   color: #047857;
 }
 
+#liveStatus.warning {
+  display: block;
+  margin-bottom: 3px;
+}
+
 #liveStatus.warning,
 #pauseRequested:not([hidden]) {
   color: #0f172a;
