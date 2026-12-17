@@ -307,7 +307,11 @@
     "viewerStopped": "Visionneuse arrêtée",
     "warning": "Attention",
     "brainspottingFull": "Brainspotting mode — move ball manually with mouse",
-    "brainspottingShort": "BSP"
+    "brainspottingShort": "BSP",
+    "tryViewer": "Ouvrir l’écran du client dans un autre onglet",
+    "selfViewNotice": "Test sur cet appareil. Démarrez ici puis changez d’onglet. Fermez le test avant d’inviter le client.",
+    "endSelfView": "Fermer le test",
+    "allowPopup": "Autorisez les fenêtres contextuelles pour ouvrir l’écran du client."
   },
   "features": {
     "bilateral": "Stimulation bilatérale",
@@ -700,7 +704,6 @@
     "confirm": "Effacer l’historique ?",
     "enable": "Activer",
     "history": "Sur cet appareil",
-
     "nav": "Respiration",
     "homeLink": "Accueil",
     "returnLink": "Retour à la respiration",

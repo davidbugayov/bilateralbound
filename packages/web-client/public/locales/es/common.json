@@ -43,8 +43,8 @@
   "home": {
     "title": "Estimulación bilateral online para EMDR",
     "subtitle": "Controla la pelota y el sonido desde tu pantalla. El cliente abre un enlace en su navegador, sin registrarse ni instalar nada.",
-    "pageTitle": "EMDR online gratis con pelota y sonido | BilateralBound",
-    "metaDescription": "Crea una sesión de estimulación bilateral online gratis para EMDR. Ajusta la velocidad de la pelota y el sonido. El cliente se conecta por enlace, sin registro."
+    "pageTitle": "Terapia EMDR online | Pelota y sonido gratis para terapeutas",
+    "metaDescription": "Herramienta gratuita de estimulación bilateral para terapia EMDR online. Prueba la pelota en otra pestaña y comparte el enlace con tu cliente sin registro."
   },
   "emdr": {
     "heading": "¿Qué es la terapia EMDR?",
@@ -307,7 +307,11 @@
     "sessionLostMsg": "Su sesión ha expirado o fue eliminada del servidor. Recargue la página.",
     "unknownDirection": "❓ Desconocido",
     "brainspottingFull": "Brainspotting mode — move ball manually with mouse",
-    "brainspottingShort": "BSP"
+    "brainspottingShort": "BSP",
+    "tryViewer": "Abrir la pantalla del cliente en otra pestaña",
+    "selfViewNotice": "Prueba en este dispositivo. Pulsa Iniciar aquí y cambia de pestaña. Cierra la prueba antes de invitar al cliente.",
+    "endSelfView": "Cerrar prueba",
+    "allowPopup": "Permite las ventanas emergentes para abrir la pantalla del cliente."
   },
   "features": {
     "bilateral": "Estimulación bilateral",
@@ -700,7 +704,6 @@
     "confirm": "¿Borrar historial?",
     "enable": "Activar",
     "history": "En este dispositivo",
-
     "nav": "Respiración",
     "homeLink": "Volver al inicio",
     "returnLink": "Volver al ejercicio",

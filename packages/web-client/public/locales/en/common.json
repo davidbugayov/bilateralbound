@@ -87,7 +87,6 @@
     "confirm": "Delete practice history?",
     "enable": "Enable",
     "history": "On this device",
-
     "nav": "Breathing",
     "homeLink": "Back to home",
     "returnLink": "Back to breathing",
@@ -420,7 +419,11 @@
     "errorTitle": "Error",
     "unknownDirection": "❓ Unknown",
     "brainspottingFull": "Brainspotting mode — move ball manually with mouse",
-    "brainspottingShort": "BSP"
+    "brainspottingShort": "BSP",
+    "tryViewer": "Open client screen in a new tab",
+    "selfViewNotice": "Testing on this device. Use Start here, then switch tabs. Close the test before inviting a client.",
+    "endSelfView": "Close test",
+    "allowPopup": "Allow pop-ups to open the client screen."
   },
   "features": {
     "bilateral": "Visual bilateral stimulation",

@@ -1,4 +1,4 @@
-(function () {
+void (function () {
   'use strict'
 
   const details = document.getElementById('inviteDetails')
@@ -6,6 +6,76 @@
   const button = document.getElementById('copyInvitation')
   const viewer = document.getElementById('view')
   if (!details || !message || !button || !viewer) return
+
+  let copied = false
+  function reportCopy() {
+    try {
+      if (
+        copied ||
+        !['emdrbilateral.online', 'emdrbilateral.ru'].includes(
+          location.hostname
+        ) ||
+        localStorage.getItem('bb_cookie_consent') !== 'accepted'
+      )
+        return
+      const visit = JSON.parse(sessionStorage.getItem('bb_home_visit'))
+      if (!visit?.id || !(visit.until > Date.now())) return
+      copied = true
+      globalThis
+        .csrfFetch('/api/audience/copied', {
+          method: 'POST',
+          headers: { 'X-BB-Visit': visit.id },
+          keepalive: true
+        })
+        .then((response) => {
+          copied = response.ok
+        })
+        .catch(() => {
+          copied = false
+        })
+    } catch {
+      copied = false
+    }
+  }
+  globalThis.addEventListener('bb_viewer_link_copied', reportCopy)
+
+  const preview = document.getElementById('tryViewer')
+  const notice = document.getElementById('selfViewNotice')
+  const status = document.getElementById('viewerStatus')
+  let tab
+  function updatePreview() {
+    const active = Boolean(tab && !tab.closed)
+    notice.hidden = !active
+    preview.hidden = active || status.classList.contains('connected')
+  }
+  new globalThis.MutationObserver(updatePreview).observe(status, {
+    attributes: true,
+    attributeFilter: ['class']
+  })
+  globalThis.addEventListener('focus', updatePreview)
+  updatePreview()
+  preview.addEventListener('click', () => {
+    if (globalThis.__current?.viewerConnected || (tab && !tab.closed)) return
+    const url = new URL(viewer.value, location.origin)
+    if (
+      url.origin !== location.origin ||
+      !/^\/s\/[a-zA-Z0-9_-]+$/.test(url.pathname)
+    )
+      return
+    url.searchParams.set('preview', '1')
+    tab = globalThis.open('about:blank', '_blank')
+    if (!tab) {
+      globalThis.alert(globalThis.i18n.t('controller.allowPopup'))
+      return
+    }
+    tab.opener = null
+    tab.location.replace(url.href)
+    updatePreview()
+  })
+  document.getElementById('endSelfView').addEventListener('click', () => {
+    tab?.close()
+    updatePreview()
+  })
 
   let resetTimer
   function refresh() {
@@ -30,6 +100,7 @@
     if (!message.value) return
     try {
       await navigator.clipboard.writeText(message.value)
+      reportCopy()
       button.textContent = globalThis.i18n.t('controller.inviteCopied')
     } catch {
       details.open = true

@@ -19,6 +19,10 @@ function report(sites, from, to) {
     results[domain] = {
       visits: a.visits || 0,
       created: a.created || 0,
+      copied: a.copied || 0,
+      previewed: a.previewed || 0,
+      viewerRequested: a.viewerRequested || 0,
+      viewerJoined: a.viewerJoined || 0,
       paired: a.paired || 0,
       started: a.started || 0,
       confirmed: a.confirmed || 0,

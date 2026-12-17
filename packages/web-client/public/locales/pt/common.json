@@ -307,7 +307,11 @@
     "viewerStopped": "Visualizador parado",
     "warning": "Aviso",
     "brainspottingFull": "Brainspotting mode — move ball manually with mouse",
-    "brainspottingShort": "BSP"
+    "brainspottingShort": "BSP",
+    "tryViewer": "Abrir a tela do cliente em outra aba",
+    "selfViewNotice": "Teste neste dispositivo. Inicie aqui e mude de aba. Feche o teste antes de convidar o cliente.",
+    "endSelfView": "Fechar teste",
+    "allowPopup": "Permita pop-ups para abrir a tela do cliente."
   },
   "features": {
     "bilateral": "Estimulação bilateral",
@@ -700,7 +704,6 @@
     "confirm": "Apagar histórico?",
     "enable": "Ativar",
     "history": "Neste dispositivo",
-
     "nav": "Respiração",
     "homeLink": "Início",
     "returnLink": "Voltar ao exercício",

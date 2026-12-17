@@ -4,6 +4,7 @@ const domain = 'https://emdrbilateral.online'
 const guides = [
   {
     slug: 'emdr-ball',
+    alternate: 'pelota-emdr',
     label: 'EMDR ball',
     title: 'Free EMDR ball online with therapist controls',
     description:
@@ -50,6 +51,25 @@ const guides = [
       'Select horizontal movement on the controller. Adjust the background and target colours for contrast and use Pause to stop the sweep.'
     ],
     tip: 'Screen width determines the physical length of the sweep. After rotating a tablet or changing displays, check the endpoints and speed again.'
+  },
+  {
+    lang: 'es',
+    slug: 'pelota-emdr',
+    alternate: 'emdr-ball',
+    label: 'Pelota EMDR online',
+    title: 'Pelota EMDR online para terapeutas',
+    description:
+      'Prueba la pelota de estimulación bilateral en otra pestaña. Aprende a ajustar el recorrido, el tamaño y el contraste antes de compartir el enlace con tu cliente.',
+    intro:
+      'La pelota se mueve en la pantalla del cliente. Desde tu panel puedes cambiar la velocidad y la dirección sin compartir la pantalla de la videollamada.',
+    question: '¿Cómo pruebo la pelota en un solo dispositivo?',
+    steps: [
+      'Crea una sesión gratuita y elige «Abrir la pantalla del cliente en otra pestaña».',
+      'Vuelve al panel, pulsa Iniciar y cambia a la pestaña del cliente para ver el recorrido. Usa Pausa antes de cambiar de pantalla si lo necesitas.',
+      'Ajusta el tamaño y el color de la pelota. Comprueba que se distingue del fondo y se ve en los dos extremos del recorrido.',
+      'Detén el movimiento y cierra la prueba. Envía únicamente el enlace del cliente, nunca la dirección de tu panel.'
+    ],
+    tip: 'La distancia que recorre la pelota depende del tamaño de la pantalla. Pide al cliente que confirme la visibilidad en su propio dispositivo antes de empezar.'
   },
   {
     lang: 'es',
@@ -134,7 +154,7 @@ li{margin-block:.65rem}aside{border-left:3px solid #22d3ee;padding:1rem;backgrou
 <a class="start" href="/?lang=${lang}#createSessionBtn">${es ? 'Abrir la herramienta gratuita' : 'Open the free tool'}</a>
 <h2>${guide.question}</h2><ol>${guide.steps.map((step) => '<li>' + step + '</li>').join('')}</ol>
 <aside>${guide.tip}</aside><p>${es ? 'Las sesiones estándar son gratuitas y no requieren registro. La suscripción permite reutilizar enlaces y guardar ajustes personales.' : 'Standard sessions are free without registration. A subscription adds reusable links and personal presets.'}</p>
-</main>${es ? '' : '<footer>' + links(guide) + '</footer>'}</body></html>`
+</main><footer>${links(guide, lang)}</footer></body></html>`
       return res.type('html').send(html)
     })
   }

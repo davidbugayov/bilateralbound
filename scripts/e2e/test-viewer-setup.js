@@ -166,6 +166,8 @@ async function run() {
               status >= 200 &&
               status < 300 &&
               packet.includes(`"clientSetupConfirmed":"${value}"`) &&
+              packet.includes('"site":"' + new URL(base).hostname + '"') &&
+              !packet.includes(new URL(viewerUrl).pathname) &&
               !packet.includes(new URL(therapist.url()).pathname)
           ),
           `Metrika collector did not acknowledge the sanitized ${value} payload. Goal responses: ${receipts.length}`
@@ -186,13 +188,13 @@ async function run() {
             104698530,
             'reachGoal',
             'session_started',
-            { clientSetupConfirmed: 'true' }
+            { clientSetupConfirmed: 'true', site: new URL(base).hostname }
           ],
           [
             104698530,
             'reachGoal',
             'session_started',
-            { clientSetupConfirmed: 'false' }
+            { clientSetupConfirmed: 'false', site: new URL(base).hostname }
           ]
         ]
       )

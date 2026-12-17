@@ -276,6 +276,9 @@ async function copy(elementId, successMessage) {
   }
   try {
     await navigator.clipboard.writeText(element.value)
+    if (elementId === 'view' || elementId === 'fsViewLink') {
+      globalThis.dispatchEvent(new globalThis.Event('bb_viewer_link_copied'))
+    }
     if (globalThis.showSuccessNotification) {
       // Use standard Success title and localized message
       const title = getLoc('controller.success', 'Success')

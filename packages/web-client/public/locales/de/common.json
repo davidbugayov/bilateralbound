@@ -307,7 +307,11 @@
     "viewerStopped": "Viewer gestoppt",
     "warning": "Warnung",
     "brainspottingFull": "Brainspotting mode — move ball manually with mouse",
-    "brainspottingShort": "BSP"
+    "brainspottingShort": "BSP",
+    "tryViewer": "Klientenansicht in neuem Tab öffnen",
+    "selfViewNotice": "Test auf diesem Gerät. Hier starten und zum anderen Tab wechseln. Vor dem Einladen den Test schließen.",
+    "endSelfView": "Test schließen",
+    "allowPopup": "Erlauben Sie Pop-ups für die Klientenansicht."
   },
   "features": {
     "bilateral": "Bilaterale Stimulation",
@@ -700,7 +704,6 @@
     "confirm": "Verlauf löschen?",
     "enable": "Aktivieren",
     "history": "Auf diesem Gerät",
-
     "nav": "Atemübungen",
     "homeLink": "Zur Startseite",
     "returnLink": "Zurück zur Atemübung",

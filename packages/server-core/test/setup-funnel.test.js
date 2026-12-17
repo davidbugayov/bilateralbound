@@ -104,7 +104,15 @@ test('a pair needs overlap, retries and multiple sessions do not multiply a visi
   stats.recordStartKind('two', true)
   const data = stats.getStats(0)
   assert.deepEqual(Object.values(data.audienceByDay), [
-    { visits: 1, created: 1, paired: 1, started: 1, confirmed: 1, returning: 1 }
+    {
+      visits: 1,
+      created: 1,
+      viewerJoined: 1,
+      paired: 1,
+      started: 1,
+      confirmed: 1,
+      returning: 1
+    }
   ])
   assert.equal(JSON.stringify(data).includes(id), false)
   assert.equal(first.started, 2)
@@ -127,4 +135,42 @@ test('report combines both sites by UTC day without averaging rates', () => {
   assert.equal(result.total.visits, 10)
   assert.equal(result.total.startRate, '20.0%')
   assert.equal(result.online.startRate, '50.0%')
+})
+
+test('copy and viewer milestones are unique and a preview is not a client', () => {
+  const stats = new TestCollector()
+  const key = '00000000-0000-4000-8000-000000000001'
+  stats.recordVisit(key)
+  stats.recordCopy(key)
+  const day = Object.values(stats.getStats(0).audienceByDay)[0]
+  assert.equal(day.copied, undefined)
+  stats.recordSessionCreated('demo')
+  stats.recordVisit(key, 'demo')
+  stats.recordControllerConnected('demo')
+  stats.recordViewerRequest('demo', true)
+  stats.recordViewerConnected('demo')
+  stats.recordSetup('demo', 'confirmed')
+  stats.recordFirstStart('demo')
+  assert.equal(day.previewed, 1)
+  assert.equal(day.paired, 0)
+  assert.equal(day.started, 0)
+  assert.equal(day.viewerJoined, undefined)
+  stats.recordViewerDisconnected('demo')
+  for (let i = 0; i < 2; i++) {
+    stats.recordCopy(key)
+    stats.recordViewerRequest('demo', false)
+    stats.recordViewerConnected('demo')
+    stats.recordFirstStart('demo')
+    stats.recordViewerDisconnected('demo')
+  }
+  assert.equal(
+    Object.values(stats.getStats(0).funnelByCreationDay)[0].viewerRejoins,
+    1
+  )
+  assert.equal(day.copied, 1)
+  assert.equal(day.viewerRequested, 1)
+  assert.equal(day.viewerJoined, 1)
+  assert.equal(day.paired, 1)
+  assert.equal(day.started, 1)
+  assert.equal(day.confirmed, 0)
 })

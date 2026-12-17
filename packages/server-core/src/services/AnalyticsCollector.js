@@ -180,9 +180,26 @@ class AnalyticsCollector {
 
   _milestone(meta, stage) {
     const visit = meta.visit
-    if (!visit || visit[stage]) return
+    if (!visit || visit.until <= Date.now() || visit[stage]) return
     visit[stage] = true
-    visit.row[stage]++
+    visit.row[stage] = (visit.row[stage] || 0) + 1
+  }
+
+  recordCopy(key) {
+    const visit = this._visits.get(key)
+    if (!visit?.created || visit.until <= Date.now() || visit.copied) return
+    this._milestone({ visit }, 'copied')
+    this._persist()
+  }
+
+  recordViewerRequest(sessionId, preview) {
+    const meta = this._sessionMeta.get(sessionId)
+    if (!meta) return
+    if (!meta.viewers) {
+      meta.preview = preview
+    }
+    this._milestone(meta, preview ? 'previewed' : 'viewerRequested')
+    this._persist()
   }
 
   recordSessionCreated(sessionId) {
@@ -247,7 +264,7 @@ class AnalyticsCollector {
 
   recordSetup(sessionId, stage) {
     const meta = this._sessionMeta.get(sessionId)
-    if (!meta || meta.started) return
+    if (!meta || meta.started || meta.preview) return
     const stages = ['shown', 'opened', 'confirmed']
     const index = stages.indexOf(stage)
     if (index < 0) return
@@ -262,7 +279,7 @@ class AnalyticsCollector {
 
   recordFirstStart(sessionId) {
     const meta = this._sessionMeta.get(sessionId)
-    if (!meta || meta.started) return
+    if (!meta || meta.started || meta.preview) return
     meta.started = true
     const delay = Math.max(0, Date.now() - meta.startTs)
     meta.funnel.started++
@@ -319,15 +336,22 @@ class AnalyticsCollector {
     const viewer = role === 'viewer'
     const flag = viewer ? 'viewerConnected' : 'controllerConnected'
     const side = viewer ? 'viewers' : 'controllers'
+    if (viewer && meta.preview) {
+      meta.viewers++
+      return
+    }
     if (meta[flag]) {
       const repeat = viewer ? 'viewerRejoins' : 'controllerRejoins'
       meta.funnel[repeat] = (meta.funnel[repeat] || 0) + 1
     } else if (!viewer) meta.funnel.controllers++
-    if (viewer) meta.currentConfirmed = false
+    if (viewer) {
+      meta.currentConfirmed = false
+      this._milestone(meta, 'viewerJoined')
+    }
     meta[flag] = true
     if (!meta.viewers && !meta.controllers) meta.waitingSince = Date.now()
     meta[side]++
-    if (meta.viewers && meta.controllers && !meta.hasPair) {
+    if (meta.viewers && meta.controllers && !meta.hasPair && !meta.preview) {
       meta.hasPair = true
       meta.funnel.paired++
       this._milestone(meta, 'paired')

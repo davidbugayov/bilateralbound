@@ -307,7 +307,11 @@
     "viewerStopped": "查看器已停止",
     "warning": "警告",
     "brainspottingFull": "Brainspotting mode — move ball manually with mouse",
-    "brainspottingShort": "BSP"
+    "brainspottingShort": "BSP",
+    "tryViewer": "在新标签页打开来访者屏幕",
+    "selfViewNotice": "正在本机测试。请在此开始，然后切换标签页。邀请来访者前请关闭测试。",
+    "endSelfView": "关闭测试",
+    "allowPopup": "请允许弹出窗口以打开来访者屏幕。"
   },
   "features": {
     "bilateral": "双侧刺激",
@@ -700,7 +704,6 @@
     "confirm": "清除历史记录？",
     "enable": "启用",
     "history": "本设备",
-
     "nav": "呼吸训练",
     "homeLink": "返回首页",
     "returnLink": "返回呼吸训练",

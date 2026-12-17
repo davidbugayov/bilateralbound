@@ -307,7 +307,11 @@
     "viewerStopped": "ビューアーが停止しました",
     "warning": "警告",
     "brainspottingFull": "Brainspotting mode — move ball manually with mouse",
-    "brainspottingShort": "BSP"
+    "brainspottingShort": "BSP",
+    "tryViewer": "新しいタブでクライアント画面を開く",
+    "selfViewNotice": "この端末でテスト中です。ここで開始し、別のタブに切り替えてください。招待前にテストを閉じてください。",
+    "endSelfView": "テストを閉じる",
+    "allowPopup": "ポップアップを許可してください。"
   },
   "features": {
     "bilateral": "両側性刺激",
@@ -700,7 +704,6 @@
     "confirm": "履歴を消去しますか？",
     "enable": "有効にする",
     "history": "この端末",
-
     "nav": "呼吸法",
     "homeLink": "ホームへ",
     "returnLink": "呼吸練習に戻る",

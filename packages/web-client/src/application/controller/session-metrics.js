@@ -4,6 +4,7 @@ let frame
 let loaded = false
 
 function trackSessionStart(confirmed) {
+  if (document.getElementById('selfViewNotice')?.hidden === false) return
   try {
     if (localStorage.getItem('bb_cookie_consent') !== 'accepted') return
   } catch {
@@ -22,7 +23,13 @@ function trackSessionStart(confirmed) {
     frame.setAttribute('sandbox', 'allow-scripts')
     frame.referrerPolicy = 'no-referrer'
     frame.src = '/session-metrics.html'
-    frame.addEventListener('load', () => { loaded = true }, { once: true })
+    frame.addEventListener(
+      'load',
+      () => {
+        loaded = true
+      },
+      { once: true }
+    )
     document.body.append(frame)
   }
 

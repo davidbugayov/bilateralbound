@@ -53,3 +53,59 @@ test('only consented visits on the two website hosts count and no client link is
     assert.equal(store.size, 0)
   }
 })
+
+test('session metrics send a sanitized hit and both goal values only from the same-site parent', () => {
+  const script = fs.readFileSync(
+    path.resolve(__dirname, '../public/js/analytics/session-metrics.js'),
+    'utf8'
+  )
+  for (const hostname of [
+    'emdrbilateral.online',
+    'emdrbilateral.ru',
+    'dev.emdrbilateral.online'
+  ]) {
+    const origin = 'https://' + hostname
+    const parent = {}
+    let receive
+    const context = {
+      location: { hostname, origin },
+      parent,
+      addEventListener: (name, fn) => {
+        if (name === 'message') receive = fn
+      },
+      document: { createElement: () => ({}), head: { append() {} } }
+    }
+    vm.runInNewContext(script, context)
+    const send = (source, url, value) =>
+      receive({ source, origin: url, data: { clientSetupConfirmed: value } })
+    send({}, origin, true)
+    send(parent, 'https://other.invalid', false)
+    send(parent, origin, 'false')
+    assert.equal(context.ym, undefined)
+    send(parent, origin, true)
+    send(parent, origin, false)
+    if (hostname.startsWith('dev.')) {
+      assert.equal(context.ym, undefined)
+      continue
+    }
+    const calls = JSON.parse(
+      JSON.stringify(Array.from(context.ym.a, (args) => Array.from(args)))
+    )
+    assert.equal(calls[0][1], 'init')
+    assert.deepEqual(calls[1], [
+      104698530,
+      'hit',
+      origin + '/session-metrics.html',
+      { referer: '', title: 'Session analytics' }
+    ])
+    assert.deepEqual(
+      calls.slice(2),
+      ['true', 'false'].map((value) => [
+        104698530,
+        'reachGoal',
+        'session_started',
+        { site: hostname, clientSetupConfirmed: value }
+      ])
+    )
+  }
+})

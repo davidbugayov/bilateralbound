@@ -123,6 +123,7 @@ function countBrowserStart(client, sessionId) {
   client.on('state_update', (state) => {
     if (
       counted ||
+      document.getElementById('selfViewNotice')?.hidden === false ||
       state.paused !== false ||
       !globalThis.__current?.viewerConnected
     )

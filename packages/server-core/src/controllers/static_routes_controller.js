@@ -278,6 +278,12 @@ function registerStaticRoutes(
     const session = sessionService.findOrCreateSession(sessionId)
     let html = localizationService.getLocalizedHtml('viewer', req, session)
     html = await applyAccess(req, res, sessionId, html)
+    if (res.statusCode === 200 && req.method === 'GET') {
+      sessionService.analytics.recordViewerRequest(
+        sessionId,
+        req.query.preview === '1'
+      )
+    }
     html = injectWsToken(html, sessionId, 'viewer')
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
     res.setHeader('X-Robots-Tag', 'noindex, nofollow')

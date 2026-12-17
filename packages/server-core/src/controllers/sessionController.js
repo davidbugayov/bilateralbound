@@ -54,6 +54,11 @@ function registerSessionRoutes(
     return res.sendStatus(204)
   })
 
+  app.post('/api/audience/copied', (req, res) => {
+    analytics.recordCopy(visitKey(req))
+    return res.sendStatus(204)
+  })
+
   // Create session (from expressApp L686-699)
   app.post('/api/session', async (req, res) => {
     try {

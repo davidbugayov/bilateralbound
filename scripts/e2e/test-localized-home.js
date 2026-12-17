@@ -193,6 +193,17 @@ async function verifyGuides() {
     headings.add(html.match(/<h1>([^<]+)<\/h1>/)[1])
   }
   assert.equal(headings.size, 3)
+  const ball = '/pelota-emdr'
+  assert.ok(xml.includes('<loc>' + domain + ball + '</loc>'))
+  for (const path of [ball, '/emdr-ball']) {
+    const page = await (await fetch(base + path)).text()
+    assert.ok(page.includes('hreflang="es" href="' + domain + ball + '"'))
+    assert.ok(page.includes('hreflang="en" href="' + domain + '/emdr-ball"'))
+    if (path === ball) {
+      assert.ok(page.includes('href="/?lang=es#createSessionBtn"'))
+      assert.ok(page.includes('href="/estimulacion-bilateral-online"'))
+    }
+  }
   const es = '/estimulacion-bilateral-online'
   const en = '/bilateral-stimulation-online'
   assert.ok(xml.includes('<loc>' + domain + es + '</loc>'))
