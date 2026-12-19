@@ -87,19 +87,28 @@ async function test() {
         'Expected ' + hz + ' Hz, got ' + pitch
       )
     }
-    await audible()
-    const initial = await page.$eval('#count', (n) => n.textContent)
-    for (const phase of ['Вдох', 'Задержка', 'Выдох']) {
-      await page.waitForFunction(
-        (text) =>
-          document.querySelector('#enableCues').textContent.includes(text),
-        { timeout: 3000 },
-        phase
+    const silentEntry = async () => {
+      await page.waitForSelector('#startBtn')
+      await new Promise((resolve) => setTimeout(resolve, 600))
+      assert.ok(
+        await page.evaluate(
+          () =>
+            !window.meter &&
+            !document.getElementById('recording').src &&
+            !document.getElementById('enableCues')
+        )
       )
-      await audible()
     }
-    await quiet()
-    assert.equal(await page.$eval('#count', (n) => n.textContent), initial)
+    await silentEntry()
+    for (const technique of ['478', 'night', 'shavasana']) {
+      await page.goto(
+        base + '/breathing?lang=ru&technique=' + technique + '&go=1'
+      )
+      await silentEntry()
+      await click('#stop')
+    }
+    await page.goto(base + '/breathing?lang=ru')
+    await page.waitForSelector('#meditations')
     await click('#meditations')
     await click('#sound')
     await slider('cues', 0)
@@ -107,12 +116,7 @@ async function test() {
     await click('#withHold')
     await click('#sound')
     assert.equal(await page.$eval('#cuesVolume', (n) => n.value), '45')
-    await slider('cues', 0)
     await click('#back')
-    await click('#enableCues')
-    await audible()
-    await click('#enableCues')
-    await quiet()
     await click('#startBtn')
     await checkCue(4, 659)
     await checkCue(2, 659)
@@ -148,7 +152,6 @@ async function test() {
     await slider('background', 0)
     await quiet()
     await slider('cues', 40)
-    await audible()
     await quiet()
     await slider('background', 55)
     await click('#back')

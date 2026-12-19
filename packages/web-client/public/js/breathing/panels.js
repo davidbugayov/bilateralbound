@@ -148,7 +148,7 @@ function practicePanels(ctx) {
     button(actions, l.start, () => apply(true))
     wheel.focus({ preventScroll: true })
   }
-  function sound() {
+  function sound(preview) {
     const { audio, changeSound } = ctx
     const mix = ctx.mix()
     const labels = l.mixer
@@ -191,10 +191,6 @@ function practicePanels(ctx) {
           key === 'cues' && muted
         )
       }
-      input.onchange = () => {
-        if (key === 'cues' && !ctx.inSession)
-          audio.guide({ phase: 0, remainingMs: 1500, beats: 2, beatMs: 750 })
-      }
     }
     function update() {
       buttons.forEach((b, i) =>
@@ -207,7 +203,7 @@ function practicePanels(ctx) {
     add(panel, 'small', '', { id: 'audioStatus', role: 'status' })
     button(panel, l.save, () => sheet.close())
     update()
-    if (!ctx.running && mix.track) changeSound(true)
+    if (preview && !ctx.running && mix.track) changeSound(true)
   }
   function settings() {
     const { method, engine } = ctx.current
@@ -685,15 +681,15 @@ function practicePanels(ctx) {
     const status = add(panel, 'small', '', { role: 'status' })
   }
   const views = { sound, timer, stats, settings, custom, reminders, emdr }
-  async function open(view) {
+  async function open(view, preview = true) {
     if (!Object.hasOwn(views, view)) return
-    ctx.stopPreview()
     panel.replaceChildren()
     panel.dataset.view = view
     el('heading').textContent = l[view]
     if (!sheet.open) sheet.showModal()
     try {
-      await views[view]()
+      if (view === 'sound') sound(preview)
+      else await views[view]()
     } catch {
       if (panel.dataset.view === view) add(panel, 'p', l.error)
     }

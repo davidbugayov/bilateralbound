@@ -304,7 +304,6 @@
     setup()
   }
   function setup() {
-    stopPreview()
     const belly = method === 'belly'
     const meditation = courses.includes(method)
     el('practice').classList.toggle('meditating', meditation)
@@ -440,56 +439,7 @@
     if (state === 'running' && status !== 'loading')
       label('hint', message || copy.safety)
   })
-  const enableCues = el('enableCues')
-  let previewing = false
-  let previewId = 0
-  function stopPreview() {
-    previewId++
-    if (!previewing) return
-    previewing = false
-    audio.stop()
-    showSound()
-    breatheOrb(0.75, 0)
-  }
-  function preview() {
-    if (!options.cues || engine.steps || document.hidden) return
-    const ctx = audio.unlock()
-    if (!ctx) return
-    const id = ++previewId
-    const order = engine.pattern.flatMap((beats, i) => (beats ? [i] : []))
-    function next() {
-      if (id !== previewId || !previewing) return
-      if (!order.length) return stopPreview()
-      const phase = order.shift()
-      label('enableCues', '■ ' + phases[phase])
-      breatheOrb(phase < 2 ? 1 : 0, phase / 4)
-      audio.guide({ phase, remainingMs: 1500, beats: 2, beatMs: 750 }, next)
-    }
-    function begin() {
-      if (id !== previewId || document.hidden) return
-      previewing = true
-      next()
-    }
-    if (ctx.state === 'running') begin()
-    else {
-      ctx
-        .resume()
-        .then(begin)
-        .catch(() => {})
-    }
-  }
-  enableCues.onclick = () => {
-    if (previewing) return stopPreview()
-    if (!options.cues) options.cues = 45
-    changeSound(false, true)
-    if (state !== 'running') preview()
-  }
   function showSound() {
-    enableCues.hidden =
-      courses.includes(method) ||
-      ((state === 'running' || state === 'paused') && Boolean(options.cues))
-    label('enableCues', '▶ ' + copy.mixer.cues)
-    enableCues.title = phases.filter((_, i) => engine?.pattern?.[i]).join(' · ')
     el('sound').classList.toggle(
       'audible',
       Boolean(
@@ -502,8 +452,8 @@
   }
   const remaining = () =>
     state === 'running' ? (engine.duration - position()) / 1000 : 15
-  function changeSound(restart = false, enableCues = false) {
-    if (!engine.steps && enableCues && state === 'running' && elapsed >= 0) {
+  function changeSound(restart = false, resumeCue = false) {
+    if (!engine.steps && resumeCue && state === 'running' && elapsed >= 0) {
       audio.guide(engine.at(elapsed))
     }
     showSound()
@@ -512,7 +462,6 @@
     else audio.setLevel()
   }
   el('sound').onclick = () => {
-    stopPreview()
     const ctx = audio.unlock()
     if (state === 'running' && ctx && ctx.state !== 'running')
       audio.play(remaining)
@@ -522,7 +471,6 @@
     if (state !== 'running') audio.stop()
   })
   function backgrounded() {
-    stopPreview()
     if (state === 'running') pause()
     else audio.stop()
   }
@@ -599,7 +547,6 @@
         else navigator.vibrate?.(100)
       }
       audio.guide(current)
-      if (options.cues) enableCues.hidden = !audio.blocked
     }
     const belly = method === 'belly'
     label(
@@ -649,7 +596,6 @@
     el('stop').hidden = false
   }
   el('startBtn').onclick = () => {
-    stopPreview()
     if (state === 'running') {
       pause()
       return
@@ -700,14 +646,10 @@
   window.addEventListener('pagehide', backgrounded)
   const panels = practicePanels({
     audio,
-    stopPreview,
     mix,
     currentMethod,
     cueKey,
     changeSound,
-    get inSession() {
-      return state === 'running' || state === 'paused'
-    },
     get running() {
       return state === 'running'
     },
@@ -757,13 +699,8 @@
   if (tg?.isVersionAtLeast('6.1')) tg.BackButton.show()
   setup()
   const quick = query.get('go') === '1' && methods.includes(requested)
-  if (quick && engine.steps) el('startBtn').click()
-  else if (!quick && query.has('view')) panels.open(query.get('view'))
-  else {
-    if (quick) {
-      focusPractice()
-      label('stop', copy.back)
-    }
-    preview()
-  }
+  if (quick) {
+    focusPractice()
+    label('stop', copy.back)
+  } else panels.open(query.get('view'), false)
 })()
