@@ -1,6 +1,6 @@
 'use strict'
 /* exported practiceAudio */
-function practiceAudio(options, report) {
+function practiceAudio(options, cueKey, report) {
   // Relative levels measured from the mastered 48-second loops.
   const levels = {
     forest: 0.64,
@@ -43,7 +43,11 @@ function practiceAudio(options, report) {
   }
   function setLevel() {
     if (cue)
-      cue.gain.setTargetAtTime(options.cues / 100, context.currentTime, 0.015)
+      cue.gain.setTargetAtTime(
+        options[cueKey()] / 100,
+        context.currentTime,
+        0.015
+      )
     if (!current) return
     current.volume.gain.setTargetAtTime(
       (options.background / 100) * levels[current.track],
@@ -128,12 +132,12 @@ function practiceAudio(options, report) {
     const seconds = 0.65
     const peak = 0.15
     stopCue()
-    if (!options.cues || !unlock()) return
+    if (!options[cueKey()] || !unlock()) return
     const t = context.currentTime
     const oscillator = context.createOscillator()
     const envelope = context.createGain()
     cue = context.createGain()
-    cue.gain.value = options.cues / 100
+    cue.gain.value = options[cueKey()] / 100
     oscillator.frequency.value = hz
     envelope.gain.setValueAtTime(0, t)
     envelope.gain.linearRampToValueAtTime(peak, t + 0.025)
@@ -185,14 +189,14 @@ function practiceAudio(options, report) {
   }
   function guide({ phase, remainingMs, beats, beatMs }) {
     stopCue()
-    if (!options.cues || !unlock()) return
+    if (!options[cueKey()] || !unlock()) return
     const source = context.createBufferSource()
     guideSource = source
     source.buffer = guideBuffer(phase, beats, beatMs)
     cue = context.createGain()
     const t = context.currentTime
     cue.gain.setValueAtTime(0, t)
-    cue.gain.linearRampToValueAtTime(options.cues / 100, t + 0.015)
+    cue.gain.linearRampToValueAtTime(options[cueKey()] / 100, t + 0.015)
     source.connect(cue).connect(context.destination)
     source.start(t, Math.max(0, source.buffer.duration - remainingMs / 1000))
   }
@@ -203,6 +207,9 @@ function practiceAudio(options, report) {
     expansion = 1
   }
   return {
+    get blocked() {
+      return context?.state === 'suspended' || context?.state === 'interrupted'
+    },
     tracks,
     unlock,
     play,

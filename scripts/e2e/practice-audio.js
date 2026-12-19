@@ -45,7 +45,7 @@ async function test() {
         return start.apply(this, args)
       }
     })
-    await page.goto(base + '/breathing?lang=ru&technique=478')
+    await page.goto(base + '/breathing?lang=ru')
     await page.waitForSelector('#moreTime')
     assert.equal(loads.size, 0)
     const click = (selector) => page.click(selector)
@@ -85,6 +85,18 @@ async function test() {
         'Expected ' + hz + ' Hz, got ' + pitch
       )
     }
+    await click('#meditations')
+    await click('#sound')
+    await slider('cues', 0)
+    await click('#back')
+    await click('#withHold')
+    await click('#sound')
+    assert.equal(await page.$eval('#cuesVolume', (n) => n.value), '45')
+    await slider('cues', 0)
+    await click('#back')
+    await click('#enableCues')
+    await audible()
+    await quiet()
     await click('#startBtn')
     await checkCue(4, 659)
     await checkCue(2, 659)

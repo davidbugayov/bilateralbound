@@ -85,6 +85,8 @@ async function test() {
     await go('lang=ru')
     await shot('home')
     const time = () => p.$eval('#count', (n) => n.textContent)
+    assert.equal(await time(), '1:16')
+    await click('#breaths')
     assert.equal(await time(), '3:04')
     assert.equal(await p.$eval('#rhythm', (n) => n.value), 'moderate')
     await p.select('#rhythm', 'fast')
@@ -143,8 +145,7 @@ async function test() {
       )
     )
     await click('#stop')
-    await click('#breaths')
-    await click('#methods button:first-child')
+    await click('#withHold')
     await p.reload({ waitUntil: 'domcontentloaded' })
     assert.ok(
       await p.$eval('#lake', (n) => n.getBoundingClientRect().width > 0)
@@ -345,7 +346,7 @@ async function test() {
         await p.$$eval('fieldset .schedule select', (nodes) =>
           nodes.map((n) => n.value)
         ),
-        ['08', '00', 'belly', '21', '00', 'belly']
+        ['08', '00', '478', '21', '00', '478']
       )
       await p.select('fieldset .schedule select:nth-child(1)', '23')
       await p.select('fieldset .schedule select:nth-child(3)', '07')

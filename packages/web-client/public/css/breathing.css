@@ -979,6 +979,16 @@ main #stop {
   grid-column: 1/-1;
 }
 
+#practiceModes {
+  grid-template-columns: auto repeat(2, minmax(0, 1fr));
+}
+
+#enableCues {
+  grid-column: 1/-1;
+  color: #006872;
+  background: #e4f6f7;
+}
+
 #practiceModes button,
 #courses button {
   font-size: 15px;

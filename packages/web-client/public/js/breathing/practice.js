@@ -51,6 +51,7 @@
     favorites: [],
     cycles: {},
     cues: saved.sound === undefined ? 45 : saved.sound ? 60 : 0,
+    meditationCues: saved.options?.cues ?? 45,
     background: 45,
     track: '',
     history: [],
@@ -85,9 +86,7 @@
     return
   }
   const requested = query.get('technique')
-  let method = [requested, saved.method, 'belly'].find((m) =>
-    methods.includes(m)
-  )
+  let method = [requested, saved.method, '478'].find((m) => methods.includes(m))
   const isGuidedRecording = () => method === 'shavasanaGuide'
   const isShavasana = () => method === 'shavasana' || isGuidedRecording()
   const voicePreference = () =>
@@ -212,6 +211,8 @@
     line.rate = 0.88
     speech.speak(line)
   }
+  el('withHold').setAttribute('aria-label', '4–7–8 · ' + copy.withHold)
+  el('withHold').onclick = () => selectMethod('478')
   label('breaths', copy.belly)
   label('meditations', copy.meditations)
   function selectMethod(value) {
@@ -279,6 +280,7 @@
     const meditation = courses.includes(method)
     el('practice').classList.toggle('meditating', meditation)
     el('practiceModes').hidden = false
+    el('withHold').setAttribute('aria-pressed', method === '478')
     el('breaths').setAttribute('aria-pressed', belly)
     el('meditations').setAttribute('aria-pressed', meditation)
     el('courses').hidden = !meditation
@@ -384,17 +386,31 @@
     el('stop').hidden = true
     breatheOrb(0.75, 0)
   }
-  const audio = practiceAudio(options, (status) => {
+  const cueKey = () => (courses.includes(method) ? 'meditationCues' : 'cues')
+  const audio = practiceAudio(options, cueKey, (status) => {
     const message = status ? copy.mixer[status] : ''
     if (el('audioStatus')) label('audioStatus', message)
     if (state === 'running' && status !== 'loading')
       label('hint', message || copy.safety)
   })
+  const enableCues = el('enableCues')
+  enableCues.onclick = () => {
+    audio.unlock()
+    if (!options.cues) options.cues = 45
+    changeSound(false, true)
+    if (state !== 'running')
+      audio.guide({ phase: 0, remainingMs: 1500, beats: 2, beatMs: 750 })
+  }
   function showSound() {
+    enableCues.hidden = courses.includes(method) || Boolean(options.cues)
+    label(
+      'enableCues',
+      '♪ ' + copy.mixer.cues + ' · ' + phases.slice(0, 3).join(' · ')
+    )
     el('sound').classList.toggle(
       'audible',
       Boolean(
-        narrated() || options.cues || (options.track && options.background)
+        narrated() || options[cueKey()] || (options.track && options.background)
       )
     )
     el('sound').querySelector('span').textContent = copy.sound
@@ -496,6 +512,7 @@
         else navigator.vibrate?.(100)
       }
       audio.guide(current)
+      if (options.cues) enableCues.hidden = !audio.blocked
     }
     const belly = method === 'belly'
     label(
@@ -562,7 +579,7 @@
           })
         )
     }
-    if (options.cues || options.track) audio.unlock()
+    if (options[cueKey()] || options.track) audio.unlock()
     state = 'running'
     started = performance.now() - elapsed
     previousPhase = null
@@ -590,6 +607,7 @@
   window.addEventListener('pagehide', backgrounded)
   const panels = practicePanels({
     audio,
+    cueKey,
     changeSound,
     get inSession() {
       return state === 'running' || state === 'paused'

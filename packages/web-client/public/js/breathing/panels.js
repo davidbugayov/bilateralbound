@@ -165,6 +165,7 @@ function practicePanels(ctx) {
     })
     const controls = []
     function slider(key, text) {
+      const setting = key === 'cues' ? ctx.cueKey() : key
       const group = row(text)
       const value = add(group, 'span')
       const input = add(group, 'input', '', {
@@ -175,16 +176,16 @@ function practicePanels(ctx) {
         id: key + 'Volume'
       })
       controls.push(() => {
-        input.value = o[key]
+        input.value = o[setting]
         input.disabled = key === 'background' && !o.track
         value.textContent = input.disabled ? '—' : input.value + '%'
       })
       input.oninput = () => {
-        const muted = !o[key]
-        o[key] = Number(input.value)
+        const muted = !o[setting]
+        o[setting] = Number(input.value)
         update()
         changeSound(
-          key === 'background' && (muted || !o[key]),
+          key === 'background' && (muted || !o[setting]),
           key === 'cues' && muted
         )
       }
