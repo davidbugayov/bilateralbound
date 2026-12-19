@@ -154,6 +154,8 @@
   "controller": {
     "inviteManual": "请手动复制选中的文字",
     "invitePreview": "预览邀请内容",
+    "inviteShare": "分享",
+    "inviteQR": "二维码",
     "inviteCopy": "复制邀请",
     "inviteCopied": "邀请已复制",
     "inviteText": "请保持通话，在浏览器中打开链接。开始前，您可以确认是否看得到圆点。如果已开启声音，也可以试听。无需安装应用或注册。",

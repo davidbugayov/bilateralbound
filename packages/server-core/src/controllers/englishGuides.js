@@ -23,14 +23,14 @@ const guides = [
     slug: 'bilateral-stimulation-online',
     alternate: 'estimulacion-bilateral-online',
     label: 'Bilateral stimulation online',
-    title: 'Bilateral stimulation online for remote sessions',
+    title: 'Bilateral stimulation website for online EMDR sessions',
     description:
       'Set up visual bilateral stimulation and optional alternating audio in two browsers. Start free with a link, no client account or installation needed.',
     intro:
       'Use the controller to run a shared visual or audio exercise during a remote appointment. Keep your usual call open for conversation. The session link opens the stimulus in a separate tab.',
     question: 'How do we check sound and connection?',
     steps: [
-      'Create a session and share the viewer link through your usual private channel.',
+      'Create a session. Use Share to send the client link privately, or let the client scan the QR code on your screen if you are in the same room.',
       'Wait for the connected indicator. If you choose sound, ask the client to activate audio in their browser and confirm they can hear it.',
       'Check the preview and agree how to pause. The client can request a pause on screen. The therapist pauses movement from the controller.'
     ],
@@ -38,6 +38,7 @@ const guides = [
   },
   {
     slug: 'emdr-light-bar',
+    alternate: 'barra-de-luz-emdr',
     label: 'EMDR light bar',
     title: 'Virtual EMDR light bar for desktop and tablet',
     description:
@@ -89,6 +90,24 @@ const guides = [
       'Acordad cómo hacer una pausa. El cliente puede solicitarla en pantalla y tú puedes detener el movimiento desde el panel.'
     ],
     tip: 'La vista previa se adapta al panel de control. Si el cliente gira el teléfono, comprueba de nuevo que ve ambos extremos del recorrido.'
+  },
+  {
+    lang: 'es',
+    slug: 'barra-de-luz-emdr',
+    alternate: 'emdr-light-bar',
+    label: 'Barra de luz EMDR',
+    title: 'Barra de luz EMDR virtual para ordenador y tableta',
+    description:
+      'Usa la pantalla como barra de luz para EMDR. Ajusta el recorrido horizontal desde el móvil y comprueba los extremos con el cliente antes de empezar.',
+    intro:
+      'La pelota recorre la pantalla del cliente de lado a lado. Puedes controlar la velocidad desde otro dispositivo sin compartir la pantalla de la videollamada.',
+    question: '¿Cómo configuro el recorrido horizontal?',
+    steps: [
+      'Crea una sesión y usa Compartir para enviar el enlace del cliente por un canal privado. Si estáis en la misma sala, el cliente puede escanear el código QR.',
+      'Coloca la tableta en horizontal y abre la pantalla completa si el navegador lo permite.',
+      'Elige el movimiento horizontal y ajusta el contraste entre la pelota y el fondo. Comprueba con el cliente que ve los dos extremos del recorrido.'
+    ],
+    tip: 'La anchura de la pantalla cambia la distancia que recorre la pelota. Si cambias de dispositivo, vuelve a comprobar el recorrido y la velocidad.'
   }
 ]
 

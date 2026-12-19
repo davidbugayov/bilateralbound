@@ -510,6 +510,22 @@ class LocalizationService {
                   entry.name = copy.metaTitle
                   entry.inLanguage = lang
                   entry.image = base + '/calmflow.png'
+                  entry.mainEntityOfPage = {
+                    '@type': 'WebPage',
+                    url: canonicalUrl,
+                    inLanguage: lang,
+                    hasPart: [
+                      ['how478', 'steps478'],
+                      ['howBox', 'stepsBox'],
+                      ['noHold', 'stepsNoHold']
+                    ].map(([heading, steps]) => ({
+                      '@type': 'WebPageElement',
+                      url: canonicalUrl + '#' + heading,
+                      name: copy[heading],
+                      text: copy[steps],
+                      inLanguage: lang
+                    }))
+                  }
                   entry.featureList = [
                     '4–7–8',
                     copy.box,

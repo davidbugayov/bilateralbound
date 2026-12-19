@@ -18,6 +18,25 @@ require('./network/websocket-client')
 require('./network/realtime-client')
 require('./network/csrf')
 require('./ui/controller-settings')
+const qrCode = require('qrcode-generator')
+globalThis.drawInviteCode = (canvas, url) => {
+  const qr = qrCode(0, 'M')
+  qr.addData(url)
+  qr.make()
+  const size = qr.getModuleCount()
+  const scale = 8
+  canvas.width = canvas.height = (size + 8) * scale
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.fillStyle = '#000'
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (qr.isDark(y, x))
+        ctx.fillRect((x + 4) * scale, (y + 4) * scale, scale, scale)
+    }
+  }
+}
 
 const PhysicsEngine = require('@emdr/shared/physics-engine')
 const _ViewerStatus = require('./application/controller/viewer-status')

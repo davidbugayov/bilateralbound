@@ -1,6 +1,6 @@
 {
   "name": "@emdr/server-core",
-  "version": "2.39.874",
+  "version": "2.39.876",
   "description": "EMDR therapy server core components",
   "main": "src/index.js",
   "type": "commonjs",

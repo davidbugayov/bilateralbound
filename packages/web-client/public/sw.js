@@ -5,9 +5,9 @@
  * Service Worker for BilateralBound
  * Provides offline support and caching
  */
-/** Build: 2026-12-17T10:53:07.191Z */
-const CACHE_NAME = 'bilateralbound-v3-2.39.874-a769e143'
-const CACHE_VERSION = '2.39.874-a769e143'
+/** Build: 2026-12-19T05:56:52.688Z */
+const CACHE_NAME = 'bilateralbound-v3-2.39.876-96caaf4e'
+const CACHE_VERSION = '2.39.876-96caaf4e'
 const STATIC_ASSETS = [
   '/',
   '/index.html?v=' + CACHE_VERSION,
@@ -79,6 +79,21 @@ self.addEventListener('fetch', (event) => {
 
   // Skip dynamic session routes — content/paywall must always come from server
   if (url.pathname.startsWith('/c/') || url.pathname.startsWith('/s/')) return
+
+  if (url.origin !== self.location.origin || url.searchParams.has('client'))
+    return
+  // Refresh homepage HTML and its CSRF cookie before loading versioned scripts.
+  if (request.mode === 'navigate' && url.pathname === '/') {
+    event.respondWith(
+      fetch(request)
+        .then(async (response) => {
+          if (response.ok) return response
+          return (await caches.match(request)) || response
+        })
+        .catch(() => caches.match(request))
+    )
+    return
+  }
 
   // For static assets: cache first
   if (

@@ -92,6 +92,35 @@ void (function () {
     if (message.value !== value) message.value = value
   }
 
+  const dialog = document.getElementById('inviteDialog')
+  const canvas = document.getElementById('inviteCode')
+  document.getElementById('inviteQR').addEventListener('click', () => {
+    refresh()
+    if (!message.value) return
+    if (!globalThis.drawInviteCode || !dialog.showModal) {
+      details.open = true
+      return
+    }
+    globalThis.drawInviteCode(canvas, viewer.value)
+    dialog.showModal()
+  })
+  dialog.addEventListener('close', () => {
+    canvas.width = 0
+  })
+  document.getElementById('inviteShare').addEventListener('click', async () => {
+    refresh()
+    if (!message.value) return
+    if (!navigator.share) return button.click()
+    try {
+      await navigator.share({
+        text: globalThis.i18n.t('controller.inviteText'),
+        url: viewer.value
+      })
+    } catch (error) {
+      if (error.name !== 'AbortError') button.click()
+    }
+  })
+
   details.addEventListener('toggle', refresh)
   globalThis.addEventListener('i18nReady', refresh)
   globalThis.addEventListener('i18nLanguageChanged', refresh)

@@ -4,6 +4,35 @@ void (function () {
   let isCreatingSession = false
 
   const storageKey = 'bb_home_visit'
+  let pageVisit
+  function currentVisit() {
+    const now = Date.now()
+    if (pageVisit?.until > now) return pageVisit
+    try {
+      const stored = JSON.parse(sessionStorage.getItem(storageKey))
+      if (
+        stored?.until > now &&
+        /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(stored.id)
+      )
+        return (pageVisit = stored)
+    } catch {
+      /* Continue with a page-scoped visit. */
+    }
+    const crypto = globalThis.crypto
+    const id =
+      crypto.randomUUID?.() ||
+      'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const n = crypto.getRandomValues(new Uint8Array(1))[0] & 15
+        return (c === 'x' ? n : (n & 3) | 8).toString(16)
+      })
+    pageVisit = { id, until: now + 1800000 }
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify(pageVisit))
+    } catch {
+      /* The same page can still attribute session creation. */
+    }
+    return pageVisit
+  }
   function visitHeaders() {
     try {
       if (
@@ -14,13 +43,9 @@ void (function () {
         localStorage.getItem('bb_cookie_consent') !== 'accepted'
       )
         return {}
-      const now = Date.now()
-      let visit = JSON.parse(sessionStorage.getItem(storageKey) || 'null')
-      if (!visit?.id || !(visit.until > now)) {
-        visit = { id: globalThis.crypto.randomUUID(), until: now + 1800000 }
-        sessionStorage.setItem(storageKey, JSON.stringify(visit))
-      }
-      return { 'X-BB-Visit': visit.id }
+      if (/tgWebApp(Data|Version|Platform)=/.test(globalThis.location.hash))
+        return {}
+      return { 'X-BB-Visit': currentVisit().id }
     } catch {
       return {}
     }
@@ -40,10 +65,14 @@ void (function () {
   globalThis.addEventListener('bb_cookie_consent_accepted', countVisit)
   globalThis.addEventListener('bb_cookie_consent_declined', () => {
     try {
+      pageVisit = null
       sessionStorage.removeItem(storageKey)
     } catch {
       return
     }
+  })
+  globalThis.addEventListener('pageshow', (event) => {
+    if (event.persisted) countVisit()
   })
   countVisit()
 

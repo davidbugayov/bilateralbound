@@ -154,6 +154,8 @@
   "controller": {
     "inviteManual": "Markierten Text manuell kopieren",
     "invitePreview": "Einladung ansehen",
+    "inviteShare": "Teilen",
+    "inviteQR": "QR-Code",
     "inviteCopy": "Einladung kopieren",
     "inviteCopied": "Einladung kopiert",
     "inviteText": "Öffnen Sie den Link im Browser und bleiben Sie im Gespräch. Vor dem Start können Sie bestätigen, dass Sie den Punkt sehen, und den Ton testen, falls er aktiviert ist. Keine App oder Anmeldung nötig.",

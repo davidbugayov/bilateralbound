@@ -64,7 +64,7 @@ if (require.main === module) {
     const cmd =
       'curl -fsS --max-time 8 http://localhost:' +
       port +
-      '/api/analytics | python3 -c \'import json,sys;r=json.load(sys.stdin);print(json.dumps({k:r[k] for k in ("audienceByDay","funnelByCreationDay")}))\''
+      '/api/analytics | python3 -c \'import json,sys;r=json.load(sys.stdin);print(json.dumps({k:r[k] for k in ("audienceByDay","funnelByCreationDay","setupByCreationDay")}))\''
     sites[domain] = JSON.parse(
       execFileSync('ssh', ['-o', 'BatchMode=yes', 'vps', cmd], {
         encoding: 'utf8'
@@ -77,7 +77,48 @@ if (require.main === module) {
     to,
     'UTC. Визиты с согласием на главной, 30 минут на вкладку. Этапы считаются один раз за визит.'
   )
-  console.table(report(sites, from, to))
+  const rows = report(sites, from, to)
+  const sessions = {}
+  for (const [domain, stats] of Object.entries(sites)) {
+    const {
+      created = 0,
+      controllers = 0,
+      paired = 0,
+      started = 0,
+      repeatStarts = 0
+    } = totals(stats.funnelByCreationDay, from, to)
+    const starts = totals(
+      Object.fromEntries(
+        Object.entries(stats.setupByCreationDay).map(([day, row]) => [
+          day,
+          row.firstStart || {}
+        ])
+      ),
+      from,
+      to
+    )
+    const { confirmed = 0, opened = 0, shown = 0, unobserved = 0 } = starts
+    sessions[domain] = {
+      created,
+      controllers,
+      paired,
+      started,
+      confirmed,
+      withoutConfirmation: opened + shown,
+      unobserved,
+      repeatStarts
+    }
+    if (!rows[domain].visits)
+      console.log(
+        domain,
+        '— визиты с согласием не зарегистрированы, конверсия неизвестна.'
+      )
+  }
+  console.table(rows)
+  console.log(
+    'Все серверные сессии по дате создания UTC, включая тесты. Этап проверки для первого старта. unobserved — данных о проверке нет.'
+  )
+  console.table(sessions)
   console.log(
     'firstStarts и repeatStarts — первые и повторные запуски всех сессий по дате создания, включая тесты. Rejoins — повторные подключения. Сумма доменов не является числом уникальных людей.'
   )

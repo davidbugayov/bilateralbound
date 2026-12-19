@@ -10,6 +10,28 @@
     tg.ready()
     tg.expand()
   }
+  let opened = false
+  function track(action) {
+    if (
+      tg ||
+      query.has('client') ||
+      window.CookieConsent?.getConsent() !== 'accepted'
+    )
+      return
+    if (action === 'opened' && opened) return
+    opened = true
+    window.dispatchEvent(
+      new CustomEvent('bb_metrika_feature_used', {
+        detail: { feature: 'breathing', action, site: location.hostname }
+      })
+    )
+  }
+  window.addEventListener('bb_cookie_consent_accepted', () => track('opened'))
+  if (!window.MetrikaEvents && document.readyState !== 'complete')
+    document.addEventListener('DOMContentLoaded', () => track('opened'), {
+      once: true
+    })
+  else track('opened')
   const names = ['4–7–8', copy.box, copy.equal, copy.long, copy.custom]
   const phases = [copy.inhale, copy.hold, copy.exhale, copy.hold]
   const format = new Intl.NumberFormat(document.documentElement.lang)
@@ -302,6 +324,7 @@
     state = done ? 'done' : 'ready'
     elapsed = 0
     if (done) {
+      track('completed')
       panels.record(method, engine.duration)
       save()
     }
@@ -371,11 +394,13 @@
         custom: options.custom.slice()
       }
       save()
-      window.dispatchEvent(
-        new CustomEvent('bb_metrika_breathing_started', {
-          detail: { minutes: engine.duration / 60000 }
-        })
-      )
+      track('started')
+      if (!tg && window.CookieConsent?.getConsent() === 'accepted')
+        window.dispatchEvent(
+          new CustomEvent('bb_metrika_breathing_started', {
+            detail: { minutes: engine.duration / 60000 }
+          })
+        )
     }
     if (options.cues || options.track) audio.unlock()
     state = 'running'

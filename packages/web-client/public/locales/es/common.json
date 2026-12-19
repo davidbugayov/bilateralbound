@@ -41,9 +41,9 @@
     "breadcrumbsHome": "Inicio"
   },
   "home": {
-    "title": "Estimulación bilateral online para EMDR",
+    "title": "Pelota y sonido para estimulación bilateral online",
     "subtitle": "Controla la pelota y el sonido desde tu pantalla. El cliente abre un enlace en su navegador, sin registrarse ni instalar nada.",
-    "pageTitle": "Terapia EMDR online | Pelota y sonido gratis para terapeutas",
+    "pageTitle": "EMDR online gratis para terapeutas | Pelota y sonido bilateral",
     "metaDescription": "Herramienta gratuita de estimulación bilateral para terapia EMDR online. Prueba la pelota en otra pestaña y comparte el enlace con tu cliente sin registro."
   },
   "emdr": {
@@ -154,6 +154,8 @@
   "controller": {
     "inviteManual": "Copia el texto seleccionado manualmente",
     "invitePreview": "Ver invitación",
+    "inviteShare": "Compartir",
+    "inviteQR": "Código QR",
     "inviteCopy": "Copiar invitación",
     "inviteCopied": "Invitación copiada",
     "inviteText": "Abre el enlace en el navegador y mantén la llamada. Antes de empezar, puedes confirmar que ves el punto y probar el sonido si está activado. No necesitas instalar nada ni registrarte.",

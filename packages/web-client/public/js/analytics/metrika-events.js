@@ -194,6 +194,13 @@ void (function () {
     queueFlushed = true
   })
 
+  // Deferred consent initialization can run before this script.
+  if (
+    globalThis.CookieConsent?.getConsent() === 'accepted' &&
+    typeof globalThis.ym === 'function'
+  )
+    trackPageView()
+
   // Expose for direct calls and testing
   globalThis.MetrikaEvents = {
     reachGoal: reachGoal,

@@ -154,6 +154,8 @@
   "controller": {
     "inviteManual": "選択した文を手動でコピーしてください",
     "invitePreview": "招待文を確認",
+    "inviteShare": "共有",
+    "inviteQR": "QRコード",
     "inviteCopy": "招待文をコピー",
     "inviteCopied": "招待文をコピーしました",
     "inviteText": "通話を続けたまま、ブラウザでリンクを開いてください。開始前に、点が見えることを伝えたり、音声が有効な場合は音を確認したりできます。アプリのインストールや登録は不要です。",

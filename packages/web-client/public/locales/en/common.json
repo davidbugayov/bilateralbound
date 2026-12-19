@@ -149,8 +149,8 @@
     "breadcrumbsHome": "Home"
   },
   "home": {
-    "title": "Free Online EMDR Light Bar for Therapists",
-    "subtitle": "Run bilateral stimulation during your video call. Your client follows a moving dot in their browser while you control the pace and sound. No screen sharing needed.",
+    "title": "Free Online EMDR Tool for Therapists",
+    "subtitle": "Share a link during your video call. Your client sees a virtual light bar in their browser. You control the moving dot and alternating sound from your phone or computer.",
     "pageTitle": "Free Online EMDR Tool with Light Bar and Sound | BilateralBound",
     "metaDescription": "Use a free online EMDR tool for bilateral stimulation. Send your client a link, then control the moving dot and alternating audio. No screen sharing or sign-up."
   },
@@ -266,6 +266,8 @@
   "controller": {
     "inviteManual": "Copy the selected text manually",
     "invitePreview": "Preview invitation",
+    "inviteShare": "Share",
+    "inviteQR": "QR code",
     "inviteCopy": "Copy invitation",
     "inviteCopied": "Invitation copied",
     "inviteText": "Open this link in your browser and stay on our call. Before we start, you can confirm that you see the dot and test the sound if it’s enabled. No app or account needed.",

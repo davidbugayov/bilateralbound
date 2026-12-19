@@ -1,6 +1,6 @@
 {
   "name": "@emdr/web-client",
-  "version": "2.39.874",
+  "version": "2.39.876",
   "description": "EMDR therapy web client",
   "main": "public/index.html",
   "type": "commonjs",
@@ -35,6 +35,7 @@
     "eslint": "^9.39.2",
     "html-loader": "^5.1.0",
     "html-webpack-plugin": "^5.6.6",
+    "qrcode-generator": "^2.0.4",
     "style-loader": "^3.3.4",
     "webpack": "^5.104.1",
     "webpack-cli": "^5.1.4"

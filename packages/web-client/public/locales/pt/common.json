@@ -154,6 +154,8 @@
   "controller": {
     "inviteManual": "Copie o texto selecionado manualmente",
     "invitePreview": "Ver convite",
+    "inviteShare": "Compartilhar",
+    "inviteQR": "Código QR",
     "inviteCopy": "Copiar convite",
     "inviteCopied": "Convite copiado",
     "inviteText": "Abra o link no navegador e continue na chamada. Antes de começar, você pode confirmar que vê o ponto e testar o som se estiver ativado. Não é preciso instalar nada nem criar uma conta.",

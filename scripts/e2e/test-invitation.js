@@ -13,6 +13,12 @@ async function run() {
     const page = await browser.newPage()
     await page.evaluateOnNewDocument(() => {
       localStorage.setItem('bb_cookie_consent', 'declined')
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: async (payload) => {
+          globalThis.sharePayload = payload
+        }
+      })
       Object.defineProperty(navigator, 'clipboard', {
         value: {
           writeText: async (text) => {
@@ -47,6 +53,22 @@ async function run() {
           timeout: 6500
         })
         await page.setViewport({ width, height: 800 })
+        await page.locator('#inviteShare').setTimeout(4000).click()
+        assert.deepEqual(await page.evaluate(() => globalThis.sharePayload), {
+          text: strings.controller.inviteText,
+          url: link
+        })
+        await page.locator('#inviteQR').setTimeout(4000).click()
+        await page.waitForSelector('#inviteDialog[open]', { timeout: 2000 })
+        assert.ok(
+          await page.$eval(
+            '#inviteCode',
+            (c) =>
+              c.width > 100 &&
+              c.getBoundingClientRect().right <= globalThis.innerWidth
+          )
+        )
+        await page.click('#inviteDialog button')
         await page.locator('#copyInvitation').setTimeout(4000).click()
         const expected = strings.controller.inviteText + '\n\n' + link
         assert.equal(await page.evaluate(() => globalThis.lastCopy), expected)
@@ -71,11 +93,12 @@ async function run() {
       console.log(lang, 'invitation and link passed')
     }
     await page.evaluate(() => {
+      Object.defineProperty(navigator, 'share', { value: undefined })
       navigator.clipboard.writeText = async () => {
         throw new Error('denied')
       }
     })
-    await page.locator('#copyInvitation').click()
+    await page.locator('#inviteShare').click()
     await page.waitForSelector('#inviteMessage', {
       visible: true,
       timeout: 3000
@@ -92,8 +115,11 @@ async function run() {
       }
       document.getElementById('view').value = globalThis.location.href
       globalThis.lastCopy = null
+      document.getElementById('inviteQR').click()
+      document.getElementById('inviteShare').click()
     })
     await page.locator('#copyInvitation').setTimeout(4000).click()
+    assert.equal(await page.$eval('#inviteDialog', (d) => d.open), false)
     assert.equal(await page.evaluate(() => globalThis.lastCopy), null)
   } finally {
     await browser.close()

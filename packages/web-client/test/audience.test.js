@@ -8,7 +8,7 @@ const source = fs.readFileSync(
   path.resolve(__dirname, '../public/js/main-page.js'),
   'utf8'
 )
-function run(hostname, consent, search = '') {
+function run(hostname, consent, search = '', overrides = {}) {
   const requests = []
   const events = {}
   const store = new Map()
@@ -30,6 +30,7 @@ function run(hostname, consent, search = '') {
     csrfFetch: async (url, params) =>
       requests.push([url, params.headers['X-BB-Visit']])
   }
+  Object.assign(context, overrides)
   vm.runInNewContext(source, context)
   return { requests, store, events }
 }
@@ -51,6 +52,26 @@ test('only consented visits on the two website hosts count and no client link is
     assert.equal(requests[1][1], requests[0][1])
     events.bb_cookie_consent_declined()
     assert.equal(store.size, 0)
+  }
+})
+
+test('visit survives unavailable storage, invalid JSON and older mobile browsers', () => {
+  for (const value of ['{', null]) {
+    const { events, requests } = run('emdrbilateral.ru', 'accepted', '', {
+      crypto: {
+        getRandomValues: (array) =>
+          require('node:crypto').getRandomValues(array)
+      },
+      sessionStorage: {
+        getItem: () => value,
+        setItem() {
+          throw Error('disabled')
+        }
+      }
+    })
+    events.pageshow({ persisted: true })
+    assert.match(requests[0][1], /^[a-f0-9-]{36}$/)
+    assert.equal(requests[0][1], requests[1][1])
   }
 })
 

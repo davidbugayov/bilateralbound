@@ -83,6 +83,15 @@ async function verifyHome(lang) {
     assert.equal(data.url, link.href)
     assert.equal(data.description, copy.metaDescription)
     if (section === 'breathing') {
+      const sections = data.mainEntityOfPage.hasPart
+      assert.deepEqual(
+        sections.map((s) => s.text),
+        [copy.steps478, copy.stepsBox, copy.stepsNoHold]
+      )
+      for (const s of sections) {
+        assert.equal(s.inLanguage, lang)
+        assert.ok(page.includes('id="' + new URL(s.url).hash.slice(1) + '"'))
+      }
       assert.ok(html.includes('>' + copy.nav + '</span>'))
       assert.ok(page.includes('href="/?lang=' + lang + '" class="home-link"'))
       assert.ok(page.includes('>' + copy.homeLink + '</span>'))
@@ -204,22 +213,25 @@ async function verifyGuides() {
       assert.ok(page.includes('href="/estimulacion-bilateral-online"'))
     }
   }
-  const es = '/estimulacion-bilateral-online'
-  const en = '/bilateral-stimulation-online'
-  assert.ok(xml.includes('<loc>' + domain + es + '</loc>'))
-  assert.ok(
-    (await (await fetch(base + '/?lang=es')).text()).includes(
-      'href="' + es + '"'
+  for (const [es, en] of [
+    ['/estimulacion-bilateral-online', '/bilateral-stimulation-online'],
+    ['/barra-de-luz-emdr', '/emdr-light-bar']
+  ]) {
+    assert.ok(xml.includes('<loc>' + domain + es + '</loc>'))
+    assert.ok(
+      (await (await fetch(base + '/?lang=es')).text()).includes(
+        'href="' + es + '"'
+      )
     )
-  )
-  for (const path of [es, en]) {
-    const page = await (await fetch(base + path)).text()
-    assert.ok(page.includes('hreflang="es" href="' + domain + es + '"'))
-    assert.ok(page.includes('hreflang="en" href="' + domain + en + '"'))
-    if (path === es)
-      assert.ok(page.includes('href="/?lang=es#createSessionBtn"'))
+    for (const path of [es, en]) {
+      const page = await (await fetch(base + path)).text()
+      assert.ok(page.includes('hreflang="es" href="' + domain + es + '"'))
+      assert.ok(page.includes('hreflang="en" href="' + domain + en + '"'))
+      if (path === es)
+        assert.ok(page.includes('href="/?lang=es#createSessionBtn"'))
+    }
   }
-  console.log('English guide pages, links and sitemap passed')
+  console.log('English and Spanish guide pages, links and sitemap passed')
 }
 Promise.all([...SUPPORTED_LANGUAGES.map(verifyHome), verifyGuides()]).catch(
   (error) => {

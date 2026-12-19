@@ -154,6 +154,8 @@
   "controller": {
     "inviteManual": "Copiez le texte sélectionné manuellement",
     "invitePreview": "Voir l’invitation",
+    "inviteShare": "Partager",
+    "inviteQR": "Code QR",
     "inviteCopy": "Copier l’invitation",
     "inviteCopied": "Invitation copiée",
     "inviteText": "Ouvrez le lien dans votre navigateur sans quitter notre appel. Avant de commencer, vous pouvez confirmer que vous voyez le point et tester le son s’il est activé. Aucune installation ni inscription nécessaire.",
