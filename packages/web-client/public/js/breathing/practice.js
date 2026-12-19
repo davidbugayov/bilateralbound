@@ -32,17 +32,11 @@
       once: true
     })
   else track('opened')
-  const names = [
-    '4–7–8',
-    copy.box,
-    copy.equal,
-    copy.long,
-    copy.belly,
-    copy.custom
-  ]
   const phases = [copy.inhale, copy.hold, copy.exhale, copy.hold]
   const format = new Intl.NumberFormat(document.documentElement.lang)
-  const methods = Object.keys(breathingPatterns).concat('custom')
+  const courses = Object.keys(copy.guides)
+  const methods = Object.keys(breathingPatterns).concat('custom', courses)
+  const names = methods.map((m) => (m === '478' ? '4–7–8' : copy[m]))
   const key =
     'calmflow.settings.v1' +
     (tg?.initDataUnsafe?.user?.id ? '.' + tg.initDataUnsafe.user.id : '')
@@ -63,6 +57,7 @@
     theme: 'auto',
     language: undefined,
     haptic: false,
+    voice: false,
     rhythm: 'moderate',
     last: undefined,
     device: undefined,
@@ -87,7 +82,7 @@
     location.replace(location.pathname + '?' + query + location.hash)
     return
   }
-  const requested = new URLSearchParams(location.search).get('technique')
+  const requested = query.get('technique')
   let method = [requested, saved.method, 'belly'].find((m) =>
     methods.includes(m)
   )
@@ -95,7 +90,10 @@
   const presets = [1, 3, 5, 10]
   const rhythms = Object.keys(BreathingEngine.rhythms)
   if (!rhythms.includes(options.rhythm)) options.rhythm = 'moderate'
-  const durationsForMethod = () => (method === 'belly' ? [1, 2, 3, 5] : presets)
+  function durationsForMethod() {
+    if (method === 'shavasana') return [3, 5, 10, 20]
+    return method === 'belly' ? [1, 2, 3, 5] : presets
+  }
   const minutes = {}
   for (const m of methods) {
     const value = saved.minutes?.[m]
@@ -109,7 +107,7 @@
     }
     // Older versions stored a preset index. For 4–7–8 it represented cycles.
     const index = saved.choices?.[m] ?? 1
-    minutes[m] = presets[index] || 3
+    minutes[m] = m === 'shavasana' ? 20 : presets[index] || 3
     if (m === '478') options.cycles[m] ??= [2, 4, 6, 8][index] || 4
   }
   let engine, frame, started, previousPhase, lock
@@ -135,37 +133,6 @@
   function label(id, text) {
     if (el(id).textContent !== text) el(id).textContent = text
   }
-  for (let i = 0; i < 10; i++) {
-    const petal = document.createElementNS(
-      'http://www.w3.org/2000/svg',
-      'ellipse'
-    )
-    for (const [attr, value] of Object.entries({
-      cx: 100,
-      cy: 76,
-      rx: 46,
-      ry: 65,
-      transform: 'rotate(' + i * 36 + ' 100 100)',
-      fill: '#428aff',
-      'fill-opacity': 0.047,
-      stroke: '#94d5ff',
-      'stroke-opacity': 0.31,
-      'stroke-width': 0.7
-    }))
-      petal.setAttribute(attr, value)
-    el('flower').append(petal)
-  }
-  const flower = el('flower')
-  const halo = flower.cloneNode(true)
-  halo.id = 'halo'
-  flower.before(halo)
-  function bloom(expansion) {
-    const t = (1 - Math.cos(Math.PI * expansion)) / 2
-    flower.style.transform =
-      'scale(' + (0.62 + 0.38 * t) + ') rotate(' + 30 * t + 'deg)'
-    halo.style.transform =
-      'scale(' + (0.78 + 0.21 * t) + ') rotate(' + (18 - 24 * t) + 'deg)'
-  }
   const orb = el('orb')
   function breatheOrb(expansion, turns) {
     const size = 0.39 + (0.61 * (1 - Math.cos(Math.PI * expansion))) / 2
@@ -182,11 +149,45 @@
     el(parent).append(b)
     return b
   }
+  const speech = window.speechSynthesis
+  const voice = el('voice')
+  label('voiceLabel', copy.voice)
+  voice.checked = options.voice
+  voice.onchange = () => {
+    options.voice = voice.checked
+    save()
+  }
+  function speak(text) {
+    if (!speech || !options.voice || !window.SpeechSynthesisUtterance) return
+    speech.cancel()
+    const line = new window.SpeechSynthesisUtterance(text)
+    line.lang = document.documentElement.lang
+    line.rate = 0.88
+    speech.speak(line)
+  }
+  label('breaths', copy.belly)
+  label('meditations', copy.meditations)
+  function selectMethod(value) {
+    method = value
+    state = 'ready'
+    save()
+    setup()
+  }
+  el('breaths').onclick = () => selectMethod('belly')
+  el('meditations').onclick = () => {
+    if (!courses.includes(method)) selectMethod('grounding')
+  }
   const tabs = methods.map((m, i) => {
-    const b = button('methods', () => {
+    const meditation = courses.includes(m)
+    const b = button(meditation ? 'courses' : 'methods', () => {
       method = m
       if (m === 'custom') panels.open('custom')
     })
+    if (meditation) {
+      b.textContent = names[i]
+      b.dataset.course = m
+      return b
+    }
     const rhythm = document.createElement('span')
     rhythm.textContent = (breathingPatterns[m] || options.custom)
       .filter(Boolean)
@@ -228,16 +229,30 @@
   }
   function setup() {
     const belly = method === 'belly'
-    el('practice').classList.toggle('belly', belly)
+    const meditation = courses.includes(method)
+    el('practice').classList.toggle('meditating', meditation)
+    el('practiceModes').hidden = false
+    el('breaths').setAttribute('aria-pressed', belly)
+    el('meditations').setAttribute('aria-pressed', meditation)
+    el('courses').hidden = !meditation
+    el('methods').hidden = el('scenarios').hidden = meditation
+    el('narration').hidden =
+      !meditation || !speech || !window.SpeechSynthesisUtterance
     const choices = durationsForMethod()
     const beat = short ? 750 : 1000
     const done = state === 'done'
-    engine = new BreathingEngine(method, beat, {
-      minutes: minutes[method],
-      custom: options.custom,
-      rhythm: options.rhythm,
-      cycles: options.cycles[method]
-    })
+    engine = meditation
+      ? new BreathingEngine.Meditation(
+          copy.guides[method],
+          minutes[method],
+          method
+        )
+      : new BreathingEngine(method, beat, {
+          minutes: minutes[method],
+          custom: options.custom,
+          rhythm: options.rhythm,
+          cycles: options.cycles[method]
+        })
     tabs[methods.indexOf('belly')].firstChild.textContent = copy[options.rhythm]
     tabs[methods.indexOf('custom')].firstChild.textContent =
       options.custom.join(' · ')
@@ -248,9 +263,10 @@
     tabs.forEach((b, i) =>
       b.setAttribute('aria-pressed', methods[i] === method)
     )
-    const selected = options.cycles[method]
-      ? choices.find((n) => engine.cyclesFor(n) === engine.cycles)
-      : minutes[method]
+    const selected =
+      !meditation && options.cycles[method]
+        ? choices.find((n) => engine.cyclesFor(n) === engine.cycles)
+        : minutes[method]
     durations.forEach((b, i) => {
       b.textContent = choices[i] + ' ' + copy.unit
       b.setAttribute('aria-pressed', selected === choices[i])
@@ -270,7 +286,7 @@
     label('timerLabel', copy.timer)
     rhythmSelect.hidden = !belly
     rhythmSelect.value = options.rhythm
-    el('pace').hidden = belly
+    el('pace').hidden = belly || meditation
     label(
       'pace',
       copy.beat +
@@ -280,31 +296,22 @@
     )
     label('phase', done ? copy.complete : names[methods.indexOf(method)])
     label('count', clock(engine.duration))
-    label(
-      'pattern',
-      belly
-        ? done
-          ? copy.done
-          : copy.bellyGuide
-        : engine.pattern
-            .map((n, i) => (n ? phases[i] + '\u00a0' + n : ''))
-            .filter(Boolean)
-            .join(' · ')
-    )
+    let pattern
+    if (meditation) pattern = engine.steps[0]
+    else if (belly) pattern = copy.bellyGuide
+    else
+      pattern = engine.pattern
+        .map((n, i) => (n ? phases[i] + '\u00a0' + n : ''))
+        .filter(Boolean)
+        .join(' · ')
+    label('pattern', done ? copy.done : pattern)
     label(
       'summary',
-      done && belly
-        ? copy.cycles +
-            ': ' +
-            engine.cycles +
-            ' · ' +
-            copy.today +
-            ': ' +
-            clock(panels.today())
-        : (done ? copy.complete + ' · ' : '') +
-            copy.cycles +
-            ': ' +
-            engine.cycles
+      done
+        ? copy.today + ': ' + clock(panels.today())
+        : meditation
+          ? copy.meditations + ' · ' + minutes[method] + ' ' + copy.unit
+          : copy.cycles + ': ' + engine.cycles
     )
     label('startBtn', done ? copy.repeat : copy.start)
     label(
@@ -317,9 +324,7 @@
     )
     el('timerSettings').hidden = el('settings').hidden = false
     el('stop').hidden = true
-    if (belly) breatheOrb(0.75, 0)
-    else bloom(1)
-    el('progress').style.strokeDashoffset = done ? 0 : 1
+    breatheOrb(0.75, 0)
   }
   const audio = practiceAudio(options, (status) => {
     const message = status ? copy.mixer[status] : ''
@@ -339,7 +344,7 @@
       ? (engine.duration - (performance.now() - started)) / 1000
       : 15
   function changeSound(restart = false, enableCues = false) {
-    if (enableCues && state === 'running' && elapsed >= 0) {
+    if (!engine.steps && enableCues && state === 'running' && elapsed >= 0) {
       audio.guide(engine.at(elapsed))
     }
     showSound()
@@ -371,6 +376,7 @@
     }
   }
   function release() {
+    if (engine.steps && options.voice) speech?.cancel()
     audio.stop()
     cancelAnimationFrame(frame)
     lock?.release().catch(() => {})
@@ -391,8 +397,7 @@
   function tick() {
     elapsed = performance.now() - started
     if (elapsed < 0) {
-      if (method === 'belly')
-        breatheOrb(-elapsed / 4000, elapsed / 12000 + 0.25)
+      if (!engine.steps) breatheOrb(-elapsed / 4000, elapsed / 12000 + 0.25)
       label('phase', copy.prepare)
       label('count', String(Math.ceil(-elapsed / 1000)))
       frame = requestAnimationFrame(tick)
@@ -401,6 +406,20 @@
     const current = engine.at(elapsed)
     if (current.done) {
       finish(true)
+      return
+    }
+    if (engine.steps) {
+      if (current.phase !== previousPhase) {
+        previousPhase = current.phase
+        label('phase', copy[method])
+        label('pattern', current.prompt)
+        label('summary', current.phase + 1 + ' / ' + engine.steps.length)
+        audio.tone(440)
+        speak(current.prompt)
+      }
+      label('count', clock(engine.duration - elapsed))
+      breatheOrb(0.75, elapsed / engine.duration)
+      frame = requestAnimationFrame(tick)
       return
     }
     if (current.phase !== previousPhase) {
@@ -433,11 +452,9 @@
             clock(engine.duration - elapsed)
     )
     audio.breathe(current.expansion)
-    if (belly) breatheOrb(current.expansion, elapsed / engine.cycle + 0.25)
-    else {
-      el('progress').style.strokeDashoffset = 1 - elapsed / engine.duration
-      bloom(current.expansion)
-    }
+    const turn =
+      current.phase < 2 ? current.expansion / 2 : 1 - current.expansion / 2
+    breatheOrb(current.expansion, turn + 0.25)
     frame = requestAnimationFrame(tick)
   }
   function pause() {
@@ -485,6 +502,7 @@
     started = performance.now() - elapsed
     previousPhase = null
     el('favorite').hidden = el('shortcuts').hidden = true
+    el('practiceModes').hidden = el('courses').hidden = true
     el('menu').hidden = true
     el('sections').hidden = true
     el('timerSettings').hidden = el('settings').hidden = true
@@ -494,6 +512,7 @@
     label('stop', copy.stop)
     label('startBtn', copy.pause)
     label('hint', copy.safety)
+    if (engine.steps) audio.breathe(1)
     audio.play(remaining)
     keepAwake()
     tick()

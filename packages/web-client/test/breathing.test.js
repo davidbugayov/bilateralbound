@@ -54,3 +54,35 @@ for (const [rhythm, ms, cycles] of [
   assert.equal(timer.at(timer.duration - 1).phase, 2)
   assert.deepEqual(timer.at(ms * 2 * cycles), { done: true, completed: cycles })
 }
+
+for (const locale of ['ru', 'en', 'de', 'fr', 'es', 'pt', 'ja', 'zh']) {
+  const { breathing } = require('../public/locales/' + locale + '/common.json')
+  for (const [id, length] of [
+    ['grounding', 4],
+    ['listening', 4],
+    ['shavasana', 8]
+  ]) {
+    const steps = breathing.guides[id]
+    assert.equal(steps.length, length)
+    const timer = new Engine.Meditation(steps, 20)
+    steps.forEach((prompt, phase) => {
+      assert.ok(prompt.length)
+      assert.deepEqual(timer.at((phase * timer.duration) / length), {
+        phase,
+        prompt
+      })
+    })
+    assert.deepEqual(timer.at(1200000), { done: true })
+  }
+}
+
+const relaxation = new Engine.Meditation(
+  require('../public/locales/ru/common.json').breathing.guides.shavasana,
+  20,
+  'shavasana'
+)
+assert.equal(relaxation.at(59999).phase, 0)
+assert.equal(relaxation.at(60000).phase, 1)
+assert.equal(relaxation.at(826000).phase, 6)
+assert.equal(relaxation.at(1170000).phase, 7)
+assert.equal(relaxation.at(1200000).done, true)

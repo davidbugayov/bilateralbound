@@ -646,6 +646,35 @@
     "close": "Cerrar sugerencia"
   },
   "breathing": {
+    "meditations": "Meditaciones",
+    "voice": "Voz",
+    "grounding": "Anclaje",
+    "listening": "Escucha",
+    "shavasana": "Shavasana",
+    "guides": {
+      "grounding": [
+        "Siente el suelo bajo los pies. Respira con naturalidad.",
+        "Busca tres colores a tu alrededor.",
+        "Percibe dos sonidos, uno cercano y otro lejano.",
+        "Siente las palmas de las manos. Mira a tu alrededor y estírate si quieres."
+      ],
+      "listening": [
+        "Escucha el sonido más lejano.",
+        "¿Qué sonido está más cerca de ti?",
+        "Observa cómo aparece y se apaga cada sonido. Si te distraes, vuelve a escuchar.",
+        "Escucha todos los sonidos juntos. Siente el apoyo bajo tu cuerpo."
+      ],
+      "shavasana": [
+        "Ponte a gusto. Siente la superficie que te sostiene.",
+        "Nota los dedos y los pies. Suelta la tensión al exhalar.",
+        "Recorre las pantorrillas, los muslos y la pelvis. Respira libremente.",
+        "Siente las palmas, los antebrazos y los hombros. Deja descansar los brazos.",
+        "Nota el movimiento de la espalda, el abdomen y el pecho al respirar.",
+        "Relaja la mandíbula. Siente las mejillas, los párpados y la frente.",
+        "Si quieres, imagina un cielo azul en calma o siente el apoyo bajo tu cuerpo.",
+        "Escucha la habitación. Mueve los dedos y estírate suavemente. Abre los ojos cuando quieras."
+      ]
+    },
     "belly": "Respiración abdominal",
     "fast": "Rápido",
     "moderate": "Moderado",

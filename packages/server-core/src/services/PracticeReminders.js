@@ -2,7 +2,17 @@
 const { DatabaseSync } = require('node:sqlite')
 const { randomUUID } = require('node:crypto')
 const { SUPPORTED_LANGUAGES } = require('./bot-translations')
-const methods = ['478', 'box', 'equal', 'long', 'belly', 'custom']
+const methods = [
+  '478',
+  'box',
+  'equal',
+  'long',
+  'belly',
+  'custom',
+  'grounding',
+  'listening',
+  'shavasana'
+]
 
 function language(code) {
   const lang = String(code).split('-')[0]
@@ -140,12 +150,11 @@ class PracticeReminders {
           '&go=1'
         send(
           id,
-          '🌬 ' +
-            l.exercises +
+          (Object.hasOwn(l.guides, method)
+            ? l.meditations
+            : '🌬 ' + l.exercises) +
             ' · ' +
-            ['4–7–8', l.box, l.equal, l.long, l.belly, l.custom][
-              methods.indexOf(method)
-            ],
+            (method === '478' ? '4–7–8' : l[method]),
           {
             reply_markup: {
               inline_keyboard: [

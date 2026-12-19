@@ -99,7 +99,23 @@ async function test() {
     await click('#startBtn')
     assert.equal(await p.$eval('#phase', (n) => n.textContent), 'Пауза')
     await click('#stop')
+    await click('#meditations')
+    await click('[data-course="shavasana"]')
+    assert.equal(await time(), '20:00')
+    await click('#durations button:first-child')
+    assert.equal(await time(), '3:00')
+    await click('#startBtn')
+    await p.waitForFunction(
+      () => document.getElementById('summary').textContent === '1 / 8'
+    )
+    await click('#startBtn')
+    await click('#stop')
+    await click('#breaths')
     await click('#methods button:first-child')
+    await p.reload({ waitUntil: 'domcontentloaded' })
+    assert.ok(
+      await p.$eval('#lake', (n) => n.getBoundingClientRect().width > 0)
+    )
     assert.equal(await time(), '1:16')
     await click('#durations button:nth-child(2)')
     assert.equal(await time(), '3:10')
@@ -296,7 +312,7 @@ async function test() {
         await p.$$eval('fieldset .schedule select', (nodes) =>
           nodes.map((n) => n.value)
         ),
-        ['08', '00', '478', '21', '00', '478']
+        ['08', '00', 'belly', '21', '00', 'belly']
       )
       await p.select('fieldset .schedule select:nth-child(1)', '23')
       await p.select('fieldset .schedule select:nth-child(3)', '07')

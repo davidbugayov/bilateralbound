@@ -127,7 +127,9 @@ for (const lang of SUPPORTED_LANGUAGES) {
     '/menu',
     '/start breathe__lang_' + lang
   ]) {
-    const buttons = send(command).flat()
+    const [belly, meditations, ...buttons] = send(command).flat()
+    assert.match(belly.web_app.url, /technique=belly$/)
+    assert.match(meditations.web_app.url, /technique=grounding$/)
     assert.match(lastMessage, /\/help/)
     assert.equal(
       buttons[0].web_app.url,

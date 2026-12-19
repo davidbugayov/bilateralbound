@@ -646,6 +646,35 @@
     "close": "Fermer le conseil"
   },
   "breathing": {
+    "meditations": "Méditations",
+    "voice": "Voix",
+    "grounding": "Ancrage",
+    "listening": "Écoute",
+    "shavasana": "Shavasana",
+    "guides": {
+      "grounding": [
+        "Sentez le sol sous vos pieds. Respirez naturellement.",
+        "Repérez trois couleurs autour de vous.",
+        "Percevez deux sons, un proche et un lointain.",
+        "Sentez vos paumes. Regardez autour de vous et étirez-vous si vous le souhaitez."
+      ],
+      "listening": [
+        "Écoutez le son le plus lointain.",
+        "Quel son est le plus proche de vous ?",
+        "Notez comment chaque son apparaît et disparaît. Si votre esprit vagabonde, revenez à l’écoute.",
+        "Écoutez tous les sons ensemble. Sentez vos points d’appui."
+      ],
+      "shavasana": [
+        "Installez-vous confortablement. Sentez la surface qui vous soutient.",
+        "Sentez vos orteils et vos pieds. Relâchez les tensions en expirant.",
+        "Portez votre attention des mollets aux cuisses et au bassin. Respirez librement.",
+        "Sentez vos paumes, vos avant-bras et vos épaules. Laissez reposer vos bras.",
+        "Sentez votre dos, votre ventre et votre poitrine au rythme du souffle.",
+        "Détendez la mâchoire. Sentez vos joues, vos paupières et votre front.",
+        "Imaginez un ciel bleu paisible ou sentez simplement vos points d’appui.",
+        "Écoutez la pièce. Bougez les doigts et étirez-vous doucement. Ouvrez les yeux à votre rythme."
+      ]
+    },
     "belly": "Respiration ventrale",
     "fast": "Rapide",
     "moderate": "Modéré",

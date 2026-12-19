@@ -24,6 +24,35 @@
     "remove": "Delete"
   },
   "breathing": {
+    "meditations": "Meditations",
+    "voice": "Voice",
+    "grounding": "Grounding",
+    "listening": "Listening",
+    "shavasana": "Shavasana",
+    "guides": {
+      "grounding": [
+        "Feel the ground under your feet. Breathe naturally.",
+        "Look around for three colours.",
+        "Notice two sounds, one near and one far away.",
+        "Feel your palms. Look around and stretch if you like."
+      ],
+      "listening": [
+        "Listen for the most distant sound.",
+        "Which sound is closest to you?",
+        "Notice each sound rise and fade. If you drift, return to listening.",
+        "Hear all the sounds together. Feel the support beneath you."
+      ],
+      "shavasana": [
+        "Get comfortable. Feel the surface supporting you.",
+        "Notice your toes and feet. Let tension ease as you breathe out.",
+        "Move your attention from your calves to your thighs and hips. Breathe freely.",
+        "Feel your palms, forearms and shoulders. Let your arms rest.",
+        "Notice your back, belly and chest moving with your breath.",
+        "Soften your jaw. Notice your cheeks, eyelids and forehead.",
+        "Imagine a still blue sky if you wish. Or simply feel the support beneath you.",
+        "Listen to the room. Move your fingers and stretch gently. Open your eyes when ready."
+      ]
+    },
     "belly": "Belly breathing",
     "fast": "Fast",
     "moderate": "Moderate",

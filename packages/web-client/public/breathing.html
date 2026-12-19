@@ -12,7 +12,7 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="version" content="2.39.877-aac69172" />
+    <meta name="version" content="2.39.878-d696861a" />
     <meta name="theme-color" content="#0f172a" />
     <meta
       name="description"
@@ -20,8 +20,8 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://emdrbilateral.online/breathing" />
-    <link rel="manifest" href="/breathing-manifest.json?v=2.39.877-aac69172" />
-    <link rel="icon" href="/favicon.ico?v=2.39.877-aac69172" />
+    <link rel="manifest" href="/breathing-manifest.json?v=2.39.878-d696861a" />
+    <link rel="icon" href="/favicon.ico?v=2.39.878-d696861a" />
     <title>
       Breathing Timer · 4–7–8 | BilateralBound — Free Online Breathing Tool
     </title>
@@ -101,11 +101,11 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="/css/breathing.css?v=2.39.877-aac69172" />
+    <link rel="stylesheet" href="/css/breathing.css?v=2.39.878-d696861a" />
     <link rel="apple-touch-icon" href="/calmflow.png" />
-    <script src="/js/ui/cookie-consent.js?v=2.39.877-aac69172" defer></script>
+    <script src="/js/ui/cookie-consent.js?v=2.39.878-d696861a" defer></script>
     <script
-      src="/js/analytics/metrika-events.js?v=2.39.877-aac69172"
+      src="/js/analytics/metrika-events.js?v=2.39.878-d696861a"
       defer
     ></script>
   </head>
@@ -138,6 +138,11 @@
           ><span></span>
         </button>
       </header>
+      <div id="practiceModes">
+        <button id="breaths"></button>
+        <button id="meditations"></button>
+      </div>
+      <div id="courses" hidden></div>
       <section id="guide">
         <svg id="lake" viewBox="0 0 240 240" aria-hidden="true">
           <defs>
@@ -159,23 +164,6 @@
           </g>
         </svg>
         <div id="dial">
-          <svg viewBox="0 0 200 200" aria-hidden="true">
-            <circle cx="100" cy="100" r="97" stroke="#365486" fill="none" />
-            <circle
-              id="progress"
-              cx="100"
-              cy="100"
-              r="97"
-              pathLength="1"
-              stroke-dasharray="1"
-              stroke-linecap="round"
-              stroke-width="2"
-              transform="rotate(-90 100 100)"
-              stroke="#91caff"
-              fill="none"
-            />
-            <g id="flower"></g>
-          </svg>
           <p id="phase" aria-live="polite"></p>
           <strong id="count"></strong>
           <button id="editTime" aria-haspopup="dialog" hidden>
@@ -192,7 +180,7 @@
             </svg>
           </button>
         </div>
-        <p id="pattern"></p>
+        <p id="pattern" aria-live="polite"></p>
         <p id="summary"></p>
       </section>
       <div id="actions">
@@ -203,6 +191,9 @@
         <div class="row">
           <b id="timerLabel"></b><button id="pace"></button>
           <select id="rhythm" hidden></select>
+          <label id="narration" hidden>
+            <input id="voice" type="checkbox" /><span id="voiceLabel"></span>
+          </label>
         </div>
         <div id="durations"></div>
       </section>
@@ -245,9 +236,9 @@
     <script id="breath-copy" type="application/json">
       {}
     </script>
-    <script src="/js/breathing/breathing-engine.js?v=2.39.877-aac69172"></script>
-    <script src="/js/breathing/audio.js?v=2.39.877-aac69172"></script>
-    <script src="/js/breathing/panels.js?v=2.39.877-aac69172"></script>
-    <script src="/js/breathing/practice.js?v=2.39.877-aac69172"></script>
+    <script src="/js/breathing/breathing-engine.js?v=2.39.878-d696861a"></script>
+    <script src="/js/breathing/audio.js?v=2.39.878-d696861a"></script>
+    <script src="/js/breathing/panels.js?v=2.39.878-d696861a"></script>
+    <script src="/js/breathing/practice.js?v=2.39.878-d696861a"></script>
   </body>
 </html>

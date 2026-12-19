@@ -646,6 +646,35 @@
     "close": "Hinweis schließen"
   },
   "breathing": {
+    "meditations": "Meditationen",
+    "voice": "Stimme",
+    "grounding": "Erdung",
+    "listening": "Lauschen",
+    "shavasana": "Shavasana",
+    "guides": {
+      "grounding": [
+        "Spüre den Boden unter deinen Füßen. Atme natürlich.",
+        "Finde drei Farben in deiner Umgebung.",
+        "Nimm ein nahes und ein fernes Geräusch wahr.",
+        "Spüre deine Handflächen. Schau dich um und strecke dich, wenn du magst."
+      ],
+      "listening": [
+        "Lausche dem entferntesten Geräusch.",
+        "Welches Geräusch ist dir am nächsten?",
+        "Höre, wie Klänge entstehen und verklingen. Kehre beim Abschweifen zum Hören zurück.",
+        "Höre alle Klänge zusammen. Spüre die Unterlage."
+      ],
+      "shavasana": [
+        "Mach es dir bequem. Spüre, wie die Unterlage dich trägt.",
+        "Spüre Zehen und Füße. Lass beim Ausatmen Spannung los.",
+        "Wandere von den Waden zu den Oberschenkeln und zum Becken. Atme frei.",
+        "Spüre Handflächen, Unterarme und Schultern. Lass die Arme ruhen.",
+        "Spüre Rücken, Bauch und Brust im Atemrhythmus.",
+        "Lass den Kiefer locker. Spüre Wangen, Lider und Stirn.",
+        "Stell dir einen stillen blauen Himmel vor oder spüre einfach die Unterlage.",
+        "Lausche dem Raum. Bewege die Finger und strecke dich sanft. Öffne die Augen, wenn du bereit bist."
+      ]
+    },
     "belly": "Bauchatmung",
     "fast": "Schnell",
     "moderate": "Mittel",

@@ -1,6 +1,16 @@
 'use strict'
 const { randomUUID } = require('node:crypto')
-const methods = ['478', 'box', 'long', 'equal', 'belly', 'custom']
+const methods = [
+  '478',
+  'box',
+  'long',
+  'equal',
+  'belly',
+  'custom',
+  'grounding',
+  'listening',
+  'shavasana'
+]
 
 function valid({ date, method, count, ms }) {
   return (

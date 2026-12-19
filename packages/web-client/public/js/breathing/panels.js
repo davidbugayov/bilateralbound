@@ -75,11 +75,11 @@ function practicePanels(ctx) {
       unit: 'minute',
       unitDisplay: 'long'
     })
-    const rhythm = engine.pattern.filter(Boolean).join('–')
+    const rhythm = engine.pattern?.filter(Boolean).join('–')
     add(
       panel,
       'strong',
-      method === '478' || method === 'belly'
+      engine.steps || method === '478' || method === 'belly'
         ? name(method)
         : name(method) + ' · ' + rhythm
     )
@@ -100,6 +100,10 @@ function practicePanels(ctx) {
       wheel.children[value - 1].classList.add('chosen')
       wheel.setAttribute('aria-valuenow', value)
       wheel.setAttribute('aria-valuetext', unit.format(value))
+      if (engine.steps) {
+        preview.textContent = clock(value * 60000)
+        return
+      }
       const total = engine.cyclesFor(value)
       preview.textContent =
         l.cycles + ': ' + total + ' · ' + clock(total * engine.cycle)
@@ -205,17 +209,19 @@ function practicePanels(ctx) {
   function settings() {
     const { method, engine } = ctx.current
     add(panel, 'strong', name(method))
-    const cycles = add(row(l.cycles), 'input', '', {
-      type: 'number',
-      min: 1,
-      required: true,
-      max: engine.maxCycles,
-      value: engine.cycles
-    })
-    cycles.onchange = () => {
-      if (!cycles.reportValidity()) return
-      o.cycles[method] = Number(cycles.value)
-      ctx.refresh()
+    if (!engine.steps) {
+      const cycles = add(row(l.cycles), 'input', '', {
+        type: 'number',
+        min: 1,
+        required: true,
+        max: engine.maxCycles,
+        value: engine.cycles
+      })
+      cycles.onchange = () => {
+        if (!cycles.reportValidity()) return
+        o.cycles[method] = Number(cycles.value)
+        ctx.refresh()
+      }
     }
     const mode = select(
       row(l.theme),
@@ -710,6 +716,12 @@ function practicePanels(ctx) {
     panel.replaceChildren()
     panel.dataset.view = 'menu'
     el('heading').textContent = 'BilateralBound'
+    for (const m of ['belly', ...Object.keys(l.guides)]) {
+      button(panel, name(m), () => {
+        sheet.close()
+        ctx.run(m)
+      })
+    }
     button(panel, '🌙 ' + l.quick + ' 4–7–8', () => {
       sheet.close()
       ctx.run('478')
