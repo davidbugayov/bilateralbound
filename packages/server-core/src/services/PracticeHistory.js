@@ -9,7 +9,8 @@ const methods = [
   'custom',
   'grounding',
   'listening',
-  'shavasana'
+  'shavasana',
+  'shavasanaGuide'
 ]
 
 function valid({ date, method, count, ms }) {

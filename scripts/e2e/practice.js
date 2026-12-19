@@ -126,6 +126,23 @@ async function test() {
     )
     await click('#stop')
     assert.ok(await p.$eval('#recording', (a) => a.paused && !a.src))
+    await click('[data-course="shavasanaGuide"]')
+    assert.equal(await time(), '20:00')
+    assert.ok(await p.$eval('#durations', (n) => n.hidden))
+    assert.ok(await p.$eval('#editTime', (n) => n.hidden))
+    await click('#startBtn')
+    await p.waitForFunction(
+      () => document.getElementById('recording').currentTime > 0
+    )
+    assert.ok(
+      await p.$eval(
+        '#recording',
+        (a) =>
+          a.src.includes('shavasana-guide.mp3') &&
+          Math.abs(a.duration - 1200) < 0.2
+      )
+    )
+    await click('#stop')
     await click('#breaths')
     await click('#methods button:first-child')
     await p.reload({ waitUntil: 'domcontentloaded' })

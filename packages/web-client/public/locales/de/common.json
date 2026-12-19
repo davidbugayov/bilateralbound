@@ -651,7 +651,8 @@
     "voice": "Stimme",
     "grounding": "Erdung",
     "listening": "Lauschen",
-    "shavasana": "Shavasana",
+    "shavasana": "Shavasana · Morgen am See",
+    "shavasanaGuide": "Geführte Shavasana",
     "guides": {
       "grounding": [
         "Spüre den Boden unter deinen Füßen. Atme natürlich.",
@@ -666,6 +667,16 @@
         "Höre alle Klänge zusammen. Spüre die Unterlage."
       ],
       "shavasana": [
+        "Mach es dir bequem. Spüre, wie die Unterlage dich trägt.",
+        "Spüre Zehen und Füße. Lass beim Ausatmen Spannung los.",
+        "Wandere von den Waden zu den Oberschenkeln und zum Becken. Atme frei.",
+        "Spüre Handflächen, Unterarme und Schultern. Lass die Arme ruhen.",
+        "Spüre Rücken, Bauch und Brust im Atemrhythmus.",
+        "Lass den Kiefer locker. Spüre Wangen, Lider und Stirn.",
+        "Stell dir einen stillen See im Morgenlicht vor. Schau, wie sich das Licht im Wasser spiegelt.",
+        "Lausche dem Raum. Bewege die Finger und strecke dich sanft. Öffne die Augen, wenn du bereit bist."
+      ],
+      "shavasanaGuide": [
         "Mach es dir bequem. Spüre, wie die Unterlage dich trägt.",
         "Spüre Zehen und Füße. Lass beim Ausatmen Spannung los.",
         "Wandere von den Waden zu den Oberschenkeln und zum Becken. Atme frei.",

@@ -11,7 +11,8 @@ const methods = [
   'custom',
   'grounding',
   'listening',
-  'shavasana'
+  'shavasana',
+  'shavasanaGuide'
 ]
 
 function language(code) {

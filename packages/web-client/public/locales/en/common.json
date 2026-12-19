@@ -29,7 +29,8 @@
     "voice": "Voice",
     "grounding": "Grounding",
     "listening": "Listening",
-    "shavasana": "Shavasana",
+    "shavasana": "Shavasana · Morning at the Lake",
+    "shavasanaGuide": "Guided Shavasana",
     "guides": {
       "grounding": [
         "Feel the ground under your feet. Breathe naturally.",
@@ -44,6 +45,16 @@
         "Hear all the sounds together. Feel the support beneath you."
       ],
       "shavasana": [
+        "Get comfortable. Feel the surface supporting you.",
+        "Notice your toes and feet. Let tension ease as you breathe out.",
+        "Move your attention from your calves to your thighs and hips. Breathe freely.",
+        "Feel your palms, forearms and shoulders. Let your arms rest.",
+        "Notice your back, belly and chest moving with your breath.",
+        "Soften your jaw. Notice your cheeks, eyelids and forehead.",
+        "Picture a quiet lake in the morning light. Notice the reflections on the water.",
+        "Listen to the room. Move your fingers and stretch gently. Open your eyes when ready."
+      ],
+      "shavasanaGuide": [
         "Get comfortable. Feel the surface supporting you.",
         "Notice your toes and feet. Let tension ease as you breathe out.",
         "Move your attention from your calves to your thighs and hips. Breathe freely.",

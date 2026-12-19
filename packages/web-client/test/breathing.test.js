@@ -60,7 +60,8 @@ for (const locale of ['ru', 'en', 'de', 'fr', 'es', 'pt', 'ja', 'zh']) {
   for (const [id, length] of [
     ['grounding', 4],
     ['listening', 4],
-    ['shavasana', 8]
+    ['shavasana', 8],
+    ['shavasanaGuide', 8]
   ]) {
     const steps = breathing.guides[id]
     assert.equal(steps.length, length)

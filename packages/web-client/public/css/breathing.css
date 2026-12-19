@@ -993,10 +993,6 @@ main #stop {
   border-color: #1dafba;
 }
 
-#courses {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 #courses button {
   flex-direction: column;
   font-size: 14px;
@@ -1012,8 +1008,12 @@ main #stop {
   content: '≈';
 }
 
+#courses [data-course='shavasanaGuide']::before {
+  content: '♫';
+}
+
 #courses [data-course='shavasana']::before {
-  content: '☾';
+  content: '☼';
 }
 
 #narration {

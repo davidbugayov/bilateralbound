@@ -59,6 +59,7 @@
     haptic: false,
     voice: false,
     narrated: true,
+    guideVoice: true,
     rhythm: 'moderate',
     last: undefined,
     device: undefined,
@@ -87,12 +88,16 @@
   let method = [requested, saved.method, 'belly'].find((m) =>
     methods.includes(m)
   )
+  const isGuidedRecording = () => method === 'shavasanaGuide'
+  const isShavasana = () => method === 'shavasana' || isGuidedRecording()
+  const voicePreference = () =>
+    isGuidedRecording() ? 'guideVoice' : 'narrated'
   let short = saved.short === true
   const presets = [1, 3, 5, 10]
   const rhythms = Object.keys(BreathingEngine.rhythms)
   if (!rhythms.includes(options.rhythm)) options.rhythm = 'moderate'
   function durationsForMethod() {
-    if (method === 'shavasana') return [3, 5, 10, 20]
+    if (isShavasana()) return [3, 5, 10, 20]
     return method === 'belly' ? [1, 2, 3, 5] : presets
   }
   const minutes = {}
@@ -154,12 +159,10 @@
   const voice = el('voice')
   const recording = el('recording')
   function hasRecording() {
-    return (
-      method === 'shavasana' && durationsForMethod().includes(minutes[method])
-    )
+    return isShavasana() && durationsForMethod().includes(minutes[method])
   }
   function narrated() {
-    return hasRecording() && options.narrated
+    return hasRecording() && options[voicePreference()]
   }
   function position() {
     return narrated()
@@ -183,8 +186,9 @@
   }
   function playRecording() {
     if (recording.error || !recording.src) {
-      recording.src =
-        '/sounds/breathing/shavasana-' + minutes[method] + '.m4a?v=1'
+      recording.src = isGuidedRecording()
+        ? '/sounds/breathing/shavasana-guide.mp3?v=1'
+        : '/sounds/breathing/shavasana-' + minutes[method] + '.m4a?v=1'
       recording.currentTime = elapsed / 1000
     }
     recording.play().catch((error) => {
@@ -192,8 +196,8 @@
     })
   }
   voice.onchange = () => {
-    if (method === 'shavasana') {
-      options.narrated = voice.checked
+    if (isShavasana()) {
+      options[voicePreference()] = voice.checked
       if (voice.checked && !hasRecording()) selectMinutes(20)
       state = 'ready'
       setup()
@@ -279,7 +283,8 @@
     el('meditations').setAttribute('aria-pressed', meditation)
     el('courses').hidden = !meditation
     el('methods').hidden = el('scenarios').hidden = meditation
-    const shavasana = method === 'shavasana'
+    const shavasana = isShavasana()
+    if (isGuidedRecording()) minutes[method] = 20
     el('narration').hidden =
       !meditation ||
       (!shavasana && (!speech || !window.SpeechSynthesisUtterance))
@@ -335,8 +340,8 @@
       'aria-label',
       copy.timer + ' · ' + clock(engine.duration)
     )
-    el('editTime').hidden = false
-    label('timerLabel', copy.timer)
+    el('durations').hidden = el('editTime').hidden = isGuidedRecording()
+    label('timerLabel', isGuidedRecording() ? '20 ' + copy.unit : copy.timer)
     rhythmSelect.hidden = !belly
     rhythmSelect.value = options.rhythm
     el('pace').hidden = belly || meditation
@@ -430,8 +435,7 @@
   }
   function release() {
     if (narrated()) recording.pause()
-    else if (engine.steps && method !== 'shavasana' && options.voice)
-      speech?.cancel()
+    else if (engine.steps && !isShavasana() && options.voice) speech?.cancel()
     audio.stop()
     cancelAnimationFrame(frame)
     lock?.release().catch(() => {})
@@ -475,7 +479,7 @@
         label('summary', current.phase + 1 + ' / ' + engine.steps.length)
         if (!narrated()) {
           audio.tone(440)
-          if (method !== 'shavasana') speak(current.prompt)
+          if (!isShavasana()) speak(current.prompt)
         }
       }
       label('count', clock(engine.duration - elapsed))

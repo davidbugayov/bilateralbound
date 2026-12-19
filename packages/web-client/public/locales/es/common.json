@@ -651,7 +651,8 @@
     "voice": "Voz",
     "grounding": "Anclaje",
     "listening": "Escucha",
-    "shavasana": "Shavasana",
+    "shavasana": "Shavasana · Mañana en el lago",
+    "shavasanaGuide": "Shavasana guiada",
     "guides": {
       "grounding": [
         "Siente el suelo bajo los pies. Respira con naturalidad.",
@@ -666,6 +667,16 @@
         "Escucha todos los sonidos juntos. Siente el apoyo bajo tu cuerpo."
       ],
       "shavasana": [
+        "Ponte a gusto. Siente la superficie que te sostiene.",
+        "Nota los dedos y los pies. Suelta la tensión al exhalar.",
+        "Recorre las pantorrillas, los muslos y la pelvis. Respira libremente.",
+        "Siente las palmas, los antebrazos y los hombros. Deja descansar los brazos.",
+        "Nota el movimiento de la espalda, el abdomen y el pecho al respirar.",
+        "Relaja la mandíbula. Siente las mejillas, los párpados y la frente.",
+        "Imagina un lago tranquilo al amanecer. Observa los reflejos en el agua.",
+        "Escucha la habitación. Mueve los dedos y estírate suavemente. Abre los ojos cuando quieras."
+      ],
+      "shavasanaGuide": [
         "Ponte a gusto. Siente la superficie que te sostiene.",
         "Nota los dedos y los pies. Suelta la tensión al exhalar.",
         "Recorre las pantorrillas, los muslos y la pelvis. Respira libremente.",

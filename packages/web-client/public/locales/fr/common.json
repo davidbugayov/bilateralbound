@@ -651,7 +651,8 @@
     "voice": "Voix",
     "grounding": "Ancrage",
     "listening": "Écoute",
-    "shavasana": "Shavasana",
+    "shavasana": "Shavasana · Matin au lac",
+    "shavasanaGuide": "Shavasana guidée",
     "guides": {
       "grounding": [
         "Sentez le sol sous vos pieds. Respirez naturellement.",
@@ -666,6 +667,16 @@
         "Écoutez tous les sons ensemble. Sentez vos points d’appui."
       ],
       "shavasana": [
+        "Installez-vous confortablement. Sentez la surface qui vous soutient.",
+        "Sentez vos orteils et vos pieds. Relâchez les tensions en expirant.",
+        "Portez votre attention des mollets aux cuisses et au bassin. Respirez librement.",
+        "Sentez vos paumes, vos avant-bras et vos épaules. Laissez reposer vos bras.",
+        "Sentez votre dos, votre ventre et votre poitrine au rythme du souffle.",
+        "Détendez la mâchoire. Sentez vos joues, vos paupières et votre front.",
+        "Imaginez un lac calme au petit matin. Observez les reflets sur l’eau.",
+        "Écoutez la pièce. Bougez les doigts et étirez-vous doucement. Ouvrez les yeux à votre rythme."
+      ],
+      "shavasanaGuide": [
         "Installez-vous confortablement. Sentez la surface qui vous soutient.",
         "Sentez vos orteils et vos pieds. Relâchez les tensions en expirant.",
         "Portez votre attention des mollets aux cuisses et au bassin. Respirez librement.",
