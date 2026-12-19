@@ -276,6 +276,7 @@
     setup()
   }
   function setup() {
+    stopPreview()
     const belly = method === 'belly'
     const meditation = courses.includes(method)
     el('practice').classList.toggle('meditating', meditation)
@@ -297,7 +298,6 @@
         ? copy.voice + ' · RU' + (hasRecording() ? '' : ' · 20 ' + copy.unit)
         : copy.voice
     )
-    showSound()
     const choices = durationsForMethod()
     const beat = short ? 750 : 1000
     const done = state === 'done'
@@ -313,6 +313,7 @@
           rhythm: options.rhythm,
           cycles: options.cycles[method]
         })
+    showSound()
     tabs[methods.indexOf('belly')].firstChild.textContent = copy[options.rhythm]
     tabs[methods.indexOf('custom')].firstChild.textContent =
       options.custom.join(' · ')
@@ -394,19 +395,55 @@
       label('hint', message || copy.safety)
   })
   const enableCues = el('enableCues')
+  let previewing = false
+  let previewId = 0
+  function stopPreview() {
+    previewId++
+    if (!previewing) return
+    previewing = false
+    audio.stop()
+    showSound()
+    breatheOrb(0.75, 0)
+  }
+  function preview() {
+    if (!options.cues || engine.steps || document.hidden) return
+    const ctx = audio.unlock()
+    if (!ctx) return
+    const id = ++previewId
+    const order = engine.pattern.flatMap((beats, i) => (beats ? [i] : []))
+    function next() {
+      if (id !== previewId || !previewing) return
+      if (!order.length) return stopPreview()
+      const phase = order.shift()
+      label('enableCues', '■ ' + phases[phase])
+      breatheOrb(phase < 2 ? 1 : 0, phase / 4)
+      audio.guide({ phase, remainingMs: 1500, beats: 2, beatMs: 750 }, next)
+    }
+    function begin() {
+      if (id !== previewId || document.hidden) return
+      previewing = true
+      next()
+    }
+    if (ctx.state === 'running') begin()
+    else {
+      ctx
+        .resume()
+        .then(begin)
+        .catch(() => {})
+    }
+  }
   enableCues.onclick = () => {
-    audio.unlock()
+    if (previewing) return stopPreview()
     if (!options.cues) options.cues = 45
     changeSound(false, true)
-    if (state !== 'running')
-      audio.guide({ phase: 0, remainingMs: 1500, beats: 2, beatMs: 750 })
+    if (state !== 'running') preview()
   }
   function showSound() {
-    enableCues.hidden = courses.includes(method) || Boolean(options.cues)
-    label(
-      'enableCues',
-      '♪ ' + copy.mixer.cues + ' · ' + phases.slice(0, 3).join(' · ')
-    )
+    enableCues.hidden =
+      courses.includes(method) ||
+      ((state === 'running' || state === 'paused') && Boolean(options.cues))
+    label('enableCues', '▶ ' + copy.mixer.cues)
+    enableCues.title = phases.filter((_, i) => engine?.pattern?.[i]).join(' · ')
     el('sound').classList.toggle(
       'audible',
       Boolean(
@@ -427,6 +464,7 @@
     else audio.setLevel()
   }
   el('sound').onclick = () => {
+    stopPreview()
     const ctx = audio.unlock()
     if (state === 'running' && ctx && ctx.state !== 'running')
       audio.play(remaining)
@@ -436,6 +474,7 @@
     if (state !== 'running') audio.stop()
   })
   function backgrounded() {
+    stopPreview()
     if (state === 'running') pause()
     else audio.stop()
   }
@@ -551,7 +590,18 @@
     label('count', clock(engine.duration - elapsed))
     label('startBtn', copy.resume)
   }
+  function focusPractice() {
+    el('favorite').hidden = el('shortcuts').hidden = true
+    el('practiceModes').hidden = el('courses').hidden = true
+    el('menu').hidden = true
+    el('sections').hidden = true
+    el('timerSettings').hidden = el('settings').hidden = true
+    el('editTime').hidden = true
+    el('practice').scrollIntoView()
+    el('stop').hidden = false
+  }
   el('startBtn').onclick = () => {
+    stopPreview()
     if (state === 'running') {
       pause()
       return
@@ -583,14 +633,8 @@
     state = 'running'
     started = performance.now() - elapsed
     previousPhase = null
-    el('favorite').hidden = el('shortcuts').hidden = true
-    el('practiceModes').hidden = el('courses').hidden = true
-    el('menu').hidden = true
-    el('sections').hidden = true
-    el('timerSettings').hidden = el('settings').hidden = true
-    el('editTime').hidden = true
-    el('practice').scrollIntoView()
-    el('stop').hidden = false
+    focusPractice()
+    showSound()
     label('stop', copy.stop)
     label('startBtn', copy.pause)
     label('hint', copy.safety)
@@ -607,6 +651,7 @@
   window.addEventListener('pagehide', backgrounded)
   const panels = practicePanels({
     audio,
+    stopPreview,
     cueKey,
     changeSound,
     get inSession() {
@@ -655,13 +700,19 @@
   tg?.onEvent('deactivated', backgrounded)
   tg?.BackButton.onClick(() => {
     if (el('sheet').open) el('sheet').close()
-    else if (state === 'running' || state === 'paused') finish(false)
+    else if (!el('stop').hidden) finish(false)
     else tg.close()
   })
   if (tg?.isVersionAtLeast('6.1')) tg.BackButton.show()
-  showSound()
   setup()
-  if (query.get('go') === '1' && methods.includes(requested))
-    el('startBtn').click()
-  else panels.open(query.get('view'))
+  const quick = query.get('go') === '1' && methods.includes(requested)
+  if (quick && engine.steps) el('startBtn').click()
+  else if (!quick && query.has('view')) panels.open(query.get('view'))
+  else {
+    if (quick) {
+      focusPractice()
+      label('stop', copy.back)
+    }
+    preview()
+  }
 })()

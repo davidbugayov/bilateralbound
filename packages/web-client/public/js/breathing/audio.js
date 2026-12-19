@@ -124,6 +124,7 @@ function practiceAudio(options, cueKey, report) {
     const now = context.currentTime
     cue.gain.cancelScheduledValues(now)
     cue.gain.setTargetAtTime(0, now, 0.007)
+    if (guideSource) guideSource.onended = null
     guideSource?.stop(now + 0.04)
     guideSource = null
     cue = null
@@ -187,11 +188,12 @@ function practiceAudio(options, cueKey, report) {
     guides.set(phase, { beats, beatMs, buffer })
     return buffer
   }
-  function guide({ phase, remainingMs, beats, beatMs }) {
+  function guide({ phase, remainingMs, beats, beatMs }, onended = null) {
     stopCue()
     if (!options[cueKey()] || !unlock()) return
     const source = context.createBufferSource()
     guideSource = source
+    source.onended = onended
     source.buffer = guideBuffer(phase, beats, beatMs)
     cue = context.createGain()
     const t = context.currentTime

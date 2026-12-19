@@ -677,6 +677,7 @@ function practicePanels(ctx) {
   const views = { sound, timer, stats, settings, custom, reminders, emdr }
   async function open(view) {
     if (!Object.hasOwn(views, view)) return
+    ctx.stopPreview()
     panel.replaceChildren()
     panel.dataset.view = view
     el('heading').textContent = l[view]

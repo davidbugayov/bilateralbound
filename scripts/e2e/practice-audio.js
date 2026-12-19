@@ -4,7 +4,9 @@ const puppeteer = require('puppeteer')
 const base = process.argv[2] || 'http://localhost:3000'
 
 async function test() {
-  const browser = await puppeteer.launch()
+  const browser = await puppeteer.launch({
+    args: ['--autoplay-policy=no-user-gesture-required']
+  })
   try {
     const page = await browser.newPage()
     const errors = []
@@ -85,6 +87,19 @@ async function test() {
         'Expected ' + hz + ' Hz, got ' + pitch
       )
     }
+    await audible()
+    const initial = await page.$eval('#count', (n) => n.textContent)
+    for (const phase of ['Вдох', 'Задержка', 'Выдох']) {
+      await page.waitForFunction(
+        (text) =>
+          document.querySelector('#enableCues').textContent.includes(text),
+        { timeout: 3000 },
+        phase
+      )
+      await audible()
+    }
+    await quiet()
+    assert.equal(await page.$eval('#count', (n) => n.textContent), initial)
     await click('#meditations')
     await click('#sound')
     await slider('cues', 0)
@@ -96,6 +111,7 @@ async function test() {
     await click('#back')
     await click('#enableCues')
     await audible()
+    await click('#enableCues')
     await quiet()
     await click('#startBtn')
     await checkCue(4, 659)

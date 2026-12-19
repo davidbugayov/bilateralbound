@@ -945,6 +945,12 @@ main:has(#settings[hidden]) #summary {
   font-size: 17px;
 }
 
+main:has(#settings[hidden]) #enableCues {
+  background: #002d40a6;
+  color: white;
+  border-color: #ffffff70;
+}
+
 main #stop {
   background: #002d40a6;
   border-color: #ffffff70;
@@ -983,8 +989,12 @@ main #stop {
   grid-template-columns: auto repeat(2, minmax(0, 1fr));
 }
 
-#enableCues {
-  grid-column: 1/-1;
+#actions #enableCues {
+  width: min(33%, 145px);
+  font-size: 15px;
+  padding-inline: 4px;
+  overflow-wrap: anywhere;
+  text-shadow: none;
   color: #006872;
   background: #e4f6f7;
 }

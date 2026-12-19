@@ -238,6 +238,9 @@ async function test() {
     )
     await click('#back')
     await go('lang=ru&technique=478&go=1')
+    assert.equal(await p.$eval('#startBtn', (b) => b.textContent), 'Старт')
+    assert.ok(await p.$eval('#settings', (n) => n.hidden))
+    await click('#startBtn')
     await p.waitForFunction(
       () => document.querySelector('#phase').textContent === 'Вдох'
     )
