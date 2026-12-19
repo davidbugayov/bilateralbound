@@ -12,11 +12,11 @@ try {
   const prefs = {
     lang: 'ru',
     zone: 'Europe/Moscow',
-    slots: ['08:00', '20:00'].map((time) => ({
+    slots: ['08:00', '20:00'].map((time, i) => ({
       enabled: true,
       time,
       days: [3],
-      method: 'box'
+      method: i === 0 ? 'box' : 'belly'
     }))
   }
   const rows = []
@@ -48,6 +48,7 @@ try {
   store.tick(send, now + 43200000)
   store.tick(send, now + 86400000)
   assert.equal(rows.length, 3)
+  assert.match(rows[2][0][0].web_app.url, /technique=belly/)
   prefs.slots.forEach((s) => {
     s.enabled = false
   })

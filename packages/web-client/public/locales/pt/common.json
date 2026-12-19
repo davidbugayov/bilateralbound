@@ -646,6 +646,11 @@
     "close": "Fechar dica"
   },
   "breathing": {
+    "belly": "Respiração abdominal",
+    "fast": "Rápido",
+    "moderate": "Moderado",
+    "slow": "Lento",
+    "bellyGuide": "Deixe a barriga subir suavemente ao inspirar e descer ao expirar.",
     "sleep": "Antes de dormir",
     "calm": "Relaxar",
     "focus": "Concentrar",

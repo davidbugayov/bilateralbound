@@ -646,6 +646,11 @@
     "close": "关闭提示"
   },
   "breathing": {
+    "belly": "腹式呼吸",
+    "fast": "快速",
+    "moderate": "适中",
+    "slow": "缓慢",
+    "bellyGuide": "吸气时腹部轻轻隆起，呼气时自然回落。",
     "sleep": "睡前",
     "calm": "平静",
     "focus": "专注",

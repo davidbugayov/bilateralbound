@@ -646,6 +646,11 @@
     "close": "Fermer le conseil"
   },
   "breathing": {
+    "belly": "Respiration ventrale",
+    "fast": "Rapide",
+    "moderate": "Modéré",
+    "slow": "Lent",
+    "bellyGuide": "Laissez le ventre se soulever à l’inspiration et redescendre à l’expiration.",
     "sleep": "Avant de dormir",
     "calm": "Se calmer",
     "focus": "Se concentrer",

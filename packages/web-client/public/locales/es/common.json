@@ -646,6 +646,11 @@
     "close": "Cerrar sugerencia"
   },
   "breathing": {
+    "belly": "Respiración abdominal",
+    "fast": "Rápido",
+    "moderate": "Moderado",
+    "slow": "Lento",
+    "bellyGuide": "Deja que el abdomen suba suavemente al inhalar y baje al exhalar.",
     "sleep": "Antes de dormir",
     "calm": "Calmarse",
     "focus": "Concentrarse",

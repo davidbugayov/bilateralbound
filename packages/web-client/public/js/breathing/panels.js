@@ -79,7 +79,9 @@ function practicePanels(ctx) {
     add(
       panel,
       'strong',
-      method === '478' ? name(method) : name(method) + ' · ' + rhythm
+      method === '478' || method === 'belly'
+        ? name(method)
+        : name(method) + ' · ' + rhythm
     )
     const face = add(panel, 'div', '', { className: 'time-face' })
     const wheel = add(face, 'div', '', { id: 'minuteWheel', tabIndex: 0 })
@@ -239,7 +241,7 @@ function practicePanels(ctx) {
       url.search = '?lang=' + language.value
       location.replace(url)
     }
-    if (tg?.isVersionAtLeast('6.1')) {
+    if (tg?.isVersionAtLeast('6.1') || navigator.vibrate) {
       const haptic = add(row(l.vibration), 'input', '', {
         type: 'checkbox',
         checked: !!o.haptic
@@ -719,5 +721,11 @@ function practicePanels(ctx) {
   el('back').onclick = () => sheet.close()
   el('website').textContent = l.site + ' ↗'
   el('website').href = document.querySelector('.home-link').href
-  return { open, shortcuts, record }
+  function today() {
+    const date = key(new Date())
+    return o.history
+      .concat(o.sync ? others : [])
+      .reduce((ms, row) => (row.date === date ? ms + row.ms : ms), 0)
+  }
+  return { open, shortcuts, record, today }
 }

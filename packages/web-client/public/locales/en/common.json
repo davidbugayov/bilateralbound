@@ -24,6 +24,11 @@
     "remove": "Delete"
   },
   "breathing": {
+    "belly": "Belly breathing",
+    "fast": "Fast",
+    "moderate": "Moderate",
+    "slow": "Slow",
+    "bellyGuide": "Let your belly rise gently as you inhale and fall as you exhale.",
     "sleep": "Before bed",
     "calm": "Calm down",
     "focus": "Focus",

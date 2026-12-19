@@ -646,6 +646,11 @@
     "close": "Hinweis schließen"
   },
   "breathing": {
+    "belly": "Bauchatmung",
+    "fast": "Schnell",
+    "moderate": "Mittel",
+    "slow": "Langsam",
+    "bellyGuide": "Lass den Bauch beim Einatmen sanft steigen und beim Ausatmen sinken.",
     "sleep": "Vor dem Schlafen",
     "calm": "Zur Ruhe kommen",
     "focus": "Fokus",

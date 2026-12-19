@@ -427,12 +427,6 @@ main {
   font-size: 14px;
 }
 
-#methods button:last-child {
-  grid-column: span 2;
-  flex-direction: row;
-  gap: 12px;
-}
-
 #sheet {
   background: #15223b;
   color: inherit;
@@ -917,4 +911,142 @@ main:has(#settings[hidden]) #scenarios,
 
 .calendar mark {
   width: 100%;
+}
+
+#rhythm {
+  min-height: 44px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--accent);
+  background: transparent;
+  border: none;
+}
+
+.belly:has(#settings:not([hidden])) #guide {
+  padding: 10px;
+  background:
+    linear-gradient(#00334955, #002535c9),
+    url('/breathing-lake.webp') center 62% / cover #034a60;
+  color: white;
+  border-radius: 24px;
+
+  --accent: #c1fbff;
+  --dim: #e6fbff;
+}
+
+#lake,
+.belly #dial > svg {
+  display: none;
+}
+
+.belly #guide {
+  grid-template-columns: auto 1fr;
+  width: 100%;
+}
+
+.belly #lake {
+  display: block;
+  width: min(36vw, 18dvh, 156px);
+}
+
+#orb {
+  transform-origin: center;
+}
+
+.belly #dial {
+  width: 100%;
+  aspect-ratio: auto;
+  margin: 0;
+  padding-block: 10px 24px;
+}
+
+.belly #dial #editTime {
+  padding-bottom: 4px;
+}
+
+.belly #pattern,
+.belly #summary {
+  grid-column: 1/-1;
+}
+
+.belly #startBtn {
+  background: linear-gradient(110deg, #007b86, #006872);
+}
+
+body:has(.belly #settings[hidden]) {
+  background:
+    linear-gradient(#00334970, #00374799 56%, #001a26bd),
+    url('/breathing-lake.webp') center 68% / cover fixed #034a60;
+}
+
+.belly:has(#settings[hidden]) > :not(dialog) {
+  --accent: #c1fbff;
+  --dim: #e6fbff;
+
+  color: white;
+  text-shadow: 0 1px 5px #002732;
+}
+
+.belly:has(#settings[hidden]) .site-name {
+  color: white;
+}
+
+.belly:has(#settings[hidden]) #guide {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.belly:has(#settings[hidden]) #lake {
+  width: min(78vw, 43dvh, 390px);
+}
+
+.belly:has(#settings[hidden]) #dial {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  padding: 0;
+  gap: 12px;
+  width: 100%;
+}
+
+.belly:has(#settings[hidden]) #phase {
+  margin: 0;
+  color: white;
+  font-size: clamp(22px, 3.4dvh, 32px);
+  font-weight: 650;
+}
+
+.belly:has(#settings[hidden]) #count {
+  color: var(--accent);
+  font-size: 24px;
+}
+
+.belly:has(#settings[hidden]) #summary {
+  font-size: 17px;
+}
+
+.belly #stop {
+  background: #002d40a6;
+  border-color: #ffffff70;
+}
+
+@media (orientation: landscape) and (height <= 540px) {
+  .belly:has(#settings[hidden]) #guide {
+    gap: 4px;
+  }
+
+  .belly:has(#settings[hidden]) #lake {
+    width: 36dvh;
+  }
+
+  .belly:has(#settings[hidden]) #actions {
+    grid-row: 2/4;
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #orb {
+    transform: scale(0.8) !important;
+  }
 }

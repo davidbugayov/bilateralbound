@@ -4,13 +4,19 @@ const breathingPatterns = {
   478: [4, 7, 8, 0],
   box: [4, 4, 4, 4],
   equal: [5, 0, 5, 0],
-  long: [4, 0, 6, 0]
+  long: [4, 0, 6, 0],
+  belly: [1, 0, 1, 0]
 }
 
 class BreathingEngine {
   static maxMinutes = 60
 
-  constructor(method, beatMs, { custom, minutes, cycles } = {}) {
+  static rhythms = { fast: 3750, moderate: 4362, slow: 5000 }
+
+  constructor(method, beatMs, { custom, minutes, cycles, rhythm } = {}) {
+    if (method === 'belly')
+      beatMs =
+        BreathingEngine.rhythms[rhythm] || BreathingEngine.rhythms.moderate
     this.pattern = method === 'custom' ? custom : breathingPatterns[method]
     this.beat = beatMs
     this.cycle = this.pattern.reduce((a, b) => a + b) * beatMs

@@ -12,7 +12,7 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="version" content="2.39.876-96caaf4e" />
+    <meta name="version" content="2.39.877-aac69172" />
     <meta name="theme-color" content="#0f172a" />
     <meta
       name="description"
@@ -20,8 +20,8 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://emdrbilateral.online/breathing" />
-    <link rel="manifest" href="/breathing-manifest.json?v=2.39.876-96caaf4e" />
-    <link rel="icon" href="/favicon.ico?v=2.39.876-96caaf4e" />
+    <link rel="manifest" href="/breathing-manifest.json?v=2.39.877-aac69172" />
+    <link rel="icon" href="/favicon.ico?v=2.39.877-aac69172" />
     <title>
       Breathing Timer · 4–7–8 | BilateralBound — Free Online Breathing Tool
     </title>
@@ -101,11 +101,11 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="/css/breathing.css?v=2.39.876-96caaf4e" />
+    <link rel="stylesheet" href="/css/breathing.css?v=2.39.877-aac69172" />
     <link rel="apple-touch-icon" href="/calmflow.png" />
-    <script src="/js/ui/cookie-consent.js?v=2.39.876-96caaf4e" defer></script>
+    <script src="/js/ui/cookie-consent.js?v=2.39.877-aac69172" defer></script>
     <script
-      src="/js/analytics/metrika-events.js?v=2.39.876-96caaf4e"
+      src="/js/analytics/metrika-events.js?v=2.39.877-aac69172"
       defer
     ></script>
   </head>
@@ -139,6 +139,25 @@
         </button>
       </header>
       <section id="guide">
+        <svg id="lake" viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <radialGradient id="mist">
+              <stop offset="70%" stop-color="#bffbff" stop-opacity=".24" />
+              <stop offset="100%" stop-color="#9aefff" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="pearl" cx="30%" cy="35%" r="80%">
+              <stop stop-color="#ffffff" />
+              <stop offset="1" stop-color="#c5f6ff" stop-opacity=".45" />
+            </radialGradient>
+          </defs>
+          <circle cx="120" cy="120" r="120" fill="url(#mist)" />
+          <g id="orb" fill="url(#pearl)">
+            <circle cx="120" cy="120" r="88" opacity=".58" />
+            <path
+              d="M120 32a88 88 0 0 0 0 176a44 44 0 0 1 0-88a44 44 0 0 0 0-88"
+            />
+          </g>
+        </svg>
         <div id="dial">
           <svg viewBox="0 0 200 200" aria-hidden="true">
             <circle cx="100" cy="100" r="97" stroke="#365486" fill="none" />
@@ -183,6 +202,7 @@
       <section id="timerSettings">
         <div class="row">
           <b id="timerLabel"></b><button id="pace"></button>
+          <select id="rhythm" hidden></select>
         </div>
         <div id="durations"></div>
       </section>
@@ -225,9 +245,9 @@
     <script id="breath-copy" type="application/json">
       {}
     </script>
-    <script src="/js/breathing/breathing-engine.js?v=2.39.876-96caaf4e"></script>
-    <script src="/js/breathing/audio.js?v=2.39.876-96caaf4e"></script>
-    <script src="/js/breathing/panels.js?v=2.39.876-96caaf4e"></script>
-    <script src="/js/breathing/practice.js?v=2.39.876-96caaf4e"></script>
+    <script src="/js/breathing/breathing-engine.js?v=2.39.877-aac69172"></script>
+    <script src="/js/breathing/audio.js?v=2.39.877-aac69172"></script>
+    <script src="/js/breathing/panels.js?v=2.39.877-aac69172"></script>
+    <script src="/js/breathing/practice.js?v=2.39.877-aac69172"></script>
   </body>
 </html>

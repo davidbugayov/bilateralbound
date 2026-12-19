@@ -38,3 +38,19 @@ for (const [minutes, beat, cycles] of [
 const fast = new Engine('custom', 750, { custom: [1, 0, 1, 0], minutes: 60 })
 assert.equal(fast.cycles, 2400)
 assert.equal(fast.duration, 3600000)
+
+for (const [rhythm, ms, cycles] of [
+  ['fast', 3750, 24],
+  ['moderate', 4362, 21],
+  ['slow', 5000, 18]
+]) {
+  const timer = new Engine('belly', 750, { minutes: 3, rhythm })
+  assert.equal(timer.cycles, cycles)
+  assert.equal(timer.at(0).phase, 0)
+  assert.equal(timer.at(ms / 2).expansion, 0.5)
+  assert.equal(timer.at(ms).phase, 2)
+  assert.equal(timer.at(ms).expansion, 1)
+  assert.equal(timer.at(ms * 2).completed, 1)
+  assert.equal(timer.at(timer.duration - 1).phase, 2)
+  assert.deepEqual(timer.at(ms * 2 * cycles), { done: true, completed: cycles })
+}
