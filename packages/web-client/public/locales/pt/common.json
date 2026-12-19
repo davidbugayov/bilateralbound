@@ -646,6 +646,7 @@
     "close": "Fechar dica"
   },
   "breathing": {
+    "recordingError": "Gravação indisponível. Retome ou pare para desligar a voz.",
     "meditations": "Meditações",
     "voice": "Voz",
     "grounding": "Ancoragem",

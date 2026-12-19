@@ -102,14 +102,30 @@ async function test() {
     await click('#meditations')
     await click('[data-course="shavasana"]')
     assert.equal(await time(), '20:00')
+    assert.ok(await p.$eval('#voice', (v) => v.checked))
+    assert.ok(await p.$eval('#recording', (a) => !a.src))
     await click('#durations button:first-child')
     assert.equal(await time(), '3:00')
     await click('#startBtn')
     await p.waitForFunction(
-      () => document.getElementById('summary').textContent === '1 / 8'
+      () =>
+        document.getElementById('summary').textContent === '1 / 8' &&
+        document.getElementById('recording').currentTime > 0
+    )
+    assert.ok(
+      await p.$eval('#recording', (a) => Math.abs(a.duration - 180) < 0.1)
     )
     await click('#startBtn')
+    assert.ok(await p.$eval('#recording', (a) => a.paused))
+    const offset = await p.$eval('#recording', (a) => a.currentTime)
+    await click('#startBtn')
+    await p.waitForFunction(
+      (t) => document.getElementById('recording').currentTime > t,
+      {},
+      offset
+    )
     await click('#stop')
+    assert.ok(await p.$eval('#recording', (a) => a.paused && !a.src))
     await click('#breaths')
     await click('#methods button:first-child')
     await p.reload({ waitUntil: 'domcontentloaded' })

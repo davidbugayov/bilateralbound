@@ -58,6 +58,7 @@
     language: undefined,
     haptic: false,
     voice: false,
+    narrated: true,
     rhythm: 'moderate',
     last: undefined,
     device: undefined,
@@ -151,10 +152,52 @@
   }
   const speech = window.speechSynthesis
   const voice = el('voice')
-  label('voiceLabel', copy.voice)
-  voice.checked = options.voice
+  const recording = el('recording')
+  function hasRecording() {
+    return (
+      method === 'shavasana' && durationsForMethod().includes(minutes[method])
+    )
+  }
+  function narrated() {
+    return hasRecording() && options.narrated
+  }
+  function position() {
+    return narrated()
+      ? recording.currentTime * 1000
+      : performance.now() - started
+  }
+  function playbackError() {
+    if (state !== 'running' || !narrated()) return
+    pause()
+    label('hint', copy.recordingError || copy.mixer.unavailable)
+  }
+  recording.onerror = playbackError
+  recording.onended = () => {
+    if (state === 'running' && narrated() && recording.ended) finish(true)
+  }
+  recording.onwaiting = () => {
+    if (state === 'running' && narrated()) label('hint', copy.mixer.loading)
+  }
+  recording.onplaying = () => {
+    if (state === 'running' && narrated()) label('hint', copy.safety)
+  }
+  function playRecording() {
+    if (recording.error || !recording.src) {
+      recording.src =
+        '/sounds/breathing/shavasana-' + minutes[method] + '.m4a?v=1'
+      recording.currentTime = elapsed / 1000
+    }
+    recording.play().catch((error) => {
+      if (error.name !== 'AbortError') playbackError()
+    })
+  }
   voice.onchange = () => {
-    options.voice = voice.checked
+    if (method === 'shavasana') {
+      options.narrated = voice.checked
+      if (voice.checked && !hasRecording()) selectMinutes(20)
+      state = 'ready'
+      setup()
+    } else options.voice = voice.checked
     save()
   }
   function speak(text) {
@@ -236,8 +279,18 @@
     el('meditations').setAttribute('aria-pressed', meditation)
     el('courses').hidden = !meditation
     el('methods').hidden = el('scenarios').hidden = meditation
+    const shavasana = method === 'shavasana'
     el('narration').hidden =
-      !meditation || !speech || !window.SpeechSynthesisUtterance
+      !meditation ||
+      (!shavasana && (!speech || !window.SpeechSynthesisUtterance))
+    voice.checked = shavasana ? narrated() : options.voice
+    label(
+      'voiceLabel',
+      shavasana
+        ? copy.voice + ' · RU' + (hasRecording() ? '' : ' · 20 ' + copy.unit)
+        : copy.voice
+    )
+    showSound()
     const choices = durationsForMethod()
     const beat = short ? 750 : 1000
     const done = state === 'done'
@@ -335,14 +388,14 @@
   function showSound() {
     el('sound').classList.toggle(
       'audible',
-      Boolean(options.cues || (options.track && options.background))
+      Boolean(
+        narrated() || options.cues || (options.track && options.background)
+      )
     )
     el('sound').querySelector('span').textContent = copy.sound
   }
   const remaining = () =>
-    state === 'running'
-      ? (engine.duration - (performance.now() - started)) / 1000
-      : 15
+    state === 'running' ? (engine.duration - position()) / 1000 : 15
   function changeSound(restart = false, enableCues = false) {
     if (!engine.steps && enableCues && state === 'running' && elapsed >= 0) {
       audio.guide(engine.at(elapsed))
@@ -376,7 +429,9 @@
     }
   }
   function release() {
-    if (engine.steps && options.voice) speech?.cancel()
+    if (narrated()) recording.pause()
+    else if (engine.steps && method !== 'shavasana' && options.voice)
+      speech?.cancel()
     audio.stop()
     cancelAnimationFrame(frame)
     lock?.release().catch(() => {})
@@ -384,6 +439,10 @@
   }
   function finish(done) {
     release()
+    if (recording.src) {
+      recording.removeAttribute('src')
+      recording.load()
+    }
     state = done ? 'done' : 'ready'
     elapsed = 0
     if (done) {
@@ -392,10 +451,10 @@
       save()
     }
     setup()
-    if (done) audio.tone(660)
+    if (done && !narrated()) audio.tone(660)
   }
   function tick() {
-    elapsed = performance.now() - started
+    elapsed = position()
     if (elapsed < 0) {
       if (!engine.steps) breatheOrb(-elapsed / 4000, elapsed / 12000 + 0.25)
       label('phase', copy.prepare)
@@ -414,8 +473,10 @@
         label('phase', copy[method])
         label('pattern', current.prompt)
         label('summary', current.phase + 1 + ' / ' + engine.steps.length)
-        audio.tone(440)
-        speak(current.prompt)
+        if (!narrated()) {
+          audio.tone(440)
+          if (method !== 'shavasana') speak(current.prompt)
+        }
       }
       label('count', clock(engine.duration - elapsed))
       breatheOrb(0.75, elapsed / engine.duration)
@@ -458,7 +519,7 @@
     frame = requestAnimationFrame(tick)
   }
   function pause() {
-    elapsed = performance.now() - started
+    elapsed = position()
     if (elapsed >= engine.duration) {
       finish(true)
       return
@@ -479,7 +540,7 @@
         state = 'ready'
         setup()
       }
-      elapsed = -3000
+      elapsed = narrated() ? 0 : -3000
       options.last = {
         method,
         rhythm: options.rhythm,
@@ -512,7 +573,8 @@
     label('stop', copy.stop)
     label('startBtn', copy.pause)
     label('hint', copy.safety)
-    if (engine.steps) audio.breathe(1)
+    if (narrated()) playRecording()
+    if (engine.steps) audio.breathe(narrated() ? 0 : 1)
     audio.play(remaining)
     keepAwake()
     tick()

@@ -646,6 +646,7 @@
     "close": "Fermer le conseil"
   },
   "breathing": {
+    "recordingError": "Enregistrement indisponible. Reprenez la lecture ou arrêtez pour désactiver la voix.",
     "meditations": "Méditations",
     "voice": "Voix",
     "grounding": "Ancrage",

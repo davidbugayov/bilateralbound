@@ -45,7 +45,7 @@ async function test() {
         return start.apply(this, args)
       }
     })
-    await page.goto(base + '/breathing?lang=ru')
+    await page.goto(base + '/breathing?lang=ru&technique=478')
     await page.waitForSelector('#moreTime')
     assert.equal(loads.size, 0)
     const click = (selector) => page.click(selector)

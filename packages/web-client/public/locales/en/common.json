@@ -24,6 +24,7 @@
     "remove": "Delete"
   },
   "breathing": {
+    "recordingError": "Recording unavailable. Tap Resume or stop to switch off the voice.",
     "meditations": "Meditations",
     "voice": "Voice",
     "grounding": "Grounding",

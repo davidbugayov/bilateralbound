@@ -646,6 +646,7 @@
     "close": "ヒントを閉じる"
   },
   "breathing": {
+    "recordingError": "録音を再生できません。再開するか、停止して音声をオフにしてください。",
     "meditations": "瞑想",
     "voice": "音声",
     "grounding": "グラウンディング",

@@ -646,6 +646,7 @@
     "close": "关闭提示"
   },
   "breathing": {
+    "recordingError": "无法播放录音。请继续重试，或停止后关闭语音。",
     "meditations": "冥想",
     "voice": "语音",
     "grounding": "感受当下",
