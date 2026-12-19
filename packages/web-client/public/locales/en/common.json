@@ -30,7 +30,11 @@
     "grounding": "Grounding",
     "listening": "Listening",
     "shavasana": "Shavasana · Morning at the Lake",
-    "shavasanaGuide": "Guided Shavasana",
+    "female": "Female",
+    "male": "Male",
+    "night": "Sleep · Night Bay",
+    "sleepTimer": "Sleep timer",
+    "ambientOnly": "Ambient sound only",
     "guides": {
       "grounding": [
         "Feel the ground under your feet. Breathe naturally.",
@@ -54,15 +58,11 @@
         "Picture a quiet lake in the morning light. Notice the reflections on the water.",
         "Listen to the room. Move your fingers and stretch gently. Open your eyes when ready."
       ],
-      "shavasanaGuide": [
-        "Get comfortable. Feel the surface supporting you.",
-        "Notice your toes and feet. Let tension ease as you breathe out.",
-        "Move your attention from your calves to your thighs and hips. Breathe freely.",
-        "Feel your palms, forearms and shoulders. Let your arms rest.",
-        "Notice your back, belly and chest moving with your breath.",
-        "Soften your jaw. Notice your cheeks, eyelids and forehead.",
-        "Imagine a still blue sky if you wish. Or simply feel the support beneath you.",
-        "Listen to the room. Move your fingers and stretch gently. Open your eyes when ready."
+      "night": [
+        "Get comfortable and feel the warmth of your blanket.",
+        "Picture a quiet bay at dusk.",
+        "Listen to the waves touching the shore.",
+        "Let the voice fade and rest."
       ]
     },
     "belly": "Belly breathing",

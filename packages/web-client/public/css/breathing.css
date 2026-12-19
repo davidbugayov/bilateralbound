@@ -1028,8 +1028,8 @@ main #stop {
   content: '≈';
 }
 
-#courses [data-course='shavasanaGuide']::before {
-  content: '♫';
+#courses [data-course='night']::before {
+  content: '☾';
 }
 
 #courses [data-course='shavasana']::before {
@@ -1073,4 +1073,38 @@ main.meditating:has(#settings[hidden]) #pattern {
   #practiceModes button {
     font-size: 13px;
   }
+}
+
+#voices,
+#nightSounds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+#nightSounds {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+#nightSounds button {
+  font-size: 13px;
+  padding: 4px;
+  overflow-wrap: anywhere;
+}
+
+#voices button[aria-pressed='true'],
+#nightSounds button[aria-pressed='true'] {
+  background: #006872;
+  color: white;
+  border-color: #1dafba;
+}
+
+body:has(.night #settings[hidden]) {
+  background-image:
+    linear-gradient(#060f28c9, #101331de), url('/breathing-lake.webp');
+}
+
+.night #lake {
+  filter: brightness(0.7) hue-rotate(35deg);
 }

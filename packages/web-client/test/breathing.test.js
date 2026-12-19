@@ -61,7 +61,7 @@ for (const locale of ['ru', 'en', 'de', 'fr', 'es', 'pt', 'ja', 'zh']) {
     ['grounding', 4],
     ['listening', 4],
     ['shavasana', 8],
-    ['shavasanaGuide', 8]
+    ['night', 4]
   ]) {
     const steps = breathing.guides[id]
     assert.equal(steps.length, length)
@@ -87,3 +87,14 @@ assert.equal(relaxation.at(60000).phase, 1)
 assert.equal(relaxation.at(826000).phase, 6)
 assert.equal(relaxation.at(1170000).phase, 7)
 assert.equal(relaxation.at(1200000).done, true)
+
+const night = new Engine.Meditation(
+  require('../public/locales/ru/common.json').breathing.guides.night,
+  30,
+  'night'
+)
+assert.equal(night.at(93999).phase, 0)
+assert.equal(night.at(94000).phase, 1)
+assert.equal(night.at(320000).phase, 2)
+assert.equal(night.at(502000).phase, 3)
+assert.equal(night.at(1800000).done, true)

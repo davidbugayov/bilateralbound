@@ -10,6 +10,7 @@ const methods = [
   'grounding',
   'listening',
   'shavasana',
+  'night',
   'shavasanaGuide'
 ]
 

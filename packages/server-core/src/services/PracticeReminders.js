@@ -12,6 +12,7 @@ const methods = [
   'grounding',
   'listening',
   'shavasana',
+  'night',
   'shavasanaGuide'
 ]
 
@@ -50,7 +51,12 @@ function validate({ zone, slots, lang }) {
       )
         throw new RangeError()
       if (enabled) times.add(time)
-      return { enabled, time, days, method }
+      return {
+        enabled,
+        time,
+        days,
+        method: method === 'shavasanaGuide' ? 'shavasana' : method
+      }
     })
   }
 }
@@ -127,6 +133,7 @@ class PracticeReminders {
       const weekday = new Date(day).getUTCDay()
       slots.forEach(({ enabled, time: at, days, method }, slot) => {
         if (!enabled) return
+        if (method === 'shavasanaGuide') method = 'shavasana'
         const prev = this.db
           .prepare('SELECT day,due FROM deliveries WHERE id=? AND slot=?')
           .get(id, slot)

@@ -1,6 +1,6 @@
 'use strict'
 /* exported practiceAudio */
-function practiceAudio(options, cueKey, report) {
+function practiceAudio(options, mix, cueKey, report) {
   // Relative levels measured from the mastered 48-second loops.
   const levels = {
     forest: 0.64,
@@ -13,7 +13,7 @@ function practiceAudio(options, cueKey, report) {
     bowls: 0.76
   }
   const tracks = Object.keys(levels)
-  if (!tracks.includes(options.track)) options.track = ''
+  if (!tracks.includes(mix().track)) mix().track = ''
   let context, current, loading, cue, guideSource
   const buffers = new Map()
   function unlock() {
@@ -50,15 +50,15 @@ function practiceAudio(options, cueKey, report) {
       )
     if (!current) return
     current.volume.gain.setTargetAtTime(
-      (options.background / 100) * levels[current.track],
+      (mix().background / 100) * levels[current.track],
       context.currentTime,
       0.04
     )
   }
   async function play(remaining) {
-    const track = options.track
+    const track = mix().track
     stopBackground()
-    if (!track || !options.background) {
+    if (!track || !mix().background) {
       report('')
       return
     }

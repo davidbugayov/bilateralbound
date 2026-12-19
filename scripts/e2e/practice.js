@@ -128,23 +128,23 @@ async function test() {
     )
     await click('#stop')
     assert.ok(await p.$eval('#recording', (a) => a.paused && !a.src))
-    await click('[data-course="shavasanaGuide"]')
-    assert.equal(await time(), '20:00')
-    assert.ok(await p.$eval('#durations', (n) => n.hidden))
-    assert.ok(await p.$eval('#editTime', (n) => n.hidden))
-    await click('#startBtn')
-    await p.waitForFunction(
-      () => document.getElementById('recording').currentTime > 0
-    )
-    assert.ok(
-      await p.$eval(
-        '#recording',
-        (a) =>
-          a.src.includes('shavasana-guide.mp3') &&
-          Math.abs(a.duration - 1200) < 0.2
+    assert.equal(await p.$('[data-course="shavasanaGuide"]'), null)
+    await click('#male')
+    for (const id of ['shavasana', 'grounding', 'listening', 'night']) {
+      await click('[data-course="' + id + '"]')
+      assert.equal(
+        await p.$eval('#male', (n) => n.getAttribute('aria-pressed')),
+        'true'
       )
-    )
-    await click('#stop')
+      await click('#startBtn')
+      await p.waitForFunction(
+        () => document.getElementById('recording').currentTime > 0
+      )
+      const src = await p.$eval('#recording', (a) => a.src)
+      assert.ok(src.includes('/' + id + '-male-'))
+      await click('#stop')
+    }
+    await click('#female')
     await click('#withHold')
     await p.reload({ waitUntil: 'domcontentloaded' })
     assert.ok(

@@ -58,9 +58,10 @@
     theme: 'auto',
     language: undefined,
     haptic: false,
-    voice: false,
+    narrator: 'female',
+    nightMix: { track: 'waves', background: 35 },
     narrated: true,
-    guideVoice: true,
+
     rhythm: 'moderate',
     last: undefined,
     device: undefined,
@@ -85,18 +86,26 @@
     location.replace(location.pathname + '?' + query + location.hash)
     return
   }
-  const requested = query.get('technique')
-  let method = [requested, saved.method, '478'].find((m) => methods.includes(m))
-  const isGuidedRecording = () => method === 'shavasanaGuide'
-  const isShavasana = () => method === 'shavasana' || isGuidedRecording()
-  const voicePreference = () =>
-    isGuidedRecording() ? 'guideVoice' : 'narrated'
+  const currentMethod = (m) => (m === 'shavasanaGuide' ? 'shavasana' : m)
+  options.favorites = [...new Set(options.favorites.map(currentMethod))].filter(
+    (m) => methods.includes(m)
+  )
+  if (options.last) options.last.method = currentMethod(options.last.method)
+  if (options.narrator !== 'male') options.narrator = 'female'
+  const requested = currentMethod(query.get('technique'))
+  let method = [requested, currentMethod(saved.method), '478'].find((m) =>
+    methods.includes(m)
+  )
+  const mix = () => (method === 'night' ? options.nightMix : options)
+  const storyMs = 600000
+  let ambientOnly = false
   let short = saved.short === true
   const presets = [1, 3, 5, 10]
   const rhythms = Object.keys(BreathingEngine.rhythms)
   if (!rhythms.includes(options.rhythm)) options.rhythm = 'moderate'
   function durationsForMethod() {
-    if (isShavasana()) return [3, 5, 10, 20]
+    if (method === 'night') return [10, 20, 30, 60]
+    if (method === 'shavasana') return [3, 5, 10, 20]
     return method === 'belly' ? [1, 2, 3, 5] : presets
   }
   const minutes = {}
@@ -112,7 +121,8 @@
     }
     // Older versions stored a preset index. For 4–7–8 it represented cycles.
     const index = saved.choices?.[m] ?? 1
-    minutes[m] = m === 'shavasana' ? 20 : presets[index] || 3
+    minutes[m] =
+      m === 'night' ? 30 : m === 'shavasana' ? 20 : presets[index] || 3
     if (m === '478') options.cycles[m] ??= [2, 4, 6, 8][index] || 4
   }
   let engine, frame, started, previousPhase, lock
@@ -154,17 +164,19 @@
     el(parent).append(b)
     return b
   }
-  const speech = window.speechSynthesis
   const voice = el('voice')
   const recording = el('recording')
   function hasRecording() {
-    return isShavasana() && durationsForMethod().includes(minutes[method])
+    return (
+      courses.includes(method) &&
+      (method === 'night' || durationsForMethod().includes(minutes[method]))
+    )
   }
   function narrated() {
-    return hasRecording() && options[voicePreference()]
+    return hasRecording() && options.narrated
   }
   function position() {
-    return narrated()
+    return narrated() && !ambientOnly
       ? recording.currentTime * 1000
       : performance.now() - started
   }
@@ -175,7 +187,12 @@
   }
   recording.onerror = playbackError
   recording.onended = () => {
-    if (state === 'running' && narrated() && recording.ended) finish(true)
+    if (state !== 'running' || !narrated() || !recording.ended) return
+    if (method === 'night' && engine.duration > storyMs) {
+      ambientOnly = true
+      started = performance.now() - storyMs
+      label('pattern', mix().track ? copy.ambientOnly : copy.night)
+    } else finish(true)
   }
   recording.onwaiting = () => {
     if (state === 'running' && narrated()) label('hint', copy.mixer.loading)
@@ -185,32 +202,43 @@
   }
   function playRecording() {
     if (recording.error || !recording.src) {
-      recording.src = isGuidedRecording()
-        ? '/sounds/breathing/shavasana-guide.mp3?v=1'
-        : '/sounds/breathing/shavasana-' + minutes[method] + '.m4a?v=1'
+      const length = method === 'night' ? 10 : minutes[method]
+      const suffix = options.narrator === 'male' ? '-male' : ''
+      recording.src =
+        '/sounds/breathing/' + method + suffix + '-' + length + '.m4a?v=1'
       recording.currentTime = elapsed / 1000
     }
     recording.play().catch((error) => {
       if (error.name !== 'AbortError') playbackError()
     })
   }
-  voice.onchange = () => {
-    if (isShavasana()) {
-      options[voicePreference()] = voice.checked
-      if (voice.checked && !hasRecording()) selectMinutes(20)
-      state = 'ready'
-      setup()
-    } else options.voice = voice.checked
+  function setNarration(enabled) {
+    options.narrated = enabled
+    if (enabled && !hasRecording())
+      selectMinutes(method === 'shavasana' ? 20 : 3)
+    state = 'ready'
+    setup()
     save()
   }
-  function speak(text) {
-    if (!speech || !options.voice || !window.SpeechSynthesisUtterance) return
-    speech.cancel()
-    const line = new window.SpeechSynthesisUtterance(text)
-    line.lang = document.documentElement.lang
-    line.rate = 0.88
-    speech.speak(line)
+  voice.onchange = () => setNarration(voice.checked)
+  const narrators = ['female', 'male']
+  for (const id of narrators) {
+    label(id, copy[id])
+    el(id).onclick = () => {
+      options.narrator = id
+      setNarration(true)
+    }
   }
+  const sounds = ['waves', 'rain', 'forest', ''].map((track) => {
+    const b = button('nightSounds', () => {
+      options.nightMix.track = track
+      if (track && !options.nightMix.background)
+        options.nightMix.background = 35
+    })
+    b.dataset.scene = track
+    b.textContent = copy.mixer[track || 'none']
+    return b
+  })
   el('withHold').setAttribute('aria-label', '4–7–8 · ' + copy.withHold)
   el('withHold').onclick = () => selectMethod('478')
   label('breaths', copy.belly)
@@ -286,17 +314,25 @@
     el('meditations').setAttribute('aria-pressed', meditation)
     el('courses').hidden = !meditation
     el('methods').hidden = el('scenarios').hidden = meditation
-    const shavasana = isShavasana()
-    if (isGuidedRecording()) minutes[method] = 20
-    el('narration').hidden =
-      !meditation ||
-      (!shavasana && (!speech || !window.SpeechSynthesisUtterance))
-    voice.checked = shavasana ? narrated() : options.voice
+    const night = method === 'night'
+    if (night && !durationsForMethod().includes(minutes[method]))
+      minutes[method] = 30
+    el('practice').classList.toggle('night', night)
+    el('nightSounds').hidden = !night
+    sounds.forEach((b) =>
+      b.setAttribute('aria-pressed', b.dataset.scene === options.nightMix.track)
+    )
+    el('narration').hidden = el('voices').hidden = !meditation
+    voice.checked = narrated()
+    for (const id of narrators)
+      el(id).setAttribute('aria-pressed', narrated() && options.narrator === id)
     label(
       'voiceLabel',
-      shavasana
-        ? copy.voice + ' · RU' + (hasRecording() ? '' : ' · 20 ' + copy.unit)
-        : copy.voice
+      copy.voice +
+        ' · RU' +
+        (hasRecording()
+          ? ''
+          : ' · ' + (method === 'shavasana' ? 20 : 3) + ' ' + copy.unit)
     )
     const choices = durationsForMethod()
     const beat = short ? 750 : 1000
@@ -343,8 +379,8 @@
       'aria-label',
       copy.timer + ' · ' + clock(engine.duration)
     )
-    el('durations').hidden = el('editTime').hidden = isGuidedRecording()
-    label('timerLabel', isGuidedRecording() ? '20 ' + copy.unit : copy.timer)
+    el('editTime').hidden = more.hidden = night
+    label('timerLabel', night ? copy.sleepTimer : copy.timer)
     rhythmSelect.hidden = !belly
     rhythmSelect.value = options.rhythm
     el('pace').hidden = belly || meditation
@@ -384,11 +420,21 @@
           : copy.gentle
     )
     el('timerSettings').hidden = el('settings').hidden = false
+    if (night)
+      label(
+        'hint',
+        [
+          narrated() && copy.voice + ' · 10 ' + copy.unit,
+          copy.mixer[mix().track || 'none']
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      )
     el('stop').hidden = true
     breatheOrb(0.75, 0)
   }
   const cueKey = () => (courses.includes(method) ? 'meditationCues' : 'cues')
-  const audio = practiceAudio(options, cueKey, (status) => {
+  const audio = practiceAudio(options, mix, cueKey, (status) => {
     const message = status ? copy.mixer[status] : ''
     if (el('audioStatus')) label('audioStatus', message)
     if (state === 'running' && status !== 'loading')
@@ -447,7 +493,9 @@
     el('sound').classList.toggle(
       'audible',
       Boolean(
-        narrated() || options[cueKey()] || (options.track && options.background)
+        narrated() ||
+        (method !== 'night' && options[cueKey()]) ||
+        (mix().track && mix().background)
       )
     )
     el('sound').querySelector('span').textContent = copy.sound
@@ -490,7 +538,7 @@
   }
   function release() {
     if (narrated()) recording.pause()
-    else if (engine.steps && !isShavasana() && options.voice) speech?.cancel()
+
     audio.stop()
     cancelAnimationFrame(frame)
     lock?.release().catch(() => {})
@@ -510,7 +558,7 @@
       save()
     }
     setup()
-    if (done && !narrated()) audio.tone(660)
+    if (done && !narrated() && method !== 'night') audio.tone(660)
   }
   function tick() {
     elapsed = position()
@@ -530,12 +578,12 @@
       if (current.phase !== previousPhase) {
         previousPhase = current.phase
         label('phase', copy[method])
-        label('pattern', current.prompt)
+        label(
+          'pattern',
+          ambientOnly && mix().track ? copy.ambientOnly : current.prompt
+        )
         label('summary', current.phase + 1 + ' / ' + engine.steps.length)
-        if (!narrated()) {
-          audio.tone(440)
-          if (!isShavasana()) speak(current.prompt)
-        }
+        if (!narrated() && method !== 'night') audio.tone(440)
       }
       label('count', clock(engine.duration - elapsed))
       breatheOrb(0.75, elapsed / engine.duration)
@@ -611,6 +659,7 @@
         state = 'ready'
         setup()
       }
+      ambientOnly = false
       elapsed = narrated() ? 0 : -3000
       options.last = {
         method,
@@ -629,7 +678,7 @@
           })
         )
     }
-    if (options[cueKey()] || options.track) audio.unlock()
+    if (options[cueKey()] || mix().track) audio.unlock()
     state = 'running'
     started = performance.now() - elapsed
     previousPhase = null
@@ -638,7 +687,7 @@
     label('stop', copy.stop)
     label('startBtn', copy.pause)
     label('hint', copy.safety)
-    if (narrated()) playRecording()
+    if (narrated() && !ambientOnly) playRecording()
     if (engine.steps) audio.breathe(narrated() ? 0 : 1)
     audio.play(remaining)
     keepAwake()
@@ -652,6 +701,8 @@
   const panels = practicePanels({
     audio,
     stopPreview,
+    mix,
+    currentMethod,
     cueKey,
     changeSound,
     get inSession() {

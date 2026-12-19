@@ -58,10 +58,8 @@ class MeditationEngine {
     this.steps = steps
     this.duration = minutes * 60000
     // Keep the longer quiet intervals of the 20-minute practice and allow time to return.
-    if (
-      (method === 'shavasana' || method === 'shavasanaGuide') &&
-      minutes >= 3
-    ) {
+    if (method === 'night') this.starts = [0, 94000, 320000, 502000]
+    if (method === 'shavasana' && minutes >= 3) {
       this.starts = [0, 60, 197, 442, 635, 724, 826, 1170].map((second) =>
         Math.round((second * this.duration) / 1200)
       )

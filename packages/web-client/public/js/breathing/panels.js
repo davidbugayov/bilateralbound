@@ -7,7 +7,7 @@ function practicePanels(ctx) {
   const el = (id) => document.getElementById(id)
   const sheet = el('sheet'),
     panel = el('panel')
-  const name = (m) => names[methods.indexOf(m)]
+  const name = (m) => names[methods.indexOf(ctx.currentMethod(m))]
   function add(parent, tag, text = '', attrs = {}) {
     const node = document.createElement(tag)
     node.textContent = text
@@ -150,13 +150,14 @@ function practicePanels(ctx) {
   }
   function sound() {
     const { audio, changeSound } = ctx
+    const mix = ctx.mix()
     const labels = l.mixer
     const grid = add(panel, 'div', '', { className: 'sound-grid' })
     const choices = ['', ...audio.tracks]
     const buttons = choices.map((track) => {
       const b = button(grid, labels[track || 'none'], () => {
-        o.track = track
-        if (track && !o.background) o.background = 45
+        mix.track = track
+        if (track && !mix.background) mix.background = 45
         update()
         changeSound(true)
       })
@@ -165,6 +166,7 @@ function practicePanels(ctx) {
     })
     const controls = []
     function slider(key, text) {
+      const values = key === 'cues' ? o : mix
       const setting = key === 'cues' ? ctx.cueKey() : key
       const group = row(text)
       const value = add(group, 'span')
@@ -176,16 +178,16 @@ function practicePanels(ctx) {
         id: key + 'Volume'
       })
       controls.push(() => {
-        input.value = o[setting]
-        input.disabled = key === 'background' && !o.track
+        input.value = values[setting]
+        input.disabled = key === 'background' && !mix.track
         value.textContent = input.disabled ? '—' : input.value + '%'
       })
       input.oninput = () => {
-        const muted = !o[setting]
-        o[setting] = Number(input.value)
+        const muted = !values[setting]
+        values[setting] = Number(input.value)
         update()
         changeSound(
-          key === 'background' && (muted || !o[setting]),
+          key === 'background' && (muted || !values[setting]),
           key === 'cues' && muted
         )
       }
@@ -196,16 +198,16 @@ function practicePanels(ctx) {
     }
     function update() {
       buttons.forEach((b, i) =>
-        b.setAttribute('aria-pressed', choices[i] === o.track)
+        b.setAttribute('aria-pressed', choices[i] === mix.track)
       )
       controls.forEach((render) => render())
     }
     slider('background', labels.background)
-    slider('cues', labels.cues)
+    if (ctx.current.method !== 'night') slider('cues', labels.cues)
     add(panel, 'small', '', { id: 'audioStatus', role: 'status' })
     button(panel, l.save, () => sheet.close())
     update()
-    if (!ctx.running && o.track) changeSound(true)
+    if (!ctx.running && mix.track) changeSound(true)
   }
   function settings() {
     const { method, engine } = ctx.current
@@ -415,7 +417,10 @@ function practicePanels(ctx) {
     }
     if (days) add(panel, 'p', l.streak + ' · ' + days)
     const score = (m) =>
-      history.reduce((n, h) => n + (h.method === m ? h.count : 0), 0)
+      history.reduce(
+        (n, h) => n + (ctx.currentMethod(h.method) === m ? h.count : 0),
+        0
+      )
     if (history.length)
       add(
         panel,
@@ -630,7 +635,12 @@ function practicePanels(ctx) {
         })
         readTime = () => time.value
       }
-      const method = select(controls, methods, slot.method, name)
+      const method = select(
+        controls,
+        methods,
+        ctx.currentMethod(slot.method),
+        name
+      )
       const days = add(group, 'div', '', { className: 'calendar' })
       const choices = dayNames().map((d, j) => {
         const day = (j + 1) % 7

@@ -652,7 +652,11 @@
     "grounding": "Erdung",
     "listening": "Lauschen",
     "shavasana": "Shavasana · Morgen am See",
-    "shavasanaGuide": "Geführte Shavasana",
+    "female": "Weiblich",
+    "male": "Männlich",
+    "night": "Schlaf · Nachtbucht",
+    "sleepTimer": "Schlaftimer",
+    "ambientOnly": "Nur Hintergrund",
     "guides": {
       "grounding": [
         "Spüre den Boden unter deinen Füßen. Atme natürlich.",
@@ -676,15 +680,11 @@
         "Stell dir einen stillen See im Morgenlicht vor. Schau, wie sich das Licht im Wasser spiegelt.",
         "Lausche dem Raum. Bewege die Finger und strecke dich sanft. Öffne die Augen, wenn du bereit bist."
       ],
-      "shavasanaGuide": [
-        "Mach es dir bequem. Spüre, wie die Unterlage dich trägt.",
-        "Spüre Zehen und Füße. Lass beim Ausatmen Spannung los.",
-        "Wandere von den Waden zu den Oberschenkeln und zum Becken. Atme frei.",
-        "Spüre Handflächen, Unterarme und Schultern. Lass die Arme ruhen.",
-        "Spüre Rücken, Bauch und Brust im Atemrhythmus.",
-        "Lass den Kiefer locker. Spüre Wangen, Lider und Stirn.",
-        "Stell dir einen stillen blauen Himmel vor oder spüre einfach die Unterlage.",
-        "Lausche dem Raum. Bewege die Finger und strecke dich sanft. Öffne die Augen, wenn du bereit bist."
+      "night": [
+        "Mach es dir unter der warmen Decke bequem.",
+        "Stell dir eine ruhige Bucht in der Dämmerung vor.",
+        "Hör, wie die Wellen ans Ufer rollen.",
+        "Lass die Stimme los und ruhe dich aus."
       ]
     },
     "belly": "Bauchatmung",
