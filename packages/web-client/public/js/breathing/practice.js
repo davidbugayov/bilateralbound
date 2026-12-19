@@ -4,6 +4,22 @@
   await window.telegramReady
   const el = (id) => document.getElementById(id)
   const copy = JSON.parse(el('breath-copy').textContent)
+  // During a rolling release the server may still have the previous locales in memory.
+  if (copy.guides.shavasanaGuide) {
+    delete copy.guides.shavasanaGuide
+    try {
+      const lang = document.documentElement.lang
+      const response = await fetch('/locales/' + lang + '/common.json', {
+        cache: 'no-store'
+      })
+      if (response.ok) {
+        const { breathing } = await response.json()
+        if (breathing?.guides?.night) Object.assign(copy, breathing)
+      }
+    } catch {
+      // Keep the embedded translations offline.
+    }
+  }
   const tg = window.Telegram?.WebApp
   const query = new URLSearchParams(location.search)
   if (tg) {
@@ -223,7 +239,7 @@
   voice.onchange = () => setNarration(voice.checked)
   const narrators = ['female', 'male']
   for (const id of narrators) {
-    label(id, copy[id])
+    label(id, copy[id] || (id === 'male' ? '♂' : '♀'))
     el(id).onclick = () => {
       options.narrator = id
       setNarration(true)
@@ -303,7 +319,12 @@
     save()
     setup()
   }
+  const homeLink = document.querySelector('.home-link')
+  const practiceBack = el('practiceBack')
+  practiceBack.textContent = '← ' + copy.back
   function setup() {
+    homeLink.hidden = false
+    practiceBack.hidden = true
     const belly = method === 'belly'
     const meditation = courses.includes(method)
     el('practice').classList.toggle('meditating', meditation)
@@ -586,6 +607,8 @@
     label('startBtn', copy.resume)
   }
   function focusPractice() {
+    homeLink.hidden = true
+    practiceBack.hidden = false
     el('favorite').hidden = el('shortcuts').hidden = true
     el('practiceModes').hidden = el('courses').hidden = true
     el('menu').hidden = true
@@ -593,7 +616,7 @@
     el('timerSettings').hidden = el('settings').hidden = true
     el('editTime').hidden = true
     el('practice').scrollIntoView()
-    el('stop').hidden = false
+    el('stop').hidden = state !== 'running'
   }
   el('startBtn').onclick = () => {
     if (state === 'running') {
@@ -639,7 +662,11 @@
     keepAwake()
     tick()
   }
-  el('stop').onclick = () => finish(false)
+  function returnToPracticeMenu() {
+    finish(false)
+    el('startBtn').focus({ preventScroll: true })
+  }
+  practiceBack.onclick = el('stop').onclick = returnToPracticeMenu
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) backgrounded()
   })
@@ -675,6 +702,7 @@
       setup()
     },
     run(m, last) {
+      state = 'ready'
       method = m
       if (last) {
         if (m === 'belly' && rhythms.includes(last.rhythm))
@@ -687,20 +715,18 @@
         if (m === 'custom') options.custom = last.custom.slice()
       }
       setup()
-      el('startBtn').click()
+      focusPractice()
     }
   })
   tg?.onEvent('deactivated', backgrounded)
   tg?.BackButton.onClick(() => {
     if (el('sheet').open) el('sheet').close()
-    else if (!el('stop').hidden) finish(false)
+    else if (!practiceBack.hidden) returnToPracticeMenu()
     else tg.close()
   })
   if (tg?.isVersionAtLeast('6.1')) tg.BackButton.show()
   setup()
   const quick = query.get('go') === '1' && methods.includes(requested)
-  if (quick) {
-    focusPractice()
-    label('stop', copy.back)
-  } else panels.open(query.get('view'), false)
+  if (quick) focusPractice()
+  else panels.open(query.get('view'), false)
 })()

@@ -907,8 +907,15 @@ main:has(#settings[hidden]) > :not(dialog) {
   text-shadow: 0 1px 5px #002732;
 }
 
-main:has(#settings[hidden]) .site-name {
+#practiceBack {
   color: white;
+  font-size: 18px;
+  font-weight: 650;
+  min-height: 44px;
+  padding-inline: 0 16px;
+  background: transparent;
+  border: none;
+  text-shadow: 0 1px 5px #002732;
 }
 
 main:has(#settings[hidden]) #guide {

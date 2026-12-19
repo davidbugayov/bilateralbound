@@ -105,7 +105,7 @@ async function test() {
         base + '/breathing?lang=ru&technique=' + technique + '&go=1'
       )
       await silentEntry()
-      await click('#stop')
+      await click('#practiceBack')
     }
     await page.goto(base + '/breathing?lang=ru')
     await page.waitForSelector('#meditations')

@@ -175,8 +175,13 @@ async function test() {
     await click('#stop')
     for (const [index, duration] of ['1:16', '2:00', '1:04'].entries()) {
       await click('#scenarios button:nth-child(' + (index + 1) + ')')
-      assert.equal(await p.$eval('#stop', (n) => n.hidden), false)
-      await click('#stop')
+      assert.equal(await p.$eval('#stop', (n) => n.hidden), true)
+      assert.equal(await p.$eval('#startBtn', (n) => n.textContent), 'Старт')
+      assert.equal(
+        await p.$eval('#practiceBack', (n) => n.innerText),
+        '← Назад'
+      )
+      await click('#practiceBack')
       assert.equal(await time(), duration)
     }
     await click('#menu')
@@ -245,8 +250,11 @@ async function test() {
       () => document.querySelector('#phase').textContent === 'Вдох'
     )
     await shot('breath')
-    await click('#startBtn')
-    await click('#stop')
+    assert.ok(await p.$eval('.home-link', (a) => a.hidden))
+    await click('#practiceBack')
+    assert.equal(await p.evaluate(() => window.location.pathname), '/breathing')
+    assert.ok(await p.$eval('#settings', (n) => !n.hidden))
+    assert.ok(await p.$eval('.home-link', (a) => !a.hidden))
     await click('.home-link')
     await p.waitForFunction(() => window.location.pathname === '/')
     await p.waitForSelector('.breathing-link')
