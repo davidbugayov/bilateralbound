@@ -5,6 +5,7 @@
 :root {
   color-scheme: dark;
 
+  --primary-action: linear-gradient(110deg, #007b86, #006872);
   --accent: #91caff;
   --dim: #b3c5d6;
 }
@@ -84,11 +85,13 @@ a {
 }
 
 .instructions .practice-link {
-  background: linear-gradient(120deg, #2057ce, #3369db);
+  background: var(--primary-action);
   color: white;
   justify-content: center;
-  border-radius: 24px;
-  margin-bottom: 8px;
+  border-radius: 16px;
+  text-align: center;
+  padding: 8px 12px;
+  margin-bottom: 10px;
 }
 
 button {
@@ -226,7 +229,7 @@ small {
 
 #startBtn {
   flex: 1;
-  background: linear-gradient(120deg, #2057ce, #3369db);
+  background: var(--primary-action);
   color: white;
   font-weight: 700;
 }
@@ -514,7 +517,7 @@ main {
 }
 
 .calendar mark {
-  background: linear-gradient(120deg, #2057ce, #3369db);
+  background: var(--primary-action);
   color: white;
   border-radius: 12px;
   padding: 5px 0;
@@ -559,7 +562,9 @@ main {
 
 #menu {
   order: 3;
-  min-width: 44px;
+  flex: 0 0 44px;
+  height: 44px;
+  padding: 0;
 }
 
 #sound {
@@ -577,7 +582,7 @@ main {
 }
 
 #startBtn {
-  box-shadow: 0 6px 24px #1555d329;
+  box-shadow: 0 6px 24px #00687229;
 }
 
 #sheet:has([data-view='timer']) {
@@ -666,7 +671,7 @@ main {
 .timer-actions button {
   flex: 1;
   color: white;
-  background: #235fd5;
+  background: var(--primary-action);
 }
 
 #sheet:has([data-view='sound']) {
@@ -728,7 +733,7 @@ main {
 
 #panel[data-view='sound'] > button {
   color: white;
-  background: #235fd5;
+  background: var(--primary-action);
 }
 
 #scenarios {
@@ -885,10 +890,6 @@ main #summary {
   grid-column: 1/-1;
 }
 
-main #startBtn {
-  background: linear-gradient(110deg, #007b86, #006872);
-}
-
 body:has(main #settings[hidden]) {
   background:
     linear-gradient(#00334970, #00374799 56%, #001a26bd),
@@ -993,6 +994,10 @@ main #stop {
   padding: 6px;
 }
 
+#durations button[aria-pressed='true'],
+#methods button[aria-pressed='true'],
+#voices button[aria-pressed='true'],
+#nightSounds button[aria-pressed='true'],
 #practiceModes button[aria-pressed='true'],
 #courses button[aria-pressed='true'] {
   background: #006872;
@@ -1067,7 +1072,7 @@ main.meditating:has(#settings[hidden]) #pattern {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  margin-bottom: 8px;
+  margin-top: 10px;
 }
 
 #nightSounds {
@@ -1078,13 +1083,6 @@ main.meditating:has(#settings[hidden]) #pattern {
   font-size: 13px;
   padding: 4px;
   overflow-wrap: anywhere;
-}
-
-#voices button[aria-pressed='true'],
-#nightSounds button[aria-pressed='true'] {
-  background: #006872;
-  color: white;
-  border-color: #1dafba;
 }
 
 body:has(.night #settings[hidden]) {
