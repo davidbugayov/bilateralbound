@@ -205,7 +205,13 @@ function registerStaticRoutes(
     res.send(html)
   })
 
-  // Breathing session page (CalmFlow coherent breathing)
+  const practiceManifest = require('../../../web-client/public/breathing-manifest.json')
+  app.get('/breathing-manifest.json', (req, res) => {
+    res
+      .type('application/manifest+json')
+      .send(localizationService.getPracticeManifest(req, practiceManifest))
+  })
+
   // No-cache: Telegram Mini App aggressively caches HTML
   app.get('/breathing', (req, res) => {
     setNoCacheHeaders(res)

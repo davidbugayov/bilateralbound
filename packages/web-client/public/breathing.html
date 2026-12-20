@@ -12,7 +12,7 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="version" content="2.39.886-5119fc5e" />
+    <meta name="version" content="2.39.887-979bf6f3" />
     <meta name="theme-color" content="#0f172a" />
     <meta
       name="description"
@@ -20,8 +20,8 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://emdrbilateral.online/breathing" />
-    <link rel="manifest" href="/breathing-manifest.json?v=2.39.886-5119fc5e" />
-    <link rel="icon" href="/favicon.ico?v=2.39.886-5119fc5e" />
+    <link rel="manifest" href="/breathing-manifest.json?v=2.39.887-979bf6f3" />
+    <link rel="icon" href="/favicon.ico?v=2.39.887-979bf6f3" />
     <title>
       Breathing Timer · 4–7–8 | BilateralBound — Free Online Breathing Tool
     </title>
@@ -101,11 +101,11 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="/css/breathing.css?v=2.39.886-5119fc5e" />
+    <link rel="stylesheet" href="/css/breathing.css?v=2.39.887-979bf6f3" />
     <link rel="apple-touch-icon" href="/calmflow.png" />
-    <script src="/js/ui/cookie-consent.js?v=2.39.886-5119fc5e" defer></script>
+    <script src="/js/ui/cookie-consent.js?v=2.39.887-979bf6f3" defer></script>
     <script
-      src="/js/analytics/metrika-events.js?v=2.39.886-5119fc5e"
+      src="/js/analytics/metrika-events.js?v=2.39.887-979bf6f3"
       defer
     ></script>
   </head>
@@ -194,6 +194,22 @@
       </div>
       <audio id="recording" preload="none"></audio>
       <small id="hint"></small>
+      <button id="installPractice" hidden>
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <rect x="5" y="2" width="14" height="20" rx="3" />
+          <path d="M9 11h6m-3-3v6m-1 5h2" />
+        </svg>
+        <span data-i18n="breathing.install">Add to home screen</span>
+      </button>
       <div id="scenarios"></div>
       <div id="shortcuts"></div>
       <section id="settings">
@@ -228,7 +244,7 @@
         ><span data-i18n="breathing.returnLink">Back to breathing</span></a
       >
       <a
-        href="https://t.me/emdrbilateral_bot?start=breathe"
+        href="https://t.me/emdrbilateral_bot?startapp=breathing"
         data-i18n="breathing.telegram"
         >Open the timer in Telegram</a
       >
@@ -236,9 +252,9 @@
     <script id="breath-copy" type="application/json">
       {}
     </script>
-    <script src="/js/breathing/breathing-engine.js?v=2.39.886-5119fc5e"></script>
-    <script src="/js/breathing/audio.js?v=2.39.886-5119fc5e"></script>
-    <script src="/js/breathing/panels.js?v=2.39.886-5119fc5e"></script>
-    <script src="/js/breathing/practice.js?v=2.39.886-5119fc5e"></script>
+    <script src="/js/breathing/breathing-engine.js?v=2.39.887-979bf6f3"></script>
+    <script src="/js/breathing/audio.js?v=2.39.887-979bf6f3"></script>
+    <script src="/js/breathing/panels.js?v=2.39.887-979bf6f3"></script>
+    <script src="/js/breathing/practice.js?v=2.39.887-979bf6f3"></script>
   </body>
 </html>

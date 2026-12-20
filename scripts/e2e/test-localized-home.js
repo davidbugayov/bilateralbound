@@ -95,6 +95,18 @@ async function verifyHome(lang) {
     assert.equal(data.url, link.href)
     assert.equal(data.description, copy.metaDescription)
     if (section === 'breathing') {
+      const manifestPath = page.match(
+        /<link\s+rel="manifest"\s+href="([^"]+)"/
+      )[1]
+      const manifest = await (
+        await fetch(base + manifestPath.replace('&amp;', '&'))
+      ).json()
+      assert.equal(manifest.id, '/breathing')
+      assert.equal(manifest.display, 'standalone')
+      assert.equal(manifest.lang, lang)
+      assert.equal(manifest.start_url, path)
+      assert.equal(manifest.short_name, copy.nav)
+      assert.equal(manifest.shortcuts[1].url, path + '&technique=grounding')
       const sections = data.mainEntityOfPage.hasPart
       assert.deepEqual(
         sections.map((s) => s.text),
@@ -142,7 +154,7 @@ async function verifyHome(lang) {
       assert.equal(data.name, copy.metaTitle)
       assert.equal(data.image, link.origin + '/calmflow.png')
       assert.ok(
-        article.includes('https://t.me/emdrbilateral_bot?start=breathe')
+        article.includes('https://t.me/emdrbilateral_bot?startapp=breathing')
       )
     }
     const crumbs = schema.find(

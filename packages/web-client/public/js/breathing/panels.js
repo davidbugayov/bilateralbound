@@ -267,14 +267,6 @@ function practicePanels(ctx) {
         save()
       }
     }
-    if (tg?.isVersionAtLeast('8.0'))
-      tg.checkHomeScreenStatus((status) => {
-        if (
-          panel.dataset.view === 'settings' &&
-          ['missed', 'unknown'].includes(status)
-        )
-          button(panel, l.install, () => tg.addToHomeScreen())
-      })
   }
   function custom() {
     const fields = [l.inhale, l.hold, l.exhale, l.hold].map((title, i) =>

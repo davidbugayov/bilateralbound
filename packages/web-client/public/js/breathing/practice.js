@@ -1,6 +1,25 @@
 /* global BreathingEngine, breathingPatterns, practicePanels, practiceAudio */
 'use strict'
 ;(async () => {
+  const install = document.getElementById('installPractice')
+  if (
+    !window.telegramReady &&
+    !window.matchMedia('(display-mode: standalone)').matches
+  ) {
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault()
+      install.hidden = false
+      install.onclick = () => {
+        install.hidden = true
+        install.onclick = null
+        event.prompt()
+      }
+    })
+    window.addEventListener('appinstalled', () => {
+      install.hidden = true
+      install.onclick = null
+    })
+  }
   await window.telegramReady
   const el = (id) => document.getElementById(id)
   const copy = JSON.parse(el('breath-copy').textContent)
@@ -720,6 +739,21 @@
       focusPractice()
     }
   })
+  if (
+    tg?.isVersionAtLeast('8.0') &&
+    tg.checkHomeScreenStatus &&
+    tg.addToHomeScreen
+  ) {
+    let added = false
+    tg.onEvent('homeScreenAdded', () => {
+      added = true
+      install.hidden = true
+    })
+    tg.checkHomeScreenStatus((status) => {
+      install.hidden = added || !['missed', 'unknown'].includes(status)
+    })
+    install.onclick = () => tg.addToHomeScreen()
+  }
   tg?.onEvent('deactivated', backgrounded)
   tg?.BackButton.onClick(() => {
     if (el('sheet').open) el('sheet').close()
