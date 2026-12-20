@@ -247,8 +247,20 @@ async function test() {
     await click('#sections button')
     assert.equal(await p.$$eval('mark', (m) => m.length), 1)
     assert.match(await p.$eval('.day-detail', (n) => n.textContent), /0:02/)
-    await click('.activity button[aria-pressed=false]')
-    assert.match(await p.$eval('.day-detail', (n) => n.textContent), /0:00/)
+    assert.deepEqual(
+      await p.$$eval('.metrics strong', (nodes) =>
+        nodes.map((n) => n.textContent)
+      ),
+      ['1', '0:02', '1']
+    )
+    await click('.month-nav button:first-child')
+    assert.match(
+      await p.$eval('.day-detail', (n) => n.textContent),
+      /Нет завершённых занятий/
+    )
+    assert.equal(await p.$eval('.metrics strong', (n) => n.textContent), '0')
+    await click('.periods button:first-child')
+    assert.equal(await p.$eval('.metrics strong', (n) => n.textContent), '1')
     await click('.calendar mark')
     assert.match(await p.$eval('.day-detail', (n) => n.textContent), /0:02/)
     await shot('stats')
@@ -393,7 +405,7 @@ async function test() {
       assert.equal(syncCalls, 0)
       await click('#sections button')
       await click('.sync button')
-      await p.waitForSelector('.activity')
+      await p.waitForSelector('.metrics')
       assert.equal(syncCalls, 2)
       const prompts = []
       const prompt = (d) => {
@@ -404,14 +416,15 @@ async function test() {
       await click('#panel > button:last-child')
       await p.waitForFunction(
         () =>
-          document.querySelector('.activity') &&
+          document.querySelector('.metrics') &&
           !document.querySelector('.sync button').disabled
       )
       p.off('dialog', prompt)
       assert.equal(clears, 1)
       assert.equal(prompts.length, 2)
       assert.match(prompts[1], /другом устройстве/)
-      assert.match(await p.$eval('#panel', (n) => n.textContent), /1:16/)
+      await click('.periods button:last-child')
+      assert.match(await p.$eval('.metrics', (n) => n.textContent), /1:16/)
       await click('.sync button')
       assert.doesNotMatch(await p.$eval('#panel', (n) => n.textContent), /1:16/)
       await click('#back')

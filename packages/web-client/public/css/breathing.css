@@ -775,14 +775,70 @@ main:has(#settings[hidden]) #scenarios,
   gap: 6px;
 }
 
-.activity {
-  display: flex;
-  height: 76px;
-  gap: 0;
-  align-items: stretch;
+#sheet:has([data-view='stats']) {
+  max-height: 92dvh;
+  padding: clamp(12px, 4vw, 18px);
 }
 
-.activity button,
+#panel[data-view='stats'] {
+  text-align: center;
+  gap: 10px;
+}
+
+.periods,
+.metrics {
+  display: grid;
+  gap: 4px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.periods button {
+  padding: 3px;
+  font-size: clamp(12px, 3.5vw, 14px);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.metrics,
+.day-detail {
+  padding: 12px 4px;
+  background: #15a6a11a;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+
+.metrics > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.metrics strong {
+  font-size: clamp(17px, 5vw, 22px);
+}
+
+.metrics small,
+.day-detail small {
+  display: block;
+  font-size: 13px;
+}
+
+.month-nav {
+  margin: 0;
+}
+
+.month-nav button {
+  width: 44px;
+  font-size: 22px;
+}
+
+.month-nav button:disabled,
+.calendar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .calendar button {
   min-width: 0;
   padding: 0;
@@ -791,22 +847,9 @@ main:has(#settings[hidden]) #scenarios,
   border-radius: 6px;
 }
 
-.activity button {
-  align-items: end;
-  flex: 1;
-}
-
-.activity button::before {
-  content: '';
-  height: var(--height);
-  width: 76%;
-  border-radius: 6px;
-  background: linear-gradient(#79cdff, #2361de);
-}
-
-.activity button[aria-pressed='true'],
 .calendar button[aria-pressed='true'] {
   outline: 2px solid var(--accent);
+  outline-offset: -1px;
 }
 
 .calendar button {
@@ -835,7 +878,7 @@ main:has(#settings[hidden]) #scenarios,
 }
 
 .calendar mark {
-  width: 100%;
+  width: min(32px, 90%);
 }
 
 #rhythm {
@@ -994,6 +1037,7 @@ main #stop {
   padding: 6px;
 }
 
+.periods button[aria-pressed='true'],
 #durations button[aria-pressed='true'],
 #methods button[aria-pressed='true'],
 #voices button[aria-pressed='true'],

@@ -388,23 +388,44 @@ function practicePanels(ctx) {
     const today = new Date()
     const week = new Date()
     week.setDate(today.getDate() - ((today.getDay() + 6) % 7))
-    if (!o.sync) add(panel, 'small', l.history)
-    for (const [title, start] of [
-      [l.today, key(today)],
-      [l.week, key(week)],
-      [l.month, key(today).slice(0, 7)],
-      [l.total, '']
-    ]) {
+    const month = new Date(today.getFullYear(), today.getMonth(), 1)
+    const periods = add(panel, 'div', '', { className: 'periods' })
+    const metrics = add(panel, 'div', '', { className: 'metrics' })
+    metrics.setAttribute('aria-live', 'polite')
+    const fields = [l.sessions, l.practiceTime, l.activeDays].map((label) => {
+      const field = add(metrics, 'div')
+      add(field, 'small', label)
+      return add(field, 'strong')
+    })
+    const choices = ['today', 'week', 'month', 'total']
+    const tabs = choices.map((period) =>
+      button(periods, l[period], () => {
+        if (period !== 'month' && (!next.disabled || period === 'today')) {
+          month.setFullYear(today.getFullYear(), today.getMonth(), 1)
+          move(0)
+        }
+        summarize(period)
+      })
+    )
+    function summarize(period) {
+      tabs.forEach((tab, i) =>
+        tab.setAttribute('aria-pressed', choices[i] === period)
+      )
+      const start = {
+        today: key(today),
+        week: key(week),
+        month: key(month),
+        total: ''
+      }[period]
       const entries = history.filter(
-        (h) => h.date >= start && h.date <= key(today)
+        (h) =>
+          h.date >= start &&
+          h.date <= key(today) &&
+          (period !== 'month' || h.date.startsWith(start.slice(0, 7)))
       )
-      const ms = entries.reduce((a, h) => a + h.ms, 0)
-      const count = entries.reduce((a, h) => a + h.count, 0)
-      add(
-        add(panel, 'div', title, { className: 'row' }),
-        'strong',
-        count + ' · ' + clock(ms)
-      )
+      fields[0].textContent = entries.reduce((n, h) => n + h.count, 0)
+      fields[1].textContent = clock(entries.reduce((n, h) => n + h.ms, 0))
+      fields[2].textContent = new Set(entries.map((h) => h.date)).size
     }
     const dates = new Set(history.map((h) => h.date))
     const cursor = new Date()
@@ -414,6 +435,76 @@ function practicePanels(ctx) {
       days++
       cursor.setDate(cursor.getDate() - 1)
     }
+    const bar = add(panel, 'div', '', { className: 'row month-nav' })
+    const prev = button(bar, '‹', () => move(-1))
+    const title = add(bar, 'strong')
+    const next = button(bar, '›', () => move(1))
+    const grid = add(panel, 'div', '', { className: 'calendar' })
+    const detail = add(panel, 'output', '', { className: 'day-detail' })
+    function move(step) {
+      month.setMonth(month.getMonth() + step)
+      title.textContent = month.toLocaleDateString(lang, {
+        month: 'long',
+        year: 'numeric'
+      })
+      next.disabled = key(month).slice(0, 7) >= key(today).slice(0, 7)
+      prev.disabled = month.getFullYear() <= 2000
+      summarize('month')
+      for (const [arrow, delta] of [
+        [prev, -1],
+        [next, 1]
+      ]) {
+        const target = new Date(
+          month.getFullYear(),
+          month.getMonth() + delta,
+          1
+        )
+        arrow.setAttribute(
+          'aria-label',
+          target.toLocaleDateString(lang, { month: 'long', year: 'numeric' })
+        )
+      }
+      grid.replaceChildren()
+      for (const d of dayNames()) add(grid, 'small', d)
+      for (let i = 0; i < (month.getDay() + 6) % 7; i++) add(grid, 'span')
+      let selected
+      for (
+        const d = new Date(month);
+        d.getMonth() === month.getMonth();
+        d.setDate(d.getDate() + 1)
+      ) {
+        const date = key(d)
+        const entries = history.filter((h) => h.date === date)
+        const ms = entries.reduce((a, h) => a + h.ms, 0)
+        const count = entries.reduce((a, h) => a + h.count, 0)
+        const dateLabel = d.toLocaleDateString(lang, {
+          day: 'numeric',
+          month: 'short'
+        })
+        const techniques = [
+          ...new Set(entries.map((h) => name(h.method)))
+        ].join(', ')
+        const desc = count
+          ? dateLabel + ' · ' + l.sessions + ': ' + count + ' · ' + clock(ms)
+          : dateLabel + ' · ' + l.emptyDay
+        const cell = button(grid, '', () => {
+          grid
+            .querySelector('[aria-pressed=true]')
+            ?.setAttribute('aria-pressed', false)
+          cell.setAttribute('aria-pressed', true)
+          detail.textContent = desc
+          if (techniques) add(detail, 'small', techniques)
+        })
+        add(cell, count ? 'mark' : 'span', d.getDate())
+        cell.disabled = date > key(today)
+        cell.setAttribute('aria-label', cell.disabled ? dateLabel : desc)
+        cell.setAttribute('aria-pressed', false)
+        if (date === key(today)) cell.setAttribute('aria-current', 'date')
+        if (!selected || count || date === key(today)) selected = cell
+      }
+      selected.click()
+    }
+    move(0)
     if (days) add(panel, 'p', l.streak + ' · ' + days)
     const score = (m) =>
       history.reduce(
@@ -426,78 +517,8 @@ function practicePanels(ctx) {
         'p',
         '★ ' + name([...methods].sort((a, b) => score(b) - score(a))[0])
       )
-    const month = new Date(today.getFullYear(), today.getMonth(), 1)
-    const bar = add(panel, 'div', '', { className: 'row' })
-    const prev = button(bar, '‹', () => move(-1))
-    const title = add(bar, 'strong')
-    const next = button(bar, '›', () => move(1))
-    const chart = add(panel, 'div', '', { className: 'activity' })
-    const detail = add(panel, 'output', '', { className: 'day-detail' })
-    const grid = add(panel, 'div', '', { className: 'calendar' })
-    function move(step) {
-      month.setMonth(month.getMonth() + step)
-      title.textContent = month.toLocaleDateString(lang, {
-        month: 'long',
-        year: 'numeric'
-      })
-      next.disabled = key(month).slice(0, 7) >= key(today).slice(0, 7)
-      prev.disabled = month.getFullYear() <= 2000
-      grid.replaceChildren()
-      for (const d of dayNames()) add(grid, 'small', d)
-      for (let i = 0; i < (month.getDay() + 6) % 7; i++) add(grid, 'span')
-      const data = []
-      for (
-        const d = new Date(month);
-        d.getMonth() === month.getMonth();
-        d.setDate(d.getDate() + 1)
-      ) {
-        const entries = history.filter((h) => h.date === key(d))
-        const ms = entries.reduce((a, h) => a + h.ms, 0)
-        const count = entries.reduce((a, h) => a + h.count, 0)
-        const desc =
-          d.toLocaleDateString(lang, { day: 'numeric', month: 'short' }) +
-          ' · ' +
-          count +
-          ' × · ' +
-          clock(ms)
-        data.push({
-          ms,
-          desc,
-          day: d.getDate(),
-          techniques: [...new Set(entries.map((h) => name(h.method)))].join(
-            ', '
-          )
-        })
-      }
-      const max = Math.max(1, ...data.map((h) => h.ms))
-      chart.replaceChildren()
-      function selectDay(item) {
-        detail.textContent = [item.desc, item.techniques]
-          .filter(Boolean)
-          .join(' · ')
-        for (const node of panel.querySelectorAll('[data-day]'))
-          node.setAttribute(
-            'aria-pressed',
-            String(node.dataset.day === String(item.day))
-          )
-      }
-      for (const item of data) {
-        const col = button(chart, '', () => selectDay(item))
-        const cell = button(grid, '', () => selectDay(item))
-        add(cell, item.ms ? 'mark' : 'span', item.day)
-        for (const node of [cell, col]) {
-          node.dataset.day = item.day
-          node.setAttribute('aria-label', item.desc)
-        }
-        col.style.setProperty(
-          '--height',
-          Math.max(3, (100 * item.ms) / max) + '%'
-        )
-        col.title = item.desc
-      }
-      selectDay(data[next.disabled ? today.getDate() - 1 : 0])
-    }
-    move(0)
+    if (!o.sync) add(panel, 'small', l.history)
+    panel.append(slot)
     if (history.length || o.sync) {
       const clearButton = button(panel, l.clear, async (event) => {
         if (
@@ -688,6 +709,7 @@ function practicePanels(ctx) {
     if (!Object.hasOwn(views, view)) return
     panel.replaceChildren()
     panel.dataset.view = view
+    sheet.scrollTop = 0
     el('heading').textContent = l[view]
     if (!sheet.open) sheet.showModal()
     try {
