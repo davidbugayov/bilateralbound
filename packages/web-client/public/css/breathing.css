@@ -203,7 +203,9 @@ small {
 }
 
 #durations {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 5px;
 }
 
@@ -492,6 +494,8 @@ main {
 
 #timerSettings .row {
   margin: 0;
+  flex-wrap: wrap;
+  column-gap: 8px;
 }
 
 @media (height <= 620px) {
@@ -574,19 +578,6 @@ main {
 
 #startBtn {
   box-shadow: 0 6px 24px #1555d329;
-}
-
-#dial #editTime {
-  -webkit-tap-highlight-color: transparent;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  border-radius: 50%;
-  border: 0;
-  align-items: flex-end;
-  padding-bottom: 9%;
-  background: transparent;
-  color: var(--accent);
 }
 
 #sheet:has([data-view='timer']) {
@@ -674,9 +665,6 @@ main {
 
 .timer-actions button {
   flex: 1;
-}
-
-.timer-actions button:last-child {
   color: white;
   background: #235fd5;
 }
@@ -839,6 +827,7 @@ main:has(#settings[hidden]) #scenarios,
 }
 
 #rhythm {
+  max-width: 100%;
   min-height: 44px;
   font: inherit;
   font-size: 15px;
@@ -877,11 +866,11 @@ main #dial {
   width: 100%;
   aspect-ratio: auto;
   margin: 0;
-  padding-block: 10px 24px;
+  padding-block: 10px;
 }
 
-main #dial #editTime {
-  padding-bottom: 4px;
+main #summary:empty {
+  display: none;
 }
 
 main #pattern,

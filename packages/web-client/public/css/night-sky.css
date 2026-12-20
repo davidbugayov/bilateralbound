@@ -75,6 +75,23 @@ body .hero .hero__tagline {
   gap: 12px;
 }
 
+.hero-actions .practice-bot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding-inline: 8px;
+  font-weight: 600;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+body:not(.light-theme) .practice-bot {
+  color: #b6e8ff;
+}
+
 .hero-actions :is(.cta-btn, .breathing-link) {
   border-radius: 100px;
 }

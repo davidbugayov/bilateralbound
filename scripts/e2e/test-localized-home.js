@@ -42,6 +42,18 @@ async function verifyHome(lang) {
   const locale = require(
     '../../packages/web-client/public/locales/' + lang + '/common.json'
   )
+  assert.ok(
+    html.includes(
+      'https://t.me/emdrbilateral_bot?start=breathe__lang_' + lang + '"'
+    )
+  )
+  for (const key of ['nav', 'bot']) {
+    assert.ok(
+      html.includes(
+        'data-i18n="breathing.' + key + '">' + locale.breathing[key]
+      )
+    )
+  }
   assert.match(locale.emdr.heading, /EMDR/)
   assert.ok(html.includes('data-i18n="emdr.heading">' + locale.emdr.heading))
   for (const section of ['about', 'privacy', 'offer', 'breathing']) {
@@ -86,7 +98,13 @@ async function verifyHome(lang) {
       const sections = data.mainEntityOfPage.hasPart
       assert.deepEqual(
         sections.map((s) => s.text),
-        [copy.steps478, copy.stepsBox, copy.stepsNoHold]
+        [
+          copy.steps478,
+          copy.stepsBox,
+          copy.stepsNoHold,
+          copy.bellyGuide,
+          copy.stepsMeditate
+        ]
       )
       for (const s of sections) {
         assert.equal(s.inLanguage, lang)
@@ -106,11 +124,22 @@ async function verifyHome(lang) {
         'howBox',
         'stepsBox',
         'noHold',
-        'stepsNoHold'
+        'stepsNoHold',
+        'belly',
+        'bellyGuide',
+        'howMeditate',
+        'stepsMeditate'
       ])
         assert.ok(article?.includes(copy[field]), lang + ' ' + field)
       assert.equal(data.inLanguage, lang)
-      assert.ok(data.featureList.includes(copy.box))
+      for (const feature of [
+        copy.box,
+        copy.belly,
+        copy.meditations,
+        copy.sleepTimer
+      ])
+        assert.ok(data.featureList.includes(feature))
+      assert.equal(data.name, copy.metaTitle)
       assert.equal(data.image, link.origin + '/calmflow.png')
       assert.ok(
         article.includes('https://t.me/emdrbilateral_bot?start=breathe')

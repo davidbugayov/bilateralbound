@@ -368,15 +368,22 @@ class LocalizationService {
           '</script>'
       )
     }
+    if (
+      metaMap === indexMetaMap ||
+      metaMap === staticMetaMaps['breathing.html']
+    ) {
+      result = result.replace(
+        '?start=breathe"',
+        '?start=breathe__lang_' + lang + '"'
+      )
+    }
     if (metaMap === indexMetaMap) {
       result = result.replace(
         /href="\/(about|breathing|privacy|offer)"/g,
         (_, page) => 'href="/' + page + '?lang=' + lang + '"'
       )
     } else if (metaMap === staticMetaMaps['breathing.html']) {
-      result = result
-        .replaceAll('href="/"', 'href="/?lang=' + lang + '"')
-        .replace('?start=breathe"', '?start=breathe__lang_' + lang + '"')
+      result = result.replaceAll('href="/"', 'href="/?lang=' + lang + '"')
     }
 
     return result
@@ -517,10 +524,15 @@ class LocalizationService {
                     hasPart: [
                       ['how478', 'steps478'],
                       ['howBox', 'stepsBox'],
-                      ['noHold', 'stepsNoHold']
+                      ['noHold', 'stepsNoHold'],
+                      ['belly', 'bellyGuide'],
+                      ['howMeditate', 'stepsMeditate']
                     ].map(([heading, steps]) => ({
                       '@type': 'WebPageElement',
-                      url: canonicalUrl + '#' + heading,
+                      url:
+                        canonicalUrl +
+                        '#' +
+                        (heading === 'belly' ? 'howBelly' : heading),
                       name: copy[heading],
                       text: copy[steps],
                       inLanguage: lang
@@ -531,6 +543,9 @@ class LocalizationService {
                     copy.box,
                     copy.equal,
                     copy.long,
+                    copy.belly,
+                    copy.meditations,
+                    copy.sleepTimer,
                     copy.timer,
                     copy.sound
                   ]

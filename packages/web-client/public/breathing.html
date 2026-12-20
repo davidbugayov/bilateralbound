@@ -12,7 +12,7 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="version" content="2.39.885-e0206e89" />
+    <meta name="version" content="2.39.886-5119fc5e" />
     <meta name="theme-color" content="#0f172a" />
     <meta
       name="description"
@@ -20,8 +20,8 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://emdrbilateral.online/breathing" />
-    <link rel="manifest" href="/breathing-manifest.json?v=2.39.885-e0206e89" />
-    <link rel="icon" href="/favicon.ico?v=2.39.885-e0206e89" />
+    <link rel="manifest" href="/breathing-manifest.json?v=2.39.886-5119fc5e" />
+    <link rel="icon" href="/favicon.ico?v=2.39.886-5119fc5e" />
     <title>
       Breathing Timer · 4–7–8 | BilateralBound — Free Online Breathing Tool
     </title>
@@ -101,11 +101,11 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="/css/breathing.css?v=2.39.885-e0206e89" />
+    <link rel="stylesheet" href="/css/breathing.css?v=2.39.886-5119fc5e" />
     <link rel="apple-touch-icon" href="/calmflow.png" />
-    <script src="/js/ui/cookie-consent.js?v=2.39.885-e0206e89" defer></script>
+    <script src="/js/ui/cookie-consent.js?v=2.39.886-5119fc5e" defer></script>
     <script
-      src="/js/analytics/metrika-events.js?v=2.39.885-e0206e89"
+      src="/js/analytics/metrika-events.js?v=2.39.886-5119fc5e"
       defer
     ></script>
   </head>
@@ -168,29 +168,10 @@
         <div id="dial">
           <p id="phase" aria-live="polite"></p>
           <strong id="count"></strong>
-          <button id="editTime" aria-haspopup="dialog" hidden>
-            <svg
-              viewBox="0 0 24 24"
-              width="17"
-              height="17"
-              stroke="currentColor"
-              fill="none"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <path d="M7 9l5-5 5 5M7 15l5 5 5-5" />
-            </svg>
-          </button>
         </div>
         <p id="pattern" aria-live="polite"></p>
         <p id="summary"></p>
       </section>
-      <div id="actions">
-        <button id="stop" hidden></button>
-        <button id="startBtn"></button>
-        <button id="favorite"></button>
-      </div>
-      <audio id="recording" preload="none"></audio>
       <section id="timerSettings">
         <div class="row">
           <b id="timerLabel"></b><button id="pace"></button>
@@ -199,13 +180,19 @@
             <input id="voice" type="checkbox" /><span id="voiceLabel"></span>
           </label>
         </div>
+        <div id="durations" role="group" aria-labelledby="timerLabel"></div>
         <div id="voices" hidden>
-          <button id="female"></button>
           <button id="male"></button>
+          <button id="female"></button>
         </div>
         <div id="nightSounds" hidden></div>
-        <div id="durations"></div>
       </section>
+      <div id="actions">
+        <button id="stop" hidden></button>
+        <button id="startBtn"></button>
+        <button id="favorite"></button>
+      </div>
+      <audio id="recording" preload="none"></audio>
       <small id="hint"></small>
       <div id="scenarios"></div>
       <div id="shortcuts"></div>
@@ -231,7 +218,11 @@
       <p data-i18n="breathing.stepsBox"></p>
       <h2 id="noHold" data-i18n="breathing.noHold">Breathing without holds</h2>
       <p data-i18n="breathing.stepsNoHold"></p>
+      <h2 id="howBelly" data-i18n="breathing.belly">Belly breathing</h2>
+      <p data-i18n="breathing.bellyGuide"></p>
       <p data-i18n="breathing.safety"></p>
+      <h2 id="howMeditate" data-i18n="breathing.howMeditate"></h2>
+      <p data-i18n="breathing.stepsMeditate"></p>
       <a href="#practice" class="practice-link"
         ><span aria-hidden="true">↑</span
         ><span data-i18n="breathing.returnLink">Back to breathing</span></a
@@ -245,9 +236,9 @@
     <script id="breath-copy" type="application/json">
       {}
     </script>
-    <script src="/js/breathing/breathing-engine.js?v=2.39.885-e0206e89"></script>
-    <script src="/js/breathing/audio.js?v=2.39.885-e0206e89"></script>
-    <script src="/js/breathing/panels.js?v=2.39.885-e0206e89"></script>
-    <script src="/js/breathing/practice.js?v=2.39.885-e0206e89"></script>
+    <script src="/js/breathing/breathing-engine.js?v=2.39.886-5119fc5e"></script>
+    <script src="/js/breathing/audio.js?v=2.39.886-5119fc5e"></script>
+    <script src="/js/breathing/panels.js?v=2.39.886-5119fc5e"></script>
+    <script src="/js/breathing/practice.js?v=2.39.886-5119fc5e"></script>
   </body>
 </html>

@@ -90,11 +90,20 @@ function practicePanels(ctx) {
     wheel.setAttribute('aria-valuemin', 1)
     wheel.setAttribute('aria-valuemax', limit)
     const preview = add(panel, 'p', '', { id: 'timePreview' })
+    const fit =
+      !engine.steps && l.fitTime
+        ? add(row(l.fitTime), 'input', '', {
+            type: 'checkbox',
+            id: 'fitTime',
+            checked: engine.fitTime
+          })
+        : null
+    if (fit) fit.onchange = () => render(selected, true)
     const step = 52
     wheel.style.setProperty('--step', step + 'px')
     let selected
-    function render(value) {
-      if (value === selected) return
+    function render(value, force = false) {
+      if (!force && value === selected) return
       if (selected) wheel.children[selected - 1].classList.remove('chosen')
       selected = value
       wheel.children[value - 1].classList.add('chosen')
@@ -104,7 +113,11 @@ function practicePanels(ctx) {
         preview.textContent = clock(value * 60000)
         return
       }
-      const total = engine.cyclesFor(value)
+      if (fit) {
+        fit.disabled = engine.cycle > value * 60000
+        if (fit.disabled) fit.checked = false
+      }
+      const total = engine.cyclesFor(value, fit?.checked)
       preview.textContent =
         l.cycles + ': ' + total + ' · ' + clock(total * engine.cycle)
     }
@@ -137,15 +150,13 @@ function practicePanels(ctx) {
     }
     choose(minutes || Math.round(engine.duration / 60000))
     if (method === '478') add(panel, 'small', l.guide)
-    const apply = (start) => {
+    const actions = add(panel, 'div', '', { className: 'timer-actions' })
+    button(actions, l.save, () => {
       ctx.selectMinutes(selected)
+      if (fit) o.fitTime[method] = fit.checked
       ctx.refresh()
       sheet.close()
-      if (start) el('startBtn').click()
-    }
-    const actions = add(panel, 'div', '', { className: 'timer-actions' })
-    button(actions, l.save, () => apply(false))
-    button(actions, l.start, () => apply(true))
+    })
     wheel.focus({ preventScroll: true })
   }
   function sound(preview) {

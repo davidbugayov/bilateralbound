@@ -3,6 +3,9 @@ const assert = require('node:assert/strict')
 const Engine = require('../public/js/breathing/breathing-engine')
 const practice = new Engine('478', 1000, { cycles: 4 })
 assert.equal(practice.duration, 76000)
+assert.equal(practice.cyclesFor(1, true), 3)
+assert.equal(practice.cyclesFor(1), 4)
+assert.equal(practice.cyclesFor(19, true), 60)
 for (const [ms, phase, count] of [
   [0, 0, 4],
   [3999, 0, 1],

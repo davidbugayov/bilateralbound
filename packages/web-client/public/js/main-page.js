@@ -858,6 +858,8 @@ void (function () {
     globalThis.addEventListener('i18nLanguageChanged', () => {
       resetCreateSessionButton()
       const lang = encodeURIComponent(document.documentElement.lang)
+      const bot = document.querySelector('.practice-bot')
+      if (bot) bot.search = '?start=breathe__lang_' + lang
       for (const page of ['about', 'breathing', 'privacy', 'offer']) {
         document
           .querySelectorAll('a[href^="/' + page + '?"]')

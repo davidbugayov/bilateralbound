@@ -5,7 +5,7 @@
   const el = (id) => document.getElementById(id)
   const copy = JSON.parse(el('breath-copy').textContent)
   // During a rolling release the server may still have the previous locales in memory.
-  if (copy.guides.shavasanaGuide) {
+  if (!copy.fitTime) {
     delete copy.guides.shavasanaGuide
     try {
       const lang = document.documentElement.lang
@@ -66,6 +66,7 @@
     custom: [4, 0, 6, 0],
     favorites: [],
     cycles: {},
+    fitTime: {},
     cues: saved.sound === undefined ? 45 : saved.sound ? 60 : 0,
     meditationCues: saved.options?.cues ?? 45,
     background: 45,
@@ -74,7 +75,7 @@
     theme: 'auto',
     language: undefined,
     haptic: false,
-    narrator: 'female',
+    narrator: 'male',
     nightMix: { track: 'waves', background: 35 },
     narrated: true,
 
@@ -107,7 +108,7 @@
     (m) => methods.includes(m)
   )
   if (options.last) options.last.method = currentMethod(options.last.method)
-  if (options.narrator !== 'male') options.narrator = 'female'
+  if (options.narrator !== 'female') options.narrator = 'male'
   const requested = currentMethod(query.get('technique'))
   let method = [requested, currentMethod(saved.method), '478'].find((m) =>
     methods.includes(m)
@@ -237,7 +238,7 @@
     save()
   }
   voice.onchange = () => setNarration(voice.checked)
-  const narrators = ['female', 'male']
+  const narrators = ['male', 'female']
   for (const id of narrators) {
     label(id, copy[id] || (id === 'male' ? '♂' : '♀'))
     el(id).onclick = () => {
@@ -296,7 +297,7 @@
   )
   const more = document.createElement('button')
   more.id = 'moreTime'
-  more.onclick = el('editTime').onclick = () => panels.open('timer')
+  more.onclick = () => panels.open('timer')
   more.setAttribute('aria-haspopup', 'dialog')
   el('durations').append(more)
   const rhythmSelect = el('rhythm')
@@ -304,7 +305,12 @@
   for (const rhythm of rhythms) {
     const option = document.createElement('option')
     option.value = rhythm
-    option.textContent = copy[rhythm]
+    const rate = 30000 / BreathingEngine.rhythms[rhythm]
+    const formatted = new Intl.NumberFormat(document.documentElement.lang, {
+      maximumFractionDigits: 1
+    }).format(rate)
+    option.textContent =
+      copy[rhythm] + ' · ' + formatted + ' ' + (copy.breathsPerMinute || '/min')
     rhythmSelect.append(option)
   }
   rhythmSelect.onchange = () => {
@@ -367,6 +373,7 @@
           minutes: minutes[method],
           custom: options.custom,
           rhythm: options.rhythm,
+          fitTime: options.fitTime[method],
           cycles: options.cycles[method]
         })
     showSound()
@@ -395,11 +402,7 @@
       'aria-label',
       copy.timer + ' · 1–' + BreathingEngine.maxMinutes + ' ' + copy.unit
     )
-    el('editTime').setAttribute(
-      'aria-label',
-      copy.timer + ' · ' + clock(engine.duration)
-    )
-    el('editTime').hidden = more.hidden = night
+    more.hidden = night
     label('timerLabel', night ? copy.sleepTimer : copy.timer)
     rhythmSelect.hidden = !belly
     rhythmSelect.value = options.rhythm
@@ -427,7 +430,7 @@
       done
         ? copy.today + ': ' + clock(panels.today())
         : meditation
-          ? copy.meditations + ' · ' + minutes[method] + ' ' + copy.unit
+          ? ''
           : copy.cycles + ': ' + engine.cycles
     )
     label('startBtn', done ? copy.repeat : copy.start)
@@ -614,7 +617,6 @@
     el('menu').hidden = true
     el('sections').hidden = true
     el('timerSettings').hidden = el('settings').hidden = true
-    el('editTime').hidden = true
     el('practice').scrollIntoView()
     el('stop').hidden = state !== 'running'
   }

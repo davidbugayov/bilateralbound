@@ -53,7 +53,7 @@ async function test() {
         assert.ok(
           await p.evaluate(
             () =>
-              document.querySelector('#durations').getBoundingClientRect()
+              document.querySelector('#actions').getBoundingClientRect()
                 .bottom <= window.innerHeight &&
               document.body.scrollWidth <= window.innerWidth &&
               !document.querySelector('main').textContent.includes('undefined')
@@ -103,6 +103,15 @@ async function test() {
     await click('#stop')
     await click('#meditations')
     await click('[data-course="shavasana"]')
+    assert.deepEqual(
+      await p.$$eval('#voices button', (nodes) => nodes.map((n) => n.id)),
+      ['male', 'female']
+    )
+    assert.equal(
+      await p.$eval('#male', (n) => n.getAttribute('aria-pressed')),
+      'true'
+    )
+    await click('#female')
     assert.equal(await time(), '20:00')
     assert.ok(await p.$eval('#voice', (v) => v.checked))
     assert.ok(await p.$eval('#recording', (a) => !a.src))
@@ -129,6 +138,9 @@ async function test() {
     await click('#stop')
     assert.ok(await p.$eval('#recording', (a) => a.paused && !a.src))
     assert.equal(await p.$('[data-course="shavasanaGuide"]'), null)
+    await p.reload({ waitUntil: 'domcontentloaded' })
+    await p.waitForSelector('#sections button')
+    await p.waitForSelector('#female[aria-pressed=true]')
     await click('#male')
     for (const id of ['shavasana', 'grounding', 'listening', 'night']) {
       await click('[data-course="' + id + '"]')
@@ -147,6 +159,7 @@ async function test() {
     await click('#female')
     await click('#withHold')
     await p.reload({ waitUntil: 'domcontentloaded' })
+    await p.waitForSelector('#sections button')
     assert.ok(
       await p.$eval('#lake', (n) => n.getBoundingClientRect().width > 0)
     )
@@ -154,15 +167,29 @@ async function test() {
     await click('#durations button:nth-child(2)')
     assert.equal(await time(), '3:10')
     await click('#durations button:nth-child(4)')
-    await click('#editTime')
+    await click('#moreTime')
     assert.equal(
       await p.$eval('#timePreview', (n) => n.textContent),
       'Циклы: 32 · 10:08'
     )
+    await click('#fitTime')
+    assert.equal(
+      await p.$eval('#timePreview', (n) => n.textContent),
+      'Циклы: 31 · 9:49'
+    )
+    await click('.timer-actions button')
+    assert.equal(await time(), '9:49')
+    await p.reload({ waitUntil: 'domcontentloaded' })
+    await p.waitForSelector('#sections button')
+    assert.equal(await time(), '9:49')
+    await click('#moreTime')
+    assert.ok(await p.$eval('#fitTime', (n) => n.checked))
+    await click('#fitTime')
     await shot('wheel')
     await p.keyboard.press('ArrowDown')
     await click('.timer-actions button')
     await p.reload({ waitUntil: 'domcontentloaded' })
+    await p.waitForSelector('#sections button')
     assert.equal(await time(), '11:05')
     await click('#moreTime')
     await p.keyboard.press('End')
@@ -170,7 +197,9 @@ async function test() {
     assert.equal(await time(), '11:05')
     await click('#moreTime')
     await p.keyboard.press('Home')
-    await click('.timer-actions button:last-child')
+    await click('.timer-actions button')
+    assert.equal(await time(), '1:16')
+    await click('#startBtn')
     assert.equal(await p.$eval('#phase', (n) => n.textContent), 'Приготовьтесь')
     await click('#stop')
     for (const [index, duration] of ['1:16', '2:00', '1:04'].entries()) {
@@ -206,6 +235,7 @@ async function test() {
     })
     await click('#back')
     await p.reload({ waitUntil: 'domcontentloaded' })
+    await p.waitForSelector('#sections button')
     assert.equal(await p.$eval('#count', (n) => n.textContent), '0:02')
     await click('#startBtn')
     await p.waitForFunction(() => document.querySelector('#stop').hidden, {
@@ -213,6 +243,7 @@ async function test() {
     })
     await shot('result')
     await p.reload({ waitUntil: 'domcontentloaded' })
+    await p.waitForSelector('#sections button')
     await click('#sections button')
     assert.equal(await p.$$eval('mark', (m) => m.length), 1)
     assert.match(await p.$eval('.day-detail', (n) => n.textContent), /0:02/)

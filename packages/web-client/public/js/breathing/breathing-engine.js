@@ -13,22 +13,31 @@ class BreathingEngine {
 
   static rhythms = { fast: 3750, moderate: 4362, slow: 5000 }
 
-  constructor(method, beatMs, { custom, minutes, cycles, rhythm } = {}) {
+  constructor(
+    method,
+    beatMs,
+    { custom, minutes, cycles, rhythm, fitTime = false } = {}
+  ) {
     if (method === 'belly')
       beatMs =
         BreathingEngine.rhythms[rhythm] || BreathingEngine.rhythms.moderate
     this.pattern = method === 'custom' ? custom : breathingPatterns[method]
     this.beat = beatMs
     this.cycle = this.pattern.reduce((a, b) => a + b) * beatMs
-    this.maxCycles = Math.max(120, this.cyclesFor(BreathingEngine.maxMinutes))
+    this.fitTime = fitTime
+    this.maxCycles = Math.max(
+      120,
+      this.cyclesFor(BreathingEngine.maxMinutes, false)
+    )
     this.cycles = cycles
       ? Math.min(this.maxCycles, Math.max(1, Math.round(cycles)))
       : this.cyclesFor(minutes || 3)
     this.duration = this.cycle * this.cycles
   }
 
-  cyclesFor(minutes) {
-    return Math.max(1, Math.ceil((minutes * 60000) / this.cycle))
+  cyclesFor(minutes, fit = this.fitTime) {
+    const cycles = (minutes * 60000) / this.cycle
+    return Math.max(1, fit ? Math.floor(cycles) : Math.ceil(cycles))
   }
 
   at(elapsed) {
