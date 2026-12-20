@@ -318,9 +318,11 @@ async function test() {
     assert.ok(await p.$eval('#installPractice', (b) => b.hidden))
     if (process.env.SDK_TEST) {
       await p.evaluateOnNewDocument(() => {
+        window.closeRequests = 0
         window.homeRequests = 0
         window.TelegramWebviewProxy = {
           postEvent(type) {
+            if (type === 'web_app_close') window.closeRequests++
             if (type === 'web_app_add_to_home_screen') window.homeRequests++
             if (type === 'web_app_check_home_screen')
               queueMicrotask(() =>
@@ -464,6 +466,31 @@ async function test() {
           JSON.parse(document.querySelector('#breath-copy').textContent).resume,
         { timeout: 2000 }
       )
+      const telegramBack = () =>
+        p.evaluate(() =>
+          window.Telegram.WebView.receiveEvent('back_button_pressed')
+        )
+      await telegramBack()
+      assert.equal(await p.evaluate(() => window.closeRequests), 0)
+      await Promise.all([
+        p.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+        click('.home-link')
+      ])
+      assert.equal(await p.evaluate(() => window.location.pathname), '/')
+      await p.waitForFunction(
+        () => window.Telegram?.WebApp.BackButton.isVisible
+      )
+      await telegramBack()
+      assert.equal(await p.evaluate(() => window.closeRequests), 1)
+      await Promise.all([
+        p.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+        click('.breathing-link')
+      ])
+      await p.waitForFunction(
+        () => window.Telegram?.WebApp.BackButton.isVisible
+      )
+      await telegramBack()
+      assert.equal(await p.evaluate(() => window.closeRequests), 1)
     }
     assert.deepEqual(errors, [])
     console.log('Practice OK', base)

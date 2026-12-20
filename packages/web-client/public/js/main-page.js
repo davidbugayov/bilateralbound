@@ -10,6 +10,16 @@ void (function () {
     return
   }
 
+  globalThis.telegramReady?.then(() => {
+    const tg = globalThis.Telegram?.WebApp
+    if (!tg) return
+    if (tg.isVersionAtLeast('6.1')) {
+      tg.BackButton.onClick(() => tg.close())
+      tg.BackButton.show()
+    }
+    tg.ready()
+  })
+
   let isCreatingSession = false
 
   const storageKey = 'bb_home_visit'
@@ -52,8 +62,7 @@ void (function () {
         localStorage.getItem('bb_cookie_consent') !== 'accepted'
       )
         return {}
-      if (/tgWebApp(Data|Version|Platform)=/.test(globalThis.location.hash))
-        return {}
+      if (globalThis.telegramReady) return {}
       return { 'X-BB-Visit': currentVisit().id }
     } catch {
       return {}
