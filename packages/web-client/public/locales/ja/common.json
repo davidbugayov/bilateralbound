@@ -646,6 +646,7 @@
     "close": "ヒントを閉じる"
   },
   "breathing": {
+    "meditationTitle": "無料の瞑想タイマー・シャヴァーサナ・睡眠用サウンド",
     "recordingError": "録音を再生できません。再開するか、停止して音声をオフにしてください。",
     "meditations": "瞑想",
     "voice": "音声",

@@ -167,6 +167,14 @@ ${buildHreflang('/breathing')}
   </url>`
   )
   .join('\n')}
+${breathingPages
+  .map(
+    (lang) => `  <url>
+    <loc>${pageUrl(lang, '/meditation')}</loc>
+${buildHreflang('/meditation')}
+  </url>`
+  )
+  .join('\n')}
   <url>
     <loc>${base}/about</loc>
     <changefreq>weekly</changefreq>

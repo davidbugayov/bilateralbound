@@ -26,7 +26,7 @@
     tg.ready()
     tg.expand()
   }
-  let opened = false
+  const opened = new Set()
   function track(action) {
     if (
       tg ||
@@ -34,20 +34,15 @@
       window.CookieConsent?.getConsent() !== 'accepted'
     )
       return
-    if (action === 'opened' && opened) return
-    opened = true
+    const feature = courses.includes(method) ? 'meditation' : 'breathing'
+    if (action === 'opened' && opened.has(feature)) return
+    opened.add(feature)
     window.dispatchEvent(
       new CustomEvent('bb_metrika_feature_used', {
-        detail: { feature: 'breathing', action, site: location.hostname }
+        detail: { feature, action, site: location.hostname }
       })
     )
   }
-  window.addEventListener('bb_cookie_consent_accepted', () => track('opened'))
-  if (!window.MetrikaEvents && document.readyState !== 'complete')
-    document.addEventListener('DOMContentLoaded', () => track('opened'), {
-      once: true
-    })
-  else track('opened')
   const phases = [copy.inhale, copy.hold, copy.exhale, copy.hold]
   const format = new Intl.NumberFormat(document.documentElement.lang)
   const courses = Object.keys(copy.guides)
@@ -113,6 +108,12 @@
   let method = [requested, currentMethod(saved.method), '478'].find((m) =>
     methods.includes(m)
   )
+  window.addEventListener('bb_cookie_consent_accepted', () => track('opened'))
+  if (!window.MetrikaEvents && document.readyState !== 'complete')
+    document.addEventListener('DOMContentLoaded', () => track('opened'), {
+      once: true
+    })
+  else track('opened')
   const mix = () => (method === 'night' ? options.nightMix : options)
   const storyMs = 600000
   let ambientOnly = false
@@ -331,6 +332,7 @@
   function setup() {
     homeLink.hidden = false
     practiceBack.hidden = true
+    if (window.MetrikaEvents) track('opened')
     const belly = method === 'belly'
     const meditation = courses.includes(method)
     el('practice').classList.toggle('meditating', meditation)
@@ -642,7 +644,11 @@
       }
       save()
       track('started')
-      if (!tg && window.CookieConsent?.getConsent() === 'accepted')
+      if (
+        !courses.includes(method) &&
+        !tg &&
+        window.CookieConsent?.getConsent() === 'accepted'
+      )
         window.dispatchEvent(
           new CustomEvent('bb_metrika_breathing_started', {
             detail: { minutes: engine.duration / 60000 }

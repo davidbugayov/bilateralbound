@@ -80,6 +80,12 @@ const staticMetaMaps = {
   'privacy.html': pageMetadata('privacy'),
   'offer.html': pageMetadata('offer'),
   'breathing.html': pageMetadata('breathing'),
+  'meditation.html': pageMetadata('breathing').map((entry) => ({
+    ...entry,
+    key: entry.key.endsWith('metaTitle')
+      ? 'breathing.meditationTitle'
+      : 'breathing.stepsMeditate'
+  })),
   'paywall.html': [
     // Subscription gate page — title and description localized via i18n keys
     { isTitle: true, key: 'paywall.title' },
@@ -383,7 +389,17 @@ class LocalizationService {
         (_, page) => 'href="/' + page + '?lang=' + lang + '"'
       )
     } else if (metaMap === staticMetaMaps['breathing.html']) {
-      result = result.replaceAll('href="/"', 'href="/?lang=' + lang + '"')
+      result = result
+        .replaceAll('href="/"', 'href="/?lang=' + lang + '"')
+        .replace('href="/meditation"', 'href="/meditation?lang=' + lang + '"')
+    } else if (metaMap === staticMetaMaps['meditation.html']) {
+      result = result
+        .replaceAll(
+          'href="/breathing?',
+          'href="/breathing?lang=' + lang + '&amp;'
+        )
+        .replace('href="/breathing"', 'href="/breathing?lang=' + lang + '"')
+        .replace('href="/"', 'href="/?lang=' + lang + '"')
     }
 
     return result
@@ -400,7 +416,7 @@ class LocalizationService {
     const ruBase = 'https://emdrbilateral.ru'
     const onlineBase = 'https://emdrbilateral.online'
     const base =
-      path === '/breathing' && lang
+      ['/breathing', '/meditation'].includes(path) && lang
         ? lang === 'ru'
           ? ruBase
           : onlineBase
@@ -501,7 +517,26 @@ class LocalizationService {
       /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g,
       (_, open, contents, close) => {
         let json = contents.split(wrongBase).join(base)
-        if (copy?.metaDescription) {
+        if (path === '/meditation') {
+          const b = locale.breathing
+          json = JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            url: canonicalUrl,
+            name: b.meditationTitle,
+            description: b.stepsMeditate,
+            inLanguage: lang,
+            mainEntity: {
+              '@type': 'ItemList',
+              itemListElement: Object.keys(b.guides).map((key, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                name: b[key],
+                url: canonicalUrl + '#' + key
+              }))
+            }
+          }).replace(/</g, '\\u003c')
+        } else if (copy?.metaDescription) {
           const schema = JSON.parse(json)
           for (const entry of Array.isArray(schema) ? schema : [schema]) {
             const type = entry['@type']

@@ -205,6 +205,13 @@ function registerStaticRoutes(
     res.send(html)
   })
 
+  app.get('/meditation', (req, res) => {
+    setNoCacheHeaders(res)
+    res
+      .type('html')
+      .send(localizationService.getStaticLocalizedHtml('meditation.html', req))
+  })
+
   // Breathing session page (CalmFlow coherent breathing)
   // No-cache: Telegram Mini App aggressively caches HTML
   app.get('/breathing', (req, res) => {
@@ -236,6 +243,7 @@ function registerStaticRoutes(
     '/privacy.html': '/privacy',
     '/offer.html': '/offer',
     '/breathing.html': '/breathing',
+    '/meditation.html': '/meditation',
     '/viewer.html': '/',
     '/session-controller.html': '/',
     '/paywall.html': '/'

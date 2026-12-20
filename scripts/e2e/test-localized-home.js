@@ -95,6 +95,38 @@ async function verifyHome(lang) {
     assert.equal(data.url, link.href)
     assert.equal(data.description, copy.metaDescription)
     if (section === 'breathing') {
+      assert.ok(page.includes('href="/meditation?lang=' + lang + '"'))
+      const meditation = await (
+        await fetch(base + '/meditation?lang=' + lang)
+      ).text()
+      const canonical = link.href.replace('/breathing', '/meditation')
+      assert.ok(
+        meditation.includes('rel="canonical" href="' + canonical + '"'),
+        canonical
+      )
+      assert.ok(meditation.includes('>' + copy.meditationTitle + '</title>'))
+      assert.equal((meditation.match(/hreflang="/g) || []).length, 9)
+      const collection = JSON.parse(
+        meditation.match(
+          /<script type="application\/ld\+json">([\s\S]+?)<\/script>/
+        )[1]
+      )
+      assert.equal(collection.url, canonical)
+      assert.equal(collection.inLanguage, lang)
+      assert.equal(collection.mainEntity.itemListElement.length, 4)
+      for (const k of Object.keys(copy.guides)) {
+        assert.ok(
+          meditation.includes(
+            'href="/breathing?lang=' +
+              lang +
+              '&amp;technique=' +
+              k +
+              '&amp;go=1#practice"'
+          ),
+          k
+        )
+        assert.ok(meditation.includes(copy.guides[k][0]))
+      }
       const sections = data.mainEntityOfPage.hasPart
       assert.deepEqual(
         sections.map((s) => s.text),
@@ -211,6 +243,12 @@ async function verifyGuides() {
     return url.href
   })
   assert.deepEqual(breathingUrls.sort(), expected.sort())
+  assert.deepEqual(
+    [...xml.matchAll(/<loc>([^<]+\/meditation[^<]*)<\/loc>/g)]
+      .map((m) => m[1])
+      .sort(),
+    expected.map((u) => u.replace('/breathing', '/meditation'))
+  )
   if (ru) return
   const domain = 'https://emdrbilateral.online'
   const home = await (await fetch(base + '/?lang=en')).text()

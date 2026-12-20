@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meditation timer</title>
+    <meta name="description" content="" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="" />
+    <meta property="og:description" content="" />
+    <meta
+      property="og:image"
+      content="https://emdrbilateral.online/calmflow.png"
+    />
+    <meta property="og:url" content="https://emdrbilateral.online/meditation" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="" />
+    <meta name="twitter:description" content="" />
+    <script type="application/ld+json">
+      {}
+    </script>
+    <script
+      defer
+      src="/js/analytics/metrika-events.js?v=2.39.887-979bf6f3"
+    ></script>
+    <script defer src="/js/ui/cookie-consent.js?v=2.39.887-979bf6f3"></script>
+    <link rel="stylesheet" href="/css/common.css?v=2.39.887-979bf6f3" />
+    <style>
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at top, #16364c, #091321 75%);
+        color: #e8f4ff;
+        font:
+          1rem/1.6 system-ui,
+          sans-serif;
+        min-height: 100vh;
+        overflow: auto;
+      }
+      main {
+        width: min(90%, 54rem);
+        margin: auto;
+        padding: 2rem 0 4rem;
+      }
+      a {
+        color: #92e7dc;
+        text-underline-offset: 0.25em;
+      }
+      nav {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 5vw, 3rem);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin: 3rem 0 1rem;
+      }
+      p {
+        color: #c1d5e5;
+        margin: 0;
+        max-width: 68ch;
+      }
+      section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+      article {
+        padding: 1.3rem;
+        background: #11263b;
+        border: 1px solid #335168;
+        border-radius: 1rem;
+        overflow-wrap: anywhere;
+      }
+      h2 {
+        font-size: 1.25rem;
+        margin: 0 0 0.7rem;
+      }
+      h2 a {
+        display: block;
+        min-height: 44px;
+      }
+      h2 a::after {
+        content: ' ↗';
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav>
+        <a href="/">BilateralBound</a
+        ><a href="/breathing" data-i18n="breathing.title"></a>
+      </nav>
+      <h1 data-i18n="breathing.howMeditate"></h1>
+      <p data-i18n="breathing.stepsMeditate"></p>
+      <section>
+        <article id="grounding">
+          <h2>
+            <a
+              href="/breathing?technique=grounding&amp;go=1#practice"
+              data-i18n="breathing.grounding"
+            ></a>
+          </h2>
+          <p data-i18n="breathing.guides.grounding.0"></p>
+        </article>
+        <article id="listening">
+          <h2>
+            <a
+              href="/breathing?technique=listening&amp;go=1#practice"
+              data-i18n="breathing.listening"
+            ></a>
+          </h2>
+          <p data-i18n="breathing.guides.listening.0"></p>
+        </article>
+        <article id="shavasana">
+          <h2>
+            <a
+              href="/breathing?technique=shavasana&amp;go=1#practice"
+              data-i18n="breathing.shavasana"
+            ></a>
+          </h2>
+          <p data-i18n="breathing.guides.shavasana.0"></p>
+        </article>
+        <article id="night">
+          <h2>
+            <a
+              href="/breathing?technique=night&amp;go=1#practice"
+              data-i18n="breathing.night"
+            ></a>
+          </h2>
+          <p data-i18n="breathing.guides.night.0"></p>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
