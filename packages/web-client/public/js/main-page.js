@@ -1,6 +1,15 @@
 void (function () {
   'use strict'
 
+  const launch = new URLSearchParams(globalThis.location.search)
+  if (
+    launch.get('tgWebAppStartParam') === 'breathing' &&
+    !launch.has('client')
+  ) {
+    globalThis.location.replace('/breathing?mini=1' + globalThis.location.hash)
+    return
+  }
+
   let isCreatingSession = false
 
   const storageKey = 'bb_home_visit'

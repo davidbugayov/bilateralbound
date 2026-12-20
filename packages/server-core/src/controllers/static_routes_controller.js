@@ -205,6 +205,13 @@ function registerStaticRoutes(
     res.send(html)
   })
 
+  const practiceManifest = require('../../../web-client/public/breathing-manifest.json')
+  app.get('/breathing-manifest.json', (req, res) => {
+    res
+      .type('application/manifest+json')
+      .send(localizationService.getPracticeManifest(req, practiceManifest))
+  })
+
   app.get('/meditation', (req, res) => {
     setNoCacheHeaders(res)
     res

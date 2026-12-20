@@ -36,7 +36,7 @@ async function test() {
       )
       assert.equal(
         await p.$eval('.instructions a:last-child', (a) => a.search),
-        '?start=breathe__lang_' + lang
+        '?startapp=breathing'
       )
       await click('#sections button:nth-child(3)')
       assert.equal(
@@ -292,7 +292,33 @@ async function test() {
     await click('.breathing-link')
     await p.waitForSelector('#startBtn')
     assert.equal(await p.evaluate(() => document.documentElement.lang), 'ru')
+    await p.waitForSelector('#sections button')
+    await p.evaluate(() => {
+      const offer = new Event('beforeinstallprompt', { cancelable: true })
+      offer.prompt = () => {
+        window.prompted = true
+      }
+      window.dispatchEvent(offer)
+    })
+    await p.waitForSelector('#installPractice', { visible: true })
+    await click('#installPractice')
+    assert.ok(await p.evaluate(() => window.prompted))
+    assert.ok(await p.$eval('#installPractice', (b) => b.hidden))
     if (process.env.SDK_TEST) {
+      await p.evaluateOnNewDocument(() => {
+        window.homeRequests = 0
+        window.TelegramWebviewProxy = {
+          postEvent(type) {
+            if (type === 'web_app_add_to_home_screen') window.homeRequests++
+            if (type === 'web_app_check_home_screen')
+              queueMicrotask(() =>
+                window.Telegram.WebView.receiveEvent('home_screen_checked', {
+                  status: 'missed'
+                })
+              )
+          }
+        }
+      })
       const init = new URLSearchParams({
         user: JSON.stringify({ id: 42, language_code: 'fr-CA' })
       })
@@ -341,6 +367,14 @@ async function test() {
           window.Telegram?.WebApp.BackButton.isVisible,
         { timeout: 30000 }
       )
+      await p.waitForSelector('#installPractice', { visible: true })
+      assert.equal(await p.evaluate(() => window.homeRequests), 0)
+      await click('#installPractice')
+      assert.equal(await p.evaluate(() => window.homeRequests), 1)
+      await p.evaluate(() =>
+        window.Telegram.WebView.receiveEvent('home_screen_added', {})
+      )
+      assert.ok(await p.$eval('#installPractice', (b) => b.hidden))
       await click('#sections button:nth-child(3)')
       await p.evaluate(() => {
         const selector = document.querySelectorAll('#panel select')[1]

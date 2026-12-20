@@ -737,6 +737,13 @@ main {
   gap: 6px;
 }
 
+#installPractice {
+  align-self: center;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+main:has(#settings[hidden]) #installPractice,
 main:has(#settings[hidden]) #scenarios,
 .sync:empty {
   display: none;

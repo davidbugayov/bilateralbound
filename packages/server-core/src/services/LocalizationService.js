@@ -162,6 +162,23 @@ class LocalizationService {
     return html
   }
 
+  getPracticeManifest(req, manifest) {
+    const lang = this.detectLanguage(req)
+    const { breathing } = this._locales.get(lang) || this._locales.get('en')
+    const start = '/breathing?lang=' + lang
+    return {
+      ...manifest,
+      lang,
+      name: 'BilateralBound · ' + breathing.nav,
+      short_name: breathing.nav,
+      start_url: start,
+      shortcuts: [
+        { name: '4–7–8', url: start + '&technique=478' },
+        { name: breathing.meditations, url: start + '&technique=grounding' }
+      ]
+    }
+  }
+
   /**
    * Detects language from request: ?lang= > session.language > domain > 'en'
    * @param {Object} req - Express request object
@@ -374,23 +391,20 @@ class LocalizationService {
           '</script>'
       )
     }
-    if (
-      metaMap === indexMetaMap ||
-      metaMap === staticMetaMaps['breathing.html']
-    ) {
-      result = result.replace(
-        '?start=breathe"',
-        '?start=breathe__lang_' + lang + '"'
-      )
-    }
     if (metaMap === indexMetaMap) {
-      result = result.replace(
-        /href="\/(about|breathing|privacy|offer)"/g,
-        (_, page) => 'href="/' + page + '?lang=' + lang + '"'
-      )
+      result = result
+        .replace('?start=breathe"', '?start=breathe__lang_' + lang + '"')
+        .replace(
+          /href="\/(about|breathing|privacy|offer)"/g,
+          (_, page) => 'href="/' + page + '?lang=' + lang + '"'
+        )
     } else if (metaMap === staticMetaMaps['breathing.html']) {
       result = result
         .replaceAll('href="/"', 'href="/?lang=' + lang + '"')
+        .replace(
+          '/breathing-manifest.json?',
+          '/breathing-manifest.json?lang=' + lang + '&amp;'
+        )
         .replace('href="/meditation"', 'href="/meditation?lang=' + lang + '"')
     } else if (metaMap === staticMetaMaps['meditation.html']) {
       result = result
