@@ -134,6 +134,8 @@ async function verifyHome(lang) {
           /<script type="application\/ld\+json">([\s\S]+?)<\/script>/
         )[1]
       )
+      assert.ok(meditation.includes(copy.voiceAnswer))
+      assert.ok(page.includes(copy.timerQuestion))
       assert.equal(collection.url, canonical)
       assert.equal(collection.inLanguage, lang)
       assert.equal(collection.mainEntity.itemListElement.length, 4)
@@ -249,6 +251,22 @@ async function verifyHome(lang) {
 }
 
 async function verifyGuides() {
+  const directory = await (await fetch(base + '/llms.txt')).text()
+  assert.ok(directory.includes('/meditation)'))
+  const rules = await (await fetch(base + '/robots.txt')).text()
+  for (const agent of [
+    'OAI-SearchBot',
+    'Googlebot',
+    'Yandex',
+    'PerplexityBot'
+  ]) {
+    const group = rules
+      .split(/\n\s*\n/)
+      .find((s) => s.split('\n').includes('User-agent: ' + agent))
+    for (const path of ['/s/', '/c/', '/api/'])
+      assert.ok(group?.includes('Disallow: ' + path))
+    assert.ok(group.includes('Allow: /'))
+  }
   const xml = await (await fetch(base + '/sitemap.xml')).text()
   assert.ok(!xml.includes('<lastmod>'))
   assert.ok(
@@ -272,7 +290,16 @@ async function verifyGuides() {
       .sort(),
     expected.map((u) => u.replace('/breathing', '/meditation'))
   )
-  for (const lang of ru ? ['ru'] : ['en', 'es']) {
+  const production = ['emdrbilateral.ru', 'emdrbilateral.online'].includes(
+    new URL(base).hostname
+  )
+  const guideLanguages = production
+    ? ru
+      ? ['ru']
+      : ['en', 'es']
+    : ['en', 'es', 'ru']
+  const allPaths = new Set()
+  for (const lang of guideLanguages) {
     const domain = new URL(siteUrl(lang)).origin
     for (const hub of ['breathing', 'meditation']) {
       const html = await (
@@ -286,7 +313,12 @@ async function verifyGuides() {
       assert.equal(paths.length, hub === 'breathing' ? 3 : 2)
       const methods = new Set()
       for (const path of paths) {
-        assert.ok(xml.includes('<loc>' + domain + path + '</loc>'))
+        assert.ok(!allPaths.has(path), 'Duplicate practice path ' + path)
+        allPaths.add(path)
+        if ((lang === 'ru') === ru) {
+          assert.ok(xml.includes('<loc>' + domain + path + '</loc>'))
+          assert.ok(directory.includes('(' + domain + path + ')'))
+        }
         const res = await fetch(base + path)
         assert.equal(res.status, 200)
         const guide = await res.text()
@@ -295,6 +327,13 @@ async function verifyGuides() {
           guide.includes('rel="canonical" href="' + domain + path + '"')
         )
         assert.equal(guide.match(/hreflang=/g)?.length, 4)
+        const data = JSON.parse(
+          guide.match(
+            /<script type="application\/ld\+json">([^<]+)<\/script>/
+          )[1]
+        )
+        assert.equal(data.url, domain + path)
+        assert.equal(data.inLanguage, lang)
         const timer = new URL(
           guide
             .match(/class="timer" href="([^"]+)"/)[1]

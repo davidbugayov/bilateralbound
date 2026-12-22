@@ -12,12 +12,8 @@ function registerSeoRoutes(app) {
     const base = isRu
       ? 'https://emdrbilateral.ru'
       : 'https://emdrbilateral.online'
-    const lines = [
-      '# Robots.txt - BilateralBound EMDR Therapy',
-      '',
-      'User-agent: *',
+    const rules = [
       'Allow: /',
-      '',
       'Disallow: /admin/',
       'Disallow: /private/',
       'Disallow: /config/',
@@ -37,60 +33,32 @@ function registerSeoRoutes(app) {
       'Disallow: /package-lock.json',
       'Disallow: /c/',
       'Disallow: /s/',
-      'Disallow: /api/',
-      '',
-      'User-agent: Googlebot',
-      'Allow: /',
-      'Crawl-delay: 1',
-      '',
-      'User-agent: Googlebot-Image',
-      'Allow: /',
-      'Crawl-delay: 2',
-      '',
-      'User-agent: Yandex',
-      'Allow: /',
-      'Crawl-delay: 1',
+      'Disallow: /api/'
+    ]
+    // Named crawler groups do not inherit restrictions from the wildcard.
+    const group = (agents, delay) => [
+      ...agents.map((agent) => 'User-agent: ' + agent),
+      ...rules,
+      ...(delay ? ['Crawl-delay: ' + delay] : []),
+      ''
+    ]
+    const lines = [
+      ...group([
+        '*',
+        'facebookexternalhit',
+        'Twitterbot',
+        'TelegramBot',
+        'vkShare',
+        'OAI-SearchBot',
+        'GPTBot',
+        'Claude-Web',
+        'ClaudeBot',
+        'PerplexityBot',
+        'Google-Extended'
+      ]),
+      ...group(['Googlebot', 'Yandex', 'Bingbot', 'DuckDuckBot'], 1),
+      ...group(['Googlebot-Image', 'YandexImages'], 2),
       ...(isRu ? [`Host: ${base}`] : []),
-      '',
-      'User-agent: YandexImages',
-      'Allow: /',
-      'Crawl-delay: 2',
-      '',
-      'User-agent: Bingbot',
-      'Allow: /',
-      'Crawl-delay: 1',
-      '',
-      'User-agent: DuckDuckBot',
-      'Allow: /',
-      'Crawl-delay: 1',
-      '',
-      'User-agent: facebookexternalhit',
-      'Allow: /',
-      '',
-      'User-agent: Twitterbot',
-      'Allow: /',
-      '',
-      'User-agent: TelegramBot',
-      'Allow: /',
-      '',
-      'User-agent: vkShare',
-      'Allow: /',
-      '',
-      'User-agent: GPTBot',
-      'Allow: /',
-      '',
-      'User-agent: Claude-Web',
-      'Allow: /',
-      '',
-      'User-agent: ClaudeBot',
-      'Allow: /',
-      '',
-      'User-agent: PerplexityBot',
-      'Allow: /',
-      '',
-      'User-agent: Google-Extended',
-      'Allow: /',
-      '',
       `Sitemap: ${base}/sitemap.xml`
     ]
     res.setHeader('Content-Type', 'text/plain; charset=utf-8')
@@ -191,7 +159,7 @@ ${isRu ? '' : englishGuides.guides.map((g) => '<url><loc>' + base + '/' + g.slug
     res.send(xml.trim())
   })
 
-  // llms.txt — structured summary for LLM crawlers (Perplexity, Claude, Gemini)
+  // Public product directory for clients that read llms.txt.
   // Spec: https://llmstxt.org/ — must be valid Markdown with H1 + links
   // Returns locale-specific content: Russian for .ru, English for .online
   app.get('/llms.txt', (req, res) => {
@@ -202,93 +170,38 @@ ${isRu ? '' : englishGuides.guides.map((g) => '<url><loc>' + base + '/' + g.slug
       : 'https://emdrbilateral.online'
 
     const content = isRu
-      ? `# BilateralBound — Бесплатный EMDR (ДПДГ) тренажёр онлайн
+      ? `# BilateralBound — инструмент для ДПДГ онлайн
 
-> Бесплатный онлайн-тренажёр для билатеральной стимуляции в EMDR (ДПДГ) терапии. Движущийся шарик (световой бар) помогает снизить тревогу и переработать стресс. Терапевт управляет сессией в реальном времени, пациент следит за стимуляцией с любого устройства. Без регистрации. Используется терапевтами по всему миру на 8 языках.
+> Терапевт управляет движением шарика и чередованием звука. Клиент открывает отдельную ссылку в браузере. Для обычной сессии регистрация не нужна. Сервис предоставляет инструмент для работы с терапевтом.
 
-## Быстрые ссылки
-- [Главная](${base}/) — Начать или восстановить EMDR сессию
-- [О EMDR терапии](${base}/about) — Узнайте, как работает билатеральная стимуляция
-- [Дыхательные упражнения с таймером](${base}/breathing) — 4–7–8, квадратное дыхание, 5–5 и 4–6. Настройка темпа и звука.
+- [Создать сессию](${base}/)
+- [Как проходит сессия](${base}/about)
+- [Дыхательные упражнения с таймером](${base}/breathing) — выбор ритма, темпа и звуковых подсказок.
+- [Медитации и звуки для сна](${base}/meditation) — практики с русской озвучкой или фоновым звуком.
 - [Политика конфиденциальности](${base}/privacy)
 - [Условия использования](${base}/offer)
-- [GitHub](https://github.com/davidbugayov) — Проект с открытым исходным кодом
+- [Telegram](https://t.me/emdrbilateral_bot)
 
-## Что делает BilateralBound
-- Обеспечивает билатеральную стимуляцию (движение глаз) для сессий EMDR терапии в реальном времени
-- WebSocket-синхронизация с миллисекундной точностью между терапевтом и пациентом
-- Поддерживает билатеральный звук (чередование левого/правого уха) для полного эффекта
-- Работает на любом устройстве с современным браузером — установка не требуется
-- Постоянные ссылки на сессии для терапевтов с подпиской
-- Режим Brainspotting (BSP): терапевт перемещает шар мышью, пациент видит плавное движение в реальном времени
-
-## Для кого
-- Лицензированные EMDR терапевты, проводящие удалённые сессии
-- Пациенты, проходящие EMDR терапию для переработки травм
-- Специалисты в области психического здоровья, которым нужен бесплатный и надёжный инструмент
-
-## Состояния, при которых применяется EMDR
-- Посттравматическое стрессовое расстройство (ПТСР)
-- Тревожные расстройства и панические атаки
-- Депрессия и эмоциональные травмы
-- Фобии и обсессивно-компульсивные расстройства
-- Травмы отношений и парная терапия
-
-## Технические детали
-- Синхронизация в реальном времени через WebSocket (Node.js / Express)
-- 8 языков: английский, русский, немецкий, испанский, французский, португальский, японский, китайский
-- Без регистрации — мгновенное создание сессии
-- Premium подписка через Telegram Stars (75⭐ / 30 дней) для постоянных ссылок
-- [Telegram бот](https://t.me/emdrbilateral_bot) для управления подпиской
-
-## Разработчик
-- Давид Бугаев
-- [GitHub](https://github.com/davidbugayov)
-- [Email](mailto:davidbugayov@ya.ru)
+## Практики
+${practices.directory(true)}
 `
-      : `# BilateralBound — Free Online EMDR Therapy Platform
+      : `# BilateralBound — online EMDR tool for therapists
 
-> Free online EMDR therapy platform for bilateral stimulation. Therapists control a moving ball in real-time; patients follow it with their eyes from any device. No registration required. Used by therapists worldwide in 8 languages.
+> A therapist controls a moving dot and alternating audio. The client follows a separate viewer link in a browser. Standard sessions are free without registration. The software is a tool for therapist-led sessions.
 
-## Quick Links
-- [Main Page](${base}/) — Start or restore an EMDR session
-- [About EMDR Therapy](${base}/about) — Learn how bilateral stimulation works
-- [Free breathing timer](${base}/breathing) — 4–7–8, box breathing, 5–5 and 4–6 with adjustable pace and sound cues.
-- [Privacy Policy](${base}/privacy)
-- [Terms of Service](${base}/offer)
-- [GitHub](https://github.com/davidbugayov) — Open-source project
+- [Create a session](${base}/)
+- [How sessions work](${base}/about)
+- [Free breathing timer](${base}/breathing) — choose a rhythm, pace and sound cues.
+- [Meditations and sleep sounds](${base}/meditation) — Russian narration or ambient sounds alone.
+- [EMDR online en español](${base}/?lang=es)
+- [Respiración](${base}/breathing?lang=es)
+- [Meditaciones](${base}/meditation?lang=es)
+- [Privacy](${base}/privacy)
+- [Terms](${base}/offer)
+- [Telegram](https://t.me/emdrbilateral_bot)
 
-## What BilateralBound Does
-- Delivers real-time bilateral stimulation (eye movement) for EMDR therapy sessions
-- WebSocket synchronisation with millisecond precision between therapist and patient
-- Supports bilateral audio (alternating left/right ear) for full bilateral effect
-- Works on any device with a modern browser — no installation required
-- Permanent custom session links for subscribed therapists
-- Brainspotting (BSP) mode: therapist moves the ball with the mouse, patient sees smooth real-time motion
-
-## Who It Serves
-- Licensed EMDR therapists conducting remote therapy sessions
-- Patients receiving EMDR therapy for trauma processing
-- Mental health professionals needing a free, reliable bilateral stimulation tool
-
-## Conditions Treated with EMDR
-- Post-Traumatic Stress Disorder (PTSD)
-- Anxiety disorders and panic attacks
-- Depression and emotional trauma
-- Phobias and obsessive-compulsive disorders
-- Relationship trauma and couples therapy
-
-## Technical Details
-- Real-time WebSocket sync (Node.js / Express backend)
-- 8 languages: English, Russian, German, Spanish, French, Portuguese, Japanese, Chinese
-- No registration required — instant session creation
-- Premium subscription via Telegram Stars (75⭐ / 30 days) for permanent custom links
-- [Telegram Bot](https://t.me/emdrbilateral_bot) for subscription management
-
-## Developer
-- David Bugaev
-- [GitHub](https://github.com/davidbugayov)
-- [Email](mailto:davidbugayov@ya.ru)
+## Practice guides in English and Spanish
+${practices.directory(false)}
 `
     res.setHeader('Content-Type', 'text/markdown; charset=utf-8')
     res.setHeader('Cache-Control', 'public, max-age=86400')
@@ -307,14 +220,14 @@ ${isRu ? '' : englishGuides.guides.map((g) => '<url><loc>' + base + '/' + g.slug
 <channel>
   <title>ДПДГ онлайн — бесплатный EMDR тренажёр | BilateralBound</title>
   <link>${baseUrl}</link>
-  <description>ДПДГ (EMDR) онлайн бесплатно: билатеральная стимуляция движущимся шариком для лечения ПТСР, тревоги и травм. Без регистрации.</description>
+  <description>Бесплатный инструмент для ДПДГ онлайн с движущимся шариком и двусторонним звуком.</description>
   <language>ru</language>
   <lastBuildDate>${now}</lastBuildDate>
   <atom:link href="${baseUrl}/rss.xml" rel="self" type="application/rss+xml" />
   <item>
     <title>ДПДГ онлайн — бесплатный EMDR тренажёр билатеральной стимуляции</title>
     <link>${baseUrl}/</link>
-    <description>Бесплатный ДПДГ (EMDR) тренажёр онлайн: билатеральная стимуляция движущимся шариком для снижения тревоги, стресса и ПТСР. Без регистрации. 8 языков.</description>
+    <description>Бесплатный ДПДГ (EMDR) тренажёр онлайн: билатеральная стимуляция движущимся шариком для сессий с терапевтом. Без регистрации. 8 языков.</description>
     <pubDate>${now}</pubDate>
     <guid>${baseUrl}/</guid>
   </item>
@@ -334,14 +247,14 @@ ${isRu ? '' : englishGuides.guides.map((g) => '<url><loc>' + base + '/' + g.slug
 <channel>
   <title>BilateralBound — Free Online EMDR Therapy Platform</title>
   <link>${baseUrl}</link>
-  <description>Free online EMDR (bilateral stimulation) tool for anxiety, stress and PTSD relief. No registration. 8 languages.</description>
+  <description>Free online EMDR (bilateral stimulation) tool for therapist-led sessions. No registration. 8 languages.</description>
   <language>en</language>
   <lastBuildDate>${now}</lastBuildDate>
   <atom:link href="${baseUrl}/rss.xml" rel="self" type="application/rss+xml" />
   <item>
     <title>Free Online EMDR Tool — Bilateral Stimulation Light Bar</title>
     <link>${baseUrl}/</link>
-    <description>Free online EMDR tool with bilateral stimulation light bar for anxiety, stress and PTSD relief. No registration. 8 languages.</description>
+    <description>Free online EMDR tool with bilateral stimulation light bar for therapist-led sessions. No registration. 8 languages.</description>
     <pubDate>${now}</pubDate>
     <guid>${baseUrl}/</guid>
   </item>

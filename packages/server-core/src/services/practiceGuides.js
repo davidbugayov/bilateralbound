@@ -114,7 +114,7 @@ const guides = [
       'For a quiet practice, turn off narration before starting. Adjust the background volume separately and leave a little time to sit up after the timer ends.'
     ],
     ru: [
-      'shavasana',
+      'shavasana-s-golosom',
       'Шавасана с голосовым сопровождением',
       '«Утро у озера» — шавасана на 3, 5, 10 или 20 минут. Выберите мужской или женский голос на русском языке либо оставьте только фоновый звук.',
       'Устройтесь удобно лёжа, дайте рукам свободно лежать вдоль тела. Обратите внимание на точки опоры. Дышите в собственном ритме без счёта.',
@@ -179,12 +179,20 @@ function render(g, lang, isRu) {
   const [open, breath, med, before, other] = labels[lang]
   const suffix = lang === (isRu ? 'ru' : 'en') ? '' : '?lang=' + lang
   const timer =
-    '/breathing' +
-    suffix +
-    (suffix ? '&amp;' : '?') +
-    'technique=' +
-    g.method +
-    '#practice'
+    '/breathing?lang=' + lang + '&amp;technique=' + g.method + '#practice'
+  const schema = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description: summary,
+    inLanguage: lang,
+    url: url(g, lang),
+    isPartOf: {
+      '@type': 'WebSite',
+      name: 'BilateralBound',
+      url: domains[lang] + '/'
+    }
+  }).replaceAll('<', '\\u003c')
   const alternatives = [...languages, 'x-default']
     .map(
       (l) =>
@@ -199,6 +207,7 @@ function render(g, lang, isRu) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} | BilateralBound</title><meta name="description" content="${summary}">
 <link rel="canonical" href="${url(g, lang)}">${alternatives}
+<script type="application/ld+json">${schema}</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#091628;color:#f0f7ff;font:1.07rem/1.65 system-ui,sans-serif}
 main{width:min(90%,42rem);margin:auto;padding:2rem 0 4rem}a{color:#93e5dc;text-underline-offset:.24em}
@@ -236,4 +245,12 @@ function sitemap(isRu) {
     )
     .join('\n')
 }
-module.exports = { register, links, sitemap }
+function directory(isRu) {
+  return (isRu ? ['ru'] : ['en', 'es'])
+    .flatMap((lang) =>
+      guides.map((g) => '- [' + g[lang][1] + '](' + url(g, lang) + ')')
+    )
+    .join('\n')
+}
+
+module.exports = { register, links, sitemap, directory }
