@@ -25,15 +25,7 @@ class WebSocketManager {
       session.viewerConnected = true
     }
 
-    // Сбрасываем таймер частичного отключения если оба снова подключены
-    if (session.controllerConnected && session.viewerConnected) {
-      session.partialDisconnectTime = null
-      this.logger.logSession(
-        sessionId,
-        'Both participants reconnected - timeout cleared'
-      )
-    }
-
+    session.pendingDeleteAt = null
     this.logger.logSession(sessionId, `${role} connected via WebSocket`)
     return true
   }
@@ -50,14 +42,6 @@ class WebSocketManager {
     session.clients.delete(ws)
     this._updateConnectionStatus(session, role)
     this.logger.logSession(sessionId, `${role} disconnected via WebSocket`)
-
-    if (!session.controllerConnected || !session.viewerConnected) {
-      session.partialDisconnectTime = Date.now()
-      this.logger.logSession(
-        sessionId,
-        'Partial disconnect detected - 15 min timeout started'
-      )
-    }
 
     return sessionId
   }

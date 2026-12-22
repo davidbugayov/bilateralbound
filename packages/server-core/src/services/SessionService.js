@@ -54,6 +54,7 @@ class SessionService {
    */
   async createSession(ballState = {}) {
     const session = await this.repo.create({ ballState })
+    if (!session) throw new Error('Session capacity reached')
     this.physics.initializeEngine(session)
     this.analytics.recordSessionCreated(session.id)
     this.analytics.updatePeak(this.getSessionCount())
@@ -197,11 +198,8 @@ class SessionService {
     const expiredSessions = this.repo.cleanupExpired()
     if (expiredSessions.length > 0) {
       this.logger.info(`Cleaned up ${expiredSessions.length} expired sessions.`)
-      for (const { id, reason } of expiredSessions) {
-        const session = this.repo.findById(id)
-        if (session) {
-          this.physics.stopPhysics(session)
-        }
+      for (const { id, reason, session } of expiredSessions) {
+        this.physics.stopPhysics(session)
         // Clear delta compression cache to prevent memory leak
         this.broadcast.clearDeltaCache(id)
         this.analytics.recordSessionEnded(id)
@@ -227,17 +225,6 @@ class SessionService {
     const session = this.repo.findById(sessionId)
     if (session) {
       session.lastActivity = Date.now()
-      session.pendingDeleteAt = null // cancel pending deletion on reconnect
-
-      // Restore physics engine if it was freed on last disconnect
-      if (!session.physicsEngine) {
-        this.physics.initializeEngine(session)
-        this.logger.logSession(
-          sessionId,
-          'Physics engine restored on reconnect'
-        )
-      }
-
       this._handleInitialStateBroadcast(sessionId, ws, role, session)
     }
 
@@ -262,26 +249,21 @@ class SessionService {
     const clientInfo = this.getClientInfo(ws)
     const sessionId = this.wsManager.removeClient(ws)
 
-    if (sessionId) {
-      const session = this.repo.findById(sessionId)
-      if (session) {
-        const remaining = this.wsManager.getClients(sessionId)
-        if (remaining.length === 0) {
-          // No clients left — free physics engine, schedule session deletion
-          session.physicsEngine = null
-          session.pendingDeleteAt = Date.now() + PENDING_DELETE_DELAY
-          // Clear delta compression cache to prevent memory leak
-          this.broadcast.clearDeltaCache(sessionId)
-          this.logger.logSession(
-            sessionId,
-            'All clients disconnected — physics freed, session pending delete in 5 min'
-          )
-        }
-      }
-      this.broadcast.broadcastViewerStatus(sessionId)
-    }
+    if (!sessionId || !clientInfo) return
+    const session = this.repo.findById(sessionId)
+    if (!session || this.wsManager.hasRole(sessionId, clientInfo.role)) return
 
-    if (clientInfo?.role === 'controller') {
+    if (!session.clients.size) {
+      // Keep the configured engine during the grace period, paused at center.
+      this._applyBallStateUpdate(session, {
+        paused: true,
+        returnToCenter: true
+      })
+      session.pendingDeleteAt = Date.now() + PENDING_DELETE_DELAY
+      this.broadcast.clearDeltaCache(sessionId)
+    }
+    this.broadcast.broadcastViewerStatus(sessionId)
+    if (clientInfo.role === 'controller') {
       this.broadcast.broadcastControllerConnection(sessionId, false)
     }
   }

@@ -26,19 +26,12 @@ class SessionRepository {
     this.accessOrder.set(sessionId, Date.now())
   }
 
-  /**
-   * Check if session limit reached and evict oldest if needed (O(1) with LRU)
-   * @private
-   */
-  _enforceSessionLimit() {
-    if (this.sessions.size >= MAX_SESSIONS) {
-      // Первый элемент в accessOrder - самый старый (LRU)
-      const oldestId = this.accessOrder.keys().next().value
-      if (oldestId) {
-        this.sessions.delete(oldestId)
-        this.accessOrder.delete(oldestId)
-      }
+  _ensureCapacity() {
+    if (this.sessions.size < MAX_SESSIONS) return true
+    for (const id of this.accessOrder.keys()) {
+      if (!this.sessions.get(id).clients.size) return this.delete(id)
     }
+    return false
   }
 
   /**
@@ -101,7 +94,7 @@ class SessionRepository {
         : defaultBallState
 
     // Enforce session limit before creating new one
-    this._enforceSessionLimit()
+    if (!this._ensureCapacity()) return null
 
     const session = {
       id,
@@ -113,7 +106,7 @@ class SessionRepository {
       createdAt: Date.now(),
       lastActivity: Date.now(),
       lastStateUpdate: Date.now(), // Время последнего обновления состояния (для детекции неактивности)
-      partialDisconnectTime: null, // Время когда один из участников отключился
+      pendingDeleteAt: null,
       /**
        * @type {Map<WebSocket, {role: string, connectedAt: number, sessionId: string}>}
        */
@@ -156,78 +149,27 @@ class SessionRepository {
     return Array.from(this.sessions.values())
   }
 
-  /**
-   * Очищает истекшие сессии
-   * @param {number} maxAge - Максимальный возраст сессии в мс (по умолчанию 1 час)
-   * @param {number} partialDisconnectTimeout - Таймаут после частичного отключения в мс (по умолчанию 15 минут)
-   * @param {number} inactivityTimeout - Таймаут при отсутствии обновлений состояния в мс (по умолчанию 30 минут)
-   * @returns {Array} Массив ID удаленных сессий
-   */
-  cleanupExpired(
-    maxAge = 60 * 60 * 1000,
-    partialDisconnectTimeout = 15 * 60 * 1000,
-    inactivityTimeout = 30 * 60 * 1000
-  ) {
+  cleanupExpired(maxAge = 60 * 60 * 1000) {
     const now = Date.now()
-    const expiredIds = []
-
+    const expired = []
     for (const [id, session] of this.sessions) {
-      const age = now - session.createdAt
-      const inactiveTime = now - (session.lastActivity || session.createdAt)
-      const noUpdatesTime = now - (session.lastStateUpdate || session.createdAt)
-
-      // Причины удаления сессии:
-      // 1. Сессия старше 1 часа (maxAge)
-      if (age > maxAge) {
-        expiredIds.push({ id, reason: 'max_age_exceeded' })
-        continue
-      }
-
-      // 2. Один из участников отключился более 15 минут назад
-      if (session.partialDisconnectTime) {
-        const disconnectAge = now - session.partialDisconnectTime
-        if (disconnectAge > partialDisconnectTimeout) {
-          expiredIds.push({ id, reason: 'partial_disconnect_timeout' })
-          continue
-        }
-      }
-
-      // 3. Полная неактивность (никто не подключен) более 30 минут
-      if (
-        !session.controllerConnected &&
-        !session.viewerConnected &&
-        inactiveTime > 30 * 60 * 1000
-      ) {
-        expiredIds.push({ id, reason: 'full_inactivity' })
-        continue
-      }
-
-      // 4. Нет обновлений состояния более 30 минут (свернутая вкладка/неактивная сессия)
-      // Проверяем только если хотя бы один клиент подключен
-      if (
-        (session.controllerConnected || session.viewerConnected) &&
-        noUpdatesTime > inactivityTimeout
-      ) {
-        expiredIds.push({ id, reason: 'no_state_updates' })
-        continue
-      }
-
-      // 5. Controller created session but viewer never connected — cleanup after 10 min
-      if (
-        session.controllerConnected &&
-        !session.viewerConnected &&
-        now - session.createdAt > 10 * 60 * 1000
-      ) {
-        expiredIds.push({ id, reason: 'stale_controller_no_viewer' })
-        continue
-      }
-    }
-
-    for (const { id } of expiredIds) {
+      if (session.clients.size) continue
+      // A recent disconnect always gets its full reconnect window.
+      const deadline =
+        session.pendingDeleteAt ??
+        Math.min(
+          session.createdAt + maxAge,
+          session.lastActivity + 30 * 60 * 1000
+        )
+      if (now < deadline) continue
       this.delete(id)
+      expired.push({
+        id,
+        session,
+        reason: session.pendingDeleteAt ? 'disconnected' : 'inactive'
+      })
     }
-
-    return expiredIds
+    return expired
   }
 }
 

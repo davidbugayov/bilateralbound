@@ -295,16 +295,6 @@ class PhysicsService {
 
       if (!this.clientSimulationOnly) {
         for (const session of this.repo.sessions.values()) {
-          if (session.pendingDeleteAt && Date.now() > session.pendingDeleteAt) {
-            this.repo.delete(session.id)
-            this.analytics.recordSessionEnded(session.id)
-            this.logger.logSession(
-              session.id,
-              'Session deleted after grace period'
-            )
-            continue
-          }
-
           if (!session.physicsEngine) continue
 
           const hasViewers = this.webSocketManager.hasRole(session.id, 'viewer')

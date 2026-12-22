@@ -75,13 +75,15 @@ tmp/
 temp/
 
 # AI tools
+.codex-attachments/
+.swarm/
+.mcp.json
 .claude/
 .claudeignore
 .claude-flow/
 .agents/
 .clinerules/
 .cursor/
-.playwright-mcp/
 
 # IDE files
 .vscode/

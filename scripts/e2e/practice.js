@@ -35,7 +35,10 @@ async function test() {
         '?lang=' + lang
       )
       assert.equal(
-        await p.$eval('.instructions a:last-child', (a) => a.search),
+        await p.$eval(
+          '.instructions a[data-i18n="breathing.telegram"]',
+          (a) => a.search
+        ),
         '?startapp=breathing'
       )
       await click('#sections button:nth-child(3)')

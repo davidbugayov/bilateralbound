@@ -420,7 +420,7 @@ function handleWebSocketClose(
   const clientInfo = webSocketManager.getClientInfo(ws)
   sessionService.handleWebSocketDisconnection(ws)
 
-  if (!clientInfo) return
+  if (!clientInfo || webSocketManager.hasRole(sessionId, role)) return
 
   sendDisconnectionNotification(
     sessionId,

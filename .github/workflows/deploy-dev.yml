@@ -53,43 +53,7 @@ jobs:
           # Verify key is valid
           ssh-keygen -l -f ~/.ssh/deploy_key || { echo "ERROR: Key format invalid"; exit 1; }
 
-          SSH_CMD="ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o IdentitiesOnly=yes"
-
-          echo "=== Syncing code ==="
-          rsync -az --delete \
-            --exclude node_modules \
-            --exclude .git \
-            --exclude dist \
-            --exclude .scannerwork \
-            --exclude test-results \
-            --exclude data \
-            --exclude .github \
-            -e "$SSH_CMD" \
-            ${{ github.workspace }}/ root@144.31.254.153:/var/www/dev.emdrbilateral.online/
-
-          echo "=== Installing and building ==="
-          $SSH_CMD root@144.31.254.153 << 'SCRIPT'
-          set -e
-          cd /var/www/dev.emdrbilateral.online
-          npm install --ignore-scripts
-          cd packages/web-client
-          npm install --ignore-scripts
-          cd /var/www/dev.emdrbilateral.online
-          npm run build:prod
-          systemctl restart emdrbilateral-dev
-          sleep 3
-          SCRIPT
-
-          echo "=== Health check ==="
-          for i in $(seq 1 30); do
-            STATUS=$($SSH_CMD root@144.31.254.153 "systemctl is-active emdrbilateral-dev" 2>/dev/null)
-            if [ "$STATUS" = "active" ]; then
-              echo "Service is running"
-              $SSH_CMD root@144.31.254.153 "curl -s -o /dev/null -w 'HTTP %{http_code}' http://localhost:3003/"
-              exit 0
-            fi
-            echo "Waiting... ($i/30)"
-            sleep 2
-          done
-          echo "Service failed to start"
-          exit 1
+          eval "$(ssh-agent -s)"
+          ssh-add ~/.ssh/deploy_key
+          npm ci --no-audit --no-fund
+          npm run deploy:dev
