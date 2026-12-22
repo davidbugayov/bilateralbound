@@ -138,6 +138,10 @@ for (const lang of SUPPORTED_LANGUAGES) {
         '&technique=478&go=1'
     )
     assert.equal(buttons[1].text, '🌬 ' + labels(lang).exercises)
+    assert.equal(
+      buttons[1].web_app.url,
+      'https://emdrbilateral.online/breathing?lang=' + lang + '&technique=478'
+    )
     assert.deepEqual(
       buttons
         .slice(2, 6)

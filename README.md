@@ -122,7 +122,7 @@ node scripts/e2e/test-localized-home.js https://emdrbilateral.ru
 
 ## Telegram-бот
 
-В личном чате с [@emdrbilateral_bot](https://t.me/emdrbilateral_bot) отправьте `/breathe`. Кнопка **BilateralBound** рядом с полем ввода открывает Mini App. Из меню бота **Быстрый старт 4–7–8** сразу запускает трёхсекундный отсчёт. [Ссылка на дыхание](https://t.me/emdrbilateral_bot?start=breathe) открывает то же меню без счёта на оплату.
+В личном чате с [@emdrbilateral_bot](https://t.me/emdrbilateral_bot) отправьте `/breathe`. Кнопка **BilateralBound** рядом с полем ввода открывает Mini App. Кнопка **Быстрый старт 4–7–8** открывает упражнение со скрытым меню. Чтобы начать, нажмите **Старт**. [Ссылка на дыхание](https://t.me/emdrbilateral_bot?start=breathe) открывает то же меню без счёта на оплату.
 
 | Команда      | Что делает бот                                                                                                             |
 | ------------ | -------------------------------------------------------------------------------------------------------------------------- |

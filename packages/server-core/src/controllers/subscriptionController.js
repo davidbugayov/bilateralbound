@@ -399,9 +399,9 @@ function registerSubscriptionRoutes(
             (isDev && baseUrl) || 'https://emdrbilateral.online'
           )
           url.searchParams.set('lang', lang)
-          if (section === 'quick') {
+          if (section === 'quick' || section === 'exercises') {
             url.searchParams.set('technique', '478')
-            url.searchParams.set('go', '1')
+            if (section === 'quick') url.searchParams.set('go', '1')
           } else if (section === 'belly' || section === 'grounding') {
             url.searchParams.set('technique', section)
           } else if (section) url.searchParams.set('view', section)
@@ -418,7 +418,7 @@ function registerSubscriptionRoutes(
             open('🪷 ' + l.meditations, 'grounding')
           ],
           [open('🌙 ' + l.quick + ' 4–7–8', 'quick')],
-          [open('🌬 ' + l.exercises)],
+          [open('🌬 ' + l.exercises, 'exercises')],
           [open('🔵 ' + l.emdr, 'emdr')],
           [
             open('📊 ' + l.stats, 'stats'),
