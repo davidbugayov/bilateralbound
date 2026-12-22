@@ -37,6 +37,16 @@ jobs:
       - name: Install SSH client
         run: sudo apt-get update && sudo apt-get install -y openssh-client rsync
 
+      - name: Prepare browser for release checks
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: |
+          npm ci --no-audit --no-fund --ignore-scripts
+          export PUPPETEER_EXECUTABLE_PATH="$(command -v google-chrome)"
+          test -x "$PUPPETEER_EXECUTABLE_PATH"
+          node -e "require('puppeteer').launch().then(browser => browser.close())"
+          echo "PUPPETEER_EXECUTABLE_PATH=$PUPPETEER_EXECUTABLE_PATH" >> "$GITHUB_ENV"
+
       - name: Deploy
         env:
           SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_KEY }}
@@ -55,5 +65,4 @@ jobs:
 
           eval "$(ssh-agent -s)"
           ssh-add ~/.ssh/deploy_key
-          npm ci --no-audit --no-fund
           npm run deploy:dev
