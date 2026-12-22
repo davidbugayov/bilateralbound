@@ -841,6 +841,19 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
     logger.error('Max reconnect attempts reached')
     _Notifications.showConnectionError()
   })
+  wsClient.on('session_timeout', () => {
+    previewPhysicsEngine?.setPaused(true)
+    setControlsEnabled(false)
+    showCriticalError(
+      globalThis.i18n?.t('controller.disconnected') || 'Disconnected',
+      globalThis.i18n?.t('controller.sessionLost') ||
+        'Session expired. Please reload the page.',
+      {
+        label: globalThis.i18n?.t('desk.retry') || 'Try again',
+        callback: () => globalThis.location.reload()
+      }
+    )
+  })
   wsClient.on('session_lost', () => {
     logger.error('Session lost (evicted by server)')
     showCriticalError(

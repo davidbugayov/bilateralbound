@@ -1136,6 +1136,16 @@ function setupWebSocketHandlers(wsClient, sessionId) {
     handleWebSocketError(error)
   })
 
+  wsClient.on('session_timeout', () => {
+    clearTimeout(_controllerDisconnectTimer)
+    hideConnectionBanner()
+    physicsEngine?.setPaused(true)
+    showError(
+      globalThis.i18n?.t('controller.sessionLost') ||
+        'Session expired. Please reload the page.'
+    )
+  })
+
   wsClient.on('maxReconnectAttemptsReached', () => {
     const msg =
       globalThis.i18n?.t('viewer.connectionFailed') ||

@@ -1,5 +1,6 @@
 'use strict'
-// Интерфейс для управления WebSocket соединениями
+const UNPAIRED_TIMEOUT_MS = 15 * 60 * 1000
+
 class WebSocketManager {
   constructor(sessionRepository, logger) {
     this.sessionRepository = sessionRepository
@@ -26,6 +27,7 @@ class WebSocketManager {
     }
 
     session.pendingDeleteAt = null
+    this._updatePairTimer(session)
     this.logger.logSession(sessionId, `${role} connected via WebSocket`)
     return true
   }
@@ -41,6 +43,7 @@ class WebSocketManager {
 
     session.clients.delete(ws)
     this._updateConnectionStatus(session, role)
+    this._updatePairTimer(session)
     this.logger.logSession(sessionId, `${role} disconnected via WebSocket`)
 
     return sessionId
@@ -53,6 +56,27 @@ class WebSocketManager {
    */
   getClientInfo(ws) {
     return this._wsIndex.get(ws) || null
+  }
+
+  _updatePairTimer(session) {
+    if (
+      !session.clients.size ||
+      (session.controllerConnected && session.viewerConnected)
+    ) {
+      clearTimeout(session.pairTimer)
+      session.pairTimer = null
+      return
+    }
+
+    // Additional tabs of the same role must not extend the waiting period.
+    if (session.pairTimer) return
+    session.pairTimer = setTimeout(() => {
+      session.pairTimer = null
+      for (const ws of session.clients.keys()) {
+        ws.close(1008, 'Participant timeout')
+      }
+    }, UNPAIRED_TIMEOUT_MS)
+    session.pairTimer.unref()
   }
 
   _updateConnectionStatus(session, disconnectedRole) {

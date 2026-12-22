@@ -195,3 +195,20 @@ test('clock retries are bounded and cancelled on socket close', async (t) => {
   t.mock.timers.tick(25000)
   assert.equal(socket.last.id, last)
 })
+
+test('unpaired timeout requests a manual reload without retrying', async (t) => {
+  const { client, sockets } = harness(t)
+  const expired = t.mock.fn()
+  const failed = t.mock.fn()
+  client.on('session_timeout', expired)
+  client.on('maxReconnectAttemptsReached', failed)
+  const ready = client.connect()
+  sockets[0].onopen()
+  await ready
+  sockets[0].onclose({ code: 1008, reason: 'Participant timeout' })
+  t.mock.timers.tick(900000)
+  assert.equal(expired.mock.callCount(), 1)
+  assert.equal(failed.mock.callCount(), 0)
+  assert.equal(sockets.length, 1)
+  assert.equal(client.reconnectTimer, null)
+})

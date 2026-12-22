@@ -294,7 +294,7 @@ function setupWebSocketServer(
     })
   })
 
-  // Allow up to 3 missed pings (90s grace period) before terminating.
+  // Three missed replies are tolerated. The fourth ends this socket.
   // This prevents false disconnects for mobile/bg tabs where timers are throttled.
   const MAX_MISSED_PINGS = 3
   const heartbeatInterval = setInterval(function ping() {
@@ -306,7 +306,8 @@ function setupWebSocketServer(
             { missedPings: ws._missedPings },
             'WS terminated after max missed pings'
           )
-          return ws.terminate()
+          ws.terminate()
+          continue
         }
         // Still send a ping to give it one more chance
         try {

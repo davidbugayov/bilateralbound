@@ -102,3 +102,47 @@ test('closing a superseded socket keeps both roles connected', (t) => {
   assert.equal(broadcast.broadcastControllerConnection.mock.callCount(), 0)
   assert.equal(broadcast.broadcastViewerStatus.mock.callCount(), 0)
 })
+
+test('one role times out after 15 minutes even with duplicate tabs', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const repo = new SessionRepository()
+  const manager = new WebSocketManager(repo, { logSession() {} })
+  const { id } = repo.findOrCreateById('waiting')
+  const first = { close: t.mock.fn() }
+  const second = { close: t.mock.fn() }
+  manager.addClient(id, first, 'controller')
+  t.mock.timers.tick(899999)
+  manager.addClient(id, second, 'controller')
+  assert.equal(first.close.mock.callCount(), 0)
+  t.mock.timers.tick(1)
+  for (const socket of [first, second]) {
+    assert.deepEqual(socket.close.mock.calls[0].arguments, [
+      1008,
+      'Participant timeout'
+    ])
+    manager.removeClient(socket)
+  }
+  assert.equal(manager.getClients(id).length, 0)
+})
+
+test('returning partner cancels expiry and a later departure starts a full new window', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const repo = new SessionRepository()
+  const manager = new WebSocketManager(repo, { logSession() {} })
+  const { id } = repo.findOrCreateById('paired')
+  const viewer = { close: t.mock.fn() }
+  const controller = { close: t.mock.fn() }
+  manager.addClient(id, viewer, 'viewer')
+  manager.addClient(id, controller, 'controller')
+  t.mock.timers.tick(7200000)
+  manager.removeClient(controller)
+  t.mock.timers.tick(899999)
+  manager.addClient(id, controller, 'controller')
+  t.mock.timers.tick(900000)
+  manager.removeClient(controller)
+  t.mock.timers.tick(899999)
+  assert.equal(viewer.close.mock.callCount(), 0)
+  t.mock.timers.tick(1)
+  assert.equal(viewer.close.mock.callCount(), 1)
+  assert.equal(controller.close.mock.callCount(), 0)
+})

@@ -394,6 +394,10 @@ class WebSocketClient {
     const terminal = [1008, 4001].includes(event.code)
     if (terminal) this.close()
     this._emit('close', event)
+    if (event.code === 1008 && event.reason === 'Participant timeout') {
+      this._emit('session_timeout')
+      return
+    }
     if (terminal) this._emit('maxReconnectAttemptsReached')
     // Если обработчик 'close' намеренно закрыл сокет (close() во время события) —
     // не планировать переподключение (например, сессия удалена на сервере).
