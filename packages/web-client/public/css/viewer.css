@@ -6,6 +6,7 @@ html {
   height: 100dvh;
   overscroll-behavior: none;
 }
+
 .viewer-container {
   flex: 1;
   position: relative;
@@ -14,6 +15,7 @@ html {
   flex-direction: column;
   height: 100%;
 }
+
 .viewer-canvas {
   position: absolute;
   top: 0;
@@ -25,11 +27,13 @@ html {
   will-change: transform;
   contain: layout style;
 }
+
 .status-overlay {
   position: absolute;
   top: 20px;
   left: 20px;
 }
+
 .status-indicator {
   background: rgb(2 6 23 / 75%);
   border: 1px solid rgb(255 255 255 / 10%);
@@ -46,6 +50,7 @@ html {
     border-color 0.3s ease,
     box-shadow 0.3s ease;
 }
+
 .status-online {
   border-color: rgb(34 197 94 / 40%);
   color: #22c55e;
@@ -53,6 +58,7 @@ html {
     0 2px 12px rgb(34 197 94 / 15%),
     inset 0 1px 0 rgb(255 255 255 / 5%);
 }
+
 .status-offline {
   border-color: rgb(239 68 68 / 40%);
   color: #ef4444;
@@ -60,6 +66,7 @@ html {
     0 2px 12px rgb(239 68 68 / 15%),
     inset 0 1px 0 rgb(255 255 255 / 5%);
 }
+
 .fullscreen-btn {
   position: absolute;
   top: 20px;
@@ -80,6 +87,7 @@ html {
     0 2px 8px rgb(0 0 0 / 30%),
     inset 0 1px 0 rgb(255 255 255 / 5%);
 }
+
 .fullscreen-btn:hover {
   background: rgb(6 182 212 / 15%);
   border-color: rgb(34 211 238 / 30%);
@@ -89,6 +97,7 @@ html {
     inset 0 1px 0 rgb(255 255 255 / 8%);
   transform: scale(1.03);
 }
+
 .loading {
   position: absolute;
   top: 50%;
@@ -106,6 +115,7 @@ html {
   align-items: center;
   gap: 16px;
 }
+
 .loading::before {
   content: '';
   display: block;
@@ -118,6 +128,7 @@ html {
   animation: spin 1s linear infinite;
   box-shadow: 0 0 20px rgb(6 182 212 / 25%);
 }
+
 .loading::after {
   content: '';
   display: block;
@@ -131,31 +142,38 @@ html {
   border: 1px solid rgb(34 211 238 / 8%);
   animation: spin 2s linear infinite reverse;
 }
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
 }
+
 body.light-theme {
   background: linear-gradient(135deg, #f8fafc 0, #e2e8f0 50%, #f8fafc 100%);
 }
+
 body.light-theme .viewer-canvas {
   background: #fff;
 }
+
 body.light-theme .status-overlay {
   background: rgb(255 255 255 / 95%);
   border-color: rgb(148 163 184 / 30%);
   color: #1e293b;
   backdrop-filter: blur(10px);
 }
+
 body.light-theme .status-online {
   border-color: #22c55e;
   color: #22c55e;
 }
+
 body.light-theme .status-offline {
   border-color: #ef4444;
   color: #ef4444;
 }
+
 body.light-theme .fullscreen-btn {
   background: rgb(255 255 255 / 95%);
   border-color: rgb(148 163 184 / 30%);
@@ -163,6 +181,7 @@ body.light-theme .fullscreen-btn {
   backdrop-filter: blur(10px);
   box-shadow: 0 2px 8px rgb(0 0 0 / 10%);
 }
+
 body.light-theme .fullscreen-btn:hover {
   background: rgb(241 245 249 / 90%);
   border-color: rgb(148 163 184 / 50%);
@@ -170,16 +189,20 @@ body.light-theme .fullscreen-btn:hover {
   box-shadow: 0 4px 12px rgb(0 0 0 / 8%);
   transform: scale(1.03);
 }
+
 body.light-theme .loading {
   color: #1e293b;
 }
+
 body.light-theme .loading::after {
   border-color: #3b82f6;
   border-top-color: transparent;
 }
+
 .status-overlay.status-waiting {
   animation: pulse-border 2s ease-in-out infinite;
 }
+
 .status-overlay.status-waiting::before {
   content: '';
   position: absolute;
@@ -192,33 +215,39 @@ body.light-theme .loading::after {
   border-radius: 50%;
   animation: pulse-dot 2s ease-in-out infinite;
 }
+
 .status-overlay.status-waiting {
   padding-left: 35px;
   border-color: #3b82f6;
   color: #60a5fa;
 }
+
 @keyframes pulse-border {
   0%,
   100% {
     border-color: #3b82f6;
     box-shadow: 0 4px 12px rgb(59 130 246 / 20%);
   }
+
   50% {
     border-color: #60a5fa;
     box-shadow: 0 4px 20px rgb(59 130 246 / 40%);
   }
 }
+
 @keyframes pulse-dot {
   0%,
   100% {
     opacity: 0.6;
     transform: translateY(-50%) scale(1);
   }
+
   50% {
     opacity: 1;
     transform: translateY(-50%) scale(1.2);
   }
 }
+
 .hotkeys-hint {
   position: absolute;
   bottom: 22px;
@@ -239,18 +268,22 @@ body.light-theme .loading::after {
     0 2px 12px rgb(0 0 0 / 40%),
     inset 0 1px 0 rgb(255 255 255 / 4%);
 }
+
 .hotkeys-row {
   display: flex;
   align-items: center;
   gap: 6px;
 }
+
 .hotkeys-row + .hotkeys-row {
   margin-top: 6px;
 }
+
 .hotkeys-hint.hidden {
   opacity: 0;
   pointer-events: none;
 }
+
 .hotkeys-hint kbd {
   display: inline-block;
   padding: 2px 8px;
@@ -263,25 +296,30 @@ body.light-theme .loading::after {
   margin: 0 3px;
   box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
 }
+
 body.light-theme .hotkeys-hint {
   background: rgb(255 255 255 / 95%);
   border-color: rgb(148 163 184 / 30%);
   color: #1e293b;
 }
+
 body.light-theme .hotkeys-hint kbd {
   background: rgb(226 232 240 / 80%);
   border-color: rgb(148 163 184 / 40%);
   color: #1e293b;
 }
+
 @media (hover: none) and (pointer: coarse) {
   .hotkeys-hint {
     display: none;
   }
 }
+
 @media (width <= 768px) {
   .hotkeys-hint {
     display: none;
   }
+
   .status-overlay {
     top: 12px;
     left: 12px;
@@ -290,6 +328,7 @@ body.light-theme .hotkeys-hint kbd {
     border-radius: 12px;
     max-width: calc(100vw - 120px);
   }
+
   .fullscreen-btn {
     top: 12px;
     right: 12px;
@@ -300,11 +339,13 @@ body.light-theme .hotkeys-hint kbd {
     touch-action: manipulation;
     transition: all 0.2s ease;
   }
+
   .fullscreen-btn:active {
     transform: scale(0.95);
     background: rgb(0 0 0 / 90%);
   }
 }
+
 @media (width <= 480px) {
   .status-overlay {
     top: 8px;
@@ -313,6 +354,7 @@ body.light-theme .hotkeys-hint kbd {
     font-size: 12px;
     border-radius: 10px;
   }
+
   .fullscreen-btn {
     top: 8px;
     right: 8px;
@@ -322,31 +364,38 @@ body.light-theme .hotkeys-hint kbd {
     border-radius: 8px;
   }
 }
+
 .fade-in {
   animation: fadeIn 0.5s ease-in;
 }
+
 @keyframes fadeIn {
   from {
     opacity: 0;
     transform: translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
+
 .pulse {
   animation: pulse 2s infinite;
 }
+
 @keyframes pulse {
   0%,
   100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.7;
   }
 }
+
 .error-bar {
   position: fixed;
   bottom: 0;
@@ -370,47 +419,57 @@ body.light-theme .hotkeys-hint kbd {
   z-index: 999;
   animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
 .error-bar.show {
   display: flex;
 }
+
 .error-bar.hidden {
   display: none !important;
 }
+
 @keyframes slideUp {
   from {
     transform: translateY(100%);
     opacity: 0;
   }
+
   to {
     transform: translateY(0);
     opacity: 1;
   }
 }
+
 .error-bar-icon {
   font-size: 16px;
   flex-shrink: 0;
 }
+
 .error-bar-content {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
+
 .error-bar-title {
   font-weight: 600;
   font-size: 13px;
   color: #fef3c7;
 }
+
 .error-bar-message {
   font-size: 12px;
   opacity: 0.9;
   color: #fed7aa;
 }
+
 .error-bar-actions {
   display: flex;
   gap: 8px;
   flex-shrink: 0;
 }
+
 .error-bar-btn {
   background: rgb(255 255 255 / 15%);
   border: 1px solid rgb(255 255 255 / 20%);
@@ -424,13 +483,16 @@ body.light-theme .hotkeys-hint kbd {
   white-space: nowrap;
   touch-action: manipulation;
 }
+
 .error-bar-btn:hover {
   background: rgb(255 255 255 / 25%);
   border-color: rgb(255 255 255 / 30%);
 }
+
 .error-bar-btn:active {
   transform: scale(0.95);
 }
+
 .error-bar-close {
   background: 0 0;
   border: none;
@@ -441,9 +503,11 @@ body.light-theme .hotkeys-hint kbd {
   transition: color 0.2s ease;
   flex-shrink: 0;
 }
+
 .error-bar-close:hover {
   color: rgb(255 255 255 / 80%);
 }
+
 body.light-theme .error-bar {
   background: linear-gradient(
     90deg,
@@ -453,26 +517,33 @@ body.light-theme .error-bar {
   color: #7c2d12;
   border-color: rgb(251 146 60 / 20%);
 }
+
 body.light-theme .error-bar-title {
   color: #7c2d12;
 }
+
 body.light-theme .error-bar-message {
   color: #92400e;
 }
+
 body.light-theme .error-bar-btn {
   background: rgb(0 0 0 / 10%);
   border-color: rgb(0 0 0 / 20%);
   color: #7c2d12;
 }
+
 body.light-theme .error-bar-btn:hover {
   background: rgb(0 0 0 / 15%);
 }
+
 body.light-theme .error-bar-close {
   color: rgb(124 45 18 / 60%);
 }
+
 body.light-theme .error-bar-close:hover {
   color: #7c2d12;
 }
+
 .unmute-overlay {
   position: fixed;
   bottom: 20px;
@@ -483,11 +554,13 @@ body.light-theme .error-bar-close:hover {
   max-width: fit-content;
   transition: opacity 0.3s ease;
 }
+
 .unmute-overlay.hidden {
   display: none !important;
   opacity: 0;
   pointer-events: none;
 }
+
 .unmute-btn {
   background: rgb(0 0 0 / 70%) !important;
   color: #fff !important;
@@ -509,16 +582,20 @@ body.light-theme .error-bar-close:hover {
     transform 0.2s,
     background-color 0.2s;
 }
+
 .unmute-btn span:first-child {
   font-size: 1rem;
 }
+
 .unmute-btn:hover {
   background: rgb(0 0 0 / 85%);
   transform: scale(1.05);
 }
+
 .unmute-btn:active {
   transform: scale(0.95);
 }
+
 #errorStatesContainer,
 .error-states-container {
   display: none;
@@ -528,6 +605,7 @@ body.light-theme .error-bar-close:hover {
   max-width: 350px;
   z-index: 100;
 }
+
 .error-message {
   background: linear-gradient(
     135deg,
@@ -548,10 +626,12 @@ body.light-theme .error-bar-close:hover {
     opacity 0.3s ease,
     transform 0.3s ease;
 }
+
 .error-message.show {
   opacity: 1;
   transform: translateY(0);
 }
+
 .error-message-title {
   font-weight: 600;
   color: #fb923c;
@@ -560,16 +640,19 @@ body.light-theme .error-bar-close:hover {
   align-items: center;
   gap: 6px;
 }
+
 .error-message-text {
   font-size: 12px;
   line-height: 1.5;
   color: #fcd34d;
 }
+
 .error-message-actions {
   display: flex;
   gap: 8px;
   margin-top: 8px;
 }
+
 .error-message-btn {
   background: rgb(251 146 60 / 20%);
   border: 1px solid rgb(251 146 60 / 30%);
@@ -581,10 +664,12 @@ body.light-theme .error-bar-close:hover {
   cursor: pointer;
   transition: all 0.2s ease;
 }
+
 .error-message-btn:hover {
   background: rgb(251 146 60 / 30%);
   border-color: rgb(251 146 60 / 40%);
 }
+
 .error-states-container {
   position: fixed;
   bottom: 70px;
@@ -596,19 +681,23 @@ body.light-theme .error-bar-close:hover {
   padding: 0 16px;
   pointer-events: none;
 }
+
 .error-states-container .bb-hint {
   pointer-events: auto;
   max-width: 520px;
   width: 100%;
 }
-@media (max-width: 640px) {
+
+@media (width <= 640px) {
   .error-states-container {
     bottom: 60px;
   }
 }
+
 #errorStatesContainer {
   display: flex !important;
 }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::after,

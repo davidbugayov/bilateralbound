@@ -8,7 +8,7 @@
   font-size: 0.82rem;
   font-weight: 600;
   font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -33,28 +33,28 @@ body > header:has(.sub-badge) {
 .sub-badge--active {
   background: linear-gradient(
     135deg,
-    rgba(96, 165, 250, 0.16),
-    rgba(139, 92, 246, 0.12)
+    rgb(96 165 250 / 16%),
+    rgb(139 92 246 / 12%)
   );
   color: #a5d0ff;
-  border: 1px solid rgba(96, 165, 250, 0.3);
+  border: 1px solid rgb(96 165 250 / 30%);
   overflow: hidden;
 }
 
 .sub-badge--active:hover {
   background: linear-gradient(
     135deg,
-    rgba(96, 165, 250, 0.26),
-    rgba(139, 92, 246, 0.2)
+    rgb(96 165 250 / 26%),
+    rgb(139 92 246 / 20%)
   );
-  border-color: rgba(96, 165, 250, 0.55);
+  border-color: rgb(96 165 250 / 55%);
   box-shadow: 0 4px 16px rgb(96 165 250 / 25%);
   transform: translateY(-1px);
 }
 
 /* Border beam — Magic UI inspired shimmer along border */
 .sub-badge--active::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: -1px;
   border-radius: 50px;
@@ -63,9 +63,9 @@ body > header:has(.sub-badge) {
     from 0deg,
     transparent,
     transparent 30%,
-    rgba(96, 165, 250, 0.5) 40%,
-    rgba(139, 92, 246, 0.4) 50%,
-    rgba(96, 165, 250, 0.5) 60%,
+    rgb(96 165 250 / 50%) 40%,
+    rgb(139 92 246 / 40%) 50%,
+    rgb(96 165 250 / 50%) 60%,
     transparent 70%,
     transparent
   );
@@ -73,10 +73,6 @@ body > header:has(.sub-badge) {
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   mask-composite: exclude;
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
   animation: sub-beam-rotate 4s linear infinite;
   pointer-events: none;
 }
@@ -85,6 +81,7 @@ body > header:has(.sub-badge) {
   from {
     transform: rotate(0deg);
   }
+
   to {
     transform: rotate(360deg);
   }
@@ -92,7 +89,7 @@ body > header:has(.sub-badge) {
 
 .sub-badge--active .sub-badge__icon {
   font-size: 0.8rem;
-  filter: drop-shadow(0 0 3px rgba(250, 204, 21, 0.55));
+  filter: drop-shadow(0 0 3px rgb(250 204 21 / 55%));
 }
 
 /* ── Inactive: CTA badge ── */
@@ -125,6 +122,7 @@ body > header:has(.sub-badge) {
   100% {
     opacity: 0.5;
   }
+
   50% {
     opacity: 1;
   }
@@ -140,18 +138,18 @@ body > header:has(.sub-badge) {
 body.light-theme .sub-badge--active {
   background: linear-gradient(
     135deg,
-    rgba(37, 99, 235, 0.1),
-    rgba(124, 58, 237, 0.08)
+    rgb(37 99 235 / 10%),
+    rgb(124 58 237 / 8%)
   );
   color: #1d4ed8;
-  border-color: rgba(37, 99, 235, 0.25);
+  border-color: rgb(37 99 235 / 25%);
 }
 
 body.light-theme .sub-badge--active:hover {
   background: linear-gradient(
     135deg,
-    rgba(37, 99, 235, 0.16),
-    rgba(124, 58, 237, 0.12)
+    rgb(37 99 235 / 16%),
+    rgb(124 58 237 / 12%)
   );
   box-shadow: 0 4px 16px rgb(37 99 235 / 20%);
 }
@@ -161,9 +159,9 @@ body.light-theme .sub-badge--active::before {
     from 0deg,
     transparent,
     transparent 30%,
-    rgba(37, 99, 235, 0.35) 40%,
-    rgba(124, 58, 237, 0.3) 50%,
-    rgba(37, 99, 235, 0.35) 60%,
+    rgb(37 99 235 / 35%) 40%,
+    rgb(124 58 237 / 30%) 50%,
+    rgb(37 99 235 / 35%) 60%,
     transparent 70%,
     transparent
   );
@@ -181,10 +179,11 @@ body.light-theme .sub-badge--inactive:hover {
 }
 
 /* ── Mobile: hide text, keep icon only ── */
-@media (max-width: 520px) {
+@media (width <= 520px) {
   .sub-badge__text {
     display: none;
   }
+
   .sub-badge {
     padding: 0.4rem 0.5rem;
     gap: 0;
@@ -241,6 +240,7 @@ body.light-theme .sub-badge--inactive:hover {
     opacity: 0;
     transform: scale(0.95) translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -331,7 +331,7 @@ body.light-theme .sub-badge--inactive:hover {
 }
 
 .sub-dialog__benefit::before {
-  content: "✅";
+  content: '✅';
   flex-shrink: 0;
   font-size: 0.85rem;
 }
@@ -483,18 +483,22 @@ body.light-theme .sub-badge--inactive:hover {
 body.light-theme .sub-dialog__verify-divider {
   color: #94a3b8;
 }
+
 body.light-theme .sub-dialog__verify-input {
   border-color: rgb(203 213 225 / 70%);
   background: rgb(0 0 0 / 3%);
   color: #1e293b;
 }
+
 body.light-theme .sub-dialog__verify-input::placeholder {
   color: #94a3b8;
 }
+
 body.light-theme .sub-dialog__btn--verify {
   color: #2563eb;
   border-color: rgb(37 99 235 / 25%);
 }
+
 body.light-theme .sub-dialog__btn--verify:hover {
   background: rgb(37 99 235 / 6%);
 }
@@ -511,23 +515,27 @@ body.light-theme .sub-dialog__card {
 body.light-theme .sub-dialog__title {
   color: #1e293b;
 }
+
 body.light-theme .sub-dialog__benefit {
   color: #334155;
   background: rgb(0 0 0 / 2%);
   border-color: rgb(0 0 0 / 6%);
 }
+
 body.light-theme .sub-dialog__close {
   color: #94a3b8;
 }
+
 body.light-theme .sub-dialog__close:hover {
   color: #1e293b;
   background: rgb(226 232 240 / 70%);
 }
+
 body.light-theme .sub-dialog__note {
   color: #94a3b8;
 }
 
-@media (max-width: 520px) {
+@media (width <= 520px) {
   .sub-dialog__card {
     padding: 1.25rem 1.1rem 1rem;
   }
