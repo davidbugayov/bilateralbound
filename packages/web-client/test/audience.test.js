@@ -5,7 +5,7 @@ const vm = require('node:vm')
 const fs = require('node:fs')
 const path = require('node:path')
 const source = fs.readFileSync(
-  path.resolve(__dirname, '../public/js/main-page.js'),
+  path.resolve(__dirname, '../public/js/analytics/audience.js'),
   'utf8'
 )
 function run(hostname, consent, search = '', overrides = {}) {
@@ -13,6 +13,7 @@ function run(hostname, consent, search = '', overrides = {}) {
   const events = {}
   const store = new Map()
   const context = {
+    URL,
     URLSearchParams,
     window: {},
     document: { readyState: 'loading', addEventListener() {} },
@@ -20,7 +21,7 @@ function run(hostname, consent, search = '', overrides = {}) {
       events[key] = handler
     },
     crypto: require('node:crypto'),
-    location: { hostname, search },
+    location: { hostname, search, pathname: '/' },
     localStorage: { getItem: () => consent },
     sessionStorage: {
       getItem: (k) => store.get(k),
@@ -28,11 +29,11 @@ function run(hostname, consent, search = '', overrides = {}) {
       removeItem: (k) => store.delete(k)
     },
     csrfFetch: async (url, params) =>
-      requests.push([url, params.headers['X-BB-Visit']])
+      requests.push([url, params.headers['X-BB-Visit'], params.headers])
   }
   Object.assign(context, overrides)
   vm.runInNewContext(source, context)
-  return { requests, store, events }
+  return { requests, store, events, context }
 }
 test('only consented visits on the two website hosts count and no client link is tracked', () => {
   for (const alias of [
@@ -132,5 +133,71 @@ test('session metrics send a sanitized hit and both goal values only from the sa
         }
       ])
     )
+  }
+})
+
+test('AI attribution keeps only the first provider on a consented tab', () => {
+  for (const hostname of ['emdrbilateral.ru', 'emdrbilateral.online']) {
+    for (const [host, provider] of [
+      ['chatgpt.com', 'chatgpt'],
+      ['www.perplexity.ai', 'perplexity'],
+      ['gemini.google.com', 'gemini'],
+      ['copilot.microsoft.com', 'copilot']
+    ]) {
+      const first = run(hostname, 'accepted', '', {
+        location: { hostname, pathname: '/breathing', search: '' },
+        document: { referrer: 'https://' + host + '/private?question=secret' }
+      })
+      const headers = first.requests[0][2]
+      assert.equal(headers['X-BB-Entry'], 'landing')
+      assert.equal(headers['X-BB-AI'], provider)
+      const next = run(hostname, 'accepted', '?utm_source=gemini', {
+        sessionStorage: first.context.sessionStorage
+      })
+      const create = next.context.bbVisitHeaders()
+      assert.equal(create['X-BB-Visit'], headers['X-BB-Visit'])
+      assert.equal(create['X-BB-AI'], provider)
+      assert.equal(create['X-BB-Entry'], undefined)
+      assert.doesNotMatch(
+        JSON.stringify([...first.store, create]),
+        /secret|private/
+      )
+    }
+    for (const value of [
+      'chatgpt.com',
+      'ChatGPT',
+      'perplexity',
+      'gemini',
+      'copilot'
+    ]) {
+      assert.equal(
+        run(hostname, 'accepted', '?utm_source=' + value).requests[0][2][
+          'X-BB-AI'
+        ],
+        value.toLowerCase().split('.')[0]
+      )
+    }
+    for (const host of [
+      'chatgpt.com.evil.example',
+      'google.com',
+      'bing.com',
+      'notperplexity.ai'
+    ]) {
+      assert.equal(
+        run(hostname, 'accepted', '', {
+          document: { referrer: 'https://' + host }
+        }).requests[0][2]['X-BB-AI'],
+        undefined
+      )
+    }
+    for (const [consent, params] of [
+      ['declined', {}],
+      ['accepted', { navigator: { webdriver: true } }],
+      ['accepted', { telegramReady: true }]
+    ]) {
+      const r = run(hostname, consent, '?utm_source=chatgpt', params)
+      assert.equal(r.requests.length, 0)
+      assert.equal(r.store.size, 0)
+    }
   }
 })

@@ -175,3 +175,55 @@ test('copy and viewer milestones are unique and a preview is not a client', () =
   assert.equal(day.started, 1)
   assert.equal(day.confirmed, 0)
 })
+
+test('AI landings do not inflate home visits and paired starts count once', () => {
+  const stats = new TestCollector()
+  const key = require('node:crypto').randomUUID()
+  assert.equal(stats.recordVisit(key, undefined, '__proto__', true), false)
+  stats.recordVisit(key, undefined, 'chatgpt', true)
+  stats.recordVisit(key, undefined, 'copilot', true)
+  assert.deepEqual(stats.audienceByDay, {})
+  for (const id of ['one', 'two']) {
+    stats.recordSessionCreated(id)
+    stats.recordVisit(key, id, 'chatgpt')
+    stats.recordControllerConnected(id)
+    stats.recordViewerRequest(id, true)
+    stats.recordViewerConnected(id)
+    stats.recordFirstStart(id)
+    assert.equal(
+      Object.values(stats.aiByDay)[0].chatgpt.started,
+      id === 'one' ? undefined : 1
+    )
+    stats.recordViewerDisconnected(id)
+    stats.recordViewerRequest(id, false)
+    stats.recordViewerConnected(id)
+    stats.recordFirstStart(id)
+    stats.recordFirstStart(id)
+  }
+  const ai = stats.getStats(0).aiByDay
+  const day = Object.keys(ai)[0]
+  assert.deepEqual(Object.keys(ai[day]), ['chatgpt'])
+  assert.equal(stats.audienceByDay[day].visits, 1)
+  const rows = require('../../../scripts/audience').aiReport(
+    {
+      online: { aiByDay: ai },
+      ru: { aiByDay: { [day]: { chatgpt: { visits: 3 } } } }
+    },
+    day,
+    day
+  )
+  const combined = rows.find(
+    (r) => r.site === 'total' && r.source === 'chatgpt'
+  )
+  assert.deepEqual(
+    [
+      combined.visits,
+      combined.created,
+      combined.paired,
+      combined.started,
+      combined.startRate
+    ],
+    [4, 1, 1, 1, '25.0%']
+  )
+  assert.equal(rows.find((r) => r.source === 'gemini').startRate, '—')
+})

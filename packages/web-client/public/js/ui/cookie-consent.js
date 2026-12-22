@@ -132,7 +132,11 @@ void (function () {
       const t = globalThis.i18n.t(key)
       if (t !== key) return t
     }
-    return fallback
+    return (
+      document.querySelector('[data-guide-consent]')?.dataset[
+        key.split('.')[1]
+      ] || fallback
+    )
   }
 
   /**

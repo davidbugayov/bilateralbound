@@ -50,7 +50,15 @@ function registerSessionRoutes(
     return req.get('x-bb-visit')
   }
   app.post('/api/audience/visit', (req, res) => {
-    if (!analytics.recordVisit(visitKey(req))) return res.sendStatus(400)
+    if (
+      !analytics.recordVisit(
+        visitKey(req),
+        undefined,
+        req.get('x-bb-ai'),
+        req.get('x-bb-entry') === 'landing'
+      )
+    )
+      return res.sendStatus(400)
     return res.sendStatus(204)
   })
 
@@ -64,7 +72,7 @@ function registerSessionRoutes(
     try {
       const session = await sessionService.createSession()
       const key = visitKey(req)
-      if (key) analytics.recordVisit(key, session.id)
+      if (key) analytics.recordVisit(key, session.id, req.get('x-bb-ai'))
       logger.debug(
         { sessionId: session.id, requestId: req.id },
         'New session created'

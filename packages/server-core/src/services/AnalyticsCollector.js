@@ -26,6 +26,7 @@ class AnalyticsCollector {
     // Timestamps of session creations for today/week/month breakdown (last 90 days kept)
     this.setupByCreationDay = {}
     this.funnelByCreationDay = {}
+    this.aiByDay = {}
     this.audienceByDay = {}
     this._visits = new Map()
     this.sessionTimestamps = []
@@ -76,6 +77,7 @@ class AnalyticsCollector {
         this.totalStaleSessions = data.totalStaleSessions || 0
         this.recentSessionErrors = data.recentSessionErrors || []
         this.funnelByCreationDay = data.funnelByCreationDay || {}
+        this.aiByDay = data.aiByDay || {}
         this.audienceByDay = data.audienceByDay || {}
         this.setupByCreationDay = data.setupByCreationDay || {}
         this.sessionTimestamps = data.sessionTimestamps || []
@@ -113,6 +115,7 @@ class AnalyticsCollector {
           sessionTimestamps: this._trimTimestamps(
             Date.now() - 90 * 24 * 3600 * 1000
           ),
+          aiByDay: this.aiByDay,
           audienceByDay: this.audienceByDay,
           funnelByCreationDay: this.funnelByCreationDay,
           setupByCreationDay: this.setupByCreationDay,
@@ -138,7 +141,9 @@ class AnalyticsCollector {
   }
 
   // Only aggregated counters persist. Visit keys stay in memory for up to 30 minutes.
-  recordVisit(key, sessionId) {
+  recordVisit(key, sessionId, source, landing = false) {
+    const ai = ['chatgpt', 'perplexity', 'gemini', 'copilot'].includes(source)
+    if (landing && !ai) return false
     if (
       typeof key !== 'string' ||
       !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(key)
@@ -152,22 +157,30 @@ class AnalyticsCollector {
     let visit = this._visits.get(key)
     if (!visit) {
       const day = new Date(now).toISOString().slice(0, 10)
-      const row = (this.audienceByDay[day] ??= {
+      visit = { day, until: now + 1800000 }
+      if (ai) {
+        const sources = (this.aiByDay[day] ??= {})
+        visit.ai = sources[source] ??= { visits: 0 }
+        visit.ai.visits++
+      }
+      if (this._visits.size >= 10000)
+        this._visits.delete(this._visits.keys().next().value)
+      this._visits.set(key, visit)
+      const cutoff = new Date(now - 90 * 86400000).toISOString().slice(0, 10)
+      for (const history of [this.audienceByDay, this.aiByDay])
+        for (const date of Object.keys(history))
+          if (date < cutoff) delete history[date]
+    }
+    if (!landing && !visit.row) {
+      visit.row = this.audienceByDay[visit.day] ??= {
         visits: 0,
         created: 0,
         paired: 0,
         started: 0,
         confirmed: 0,
         returning: 0
-      })
-      row.visits++
-      visit = { row, until: now + 1800000 }
-      if (this._visits.size >= 10000)
-        this._visits.delete(this._visits.keys().next().value)
-      this._visits.set(key, visit)
-      const cutoff = new Date(now - 90 * 86400000).toISOString().slice(0, 10)
-      for (const date of Object.keys(this.audienceByDay))
-        if (date < cutoff) delete this.audienceByDay[date]
+      }
+      visit.row.visits++
     }
     const meta = this._sessionMeta.get(sessionId)
     if (meta && !meta.visit) {
@@ -183,6 +196,7 @@ class AnalyticsCollector {
     if (!visit || visit.until <= Date.now() || visit[stage]) return
     visit[stage] = true
     visit.row[stage] = (visit.row[stage] || 0) + 1
+    if (visit.ai) visit.ai[stage] = (visit.ai[stage] || 0) + 1
   }
 
   recordCopy(key) {
@@ -510,6 +524,7 @@ class AnalyticsCollector {
         uptimeSec,
         uptimeHuman: this._formatUptime(uptimeSec)
       },
+      aiByDay: this.aiByDay,
       audienceByDay: this.audienceByDay,
       funnelByCreationDay: this.funnelByCreationDay,
       setupByCreationDay: this.setupByCreationDay,

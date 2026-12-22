@@ -1,4 +1,5 @@
 'use strict'
+const guideAnalytics = require('../services/guideAnalytics')
 
 const domains = {
   ru: 'https://emdrbilateral.ru',
@@ -214,7 +215,7 @@ main{width:min(90%,42rem);margin:auto;padding:2rem 0 4rem}a{color:#93e5dc;text-u
 header{display:flex;flex-wrap:wrap;gap:.45rem 1rem;font-size:.95rem}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.15;letter-spacing:-.03em}
 p{color:#ccdae9}.timer{display:inline-block;background:#93e5dc;color:#092738;font-weight:650;padding:.75rem 1.4rem;border-radius:1.6rem;text-decoration:none}
 aside{padding:.1rem 1.2rem;background:#122942;border-radius:1rem;margin:2rem 0}h2{font-size:1.24rem}ul{padding-left:1.2rem}li a{display:inline-block;padding:.55rem 0}
-</style></head><body><main>
+</style>${guideAnalytics(lang)}</head><body><main>
 <header><a href="/${suffix}">BilateralBound</a><a href="/breathing${suffix}">${breath}</a><a href="/meditation${suffix}">${med}</a></header>
 <h1>${title}</h1><p>${summary}</p><a class="timer" href="${timer}">${open} →</a>
 <aside><h2>${before}</h2><p>${steps}</p><p>${tip}</p></aside>

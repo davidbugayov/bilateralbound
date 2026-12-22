@@ -1,4 +1,5 @@
 'use strict'
+const guideAnalytics = require('../services/guideAnalytics')
 
 const domain = 'https://emdrbilateral.online'
 const guides = [
@@ -167,7 +168,7 @@ body{background:#0f172a;color:#e2e8f0;font:1.08rem/1.65 system-ui;margin:0 auto;
 a{color:#67e8f9}h1,h2{line-height:1.15;text-wrap:balance;color:#f8fafc}h1{font-size:clamp(2rem,6vw,3.3rem)}h2{font-size:1.45rem;margin-top:2rem}
 .start{display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:.75rem 1.25rem;border-radius:.85rem;font-weight:600}
 li{margin-block:.65rem}aside{border-left:3px solid #22d3ee;padding:1rem;background:#1e293b}footer{margin-top:2rem;border-top:1px solid #475569}
-</style></head>
+</style>${guideAnalytics(lang)}</head>
 <body><a href="/?lang=${lang}">BilateralBound</a>
 <main><h1>${guide.title}</h1><p>${guide.intro}</p>
 <a class="start" href="/?lang=${lang}#createSessionBtn">${es ? 'Abrir la herramienta gratuita' : 'Open the free tool'}</a>

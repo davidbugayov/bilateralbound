@@ -45,6 +45,43 @@ function report(sites, from, to) {
       : '—'
   return results
 }
+function aiReport(sites, from, to) {
+  const rows = []
+  for (const source of ['chatgpt', 'perplexity', 'gemini', 'copilot']) {
+    const daily = {}
+    for (const [site, stats] of Object.entries(sites)) {
+      daily[site] = Object.fromEntries(
+        Object.entries(stats.aiByDay || {}).map(([day, sources]) => [
+          day,
+          sources[source] || {}
+        ])
+      )
+    }
+    const selected = Object.fromEntries(
+      Object.entries(daily).map(([site, audienceByDay]) => [
+        site,
+        { audienceByDay, funnelByCreationDay: {} }
+      ])
+    )
+    for (const [
+      site,
+      { visits, created, paired, started, confirmed, startRate }
+    ] of Object.entries(report(selected, from, to))) {
+      rows.push({
+        site,
+        source,
+        visits,
+        created,
+        paired,
+        started,
+        confirmed,
+        startRate
+      })
+    }
+  }
+  return rows
+}
+
 if (require.main === module) {
   const today = new Date().toISOString().slice(0, 10)
   const [from = today, to = today] = process.argv.slice(2)
@@ -64,7 +101,7 @@ if (require.main === module) {
     const cmd =
       'curl -fsS --max-time 8 http://localhost:' +
       port +
-      '/api/analytics | python3 -c \'import json,sys;r=json.load(sys.stdin);print(json.dumps({k:r[k] for k in ("audienceByDay","funnelByCreationDay","setupByCreationDay")}))\''
+      '/api/analytics | python3 -c \'import json,sys;r=json.load(sys.stdin);print(json.dumps({k:r[k] for k in ("aiByDay","audienceByDay","funnelByCreationDay","setupByCreationDay")}))\''
     sites[domain] = JSON.parse(
       execFileSync('ssh', ['-o', 'BatchMode=yes', 'vps', cmd], {
         encoding: 'utf8'
@@ -116,6 +153,10 @@ if (require.main === module) {
   }
   console.table(rows)
   console.log(
+    'ИИ — визиты с согласием на публичных страницах по первому источнику. Старт требует подключения обеих сторон. Ноль визитов означает отсутствие зарегистрированных переходов.'
+  )
+  console.table(aiReport(sites, from, to))
+  console.log(
     'Все серверные сессии по дате создания UTC, включая тесты. Этап проверки для первого старта. unobserved — данных о проверке нет.'
   )
   console.table(sessions)
@@ -124,3 +165,4 @@ if (require.main === module) {
   )
 }
 module.exports = report
+module.exports.aiReport = aiReport
