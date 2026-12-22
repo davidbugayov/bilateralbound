@@ -873,18 +873,37 @@ void (function () {
     window.addEventListener('focus', resetCreateSessionButton)
 
     // Language change handlers
-    globalThis.addEventListener('i18nLanguageChanged', () => {
-      resetCreateSessionButton()
+    function updateLocalizedLinks() {
       const lang = encodeURIComponent(document.documentElement.lang)
       const bot = document.querySelector('.practice-bot')
       if (bot) bot.search = '?start=breathe__lang_' + lang
-      for (const page of ['about', 'breathing', 'privacy', 'offer']) {
+      for (const page of [
+        'about',
+        'breathing',
+        'meditation',
+        'privacy',
+        'offer'
+      ]) {
         document
-          .querySelectorAll('a[href^="/' + page + '?"]')
+          .querySelectorAll(
+            'a[href="/' + page + '"], a[href^="/' + page + '?lang="]'
+          )
           .forEach((link) => {
-            link.setAttribute('href', '/' + page + '?lang=' + lang)
+            const practice = page === 'breathing' || page === 'meditation'
+            const defaultLang = location.hostname.endsWith('.ru') ? 'ru' : 'en'
+            link.setAttribute(
+              'href',
+              '/' +
+                page +
+                (practice && lang === defaultLang ? '' : '?lang=' + lang)
+            )
           })
       }
+    }
+    updateLocalizedLinks()
+    globalThis.addEventListener('i18nLanguageChanged', () => {
+      resetCreateSessionButton()
+      updateLocalizedLinks()
     })
     globalThis.addEventListener('pageshow', function (e) {
       if (e.persisted && globalThis.i18n?.applyTranslations) {

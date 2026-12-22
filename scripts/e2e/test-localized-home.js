@@ -56,9 +56,19 @@ async function verifyHome(lang) {
   }
   assert.match(locale.emdr.heading, /EMDR/)
   assert.ok(html.includes('data-i18n="emdr.heading">' + locale.emdr.heading))
+  const defaultLang = new URL(base).hostname.endsWith('.ru') ? 'ru' : 'en'
+  const suffix = lang === defaultLang ? '' : '?lang=' + lang
+  assert.ok(html.includes('href="/meditation' + suffix + '"'))
+  assert.ok(html.includes(locale.features.meditationDesc))
   for (const section of ['about', 'privacy', 'offer', 'breathing']) {
     const path = '/' + section + '?lang=' + lang
-    assert.ok(html.includes('href="' + path + '"'))
+    assert.ok(
+      html.includes(
+        'href="' +
+          (section === 'breathing' ? '/breathing' + suffix : path) +
+          '"'
+      )
+    )
     const res = await fetch(base + path)
     assert.equal(res.status, 200, path)
     const page = await res.text()
@@ -107,7 +117,8 @@ async function verifyHome(lang) {
       assert.equal(manifest.start_url, path)
       assert.equal(manifest.short_name, copy.nav)
       assert.equal(manifest.shortcuts[1].url, path + '&technique=grounding')
-      assert.ok(page.includes('href="/meditation?lang=' + lang + '"'))
+      assert.ok(page.includes('href="/meditation' + suffix + '"'))
+      assert.ok(page.includes(copy.timerIntro))
       const meditation = await (
         await fetch(base + '/meditation?lang=' + lang)
       ).text()
@@ -261,6 +272,47 @@ async function verifyGuides() {
       .sort(),
     expected.map((u) => u.replace('/breathing', '/meditation'))
   )
+  for (const lang of ru ? ['ru'] : ['en', 'es']) {
+    const domain = new URL(siteUrl(lang)).origin
+    for (const hub of ['breathing', 'meditation']) {
+      const html = await (
+        await fetch(base + '/' + hub + '?lang=' + lang)
+      ).text()
+      const nav = html.match(
+        /<nav class="practice-guides"[^>]*>(.*?)<\/nav>/s
+      )?.[1]
+      assert.ok(nav, hub + ' ' + lang)
+      const paths = [...nav.matchAll(/href="(\/[^"]+)"/g)].map((m) => m[1])
+      assert.equal(paths.length, hub === 'breathing' ? 3 : 2)
+      const methods = new Set()
+      for (const path of paths) {
+        assert.ok(xml.includes('<loc>' + domain + path + '</loc>'))
+        const res = await fetch(base + path)
+        assert.equal(res.status, 200)
+        const guide = await res.text()
+        assert.ok(guide.includes('<html lang="' + lang + '">'))
+        assert.ok(
+          guide.includes('rel="canonical" href="' + domain + path + '"')
+        )
+        assert.equal(guide.match(/hreflang=/g)?.length, 4)
+        const timer = new URL(
+          guide
+            .match(/class="timer" href="([^"]+)"/)[1]
+            .replaceAll('&amp;', '&'),
+          base
+        )
+        assert.equal(timer.pathname, '/breathing')
+        assert.equal(timer.searchParams.get('lang') || (ru ? 'ru' : 'en'), lang)
+        methods.add(timer.searchParams.get('technique'))
+      }
+      assert.deepEqual(
+        methods,
+        new Set(
+          hub === 'breathing' ? ['478', 'box', 'equal'] : ['night', 'shavasana']
+        )
+      )
+    }
+  }
   if (ru) return
   const domain = 'https://emdrbilateral.online'
   const home = await (await fetch(base + '/?lang=en')).text()

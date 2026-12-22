@@ -42,9 +42,9 @@
   },
   "home": {
     "title": "Pelota y sonido para estimulación bilateral online",
-    "subtitle": "Controla la pelota y el sonido desde tu pantalla. El cliente abre un enlace en su navegador, sin registrarse ni instalar nada.",
-    "pageTitle": "EMDR online gratis para terapeutas | Pelota y sonido bilateral",
-    "metaDescription": "Herramienta gratuita de estimulación bilateral para terapia EMDR online. Prueba la pelota en otra pestaña y comparte el enlace con tu cliente sin registro."
+    "subtitle": "Comparte un enlace durante la videollamada. Controla la velocidad de la pelota y el sonido bilateral desde el móvil o el ordenador. Tu cliente entra sin registrarse.",
+    "pageTitle": "EMDR online para terapeutas | Pelota y sonido bilateral gratis",
+    "metaDescription": "Herramienta gratuita de estimulación bilateral para sesiones de EMDR online. Envía un enlace y controla la pelota y el sonido sin compartir pantalla."
   },
   "emdr": {
     "heading": "¿Qué es la terapia EMDR?",
@@ -327,6 +327,7 @@
     "realtimeDesc": "Los cambios se aplican en la pantalla del cliente durante la sesión.",
     "audio": "Audio bilateral",
     "audioDesc": "Los sonidos alternan entre los canales izquierdo y derecho.",
+    "meditationDesc": "Anclaje, shavasana y sonidos para dormir",
     "breathingDesc": "4–7–8 · Cuadrada · 5–5 · 4–6",
     "free": "Gratis",
     "freeDesc": "Crea sesiones gratuitas sin registrarte.",
@@ -798,6 +799,7 @@
     "gentle": "Respira suavemente, sin forzar.",
     "safety": "Si sientes molestias, para y respira con normalidad.",
     "how478": "Cómo respirar con el método 4–7–8",
+    "timerIntro": "Elige un ritmo y revisa los tiempos antes de empezar. Cuatro ciclos de respiración cuadrada duran 64 segundos si cada tiempo dura un segundo. Si prefieres respirar sin pausas, prueba 5 segundos al inhalar y 5 al exhalar. Las señales sonoras te permiten seguir el ritmo sin mirar la pantalla.",
     "steps478": "Inhala por la nariz en 4 tiempos, retén el aire durante 7 y exhala por la boca en 8. A un segundo por tiempo, cuatro ciclos duran 1 minuto y 16 segundos.",
     "howBox": "Respiración cuadrada 4–4–4–4",
     "stepsBox": "Inhala, retén el aire, exhala y haz una pausa. Cada fase dura 4 tiempos.",

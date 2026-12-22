@@ -142,8 +142,8 @@
     "bot": "Telegram bot",
     "homeLink": "Back to home",
     "returnLink": "Back to breathing",
-    "metaDescription": "Free online timer for 4–7–8, box and belly breathing. Set your pace and sound cues, or choose a guided meditation or sleep sounds.",
-    "title": "Guided breathing timer",
+    "metaDescription": "Set a free visual breathing timer for box breathing, 4–7–8 or a steady 5–5 rhythm. Adjust the pace, follow each phase on screen or use sound cues.",
+    "title": "Free breathing timer with visual and sound cues",
     "start": "Start",
     "stop": "Stop",
     "idle": "Ready",
@@ -176,6 +176,7 @@
     "gentle": "Breathe gently, without forcing it.",
     "safety": "If uncomfortable, stop and breathe normally.",
     "how478": "How to practise 4–7–8 breathing",
+    "timerIntro": "Choose a rhythm and preview the timing before you start. Four rounds of box breathing take 64 seconds at one second per count. For a steady pace without holds, try 5 seconds in and 5 out. Use sound cues to follow the timer without looking at the screen.",
     "steps478": "Inhale through your nose for 4 counts, hold for 7 and exhale through your mouth for 8. At one second per count, four cycles take 1 minute 16 seconds.",
     "howBox": "Box breathing 4–4–4–4",
     "stepsBox": "Inhale, hold, exhale and pause after exhaling for 4 counts each.",
@@ -206,9 +207,9 @@
   },
   "home": {
     "title": "Free Online EMDR Tool for Therapists",
-    "subtitle": "Share a link during your video call. Your client sees a virtual light bar in their browser. You control the moving dot and alternating sound from your phone or computer.",
-    "pageTitle": "Free Online EMDR Tool with Light Bar and Sound | BilateralBound",
-    "metaDescription": "Use a free online EMDR tool for bilateral stimulation. Send your client a link, then control the moving dot and alternating audio. No screen sharing or sign-up."
+    "subtitle": "Send your client a link during a video call. Control the moving dot and bilateral sound from your phone or computer. No sign-up or screen sharing required.",
+    "pageTitle": "Free Online EMDR Tool for Therapists | BilateralBound",
+    "metaDescription": "Run a free online EMDR session with a virtual light bar and alternating sound. Share a private viewer link and adjust the speed, direction and color."
   },
   "emdr": {
     "heading": "What is EMDR therapy?",
@@ -496,6 +497,7 @@
     "audio": "Bilateral audio",
     "audioDesc": "Play alternating left and right tones through stereo headphones.",
     "breathing": "🌬️ Breathing Exercise",
+    "meditationDesc": "Grounding, Shavasana and sleep sounds",
     "breathingDesc": "4–7–8 · Box · 5–5 · 4–6",
     "free": "No account needed",
     "freeDesc": "Create a free session link for each appointment.",

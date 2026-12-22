@@ -4,6 +4,7 @@
 const path = require('node:path')
 const fs = require('node:fs')
 
+const practices = require('./practiceGuides')
 const SUPPORTED_LANGS = ['en', 'ru', 'de', 'es', 'fr', 'pt', 'ja', 'zh']
 
 const viewerMetaMap = [
@@ -395,7 +396,7 @@ class LocalizationService {
       result = result
         .replace('?start=breathe"', '?start=breathe__lang_' + lang + '"')
         .replace(
-          /href="\/(about|breathing|privacy|offer)"/g,
+          /href="\/(about|breathing|meditation|privacy|offer)"/g,
           (_, page) => 'href="/' + page + '?lang=' + lang + '"'
         )
     } else if (metaMap === staticMetaMaps['breathing.html']) {
@@ -441,6 +442,30 @@ class LocalizationService {
       if (language === 'ru') return ruBase + page
       if (language === 'en') return onlineBase + page
       return onlineBase + page + '?lang=' + language
+    }
+    if (lang && ['/', '/breathing', '/meditation'].includes(path)) {
+      const isRu = host.endsWith('.ru')
+      if (lang === (isRu ? 'ru' : 'en')) {
+        html = html
+          .replaceAll(
+            'href="/breathing?lang=' + lang + '"',
+            'href="/breathing"'
+          )
+          .replaceAll(
+            'href="/meditation?lang=' + lang + '"',
+            'href="/meditation"'
+          )
+      }
+      if (
+        path !== '/' &&
+        ((lang === 'ru') === isRu ||
+          !['emdrbilateral.ru', 'emdrbilateral.online'].includes(host))
+      ) {
+        html = html.replace(
+          '<!-- practice-guides -->',
+          practices.links(lang, path)
+        )
+      }
     }
     const canonicalUrl = lang ? languageUrl(lang) : base + path
     const hreflang = [
