@@ -46,7 +46,7 @@
     tg.expand()
   }
   const opened = new Set()
-  function track(action) {
+  function trackPractice(action) {
     if (
       tg ||
       query.has('client') ||
@@ -129,12 +129,18 @@
   let method = [requested, currentMethod(saved.method), '478'].find((m) =>
     methods.includes(m)
   )
-  window.addEventListener('bb_cookie_consent_accepted', () => track('opened'))
+  window.addEventListener('bb_cookie_consent_accepted', () =>
+    trackPractice('opened')
+  )
   if (!window.MetrikaEvents && document.readyState !== 'complete')
-    document.addEventListener('DOMContentLoaded', () => track('opened'), {
-      once: true
-    })
-  else track('opened')
+    document.addEventListener(
+      'DOMContentLoaded',
+      () => trackPractice('opened'),
+      {
+        once: true
+      }
+    )
+  else trackPractice('opened')
   const recordings = {
     bodyScan: { file: 'body-scan', duration: 832000, cues: bodyScanCues },
     sleepRain: { file: 'sleep-rain', duration: 1140000, cues: sleepRainCues }
@@ -463,7 +469,7 @@
   function setup() {
     homeLink.hidden = false
     practiceBack.hidden = true
-    if (window.MetrikaEvents) track('opened')
+    if (window.MetrikaEvents) trackPractice('opened')
     const belly = method === 'belly'
     const meditation = courses.includes(method)
     el('practice').classList.toggle('meditating', meditation)
@@ -678,7 +684,7 @@
     state = done ? 'done' : 'ready'
     elapsed = 0
     if (done) {
-      track('completed')
+      trackPractice('completed')
       const duration = engine.steps ? Math.round(practiced) : engine.duration
       if (duration > 0) panels.record(method, duration)
       save()
@@ -813,7 +819,7 @@
         custom: options.custom.slice()
       }
       save()
-      track('started')
+      trackPractice('started')
       if (
         !courses.includes(method) &&
         !tg &&

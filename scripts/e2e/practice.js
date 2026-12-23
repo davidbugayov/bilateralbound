@@ -287,6 +287,9 @@ async function test() {
     )
     await click('#back')
     await p.waitForFunction(() => !document.querySelector('#panel audio').src)
+    await p.evaluate(() => {
+      window.MetrikaEvents ||= {}
+    })
     await click('[data-course="bodyScan"]')
     assert.equal(await time(), '13:52')
     assert.ok(await p.$eval('#durations', (n) => n.hidden))
