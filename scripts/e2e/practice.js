@@ -302,6 +302,21 @@ async function test() {
       window.MetrikaEvents ||= {}
     })
     await click('[data-course="bodyScan"]')
+    await p.waitForSelector('#male', { visible: true })
+    await click('#male')
+    await click('#startBtn')
+    await p.waitForFunction(
+      () => document.querySelector('#recording').currentTime > 0
+    )
+    assert.ok(
+      await p.$eval(
+        '#recording',
+        (a) =>
+          a.currentSrc.includes('/body-scan-male.m4a') && a.duration === 832
+      )
+    )
+    await click('#stop')
+    await click('#female')
     assert.ok(await p.$eval('#sound', (n) => n.hidden))
     assert.equal(await time(), '13:52')
     assert.ok(await p.$eval('#durations', (n) => n.hidden))

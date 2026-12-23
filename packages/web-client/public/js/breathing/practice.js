@@ -143,7 +143,13 @@
     )
   else trackPractice('opened')
   const recordings = {
-    bodyScan: { file: 'body-scan-soft', duration: 832000, cues: bodyScanCues },
+    bodyScan: {
+      get file() {
+        return options.narrator === 'male' ? 'body-scan-male' : 'body-scan-soft'
+      },
+      duration: 832000,
+      cues: bodyScanCues
+    },
     get sleepRain() {
       return options.voiceOnly
         ? { file: 'sleep-soft', duration: 1140000, cues: sleepSoftCues }
@@ -516,7 +522,7 @@
       b.setAttribute('aria-pressed', b.dataset.scene === options.nightMix.track)
     )
     el('narration').hidden = el('voices').hidden = !meditation
-    if (track) el('voices').hidden = true
+    if (method === 'sleepRain') el('voices').hidden = true
     el('sleepVoices').hidden = method !== 'sleepRain'
     el('sound').hidden = dryVoice()
     for (const id of editions)
