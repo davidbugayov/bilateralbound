@@ -776,6 +776,7 @@
     "auto": "Auto",
     "light": "Claro",
     "dark": "Oscuro",
+    "installHint": "Abre Respiración con un toque, como una aplicación",
     "install": "Añadir a inicio",
     "error": "No disponible. Abre desde Telegram.",
     "confirm": "¿Borrar historial?",

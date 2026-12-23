@@ -153,6 +153,7 @@
     "auto": "Auto",
     "light": "Light",
     "dark": "Dark",
+    "installHint": "Open Breathing in one tap, just like an app",
     "install": "Add to home screen",
     "error": "Unavailable. Reopen from Telegram.",
     "confirm": "Delete practice history?",

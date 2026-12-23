@@ -774,6 +774,7 @@
     "auto": "自动",
     "light": "浅色",
     "dark": "深色",
+    "installHint": "像使用独立应用一样，一键打开呼吸练习",
     "install": "添加到主屏幕",
     "error": "暂不可用。请从 Telegram 重新打开。",
     "confirm": "清除历史记录？",

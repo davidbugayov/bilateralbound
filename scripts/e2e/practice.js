@@ -480,7 +480,7 @@ async function test() {
             if (type === 'web_app_check_home_screen')
               queueMicrotask(() =>
                 window.Telegram.WebView.receiveEvent('home_screen_checked', {
-                  status: 'missed'
+                  status: sessionStorage.getItem('shortcutStatus') || 'missed'
                 })
               )
           }
@@ -542,6 +542,9 @@ async function test() {
         window.Telegram.WebView.receiveEvent('home_screen_added', {})
       )
       assert.ok(await p.$eval('#installPractice', (b) => b.hidden))
+      await p.evaluate(() =>
+        sessionStorage.setItem('shortcutStatus', 'unknown')
+      )
       await click('#sections button:nth-child(3)')
       await p.evaluate(() => {
         const selector = document.querySelectorAll('#panel select')[1]
@@ -557,6 +560,7 @@ async function test() {
       await russian()
       await p.goto(base + '/breathing?mini=1#' + hash)
       await russian()
+      assert.ok(await p.$eval('#installPractice', (b) => b.hidden))
       assert.equal(syncCalls, 0)
       await click('#sections button')
       await click('.sync button')

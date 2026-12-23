@@ -743,9 +743,29 @@ main {
 }
 
 #installPractice {
-  align-self: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-align: start;
   font-size: 14px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+#installPractice svg {
+  flex: none;
+  width: 30px;
+  height: 30px;
   color: var(--accent);
+}
+
+#installPractice strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--accent);
+  font-size: 16px;
 }
 
 main:has(#settings[hidden]) #installPractice,

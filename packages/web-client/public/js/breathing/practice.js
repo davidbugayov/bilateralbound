@@ -958,14 +958,39 @@
     tg.checkHomeScreenStatus &&
     tg.addToHomeScreen
   ) {
-    let added = false
+    const shortcutKey = key + '.homeScreen'
+    let installed = false
+    try {
+      installed = localStorage.getItem(shortcutKey) === '1'
+    } catch {
+      /* Storage may be disabled. */
+    }
+    function rememberShortcut(added) {
+      installed = added
+      install.hidden = added
+      try {
+        if (added) localStorage.setItem(shortcutKey, '1')
+        else localStorage.removeItem(shortcutKey)
+      } catch {
+        /* Keep the status in memory. */
+      }
+    }
+    let checkId = 0
+    function checkShortcut() {
+      const id = ++checkId
+      tg.checkHomeScreenStatus((status) => {
+        if (id !== checkId) return
+        if (status === 'added' || status === 'missed')
+          rememberShortcut(status === 'added')
+        else install.hidden = installed || status !== 'unknown'
+      })
+    }
     tg.onEvent('homeScreenAdded', () => {
-      added = true
-      install.hidden = true
+      checkId++
+      rememberShortcut(true)
     })
-    tg.checkHomeScreenStatus((status) => {
-      install.hidden = added || !['missed', 'unknown'].includes(status)
-    })
+    tg.onEvent('activated', checkShortcut)
+    checkShortcut()
     install.onclick = () => tg.addToHomeScreen()
   }
   tg?.onEvent('deactivated', backgrounded)

@@ -776,6 +776,7 @@
     "auto": "Auto",
     "light": "Hell",
     "dark": "Dunkel",
+    "installHint": "Öffne die Atemübungen mit einem Tipp wie eine eigene App",
     "install": "Zum Startbildschirm",
     "error": "Nicht verfügbar. In Telegram öffnen.",
     "confirm": "Verlauf löschen?",
