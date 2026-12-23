@@ -143,14 +143,15 @@
     )
   else trackPractice('opened')
   const recordings = {
-    bodyScan: { file: 'body-scan', duration: 832000, cues: bodyScanCues },
+    bodyScan: { file: 'body-scan-soft', duration: 832000, cues: bodyScanCues },
     get sleepRain() {
       return options.voiceOnly
         ? { file: 'sleep-soft', duration: 1140000, cues: sleepSoftCues }
         : { file: 'sleep-rain', duration: 1140000, cues: sleepRainCues }
     }
   }
-  const dryVoice = () => method === 'sleepRain' && options.voiceOnly
+  const dryVoice = () =>
+    method === 'bodyScan' || (method === 'sleepRain' && options.voiceOnly)
   const silentMix = { track: '', background: 0 }
   const sleep = () => method === 'night' || method === 'sleepRain'
   const mix = () => {
@@ -608,7 +609,8 @@
     label('phase', done ? copy.complete : names[methods.indexOf(method)])
     label('count', clock(engine.duration))
     let pattern
-    if (dryVoice()) pattern = copy.softDescription
+    if (method === 'sleepRain' && options.voiceOnly)
+      pattern = copy.softDescription
     else if (meditation) pattern = copy.guides[method][0]
     else if (belly) pattern = copy.bellyGuide
     else
@@ -736,7 +738,7 @@
       label('hint', copy[method])
       breatheOrb(0.75, 1)
     } else setup()
-    if (done && !sleep()) audio.tone(660)
+    if (done && !sleep() && !dryVoice()) audio.tone(660)
   }
   function tick() {
     updatePosition()
@@ -864,7 +866,7 @@
           })
         )
     }
-    if (options[cueKey()] || mix().track) audio.unlock()
+    if (!dryVoice() && (options[cueKey()] || mix().track)) audio.unlock()
     state = 'running'
     started = performance.now() - elapsed / rate()
     if (engine.steps) {

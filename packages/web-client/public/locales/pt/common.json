@@ -674,7 +674,9 @@
     "sleepTimer": "Temporizador de sono",
     "ambientOnly": "Só som ambiente",
     "guides": {
-      "bodyScan": ["Relaxamento dos pés ao rosto. Gravação original em russo."],
+      "bodyScan": [
+        "Relaxamento dos pés ao rosto. Voz feminina suave em russo, sem música nem sinais sonoros."
+      ],
       "sleepRain": [
         "Voz em russo, música suave e chuva. O som diminui aos poucos."
       ],
