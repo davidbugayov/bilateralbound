@@ -12,7 +12,7 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="version" content="2.39.910-6239a840" />
+    <meta name="version" content="2.39.911-bada413c" />
     <meta name="theme-color" content="#0f172a" />
     <meta
       name="description"
@@ -20,8 +20,8 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://emdrbilateral.online/breathing" />
-    <link rel="manifest" href="/breathing-manifest.json?v=2.39.910-6239a840" />
-    <link rel="icon" href="/favicon.ico?v=2.39.910-6239a840" />
+    <link rel="manifest" href="/breathing-manifest.json?v=2.39.911-bada413c" />
+    <link rel="icon" href="/favicon.ico?v=2.39.911-bada413c" />
     <title>
       Breathing Timer · 4–7–8 | BilateralBound — Free Online Breathing Tool
     </title>
@@ -57,7 +57,7 @@
       content="https://emdrbilateral.online/calmflow.png"
     />
     <meta name="twitter:image:alt" content="BilateralBound" />
-    <script src="/js/telegram-ready.js?v=2.39.910-6239a840"></script>
+    <script src="/js/telegram-ready.js?v=2.39.911-bada413c"></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -91,15 +91,15 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="/css/breathing.css?v=2.39.910-6239a840" />
+    <link rel="stylesheet" href="/css/breathing.css?v=2.39.911-bada413c" />
     <link rel="apple-touch-icon" href="/calmflow.png" />
-    <script src="/js/ui/cookie-consent.js?v=2.39.910-6239a840" defer></script>
+    <script src="/js/ui/cookie-consent.js?v=2.39.911-bada413c" defer></script>
     <script
-      src="/js/analytics/metrika-events.js?v=2.39.910-6239a840"
+      src="/js/analytics/metrika-events.js?v=2.39.911-bada413c"
       defer
     ></script>
-    <script src="/js/network/csrf.js?v=2.39.910-6239a840" defer></script>
-    <script src="/js/analytics/audience.js?v=2.39.910-6239a840" defer></script>
+    <script src="/js/network/csrf.js?v=2.39.911-bada413c" defer></script>
+    <script src="/js/analytics/audience.js?v=2.39.911-bada413c" defer></script>
   </head>
   <body>
     <main id="practice" tabindex="-1">
@@ -147,8 +147,19 @@
       <div id="practiceModes">
         <button id="withHold">4–7–8</button>
         <button id="breaths"></button>
-        <button id="meditations"></button>
+        <button id="meditations" aria-controls="courses"></button>
       </div>
+      <section id="shortcuts" hidden aria-labelledby="favoritesTitle">
+        <div class="row">
+          <strong id="favoritesTitle"></strong>
+          <button
+            id="moreFavorites"
+            aria-controls="favoritesList"
+            hidden
+          ></button>
+        </div>
+        <div id="favoritesList"></div>
+      </section>
       <div id="courses" hidden></div>
       <section id="guide">
         <svg id="lake" viewBox="0 0 240 240" aria-hidden="true">
@@ -215,6 +226,7 @@
         <button id="startBtn"></button>
         <button id="favorite"></button>
       </div>
+      <button id="repeatPractice" hidden></button>
       <details id="transcript" hidden>
         <summary></summary>
         <div lang="ru"></div>
@@ -243,7 +255,6 @@
         </span>
       </button>
       <div id="scenarios"></div>
-      <div id="shortcuts"></div>
       <section id="settings">
         <div id="methods"></div>
       </section>
@@ -295,12 +306,12 @@
     <script id="breath-copy" type="application/json">
       {}
     </script>
-    <script src="/js/breathing/breathing-engine.js?v=2.39.910-6239a840"></script>
-    <script src="/js/breathing/audio.js?v=2.39.910-6239a840"></script>
-    <script src="/js/breathing/panels.js?v=2.39.910-6239a840"></script>
-    <script src="/js/breathing/body-scan.js?v=2.39.910-6239a840"></script>
-    <script src="/js/breathing/sleep-rain.js?v=2.39.910-6239a840"></script>
-    <script src="/js/breathing/sleep-soft.js?v=2.39.910-6239a840"></script>
-    <script src="/js/breathing/practice.js?v=2.39.910-6239a840"></script>
+    <script src="/js/breathing/breathing-engine.js?v=2.39.911-bada413c"></script>
+    <script src="/js/breathing/audio.js?v=2.39.911-bada413c"></script>
+    <script src="/js/breathing/panels.js?v=2.39.911-bada413c"></script>
+    <script src="/js/breathing/body-scan.js?v=2.39.911-bada413c"></script>
+    <script src="/js/breathing/sleep-rain.js?v=2.39.911-bada413c"></script>
+    <script src="/js/breathing/sleep-soft.js?v=2.39.911-bada413c"></script>
+    <script src="/js/breathing/practice.js?v=2.39.911-bada413c"></script>
   </body>
 </html>

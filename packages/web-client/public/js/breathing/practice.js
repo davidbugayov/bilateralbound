@@ -422,8 +422,20 @@
     setup()
   }
   el('breaths').onclick = () => selectMethod('belly')
-  el('meditations').onclick = () => {
-    if (!courses.includes(method)) selectMethod('grounding')
+  const meditations = el('meditations')
+  let catalogOpen = !options.favorites.includes(method)
+  function showCatalog(visible) {
+    el('courses').hidden = !visible
+    meditations.setAttribute('aria-expanded', visible)
+  }
+  meditations.onclick = () => {
+    if (courses.includes(method)) {
+      catalogOpen = !catalogOpen
+      showCatalog(catalogOpen)
+    } else {
+      catalogOpen = true
+      selectMethod('grounding')
+    }
   }
   const tabs = methods.map((m, i) => {
     const meditation = courses.includes(m)
@@ -499,8 +511,8 @@
     el('practiceModes').hidden = false
     el('withHold').setAttribute('aria-pressed', method === '478')
     el('breaths').setAttribute('aria-pressed', belly)
-    el('meditations').setAttribute('aria-pressed', meditation)
-    el('courses').hidden = !meditation
+    meditations.setAttribute('aria-pressed', meditation)
+    showCatalog(meditation && catalogOpen)
     el('methods').hidden = el('scenarios').hidden = meditation
     const night = method === 'night'
     const track = recordings[method]
@@ -566,7 +578,7 @@
     tabs[methods.indexOf('belly')].firstChild.textContent = copy[options.rhythm]
     tabs[methods.indexOf('custom')].firstChild.textContent =
       options.custom.join(' · ')
-    el('favorite').hidden = el('shortcuts').hidden = false
+    el('favorite').hidden = false
     el('menu').hidden = false
     el('sections').hidden = false
     panels.shortcuts()
@@ -832,6 +844,7 @@
     practiceBack.hidden = false
     el('favorite').hidden = el('shortcuts').hidden = true
     el('practiceModes').hidden = el('courses').hidden = true
+    el('repeatPractice').hidden = true
     el('menu').hidden = true
     el('sections').hidden = true
     el('timerSettings').hidden = el('settings').hidden = true

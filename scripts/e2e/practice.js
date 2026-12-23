@@ -87,6 +87,57 @@ async function test() {
     })
     await go('lang=ru')
     await shot('home')
+    assert.ok(await p.$eval('#shortcuts', (n) => n.hidden))
+    await click('#favorite')
+    await click('#breaths')
+    await click('#favorite')
+    await click('#meditations')
+    await click('[data-course="shavasana"]')
+    await click('#favorite')
+    await go('lang=ru')
+    assert.ok(await p.$eval('#courses', (n) => n.hidden))
+    for (const [width, height] of [
+      [320, 568],
+      [740, 375],
+      [1280, 900],
+      [390, 844]
+    ]) {
+      await p.setViewport({ width, height, isMobile: true, hasTouch: true })
+      assert.ok(
+        await p.evaluate(
+          () =>
+            document.body.scrollWidth <= window.innerWidth &&
+            document.querySelector('#shortcuts').getBoundingClientRect()
+              .bottom <=
+              document.querySelector('#guide').getBoundingClientRect().top &&
+            document.querySelector('#actions').getBoundingClientRect().bottom <=
+              window.innerHeight
+        )
+      )
+    }
+    await p.click('#meditations')
+    assert.ok(await p.$eval('#courses', (n) => !n.hidden))
+    await p.click('#meditations')
+    assert.ok(await p.$eval('#courses', (n) => n.hidden))
+    assert.match(
+      await p.$eval('#favoritesList [aria-current]', (n) => n.textContent),
+      /Шавасана/
+    )
+    const extra = '#favoritesList button:nth-child(3)'
+    assert.ok(await p.$eval(extra, (n) => n.hidden))
+    await p.click('#moreFavorites')
+    await p.click(extra)
+    assert.ok(await p.$eval('#shortcuts', (n) => n.hidden))
+    assert.equal(await p.$eval('#count', (n) => n.textContent), '1:16')
+    await click('#practiceBack')
+    await click('#favorite')
+    await click('#breaths')
+    await click('#favorite')
+    await p.click('#favoritesList button')
+    await click('#practiceBack')
+    await click('#favorite')
+    assert.ok(await p.$eval('#shortcuts', (n) => n.hidden))
+    await click('#withHold')
     const time = () => p.$eval('#count', (n) => n.textContent)
     assert.equal(await time(), '1:16')
     await click('#breaths')
@@ -104,6 +155,11 @@ async function test() {
     await click('#startBtn')
     assert.equal(await p.$eval('#phase', (n) => n.textContent), 'Пауза')
     await click('#stop')
+    await click('#withHold')
+    await p.click('#repeatPractice')
+    assert.equal(await time(), '2:00')
+    assert.ok(await p.$eval('#repeatPractice', (n) => n.hidden))
+    await click('#practiceBack')
     await click('#meditations')
     await click('[data-course="shavasana"]')
     assert.deepEqual(

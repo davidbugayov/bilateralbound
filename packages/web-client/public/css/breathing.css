@@ -289,6 +289,10 @@ small {
   #guide {
     grid-row: 2/4;
   }
+
+  main:has(#shortcuts:not([hidden])) #guide {
+    grid-row: auto / span 2;
+  }
 }
 
 @media (height <= 600px) and (orientation: portrait) {
@@ -372,8 +376,7 @@ main {
   gap: 10px;
 }
 
-#sections,
-#shortcuts {
+#sections {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -385,9 +388,65 @@ main {
   font-size: 14px;
 }
 
-#shortcuts button {
-  color: var(--accent);
+#shortcuts {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+
+#shortcuts .row {
+  margin: 0 0 6px;
+  color: var(--dim);
   font-size: 14px;
+}
+
+#favoritesTitle::before {
+  content: '★';
+  color: var(--accent);
+  margin-inline-end: 6px;
+}
+
+#moreFavorites {
+  min-width: 44px;
+  color: var(--accent);
+}
+
+#favoritesList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#favoritesList button:only-child {
+  grid-column: 1/-1;
+}
+
+#favoritesList button,
+#repeatPractice {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+#favoritesList button[aria-current] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+#meditations::after {
+  content: '';
+  flex: 0 0 6px;
+  height: 6px;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+#meditations[aria-expanded='true']::after {
+  transform: rotate(225deg);
+}
+
+#repeatPractice {
+  color: var(--accent);
 }
 
 #sheet {
@@ -575,10 +634,6 @@ main {
   width: 56px;
   color: var(--accent);
   font-size: 24px;
-}
-
-#shortcuts:empty {
-  display: none;
 }
 
 #startBtn {
@@ -1050,6 +1105,13 @@ main #stop {
   grid-template-columns: auto repeat(2, minmax(0, 1fr));
 }
 
+@media (width >= 740px) and (height <= 540px) {
+  main:has(#shortcuts:not([hidden])) #practiceModes,
+  main #shortcuts {
+    grid-column: auto;
+  }
+}
+
 #practiceModes button,
 #courses button {
   font-size: 15px;
@@ -1129,6 +1191,39 @@ main.meditating:has(#settings[hidden]) #pattern {
 
   #practiceModes button {
     font-size: 13px;
+  }
+
+  #shortcuts {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  #shortcuts .row {
+    display: contents;
+  }
+
+  #favoritesTitle {
+    font-size: 0;
+  }
+
+  #favoritesTitle::before {
+    font-size: 15px;
+    margin: 0;
+  }
+
+  #favoritesList {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #favoritesList button {
+    padding-inline: 3px;
+    font-size: 13px;
+  }
+
+  #moreFavorites {
+    order: 1;
   }
 }
 

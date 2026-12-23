@@ -45,8 +45,23 @@ function practicePanels(ctx) {
   window
     .matchMedia('(prefers-color-scheme: light)')
     .addEventListener?.('change', theme)
+  const more = el('moreFavorites')
+  const bar = el('favoritesList')
+  el('favoritesTitle').textContent = l.favorite
+  more.setAttribute('aria-label', l.favorite)
+  more.onclick = () =>
+    expandFavorites(more.getAttribute('aria-expanded') !== 'true')
+  function expandFavorites(expanded) {
+    more.setAttribute('aria-expanded', expanded)
+    more.textContent = expanded
+      ? '−'
+      : '+' + (o.favorites.length - 2).toLocaleString(lang)
+    Array.from(bar.children).forEach((item, index) => {
+      item.hidden = !expanded && index >= 2
+    })
+  }
   function shortcuts() {
-    const bar = el('shortcuts')
+    el('shortcuts').hidden = !o.favorites.length
     bar.replaceChildren()
     const { method } = ctx.current
     const liked = o.favorites.includes(method)
@@ -55,17 +70,25 @@ function practicePanels(ctx) {
     star.onclick = () => {
       o.favorites = liked
         ? o.favorites.filter((m) => m !== method)
-        : [...o.favorites, method]
+        : [method, ...o.favorites]
       save()
       shortcuts()
     }
-    star.setAttribute('aria-label', l.favorite)
+    star.setAttribute('aria-label', l.favorite + ' · ' + name(method))
     star.setAttribute('aria-pressed', liked)
-    if (o.last)
-      button(bar, '↻ ' + name(o.last.method), () =>
-        ctx.run(o.last.method, o.last)
-      ).title = l.last
-    for (const m of o.favorites) button(bar, '★ ' + name(m), () => ctx.run(m))
+    for (const m of o.favorites) {
+      const shortcut = button(bar, name(m), () => ctx.run(m))
+      if (m === method) shortcut.setAttribute('aria-current', 'true')
+    }
+    more.hidden = o.favorites.length <= 2
+    if (!more.hidden)
+      expandFavorites(more.getAttribute('aria-expanded') === 'true')
+    const repeat = el('repeatPractice')
+    repeat.hidden = !o.last
+    if (o.last) {
+      repeat.textContent = '↻ ' + l.last + ' · ' + name(o.last.method)
+      repeat.onclick = () => ctx.run(o.last.method, o.last)
+    }
   }
   function timer() {
     const { method, engine, minutes } = ctx.current
