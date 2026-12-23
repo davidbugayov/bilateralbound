@@ -108,14 +108,15 @@ test('one role times out after 15 minutes even with duplicate tabs', (t) => {
   const repo = new SessionRepository()
   const manager = new WebSocketManager(repo, { logSession() {} })
   const { id } = repo.findOrCreateById('waiting')
-  const first = { close: t.mock.fn() }
-  const second = { close: t.mock.fn() }
+  const first = { readyState: 1, close: t.mock.fn() }
+  const second = { readyState: 1, close: t.mock.fn() }
   manager.addClient(id, first, 'controller')
   t.mock.timers.tick(899999)
   manager.addClient(id, second, 'controller')
   assert.equal(first.close.mock.callCount(), 0)
   t.mock.timers.tick(1)
   for (const socket of [first, second]) {
+    assert.equal(socket.disconnectCause, 'participant_timeout')
     assert.deepEqual(socket.close.mock.calls[0].arguments, [
       1008,
       'Participant timeout'
@@ -145,4 +146,34 @@ test('returning partner cancels expiry and a later departure starts a full new w
   t.mock.timers.tick(1)
   assert.equal(viewer.close.mock.callCount(), 1)
   assert.equal(controller.close.mock.callCount(), 0)
+})
+
+test('disconnect logs only trusted causes and no peer text', (t) => {
+  const { EventEmitter } = require('node:events')
+  const { observeDisconnect } = require('../src/network/wsDisconnect')
+  for (const [role, code, cause, expected] of [
+    [null, 4001, undefined, 'rejected'],
+    ['viewer', 1000, undefined, 'normal'],
+    ['controller', 1006, undefined, 'abnormal'],
+    ['viewer', 1008, undefined, 'policy_violation'],
+    ['viewer', 1006, 'heartbeat_timeout', 'heartbeat_timeout'],
+    ['controller', 1008, 'participant_timeout', 'participant_timeout']
+  ]) {
+    const ws = new EventEmitter()
+    const info = t.mock.fn()
+    observeDisconnect(ws, { info }).role = role
+    ws.disconnectCause = cause
+    ws.emit('close', code, Buffer.from('Participant timeout'))
+    ws.emit('close', code, Buffer.from('private'))
+    assert.equal(info.mock.callCount(), 1)
+    const [fields, message] = info.mock.calls[0].arguments
+    assert.equal(message, 'WebSocket disconnected')
+    assert.ok(fields.durationMs >= 0)
+    assert.deepEqual(fields, {
+      role,
+      code,
+      cause: expected,
+      durationMs: fields.durationMs
+    })
+  }
 })

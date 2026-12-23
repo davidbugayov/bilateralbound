@@ -1,5 +1,6 @@
 'use strict'
 const { WebSocketServer } = require('ws')
+const { observeDisconnect } = require('./wsDisconnect')
 const ValidationUtils = require('../utils/validation')
 
 function setupWebSocketServer(
@@ -15,6 +16,7 @@ function setupWebSocketServer(
   const wss = new WebSocketServer({ server, maxPayload: 4096 })
 
   wss.on('connection', (ws, req) => {
+    const connection = observeDisconnect(ws, logger)
     const url = new URL(req.url, `https://${req.headers.host}`)
 
     // Authenticate via HMAC-signed WS token (replaces insecure query-param role)
@@ -70,6 +72,7 @@ function setupWebSocketServer(
       return
     }
 
+    connection.role = role
     ws.isAlive = true
     ws._missedPings = 0
     ws.on('pong', () => {
@@ -306,6 +309,7 @@ function setupWebSocketServer(
             { missedPings: ws._missedPings },
             'WS terminated after max missed pings'
           )
+          ws.disconnectCause ??= 'heartbeat_timeout'
           ws.terminate()
           continue
         }

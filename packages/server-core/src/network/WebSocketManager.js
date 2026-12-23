@@ -73,6 +73,7 @@ class WebSocketManager {
     session.pairTimer = setTimeout(() => {
       session.pairTimer = null
       for (const ws of session.clients.keys()) {
+        if (ws.readyState === 1) ws.disconnectCause = 'participant_timeout'
         ws.close(1008, 'Participant timeout')
       }
     }, UNPAIRED_TIMEOUT_MS)
