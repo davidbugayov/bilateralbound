@@ -821,6 +821,7 @@ function practicePanels(ctx) {
     navigation(panel)
     sheet.showModal()
   }
+  el('back').setAttribute('aria-label', l.back)
   el('back').textContent = '← ' + l.back
   el('back').onclick = () => sheet.close()
   el('website').textContent = l.site + ' ↗'

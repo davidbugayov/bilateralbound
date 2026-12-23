@@ -277,6 +277,17 @@ async function test() {
     await p.waitForSelector('.album-list button')
     assert.equal((await p.$$('.album-list button')).length, 10)
     assert.equal(await p.$eval('#panel audio', (a) => a.src), '')
+    assert.ok(
+      await p.$eval('.album-list', (list) => {
+        const dialog = list.closest('dialog')
+        list.scrollTop = list.scrollHeight
+        const visible =
+          list.lastElementChild.getBoundingClientRect().bottom <=
+          list.getBoundingClientRect().bottom
+        list.scrollTop = 0
+        return visible && dialog.scrollHeight <= dialog.clientHeight + 1
+      })
+    )
     await click('.album-list button')
     await p.waitForFunction(
       () => document.querySelector('#panel audio').currentTime > 0
@@ -355,6 +366,29 @@ async function test() {
     await p.waitForSelector('#seek:disabled', { timeout: 5000 })
     assert.equal(await p.$eval('#played', (n) => n.textContent), '19:00')
     await click('#practiceBack')
+    await click('#voiceOnly')
+    assert.ok(await p.$eval('#sound', (n) => n.hidden))
+    await click('#transcript summary')
+    await p.waitForSelector('#transcript p')
+    assert.match(
+      await p.$eval('#transcript p', (n) => n.textContent),
+      /Устройтесь/
+    )
+    await click('#startBtn')
+    await p.waitForFunction(
+      () => document.querySelector('#recording').currentTime > 0
+    )
+    assert.ok(
+      await p.$eval(
+        '#recording',
+        (a) => a.src.includes('sleep-soft.m4a') && a.duration === 1140
+      )
+    )
+    await seek(1139)
+    await p.waitForSelector('#seek:disabled', { timeout: 5000 })
+    await click('#practiceBack')
+    await click('#withRain')
+    assert.ok(await p.$eval('#sound', (n) => !n.hidden))
     await click('#withHold')
     const statuses = []
     p.on('response', (r) => {

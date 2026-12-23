@@ -1040,6 +1040,7 @@ main #stop {
 .periods button[aria-pressed='true'],
 #durations button[aria-pressed='true'],
 #methods button[aria-pressed='true'],
+#sleepVoices button[aria-pressed='true'],
 #voices button[aria-pressed='true'],
 #nightSounds button[aria-pressed='true'],
 #practiceModes button[aria-pressed='true'],
@@ -1112,6 +1113,7 @@ main.meditating:has(#settings[hidden]) #pattern {
 }
 
 #voices,
+#sleepVoices,
 #nightSounds {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1221,6 +1223,53 @@ main.meditating:has(#player:not([hidden])) #pattern {
   content: none;
 }
 
+#sheet[open]:has([data-view='bilateral']) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: min(90dvh, 760px);
+  max-height: 94dvh;
+  padding: 14px;
+  overflow: hidden;
+}
+
+#sheet:has([data-view='bilateral']) header {
+  justify-content: flex-start;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+#sheet:has([data-view='bilateral']) #back {
+  flex: 0 0 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 0;
+  gap: 0;
+}
+
+#sheet:has([data-view='bilateral']) #back::before {
+  content: '←';
+  font-size: 22px;
+}
+
+#sheet:has([data-view='bilateral']) #website {
+  display: none;
+}
+
+#panel[data-view='bilateral'] {
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  gap: 9px;
+  min-height: 0;
+}
+
+#panel[data-view='bilateral'] > strong {
+  font-size: 15px;
+}
+
+#panel[data-view='bilateral'] > span {
+  color: var(--accent);
+  font-weight: 650;
+}
+
 #panel[data-view='bilateral'] audio {
   width: 100%;
 }
@@ -1228,7 +1277,9 @@ main.meditating:has(#player:not([hidden])) #pattern {
 .album-list {
   display: grid;
   gap: 5px;
-  max-height: 36dvh;
+  min-height: 0;
+  padding: 2px 2px 6px;
+  align-content: start;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -1243,4 +1294,15 @@ main.meditating:has(#player:not([hidden])) #pattern {
 .album-list [aria-current='true'] {
   background: #006872;
   color: white;
+}
+
+@media (height <= 480px) {
+  #panel[data-view='bilateral'] > small,
+  #panel[data-view='bilateral'] > strong {
+    display: none;
+  }
+
+  #panel[data-view='bilateral'] {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
 }

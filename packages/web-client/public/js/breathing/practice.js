@@ -1,4 +1,4 @@
-/* global bodyScanCues, sleepRainCues, BreathingEngine, breathingPatterns, practicePanels, practiceAudio */
+/* global sleepSoftCues, bodyScanCues, sleepRainCues, BreathingEngine, breathingPatterns, practicePanels, practiceAudio */
 'use strict'
 ;(async () => {
   const install = document.getElementById('installPractice')
@@ -24,7 +24,7 @@
   const el = (id) => document.getElementById(id)
   const copy = JSON.parse(el('breath-copy').textContent)
   // During a rolling release the server may still have the previous locales in memory.
-  if (!copy.bilateral) {
+  if (!copy.voiceOnly) {
     delete copy.guides.shavasanaGuide
     try {
       const lang = document.documentElement.lang
@@ -90,6 +90,7 @@
     language: undefined,
     haptic: false,
     narrator: 'male',
+    voiceOnly: false,
     rainMix: { track: '', background: 35 },
     nightMix: { track: 'waves', background: 35 },
     narrated: true,
@@ -143,10 +144,17 @@
   else trackPractice('opened')
   const recordings = {
     bodyScan: { file: 'body-scan', duration: 832000, cues: bodyScanCues },
-    sleepRain: { file: 'sleep-rain', duration: 1140000, cues: sleepRainCues }
+    get sleepRain() {
+      return options.voiceOnly
+        ? { file: 'sleep-soft', duration: 1140000, cues: sleepSoftCues }
+        : { file: 'sleep-rain', duration: 1140000, cues: sleepRainCues }
+    }
   }
+  const dryVoice = () => method === 'sleepRain' && options.voiceOnly
+  const silentMix = { track: '', background: 0 }
   const sleep = () => method === 'night' || method === 'sleepRain'
   const mix = () => {
+    if (dryVoice()) return silentMix
     if (method === 'sleepRain') return options.rainMix
     return method === 'night' ? options.nightMix : options
   }
@@ -370,6 +378,14 @@
     save()
   }
   voice.onchange = () => setNarration(voice.checked)
+  const editions = ['withRain', 'voiceOnly']
+  for (const id of editions) {
+    label(id, copy[id])
+    el(id).onclick = () => {
+      options.voiceOnly = id === 'voiceOnly'
+      setNarration(true)
+    }
+  }
   const narrators = ['male', 'female']
   for (const id of narrators) {
     label(id, copy[id] || (id === 'male' ? '♂' : '♀'))
@@ -500,6 +516,13 @@
     )
     el('narration').hidden = el('voices').hidden = !meditation
     if (track) el('voices').hidden = true
+    el('sleepVoices').hidden = method !== 'sleepRain'
+    el('sound').hidden = dryVoice()
+    for (const id of editions)
+      el(id).setAttribute(
+        'aria-pressed',
+        options.voiceOnly === (id === 'voiceOnly')
+      )
     voice.checked = narrated()
     for (const id of narrators)
       el(id).setAttribute('aria-pressed', narrated() && options.narrator === id)
@@ -576,7 +599,8 @@
     label('phase', done ? copy.complete : names[methods.indexOf(method)])
     label('count', clock(engine.duration))
     let pattern
-    if (meditation) pattern = copy.guides[method][0]
+    if (dryVoice()) pattern = copy.softDescription
+    else if (meditation) pattern = copy.guides[method][0]
     else if (belly) pattern = copy.bellyGuide
     else
       pattern = engine.pattern
