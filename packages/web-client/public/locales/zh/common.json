@@ -648,6 +648,11 @@
   },
   "breathing": {
     "meditationTitle": "免费在线冥想计时器、仰卧放松与助眠声音",
+    "bodyScan": "身体扫描",
+    "speed": "速度",
+    "position": "播放位置",
+    "version": "版本",
+    "transcript": "文字稿",
     "recordingError": "无法播放录音。请继续重试，或停止后关闭语音。",
     "meditations": "冥想",
     "voice": "语音",
@@ -660,6 +665,7 @@
     "sleepTimer": "睡眠定时器",
     "ambientOnly": "仅背景音",
     "guides": {
+      "bodyScan": ["从脚趾到面部逐步放松。俄语原声。"],
       "grounding": [
         "感受脚下的地面，自然呼吸。",
         "找出周围的三种颜色。",

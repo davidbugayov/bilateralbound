@@ -11,6 +11,7 @@ const methods = [
   'custom',
   'grounding',
   'listening',
+  'bodyScan',
   'shavasana',
   'night',
   'shavasanaGuide'

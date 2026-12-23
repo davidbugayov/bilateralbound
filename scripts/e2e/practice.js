@@ -123,7 +123,8 @@ async function test() {
     await click('#startBtn')
     await p.waitForFunction(
       () =>
-        document.getElementById('summary').textContent === '1 / 8' &&
+        document.getElementById('summary').textContent === '' &&
+        document.getElementById('length').textContent === '3:00' &&
         document.getElementById('recording').currentTime > 0
     )
     assert.ok(
@@ -271,6 +272,54 @@ async function test() {
     await click('#panel > button:last-child')
     await p.waitForFunction(() => !document.querySelector('mark'))
     await click('#back')
+    await click('#meditations')
+    await click('[data-course="bodyScan"]')
+    assert.equal(await time(), '13:52')
+    assert.ok(await p.$eval('#durations', (n) => n.hidden))
+    await click('#transcript summary')
+    await p.waitForSelector('#transcript p')
+    await click('#startBtn')
+    await p.waitForFunction(
+      () => document.querySelector('#recording').currentTime > 0
+    )
+    await p.select('#speed', '1.25')
+    assert.equal(await p.$eval('#recording', (a) => a.playbackRate), 1.25)
+    await click('#startBtn')
+    const seek = async (seconds) =>
+      p.$eval(
+        '#seek',
+        (slider, value) => {
+          slider.value = value
+          slider.dispatchEvent(new Event('input'))
+          slider.dispatchEvent(new Event('change'))
+        },
+        seconds
+      )
+    await seek(450)
+    assert.equal(await p.$eval('#played', (n) => n.textContent), '7:30')
+    assert.equal(await p.$eval('#pattern', (n) => n.textContent), 'Ладони.')
+    assert.ok(
+      await p.$eval('#recording', (a) => a.paused && a.currentTime === 450)
+    )
+    await seek(831)
+    assert.match(await p.$eval('#pattern', (n) => n.textContent), /потянулись/)
+    await click('#startBtn')
+    await p.waitForSelector('#seek:disabled', { timeout: 5000 })
+    assert.equal(await p.$eval('#played', (n) => n.textContent), '13:52')
+    const history = await p.evaluate(() =>
+      JSON.parse(
+        localStorage.getItem('calmflow.settings.v1')
+      ).options.history.find((h) => h.method === 'bodyScan')
+    )
+    assert.ok(history.ms > 0 && history.ms < 10000 && history.count === 1)
+    await click('#startBtn')
+    await p.waitForFunction(
+      () => document.querySelector('#recording').currentTime > 0
+    )
+    assert.ok(await p.$eval('#recording', (a) => a.currentTime < 5))
+    await p.select('#speed', '1')
+    await click('#stop')
+    await click('#withHold')
     const statuses = []
     p.on('response', (r) => {
       if (r.url().endsWith('/api/session')) statuses.push(r.status())

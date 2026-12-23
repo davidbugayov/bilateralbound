@@ -648,6 +648,11 @@
   },
   "breathing": {
     "meditationTitle": "Meditación online gratis, savasana y sonidos para dormir",
+    "bodyScan": "Escaneo corporal",
+    "speed": "Velocidad",
+    "position": "Posición",
+    "version": "Versión",
+    "transcript": "Transcripción",
     "recordingError": "Grabación no disponible. Reanuda o detén la práctica para desactivar la voz.",
     "meditations": "Meditaciones",
     "voice": "Voz",
@@ -660,6 +665,9 @@
     "sleepTimer": "Temporizador de sueño",
     "ambientOnly": "Solo ambiente",
     "guides": {
+      "bodyScan": [
+        "Relajación de los pies al rostro. Grabación original en ruso."
+      ],
       "grounding": [
         "Siente el suelo bajo los pies. Respira con naturalidad.",
         "Busca tres colores a tu alrededor.",

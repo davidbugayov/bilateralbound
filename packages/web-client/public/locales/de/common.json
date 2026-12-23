@@ -648,6 +648,11 @@
   },
   "breathing": {
     "meditationTitle": "Kostenlose Online-Meditation, Shavasana und Schlafklänge",
+    "bodyScan": "Körperreise",
+    "speed": "Tempo",
+    "position": "Position",
+    "version": "Version",
+    "transcript": "Transkript",
     "recordingError": "Aufnahme nicht verfügbar. Fortsetzen oder anhalten und die Stimme deaktivieren.",
     "meditations": "Meditationen",
     "voice": "Stimme",
@@ -660,6 +665,9 @@
     "sleepTimer": "Schlaftimer",
     "ambientOnly": "Nur Hintergrund",
     "guides": {
+      "bodyScan": [
+        "Entspannung von den Zehen bis zum Gesicht. Russische Originalaufnahme."
+      ],
       "grounding": [
         "Spüre den Boden unter deinen Füßen. Atme natürlich.",
         "Finde drei Farben in deiner Umgebung.",

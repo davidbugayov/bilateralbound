@@ -1137,3 +1137,74 @@ body:has(.night #settings[hidden]) {
 .night #lake {
   filter: brightness(0.7) hue-rotate(35deg);
 }
+
+#courses [data-course='bodyScan'] {
+  grid-column: 1/-1;
+}
+
+#courses [data-course='bodyScan']::before {
+  content: '13:52';
+  font-variant-numeric: tabular-nums;
+}
+
+#player {
+  width: min(100%, 380px);
+  padding-inline: 8px;
+}
+
+#seek {
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: 36px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.playback-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#speed {
+  background: #002f40bd;
+  color: white;
+  border: 1px solid #ffffff73;
+  border-radius: 24px;
+  padding: 6px 12px;
+  min-height: 40px;
+  font: inherit;
+}
+
+#transcript {
+  text-align: left;
+}
+
+#transcript summary {
+  cursor: pointer;
+  padding: 10px;
+  text-align: center;
+}
+
+#transcript p {
+  margin-bottom: 12px;
+}
+
+main.meditating:has(#player:not([hidden])) #lake {
+  width: min(48vw, 22dvh, 205px);
+}
+
+main.meditating:has(#player:not([hidden])) #pattern {
+  min-height: 6em;
+  display: grid;
+  align-content: center;
+}
+
+@media (height <= 650px) {
+  main.meditating:has(#player:not([hidden])) #lake {
+    width: 12dvh;
+  }
+}

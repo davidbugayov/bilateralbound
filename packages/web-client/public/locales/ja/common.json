@@ -648,6 +648,11 @@
   },
   "breathing": {
     "meditationTitle": "無料の瞑想タイマー・シャヴァーサナ・睡眠用サウンド",
+    "bodyScan": "ボディスキャン",
+    "speed": "速度",
+    "position": "再生位置",
+    "version": "バージョン",
+    "transcript": "文字起こし",
     "recordingError": "録音を再生できません。再開するか、停止して音声をオフにしてください。",
     "meditations": "瞑想",
     "voice": "音声",
@@ -660,6 +665,7 @@
     "sleepTimer": "スリープタイマー",
     "ambientOnly": "環境音のみ",
     "guides": {
+      "bodyScan": ["足先から顔までリラックス。ロシア語の原音声。"],
       "grounding": [
         "足の裏に地面を感じ、自然に呼吸します。",
         "周りにある色を三つ探します。",
