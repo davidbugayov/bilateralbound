@@ -648,6 +648,8 @@
   },
   "breathing": {
     "meditationTitle": "Méditation gratuite en ligne, savasana et sons pour dormir",
+    "bilateral": "Musique bilatérale",
+    "bilateralHint": "Au casque, le son alterne entre la gauche et la droite. La musique est indépendante du mouvement de la balle.",
     "sleepRain": "Pluie pour dormir",
     "bodyScan": "Balayage corporel",
     "speed": "Vitesse",

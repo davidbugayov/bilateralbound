@@ -273,6 +273,20 @@ async function test() {
     await p.waitForFunction(() => !document.querySelector('mark'))
     await click('#back')
     await click('#meditations')
+    await click('#album')
+    await p.waitForSelector('.album-list button')
+    assert.equal((await p.$$('.album-list button')).length, 10)
+    assert.equal(await p.$eval('#panel audio', (a) => a.src), '')
+    await click('.album-list button')
+    await p.waitForFunction(
+      () => document.querySelector('#panel audio').currentTime > 0
+    )
+    await p.$eval('#panel audio', (a) => (a.currentTime = a.duration - 0.2))
+    await p.waitForFunction(() =>
+      document.querySelector('#panel audio').src.endsWith('/02.mp3')
+    )
+    await click('#back')
+    await p.waitForFunction(() => !document.querySelector('#panel audio').src)
     await click('[data-course="bodyScan"]')
     assert.equal(await time(), '13:52')
     assert.ok(await p.$eval('#durations', (n) => n.hidden))

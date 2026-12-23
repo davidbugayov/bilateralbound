@@ -648,6 +648,8 @@
   },
   "breathing": {
     "meditationTitle": "免费在线冥想计时器、仰卧放松与助眠声音",
+    "bilateral": "双侧音乐",
+    "bilateralHint": "戴上耳机，感受声音在左右耳间来回移动。音乐与小球的运动相互独立。",
     "sleepRain": "雨声助眠",
     "bodyScan": "身体扫描",
     "speed": "速度",

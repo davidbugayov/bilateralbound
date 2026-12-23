@@ -648,6 +648,8 @@
   },
   "breathing": {
     "meditationTitle": "Meditación online gratis, savasana y sonidos para dormir",
+    "bilateral": "Música bilateral",
+    "bilateralHint": "Con auriculares oirás el sonido pasar de un lado al otro. La música es independiente del movimiento de la bola.",
     "sleepRain": "Lluvia para dormir",
     "bodyScan": "Escaneo corporal",
     "speed": "Velocidad",

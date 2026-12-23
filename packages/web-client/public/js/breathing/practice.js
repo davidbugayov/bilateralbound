@@ -24,7 +24,7 @@
   const el = (id) => document.getElementById(id)
   const copy = JSON.parse(el('breath-copy').textContent)
   // During a rolling release the server may still have the previous locales in memory.
-  if (!copy.sleepRain) {
+  if (!copy.bilateral) {
     delete copy.guides.shavasanaGuide
     try {
       const lang = document.documentElement.lang
@@ -414,6 +414,12 @@
     b.append(rhythm, i === 0 ? copy.withHold : names[i])
     return b
   })
+  const album = document.createElement('button')
+  album.id = 'album'
+  album.textContent = '♫  ' + copy.bilateral
+  album.setAttribute('aria-haspopup', 'dialog')
+  album.onclick = () => panels.open('bilateral')
+  el('courses').append(album)
   function selectMinutes(value) {
     delete options.cycles[method]
     minutes[method] = value

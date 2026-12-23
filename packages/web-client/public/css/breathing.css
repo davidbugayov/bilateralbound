@@ -1209,3 +1209,38 @@ main.meditating:has(#player:not([hidden])) #pattern {
     width: 12dvh;
   }
 }
+
+#courses #album {
+  grid-column: 1/-1;
+  flex-direction: row;
+  color: var(--accent);
+  font-size: 16px;
+}
+
+#courses #album::before {
+  content: none;
+}
+
+#panel[data-view='bilateral'] audio {
+  width: 100%;
+}
+
+.album-list {
+  display: grid;
+  gap: 5px;
+  max-height: 36dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.album-list button {
+  justify-content: space-between;
+  text-align: left;
+  font-size: 15px;
+  min-height: 46px;
+}
+
+.album-list [aria-current='true'] {
+  background: #006872;
+  color: white;
+}

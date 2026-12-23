@@ -25,6 +25,8 @@
   },
   "breathing": {
     "meditationTitle": "Free online meditation timer, Shavasana and sleep sounds",
+    "bilateral": "Bilateral music",
+    "bilateralHint": "Use headphones to hear the sound move from side to side. The music plays independently of the ball.",
     "sleepRain": "Rain for sleep",
     "bodyScan": "Body scan",
     "speed": "Speed",

@@ -648,6 +648,8 @@
   },
   "breathing": {
     "meditationTitle": "Kostenlose Online-Meditation, Shavasana und Schlafklänge",
+    "bilateral": "Bilaterale Musik",
+    "bilateralHint": "Über Kopfhörer wandert der Klang von einer Seite zur anderen. Die Musik läuft unabhängig vom Ball.",
     "sleepRain": "Einschlafen im Regen",
     "bodyScan": "Körperreise",
     "speed": "Tempo",

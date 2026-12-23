@@ -705,7 +705,65 @@ function practicePanels(ctx) {
     })
     const status = add(panel, 'small', '', { role: 'status' })
   }
-  const views = { sound, timer, stats, settings, custom, reminders, emdr }
+  function bilateral() {
+    const tracks = [
+      ['Joyful Sky', '6:53'],
+      ['Corrente Suave', '5:43'],
+      ['Omnipresent Grace', '6:38'],
+      ['Gentle Breeze', '5:21'],
+      ['Sailing the Alpha Wave', '6:12'],
+      ['Tysonika', '5:52'],
+      ['Bosworth Field', '5:39'],
+      ['Compliability', '7:15'],
+      ['Whit’s Dream', '7:12'],
+      ['Anna', '5:22']
+    ]
+    add(panel, 'strong', 'Bryan Cumming · Bilateral Music III')
+    add(panel, 'small', l.bilateralHint)
+    const player = add(panel, 'audio', '', { controls: true, preload: 'none' })
+    const status = add(panel, 'span', '', { role: 'status' })
+    const list = add(panel, 'div', '', { className: 'album-list' })
+    let selected = -1
+    function play(index) {
+      selected = index
+      const title = tracks[index][0]
+      status.textContent = title
+      player.setAttribute('aria-label', title)
+      rows.forEach((row, i) => row.setAttribute('aria-current', i === index))
+      player.src =
+        '/sounds/bilateral/' + String(index + 1).padStart(2, '0') + '.mp3'
+      player.play().catch((error) => {
+        if (error.name !== 'AbortError' && selected === index)
+          status.textContent = l.mixer.unavailable
+      })
+    }
+    const rows = tracks.map(([title, time], i) => {
+      const row = button(list, title, () => play(i))
+      add(row, 'small', time)
+      return row
+    })
+    player.onended = () => {
+      if (sheet.open && selected + 1 < tracks.length) play(selected + 1)
+    }
+  }
+  sheet.addEventListener('close', () => {
+    if (sheet.open) return
+    const player = panel.querySelector('audio')
+    if (!player) return
+    player.pause()
+    player.removeAttribute('src')
+    player.load()
+  })
+  const views = {
+    bilateral,
+    sound,
+    timer,
+    stats,
+    settings,
+    custom,
+    reminders,
+    emdr
+  }
   async function open(view, preview = true) {
     if (!Object.hasOwn(views, view)) return
     panel.replaceChildren()
