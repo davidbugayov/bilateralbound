@@ -668,6 +668,9 @@
     "female": "Féminine",
     "male": "Masculine",
     "night": "Sommeil · Baie de nuit",
+    "lakeHint": "Choisissez la durée de la méditation. Chaque version a son propre déroulement.",
+    "nightHint": "La voix vous guide pendant 10 minutes. Si vous choisissez une durée plus longue, seul le fond sonore continue. Il s’estompe en fin de séance.",
+    "nightBackgroundHint": "Le fond sonore s’estompe à la fin de la durée choisie.",
     "sleepTimer": "Minuteur de sommeil",
     "ambientOnly": "Fond sonore seul",
     "guides": {

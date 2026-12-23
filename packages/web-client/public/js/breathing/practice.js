@@ -586,6 +586,15 @@
       'timerLabel',
       night ? copy.sleepTimer : meditation ? copy.version : copy.timer
     )
+    const durationHint = el('durationHint')
+    durationHint.hidden = !night && method !== 'shavasana'
+    durationHint.textContent = night
+      ? narrated()
+        ? copy.nightHint
+        : copy.nightBackgroundHint
+      : method === 'shavasana'
+        ? copy.lakeHint
+        : ''
     rhythmSelect.hidden = !belly
     rhythmSelect.value = options.rhythm
     el('pace').hidden = belly || meditation

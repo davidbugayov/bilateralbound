@@ -668,6 +668,9 @@
     "female": "Femenina",
     "male": "Masculina",
     "night": "Sueño · Bahía de noche",
+    "lakeHint": "Elige la duración de la meditación. Cada versión tiene su propio guion.",
+    "nightHint": "La voz te guía durante 10 minutos. Si eliges más tiempo, solo continúa el sonido de fondo, que se desvanece al final.",
+    "nightBackgroundHint": "El sonido de fondo se desvanece al terminar el tiempo elegido.",
     "sleepTimer": "Temporizador de sueño",
     "ambientOnly": "Solo ambiente",
     "guides": {

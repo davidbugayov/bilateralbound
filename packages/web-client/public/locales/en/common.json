@@ -45,6 +45,9 @@
     "female": "Female",
     "male": "Male",
     "night": "Sleep · Night Bay",
+    "lakeHint": "Choose a meditation length. Each version has its own script.",
+    "nightHint": "The voice guides you for 10 minutes. Longer sessions continue with background sound alone. It fades out at the end.",
+    "nightBackgroundHint": "Background sound fades out as the timer ends.",
     "sleepTimer": "Sleep timer",
     "ambientOnly": "Ambient sound only",
     "guides": {

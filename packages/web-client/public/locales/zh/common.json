@@ -668,6 +668,9 @@
     "female": "女声",
     "male": "男声",
     "night": "睡眠 · 夜晚的海湾",
+    "lakeHint": "请选择冥想时长。每个版本都有独立的引导内容。",
+    "nightHint": "前10分钟有语音引导。如果选择更长时间，之后只播放背景音，结束时逐渐淡出。",
+    "nightBackgroundHint": "背景音会在所选时间结束时逐渐淡出。",
     "sleepTimer": "睡眠定时器",
     "ambientOnly": "仅背景音",
     "guides": {

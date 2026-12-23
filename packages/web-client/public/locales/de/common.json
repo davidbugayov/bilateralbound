@@ -668,6 +668,9 @@
     "female": "Weiblich",
     "male": "Männlich",
     "night": "Schlaf · Nachtbucht",
+    "lakeHint": "Wähle die Dauer der Meditation. Jede Version hat ihren eigenen Ablauf.",
+    "nightHint": "Die Stimme begleitet dich 10 Minuten. Danach hörst du bei längeren Sitzungen nur noch die Hintergrundgeräusche. Sie klingen zum Schluss sanft aus.",
+    "nightBackgroundHint": "Die Hintergrundgeräusche klingen zum Ende der gewählten Zeit sanft aus.",
     "sleepTimer": "Schlaftimer",
     "ambientOnly": "Nur Hintergrund",
     "guides": {
