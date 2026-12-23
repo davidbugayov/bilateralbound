@@ -1,4 +1,4 @@
-/* global bodyScanCues, BreathingEngine, breathingPatterns, practicePanels, practiceAudio */
+/* global bodyScanCues, sleepRainCues, BreathingEngine, breathingPatterns, practicePanels, practiceAudio */
 'use strict'
 ;(async () => {
   const install = document.getElementById('installPractice')
@@ -24,7 +24,7 @@
   const el = (id) => document.getElementById(id)
   const copy = JSON.parse(el('breath-copy').textContent)
   // During a rolling release the server may still have the previous locales in memory.
-  if (!copy.bodyScan) {
+  if (!copy.sleepRain) {
     delete copy.guides.shavasanaGuide
     try {
       const lang = document.documentElement.lang
@@ -90,6 +90,7 @@
     language: undefined,
     haptic: false,
     narrator: 'male',
+    rainMix: { track: '', background: 35 },
     nightMix: { track: 'waves', background: 35 },
     narrated: true,
     speed: 1,
@@ -134,7 +135,15 @@
       once: true
     })
   else track('opened')
-  const mix = () => (method === 'night' ? options.nightMix : options)
+  const recordings = {
+    bodyScan: { file: 'body-scan', duration: 832000, cues: bodyScanCues },
+    sleepRain: { file: 'sleep-rain', duration: 1140000, cues: sleepRainCues }
+  }
+  const sleep = () => method === 'night' || method === 'sleepRain'
+  const mix = () => {
+    if (method === 'sleepRain') return options.rainMix
+    return method === 'night' ? options.nightMix : options
+  }
   const storyMs = 600000
   let ambientOnly = false
   let short = saved.short === true
@@ -222,7 +231,7 @@
   transcript.ontoggle = () => {
     const list = transcript.querySelector('div')
     if (!transcript.open || list.childElementCount) return
-    for (const [seconds, text] of bodyScanCues) {
+    for (const [seconds, text] of recordings[method].cues) {
       const line = document.createElement('p')
       line.textContent = clock(Math.floor(seconds) * 1000) + '  ' + text
       list.append(line)
@@ -287,7 +296,7 @@
     if (state === 'running') audio.play(remaining)
   }
   function hasRecording() {
-    if (method === 'bodyScan') return true
+    if (recordings[method]) return true
     return (
       courses.includes(method) &&
       (method === 'night' || durationsForMethod().includes(minutes[method]))
@@ -336,10 +345,9 @@
     if (recording.error || !recording.src) {
       const length = method === 'night' ? 10 : minutes[method]
       const suffix = options.narrator === 'male' ? '-male' : ''
-      recording.src =
-        method === 'bodyScan'
-          ? '/sounds/breathing/body-scan.m4a?v=1'
-          : '/sounds/breathing/' + method + suffix + '-' + length + '.m4a?v=1'
+      recording.src = recordings[method]
+        ? '/sounds/breathing/' + recordings[method].file + '.m4a?v=1'
+        : '/sounds/breathing/' + method + suffix + '-' + length + '.m4a?v=1'
       recording.currentTime = elapsed / 1000
     }
     recording.playbackRate = rate()
@@ -460,25 +468,26 @@
     el('courses').hidden = !meditation
     el('methods').hidden = el('scenarios').hidden = meditation
     const night = method === 'night'
-    const scan = method === 'bodyScan'
+    const track = recordings[method]
     el('player').hidden = true
     el('count').hidden = false
     el('pattern').removeAttribute('lang')
-    transcript.hidden = !scan
+    transcript.hidden = !track
+    transcript.querySelector('div').replaceChildren()
     transcript.open = false
-    el('durations').hidden = scan
-    el('timerLabel').hidden = scan
-    if (meditation && !night && !scan && !hasRecording())
+    el('durations').hidden = Boolean(track)
+    el('timerLabel').hidden = Boolean(track)
+    if (meditation && !night && !track && !hasRecording())
       minutes[method] = method === 'shavasana' ? 20 : 3
     if (night && !durationsForMethod().includes(minutes[method]))
       minutes[method] = 30
-    el('practice').classList.toggle('night', night)
+    el('practice').classList.toggle('night', sleep())
     el('nightSounds').hidden = !night
     sounds.forEach((b) =>
       b.setAttribute('aria-pressed', b.dataset.scene === options.nightMix.track)
     )
     el('narration').hidden = el('voices').hidden = !meditation
-    if (scan) el('voices').hidden = true
+    if (track) el('voices').hidden = true
     voice.checked = narrated()
     for (const id of narrators)
       el(id).setAttribute('aria-pressed', narrated() && options.narrator === id)
@@ -506,12 +515,10 @@
           fitTime: options.fitTime[method],
           cycles: options.cycles[method]
         })
-    if (scan) {
-      engine.duration = 832000
-      engine.starts = bodyScanCues.map(([seconds]) =>
-        Math.round(seconds * 1000)
-      )
-      engine.steps = bodyScanCues.map(([, text]) => text)
+    if (track) {
+      engine.duration = track.duration
+      engine.starts = track.cues.map(([seconds]) => Math.round(seconds * 1000))
+      engine.steps = track.cues.map(([, text]) => text)
     }
     showSound()
     tabs[methods.indexOf('belly')].firstChild.textContent = copy[options.rhythm]
@@ -608,7 +615,7 @@
       'audible',
       Boolean(
         narrated() ||
-        (method !== 'night' && options[cueKey()]) ||
+        (!sleep() && options[cueKey()]) ||
         (mix().track && mix().background)
       )
     )
@@ -684,7 +691,7 @@
       label('hint', copy[method])
       breatheOrb(0.75, 1)
     } else setup()
-    if (done && method !== 'night') audio.tone(660)
+    if (done && !sleep()) audio.tone(660)
   }
   function tick() {
     updatePosition()
@@ -712,8 +719,7 @@
           'pattern',
           ambientOnly && mix().track ? copy.ambientOnly : current.prompt
         )
-        if (!narrated() && method !== 'night' && method !== 'bodyScan')
-          audio.tone(440)
+        if (!narrated() && !sleep() && !recordings[method]) audio.tone(440)
       }
       showProgress()
       breatheOrb(0.75, elapsed / engine.duration)
@@ -822,7 +828,7 @@
       seek.disabled = false
       el('player').hidden = false
       speed.hidden = method === 'night'
-      if (method === 'bodyScan') el('pattern').lang = 'ru'
+      if (recordings[method]) el('pattern').lang = 'ru'
       transcript.hidden = true
       showProgress()
     }

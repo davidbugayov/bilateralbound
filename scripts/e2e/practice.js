@@ -320,6 +320,25 @@ async function test() {
     await p.select('#speed', '1')
     await click('#stop')
     await click('#withHold')
+    await click('#meditations')
+    await click('[data-course="sleepRain"]')
+    assert.equal(await time(), '19:00')
+    await click('#transcript summary')
+    await p.waitForSelector('#transcript p')
+    assert.match(
+      await p.$eval('#transcript p:last-child', (n) => n.textContent),
+      /Ещё глубже/
+    )
+    await click('#startBtn')
+    await p.waitForFunction(
+      () => document.querySelector('#recording').currentTime > 0
+    )
+    assert.equal(await p.$eval('#recording', (a) => a.duration), 1140)
+    await seek(1139)
+    await p.waitForSelector('#seek:disabled', { timeout: 5000 })
+    assert.equal(await p.$eval('#played', (n) => n.textContent), '19:00')
+    await click('#practiceBack')
+    await click('#withHold')
     const statuses = []
     p.on('response', (r) => {
       if (r.url().endsWith('/api/session')) statuses.push(r.status())

@@ -648,6 +648,7 @@
   },
   "breathing": {
     "meditationTitle": "Kostenlose Online-Meditation, Shavasana und Schlafklänge",
+    "sleepRain": "Einschlafen im Regen",
     "bodyScan": "Körperreise",
     "speed": "Tempo",
     "position": "Position",
@@ -667,6 +668,9 @@
     "guides": {
       "bodyScan": [
         "Entspannung von den Zehen bis zum Gesicht. Russische Originalaufnahme."
+      ],
+      "sleepRain": [
+        "Russische Stimme, leise Musik und Regen. Der Ton klingt sanft aus."
       ],
       "grounding": [
         "Spüre den Boden unter deinen Füßen. Atme natürlich.",

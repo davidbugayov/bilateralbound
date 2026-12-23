@@ -25,6 +25,7 @@
   },
   "breathing": {
     "meditationTitle": "Free online meditation timer, Shavasana and sleep sounds",
+    "sleepRain": "Rain for sleep",
     "bodyScan": "Body scan",
     "speed": "Speed",
     "position": "Position",
@@ -43,6 +44,9 @@
     "ambientOnly": "Ambient sound only",
     "guides": {
       "bodyScan": ["Relax from toes to face. Original Russian recording."],
+      "sleepRain": [
+        "Russian narration, soft music and rain. The sound fades out gently."
+      ],
       "grounding": [
         "Feel the ground under your feet. Breathe naturally.",
         "Look around for three colours.",

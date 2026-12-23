@@ -648,6 +648,7 @@
   },
   "breathing": {
     "meditationTitle": "免费在线冥想计时器、仰卧放松与助眠声音",
+    "sleepRain": "雨声助眠",
     "bodyScan": "身体扫描",
     "speed": "速度",
     "position": "播放位置",
@@ -666,6 +667,7 @@
     "ambientOnly": "仅背景音",
     "guides": {
       "bodyScan": ["从脚趾到面部逐步放松。俄语原声。"],
+      "sleepRain": ["俄语引导、轻音乐和雨声，结尾声音逐渐淡出。"],
       "grounding": [
         "感受脚下的地面，自然呼吸。",
         "找出周围的三种颜色。",

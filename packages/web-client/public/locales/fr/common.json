@@ -648,6 +648,7 @@
   },
   "breathing": {
     "meditationTitle": "Méditation gratuite en ligne, savasana et sons pour dormir",
+    "sleepRain": "Pluie pour dormir",
     "bodyScan": "Balayage corporel",
     "speed": "Vitesse",
     "position": "Position",
@@ -667,6 +668,9 @@
     "guides": {
       "bodyScan": [
         "Détente des orteils au visage. Enregistrement original en russe."
+      ],
+      "sleepRain": [
+        "Voix russe, musique douce et pluie. Le son s’estompe en douceur."
       ],
       "grounding": [
         "Sentez le sol sous vos pieds. Respirez naturellement.",

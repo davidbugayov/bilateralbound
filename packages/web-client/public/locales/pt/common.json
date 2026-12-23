@@ -648,6 +648,7 @@
   },
   "breathing": {
     "meditationTitle": "Meditação online grátis, shavasana e sons para dormir",
+    "sleepRain": "Chuva para dormir",
     "bodyScan": "Escaneamento corporal",
     "speed": "Velocidade",
     "position": "Posição",
@@ -666,6 +667,9 @@
     "ambientOnly": "Só som ambiente",
     "guides": {
       "bodyScan": ["Relaxamento dos pés ao rosto. Gravação original em russo."],
+      "sleepRain": [
+        "Voz em russo, música suave e chuva. O som diminui aos poucos."
+      ],
       "grounding": [
         "Sinta o chão sob os pés. Respire naturalmente.",
         "Encontre três cores ao seu redor.",

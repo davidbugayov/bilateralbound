@@ -210,7 +210,8 @@ function practicePanels(ctx) {
       controls.forEach((render) => render())
     }
     slider('background', labels.background)
-    if (ctx.current.method !== 'night') slider('cues', labels.cues)
+    if (!['night', 'sleepRain'].includes(ctx.current.method))
+      slider('cues', labels.cues)
     add(panel, 'small', '', { id: 'audioStatus', role: 'status' })
     button(panel, l.save, () => sheet.close())
     update()

@@ -1138,8 +1138,9 @@ body:has(.night #settings[hidden]) {
   filter: brightness(0.7) hue-rotate(35deg);
 }
 
-#courses [data-course='bodyScan'] {
-  grid-column: 1/-1;
+#courses [data-course='sleepRain']::before {
+  content: '19:00';
+  font-variant-numeric: tabular-nums;
 }
 
 #courses [data-course='bodyScan']::before {
