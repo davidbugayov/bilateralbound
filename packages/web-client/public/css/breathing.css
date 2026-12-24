@@ -1261,7 +1261,7 @@ body:has(.night #settings[hidden]) {
 }
 
 #courses [data-course='bodyScan']::before {
-  content: '13:52';
+  content: '13:57';
   font-variant-numeric: tabular-nums;
 }
 

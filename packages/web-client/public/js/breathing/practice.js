@@ -147,7 +147,7 @@
       get file() {
         return options.narrator === 'male' ? 'body-scan-male' : 'body-scan-soft'
       },
-      duration: 832000,
+      duration: 837000,
       cues: bodyScanCues
     },
     get sleepRain() {
@@ -366,7 +366,10 @@
       const length = method === 'night' ? 10 : minutes[method]
       const suffix = options.narrator === 'male' ? '-male' : ''
       recording.src = recordings[method]
-        ? '/sounds/breathing/' + recordings[method].file + '.m4a?v=1'
+        ? '/sounds/breathing/' +
+          recordings[method].file +
+          '.m4a?v=' +
+          (method === 'bodyScan' ? 2 : 1)
         : '/sounds/breathing/' + method + suffix + '-' + length + '.m4a?v=1'
       recording.currentTime = elapsed / 1000
     }
@@ -572,6 +575,10 @@
       engine.duration = track.duration
       engine.starts = track.cues.map(([seconds]) => Math.round(seconds * 1000))
       engine.steps = track.cues.map(([, text]) => text)
+      if (engine.starts[0] > 0) {
+        engine.starts.unshift(0)
+        engine.steps.unshift('')
+      }
     }
     showSound()
     tabs[methods.indexOf('belly')].firstChild.textContent = copy[options.rhythm]

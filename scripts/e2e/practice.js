@@ -373,7 +373,7 @@ async function test() {
       await p.$eval(
         '#recording',
         (a) =>
-          a.currentSrc.includes('/body-scan-male.m4a') && a.duration === 832
+          a.currentSrc.includes('/body-scan-male.m4a') && a.duration === 837
       )
     )
     await click('#stop')
@@ -383,7 +383,7 @@ async function test() {
     await click('[data-track=""]')
     await p.waitForSelector('[data-track=""][aria-pressed="true"]')
     await click('#back')
-    assert.equal(await time(), '13:52')
+    assert.equal(await time(), '13:57')
     assert.ok(await p.$eval('#durations', (n) => n.hidden))
     await click('#transcript summary')
     await p.waitForSelector('#transcript p')
@@ -395,7 +395,7 @@ async function test() {
       await p.$eval(
         '#recording',
         (a) =>
-          a.currentSrc.includes('/body-scan-soft.m4a') && a.duration === 832
+          a.currentSrc.includes('/body-scan-soft.m4a') && a.duration === 837
       )
     )
     await p.select('#speed', '1.25')
@@ -411,17 +411,24 @@ async function test() {
         },
         seconds
       )
-    await seek(450)
-    assert.equal(await p.$eval('#played', (n) => n.textContent), '7:30')
+    await seek(4)
+    assert.equal(await p.$eval('#pattern', (n) => n.textContent), '')
+    await seek(5)
+    assert.match(
+      await p.$eval('#pattern', (n) => n.textContent),
+      /^Пальцы переплели/
+    )
+    await seek(455)
+    assert.equal(await p.$eval('#played', (n) => n.textContent), '7:35')
     assert.equal(await p.$eval('#pattern', (n) => n.textContent), 'Ладони.')
     assert.ok(
-      await p.$eval('#recording', (a) => a.paused && a.currentTime === 450)
+      await p.$eval('#recording', (a) => a.paused && a.currentTime === 455)
     )
-    await seek(831)
+    await seek(836)
     assert.match(await p.$eval('#pattern', (n) => n.textContent), /потянулись/)
     await click('#startBtn')
     await p.waitForSelector('#seek:disabled', { timeout: 5000 })
-    assert.equal(await p.$eval('#played', (n) => n.textContent), '13:52')
+    assert.equal(await p.$eval('#played', (n) => n.textContent), '13:57')
     const history = await p.evaluate(() =>
       JSON.parse(
         localStorage.getItem('calmflow.settings.v1')
