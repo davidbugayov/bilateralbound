@@ -156,8 +156,7 @@
         : { file: 'sleep-rain', duration: 1140000, cues: sleepRainCues }
     }
   }
-  const dryVoice = () =>
-    method === 'bodyScan' || (method === 'sleepRain' && options.voiceOnly)
+  const dryVoice = () => method === 'sleepRain' && options.voiceOnly
   const silentMix = { track: '', background: 0 }
   const sleep = () => method === 'night' || method === 'sleepRain'
   const mix = () => {
@@ -756,7 +755,7 @@
       label('hint', copy[method])
       breatheOrb(0.75, 1)
     } else setup()
-    if (done && !sleep() && !dryVoice()) audio.tone(660)
+    if (done && !sleep() && method !== 'bodyScan') audio.tone(660)
   }
   function tick() {
     updatePosition()
