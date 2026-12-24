@@ -282,6 +282,12 @@ const LanguageSelector = (function () {
 
     // Обновляем UI селектора языка
     updateCurrentLanguage(lang)
+    const guide = document.querySelector('[data-answer-links]')
+    if (guide) {
+      const [href, label] = JSON.parse(guide.dataset.answerLinks)[lang]
+      guide.href = href
+      guide.textContent = label
+    }
 
     // Обновляем i18n - это автоматически обновит все элементы с data-i18n
     safeSetI18nLanguage(lang)
@@ -330,14 +336,11 @@ const LanguageSelector = (function () {
    */
   async function syncLanguageToViewer(sessionId, language) {
     try {
-      const response = await fetch(
-        `/api/session/${sessionId}/language`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ language })
-        }
-      )
+      const response = await fetch(`/api/session/${sessionId}/language`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language })
+      })
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`)
@@ -425,4 +428,3 @@ const LanguageSelector = (function () {
 if (typeof globalThis !== 'undefined') {
   globalThis.LanguageSelector = LanguageSelector
 }
-

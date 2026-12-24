@@ -138,7 +138,9 @@ function registerStaticRoutes(
 
   // Root route - serve cached index.html with localized meta tags (from expressApp L456-463)
   app.get('/', (req, res) => {
-    const html = localizationService.getLocalizedHtml('index', req, null)
+    const html = require('./answerGuides').home(
+      localizationService.getLocalizedHtml('index', req, null)
+    )
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
     setNoCacheHeaders(res)
     if (!req.hostname.endsWith('.ru')) {

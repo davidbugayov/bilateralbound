@@ -138,7 +138,10 @@ async function verifyHome(lang) {
       assert.ok(page.includes(copy.timerQuestion))
       assert.equal(collection.url, canonical)
       assert.equal(collection.inLanguage, lang)
-      assert.equal(collection.mainEntity.itemListElement.length, 4)
+      assert.equal(
+        collection.mainEntity.itemListElement.length,
+        Object.keys(copy.guides).length
+      )
       for (const k of Object.keys(copy.guides)) {
         assert.ok(
           meditation.includes(

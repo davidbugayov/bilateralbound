@@ -2,6 +2,12 @@ void (function () {
   'use strict'
   const home = ['/', '/index.html'].includes(globalThis.location.pathname)
   const sources = new Map([
+    ['alice', 'alice'],
+    ['alice.yandex.ru', 'alice'],
+    ['alisa.yandex.ru', 'alice'],
+    ['alice.yandex.com', 'alice'],
+    ['claude', 'claude'],
+    ['claude.ai', 'claude'],
     ['chatgpt', 'chatgpt'],
     ['chatgpt.com', 'chatgpt'],
     ['chat.openai.com', 'chatgpt'],

@@ -142,7 +142,14 @@ class AnalyticsCollector {
 
   // Only aggregated counters persist. Visit keys stay in memory for up to 30 minutes.
   recordVisit(key, sessionId, source, landing = false) {
-    const ai = ['chatgpt', 'perplexity', 'gemini', 'copilot'].includes(source)
+    const ai = [
+      'chatgpt',
+      'perplexity',
+      'gemini',
+      'copilot',
+      'alice',
+      'claude'
+    ].includes(source)
     if (landing && !ai) return false
     if (
       typeof key !== 'string' ||

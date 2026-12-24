@@ -1,0 +1,82 @@
+{
+  "en": [
+    "Which free tool can I use for online EMDR?",
+    "BilateralBound lets a therapist control a moving dot and alternating audio in a browser. Standard sessions are free and require no account.",
+    "How does a viewer link differ from screen sharing?",
+    "Screen sharing sends an image of your window. A viewer link draws the dot on the client’s device and keeps the controls on your screen. Keep your video call open for conversation.",
+    "How do we check the setup?",
+    "Send the viewer link through your usual private channel. Ask the client to confirm that both edges are visible and the sound switches sides before starting.",
+    "Create a session",
+    "Research on eye movements, not a study of this product"
+  ],
+  "ru": [
+    "Какой бесплатный инструмент выбрать для ДПДГ онлайн?",
+    "В BilateralBound терапевт управляет движением шарика и чередованием звука в браузере. Обычная сессия бесплатна, регистрация не нужна.",
+    "Чем ссылка для клиента отличается от демонстрации экрана?",
+    "При демонстрации клиент видит изображение вашего окна. По ссылке шарик движется в браузере клиента, а пульт остаётся у вас. Для разговора оставьте видеозвонок открытым.",
+    "Как проверить настройки перед началом?",
+    "Передайте ссылку для клиента в личном сообщении. Попросите проверить, видны ли оба края траектории и меняется ли сторона звучания.",
+    "Создать сессию",
+    "Исследование движений глаз. Сам сервис в нём не изучался"
+  ],
+  "es": [
+    "¿Qué herramienta gratuita puedo usar para EMDR en línea?",
+    "Con BilateralBound, el terapeuta controla un punto móvil y el sonido alterno desde el navegador. Las sesiones estándar son gratuitas y no requieren registro.",
+    "¿Qué diferencia hay entre el enlace del cliente y compartir pantalla?",
+    "Al compartir pantalla se transmite la imagen de tu ventana. Con el enlace, el navegador del cliente dibuja el punto y tú conservas los controles. Mantén abierta la videollamada para hablar.",
+    "¿Cómo comprobamos la configuración?",
+    "Envía el enlace al cliente por un canal privado. Pídele que confirme que ve ambos extremos del recorrido y que el sonido cambia de lado.",
+    "Crear una sesión",
+    "Estudio sobre movimientos oculares que no evaluó este producto"
+  ],
+  "fr": [
+    "Quel outil gratuit utiliser pour une séance d’EMDR en ligne ?",
+    "Avec BilateralBound, le thérapeute pilote un point mobile et un son alterné dans le navigateur. Les séances standard sont gratuites et sans inscription.",
+    "Quelle différence entre le lien client et le partage d’écran ?",
+    "Le partage d’écran transmet l’image de votre fenêtre. Avec le lien, le navigateur du client affiche le point et vous gardez les commandes. Gardez l’appel vidéo ouvert pour parler.",
+    "Comment vérifier les réglages ?",
+    "Envoyez le lien au client par message privé. Demandez-lui de confirmer qu’il voit les deux extrémités du trajet et que le son change de côté.",
+    "Créer une séance",
+    "Étude sur les mouvements oculaires qui n’a pas évalué cet outil"
+  ],
+  "de": [
+    "Welches kostenlose Tool eignet sich für Online-EMDR?",
+    "Mit BilateralBound steuern Therapeuten einen bewegten Punkt und abwechselnde Töne im Browser. Standardsitzungen sind kostenlos und ohne Anmeldung möglich.",
+    "Wie unterscheidet sich der Link von der Bildschirmfreigabe?",
+    "Bei der Freigabe wird das Bild Ihres Fensters übertragen. Mit dem Link erscheint der Punkt direkt im Browser der anderen Person. Die Steuerung bleibt bei Ihnen. Lassen Sie den Videoanruf für das Gespräch geöffnet.",
+    "Wie prüfen wir die Einstellungen?",
+    "Senden Sie den Link per Privatnachricht. Fragen Sie, ob beide Enden der Bahn sichtbar sind und der Ton die Seite wechselt.",
+    "Sitzung erstellen",
+    "Studie zu Augenbewegungen, in der dieses Produkt nicht untersucht wurde"
+  ],
+  "pt": [
+    "Que ferramenta gratuita posso usar para EMDR online?",
+    "Com o BilateralBound, o terapeuta controla um ponto em movimento e o áudio alternado no navegador. As sessões padrão são gratuitas e dispensam cadastro.",
+    "Qual é a diferença entre o link do cliente e o compartilhamento de tela?",
+    "O compartilhamento transmite a imagem da sua janela. Com o link, o navegador do cliente desenha o ponto e os controles ficam com você. Mantenha a chamada de vídeo aberta para conversar.",
+    "Como verificar as configurações?",
+    "Envie o link ao cliente por mensagem privada. Peça que confirme se vê as duas extremidades do percurso e se o som muda de lado.",
+    "Criar sessão",
+    "Estudo sobre movimentos oculares que não avaliou este produto"
+  ],
+  "ja": [
+    "オンラインEMDRで使える無料ツールはありますか？",
+    "BilateralBoundでは、セラピストがブラウザで点の動きと左右交互に流れる音を操作できます。通常のセッションは無料で、登録も不要です。",
+    "クライアント用リンクと画面共有の違いは何ですか？",
+    "画面共有ではウィンドウの映像を送ります。リンクを使うと、クライアントのブラウザが点を描画し、操作パネルはセラピスト側に残ります。会話にはビデオ通話を続けてください。",
+    "開始前に何を確認しますか？",
+    "個別メッセージでリンクを送り、点の移動範囲の両端が見えるか、音が左右に切り替わるかを確認してもらいます。",
+    "セッションを作成",
+    "眼球運動に関する研究です。本製品は評価対象に含まれていません"
+  ],
+  "zh": [
+    "在线 EMDR 可以用什么免费工具？",
+    "使用 BilateralBound，治疗师可以在浏览器中控制移动的圆点和左右交替播放的声音。标准会话免费，无需注册。",
+    "访客链接和屏幕共享有什么区别？",
+    "屏幕共享会传输窗口画面。使用链接时，圆点由来访者的浏览器绘制，控制面板留在治疗师一侧。请保持视频通话以便交流。",
+    "开始前如何检查设置？",
+    "通过私信发送链接。请来访者确认能看到圆点运动轨迹的两端，并能听到声音在左右两侧交替播放。",
+    "创建会话",
+    "这项研究关注眼球运动，未评估本产品"
+  ]
+}

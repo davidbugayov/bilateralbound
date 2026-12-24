@@ -282,6 +282,12 @@ const LanguageSelector = (function () {
 
     // Обновляем UI селектора языка
     updateCurrentLanguage(lang)
+    const guide = document.querySelector('[data-answer-links]')
+    if (guide) {
+      const [href, label] = JSON.parse(guide.dataset.answerLinks)[lang]
+      guide.href = href
+      guide.textContent = label
+    }
 
     // Обновляем i18n - это автоматически обновит все элементы с data-i18n
     safeSetI18nLanguage(lang)

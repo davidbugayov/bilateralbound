@@ -142,6 +142,8 @@ test('AI attribution keeps only the first provider on a consented tab', () => {
       ['chatgpt.com', 'chatgpt'],
       ['www.perplexity.ai', 'perplexity'],
       ['gemini.google.com', 'gemini'],
+      ['alice.yandex.ru', 'alice'],
+      ['claude.ai', 'claude'],
       ['copilot.microsoft.com', 'copilot']
     ]) {
       const first = run(hostname, 'accepted', '', {

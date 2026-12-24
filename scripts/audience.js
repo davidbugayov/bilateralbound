@@ -47,7 +47,14 @@ function report(sites, from, to) {
 }
 function aiReport(sites, from, to) {
   const rows = []
-  for (const source of ['chatgpt', 'perplexity', 'gemini', 'copilot']) {
+  for (const source of [
+    'chatgpt',
+    'perplexity',
+    'gemini',
+    'copilot',
+    'alice',
+    'claude'
+  ]) {
     const daily = {}
     for (const [site, stats] of Object.entries(sites)) {
       daily[site] = Object.fromEntries(

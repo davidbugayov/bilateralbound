@@ -1,0 +1,79 @@
+'use strict'
+
+const copy = require('../../../web-client/src/i18n/answer-guides.json')
+const guideAnalytics = require('../services/guideAnalytics')
+const { siteUrl } = require('../services/bot-translations')
+
+const url = (lang) => new URL('/emdr-faq/' + lang, siteUrl(lang)).href
+const languages = Object.keys(copy)
+const forSite = (ru) => languages.filter((lang) => (lang === 'ru') === ru)
+
+function register(app) {
+  for (const lang of languages) {
+    app.get('/emdr-faq/' + lang, (req, res) => {
+      if (
+        ['emdrbilateral.ru', 'emdrbilateral.online'].includes(req.hostname) &&
+        req.hostname !== new URL(url(lang)).hostname
+      )
+        return res.redirect(301, url(lang))
+      const words = copy[lang]
+      const questions = [0, 2, 4].map((i) => ({
+        '@type': 'Question',
+        name: words[i],
+        acceptedAnswer: { '@type': 'Answer', text: words[i + 1] }
+      }))
+      const schema = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        url: url(lang),
+        inLanguage: lang,
+        author: {
+          '@type': 'Organization',
+          name: 'BilateralBound',
+          url: siteUrl(lang)
+        },
+        mainEntity: questions
+      }
+      res.send(`<!doctype html><html lang="${lang}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${words[0]} | BilateralBound</title><meta name="description" content="${words[1]}">
+<link rel="canonical" href="${url(lang)}">
+${[...languages, 'x-default'].map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l === 'x-default' ? 'en' : l)}">`).join('\n')}
+<link rel="stylesheet" href="/css/legal-page.css">
+<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
+${guideAnalytics(lang)}</head><body><main class="container">
+<a href="/?lang=${lang}">BilateralBound</a>
+${questions.map((q, i) => `<h${i ? 2 : 1}>${q.name}</h${i ? 2 : 1}><p>${q.acceptedAnswer.text}</p>`).join('\n')}
+<p><a href="/?lang=${lang}">${words[6]} →</a></p>
+<hr><p>${words[7]} — <a href="https://pubmed.ncbi.nlm.nih.gov/23266601/">Lee &amp; Cuijpers (2013)</a></p>
+<footer>© BilateralBound · ${languages.map((l) => `<a lang="${l}" href="${url(l)}">${l.toUpperCase()}</a>`).join(' · ')}</footer>
+</main></body></html>`)
+    })
+  }
+}
+function home(html) {
+  const lang = html.match(/<html lang="([a-z]+)"/)?.[1]
+  if (!Object.hasOwn(copy, lang)) return html
+  const links = Object.fromEntries(
+    languages.map((l) => [l, [url(l), copy[l][0]]])
+  )
+  const data = JSON.stringify(links)
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+  return html.replace(
+    '<footer class="footer">',
+    `<footer class="footer"><p><a data-answer-links="${data}" class="footer-contact__link" href="${url(lang)}">${copy[lang][0]}</a></p>`
+  )
+}
+module.exports = {
+  register,
+  home,
+  sitemap: (ru) =>
+    forSite(ru)
+      .map((l) => `<url><loc>${url(l)}</loc></url>`)
+      .join('\n'),
+  directory: (ru) =>
+    forSite(ru)
+      .map((l) => `- [${copy[l][0]}](${url(l)})`)
+      .join('\n')
+}

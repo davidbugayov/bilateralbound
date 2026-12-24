@@ -2,7 +2,9 @@
 
 const practices = require('../services/practiceGuides')
 const englishGuides = require('./englishGuides')
+const answerGuides = require('./answerGuides')
 function registerSeoRoutes(app) {
+  answerGuides.register(app)
   englishGuides.register(app)
   practices.register(app)
   // Dynamic robots.txt per domain (.ru gets Host directive, .online does not)
@@ -152,6 +154,7 @@ ${buildHreflang('/meditation')}
 ${buildHreflang('/about')}
   </url>
 ${practices.sitemap(isRu)}
+${answerGuides.sitemap(isRu)}
 ${isRu ? '' : englishGuides.guides.map((g) => '<url><loc>' + base + '/' + g.slug + '</loc></url>').join('\n')}
 </urlset>`
     res.setHeader('Content-Type', 'application/xml; charset=utf-8')
@@ -205,7 +208,7 @@ ${practices.directory(false)}
 `
     res.setHeader('Content-Type', 'text/markdown; charset=utf-8')
     res.setHeader('Cache-Control', 'public, max-age=86400')
-    res.send(content)
+    res.send(content + '\n## FAQ\n' + answerGuides.directory(isRu) + '\n')
   })
 
   // RSS feed
