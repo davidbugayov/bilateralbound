@@ -176,6 +176,7 @@ function setupMiddleware(app, config, logger) {
             'https://yastatic.net',
             'https://telegram.org/js/telegram-web-app.js'
           ],
+          mediaSrc: ['\'self\'', 'blob:'],
           imgSrc: ['\'self\'', 'data:', 'https:', 'https://*.mc.yandex.ru'],
           connectSrc: [
             '\'self\'',

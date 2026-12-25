@@ -647,6 +647,18 @@
     "close": "关闭提示"
   },
   "breathing": {
+    "offline": {
+      "offlineTitle": "离线与练习组合",
+      "autoLabel": "自动下载收藏",
+      "addStep": "按当前设置添加步骤",
+      "downloadSequence": "下载组合",
+      "playSequence": "按顺序播放",
+      "library": "已下载音频",
+      "download": "下载",
+      "ready": "可离线使用",
+      "remove": "删除",
+      "error": "保存失败，请检查网络和可用空间。"
+    },
     "meditationTitle": "免费在线冥想计时器、仰卧放松与助眠声音",
     "bilateral": "双侧音乐",
     "bilateralHint": "戴上耳机，感受声音在左右耳间来回移动。音乐与小球的运动相互独立。",

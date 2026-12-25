@@ -647,6 +647,18 @@
     "close": "ヒントを閉じる"
   },
   "breathing": {
+    "offline": {
+      "offlineTitle": "オフラインと練習リスト",
+      "autoLabel": "お気に入りを自動ダウンロード",
+      "addStep": "現在の設定で追加",
+      "downloadSequence": "リストをダウンロード",
+      "playSequence": "順番に再生",
+      "library": "ダウンロード済みの音声",
+      "download": "ダウンロード",
+      "ready": "オフラインで利用可能",
+      "remove": "削除",
+      "error": "保存できません。接続と空き容量を確認してください。"
+    },
     "meditationTitle": "無料の瞑想タイマー・シャヴァーサナ・睡眠用サウンド",
     "bilateral": "両側性の音楽",
     "bilateralHint": "ヘッドホンで左右に移動する音を聴けます。音楽はボールの動きとは連動しません。",

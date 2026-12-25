@@ -647,6 +647,18 @@
     "close": "Hinweis schließen"
   },
   "breathing": {
+    "offline": {
+      "offlineTitle": "Offline und Übungsfolgen",
+      "autoLabel": "Favoriten automatisch herunterladen",
+      "addStep": "Schritt mit aktuellen Einstellungen hinzufügen",
+      "downloadSequence": "Folge herunterladen",
+      "playSequence": "Der Reihe nach starten",
+      "library": "Heruntergeladene Aufnahmen",
+      "download": "Herunterladen",
+      "ready": "Offline verfügbar",
+      "remove": "Entfernen",
+      "error": "Speichern fehlgeschlagen. Verbindung und Speicherplatz prüfen."
+    },
     "meditationTitle": "Kostenlose Online-Meditation, Shavasana und Schlafklänge",
     "bilateral": "Bilaterale Musik",
     "bilateralHint": "Über Kopfhörer wandert der Klang von einer Seite zur anderen. Die Musik läuft unabhängig vom Ball.",

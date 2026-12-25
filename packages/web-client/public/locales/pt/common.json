@@ -647,6 +647,18 @@
     "close": "Fechar dica"
   },
   "breathing": {
+    "offline": {
+      "offlineTitle": "Modo offline e sequências",
+      "autoLabel": "Baixar favoritos automaticamente",
+      "addStep": "Adicionar etapa com os ajustes atuais",
+      "downloadSequence": "Baixar sequência",
+      "playSequence": "Reproduzir em ordem",
+      "library": "Áudios baixados",
+      "download": "Baixar",
+      "ready": "Disponível offline",
+      "remove": "Remover",
+      "error": "Não foi possível salvar. Verifique a conexão e o espaço livre."
+    },
     "meditationTitle": "Meditação online grátis, shavasana e sons para dormir",
     "bilateral": "Música bilateral",
     "bilateralHint": "Use fones para ouvir o som alternar entre os lados. A música é independente do movimento da bola.",

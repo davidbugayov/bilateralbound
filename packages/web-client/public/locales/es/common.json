@@ -647,6 +647,18 @@
     "close": "Cerrar sugerencia"
   },
   "breathing": {
+    "offline": {
+      "offlineTitle": "Sin conexión y secuencias",
+      "autoLabel": "Descargar favoritos automáticamente",
+      "addStep": "Añadir paso con los ajustes actuales",
+      "downloadSequence": "Descargar secuencia",
+      "playSequence": "Reproducir en orden",
+      "library": "Audios descargados",
+      "download": "Descargar",
+      "ready": "Disponible sin conexión",
+      "remove": "Eliminar",
+      "error": "No se pudo guardar. Comprueba la conexión y el espacio disponible."
+    },
     "meditationTitle": "Meditación online gratis, savasana y sonidos para dormir",
     "bilateral": "Música bilateral",
     "bilateralHint": "Con auriculares oirás el sonido pasar de un lado al otro. La música es independiente del movimiento de la bola.",

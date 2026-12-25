@@ -7,6 +7,12 @@ async function test() {
   try {
     const p = await browser.newPage()
     const errors = []
+    let lastVoice
+    p.on('request', (request) => {
+      const path = new URL(request.url()).pathname
+      if (path.startsWith('/api/practice/audio/') && path.endsWith('.m4a'))
+        lastVoice = path
+    })
     p.on('pageerror', (e) => errors.push(e.message))
     const shot = async (name) => {
       if (process.env.SHOTS)
@@ -213,7 +219,9 @@ async function test() {
         () => document.getElementById('recording').currentTime > 0
       )
       const src = await p.$eval('#recording', (a) => a.src)
-      assert.ok(src.includes('/' + id + '-male-'))
+      assert.ok(
+        src.startsWith('blob:') && lastVoice.includes('/' + id + '-male-')
+      )
       await click('#stop')
     }
     await click('#female')
@@ -369,11 +377,11 @@ async function test() {
     await p.waitForFunction(
       () => document.querySelector('#recording').currentTime > 0
     )
+    assert.ok(lastVoice.endsWith('/body-scan-male.m4a'))
     assert.ok(
       await p.$eval(
         '#recording',
-        (a) =>
-          a.currentSrc.includes('/body-scan-male.m4a') && a.duration === 837
+        (a) => a.currentSrc.startsWith('blob:') && a.duration === 837
       )
     )
     await click('#stop')
@@ -391,11 +399,11 @@ async function test() {
     await p.waitForFunction(
       () => document.querySelector('#recording').currentTime > 0
     )
+    assert.ok(lastVoice.endsWith('/body-scan-soft.m4a'))
     assert.ok(
       await p.$eval(
         '#recording',
-        (a) =>
-          a.currentSrc.includes('/body-scan-soft.m4a') && a.duration === 837
+        (a) => a.currentSrc.startsWith('blob:') && a.duration === 837
       )
     )
     await p.select('#speed', '1.25')
@@ -473,10 +481,11 @@ async function test() {
     await p.waitForFunction(
       () => document.querySelector('#recording').currentTime > 0
     )
+    assert.ok(lastVoice.endsWith('/sleep-soft.m4a'))
     assert.ok(
       await p.$eval(
         '#recording',
-        (a) => a.src.includes('sleep-soft.m4a') && a.duration === 1140
+        (a) => a.src.startsWith('blob:') && a.duration === 1140
       )
     )
     await seek(1139)

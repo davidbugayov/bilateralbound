@@ -5,9 +5,9 @@
  * Service Worker for BilateralBound
  * Provides offline support and caching
  */
-/** Build: 2026-12-24T13:23:46.463Z */
-const CACHE_NAME = 'bilateralbound-v3-2.39.914-62184402'
-const CACHE_VERSION = '2.39.914-62184402'
+/** Build: 2026-12-25T07:48:49.983Z */
+const CACHE_NAME = 'bilateralbound-v3-2.39.915-030286d3'
+const CACHE_VERSION = '2.39.915-030286d3'
 const STATIC_ASSETS = [
   '/',
   '/index.html?v=' + CACHE_VERSION,
@@ -38,6 +38,24 @@ const STATIC_ASSETS = [
   '/locales/zh/common.json?v=' + CACHE_VERSION
 ]
 
+const PRACTICE_CACHE = 'practice-shell-v1'
+async function practiceResponse(request, page) {
+  const cache = await caches.open(PRACTICE_CACHE)
+  if (!page) {
+    const saved = await cache.match(request)
+    if (saved) return saved
+  }
+  try {
+    const response = await fetch(request)
+    if (response.ok) return response
+    return (await cache.match(page ? '/breathing' : request)) || response
+  } catch {
+    return (
+      (await cache.match(page ? '/breathing' : request)) || Response.error()
+    )
+  }
+}
+
 // Install - cache static assets
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -60,7 +78,10 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            .filter(
+              (key) =>
+                key.startsWith('bilateralbound-v3-') && key !== CACHE_NAME
+            )
             .map((key) => caches.delete(key))
         )
       )
@@ -82,6 +103,21 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin || url.searchParams.has('client'))
     return
+  if (
+    url.pathname === '/breathing' ||
+    (/^\/(js|css)\//.test(url.pathname) &&
+      new URL(request.referrer || self.location.href).pathname ===
+        '/breathing') ||
+    [
+      '/favicon.ico',
+      '/breathing-lake.webp',
+      '/calmflow.png',
+      '/breathing-manifest.json'
+    ].includes(url.pathname)
+  ) {
+    event.respondWith(practiceResponse(request, url.pathname === '/breathing'))
+    return
+  }
   // Refresh homepage HTML and its CSRF cookie before loading versioned scripts.
   if (request.mode === 'navigate' && url.pathname === '/') {
     event.respondWith(

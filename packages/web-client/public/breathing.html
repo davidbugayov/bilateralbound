@@ -12,7 +12,7 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="version" content="2.39.914-62184402" />
+    <meta name="version" content="2.39.915-030286d3" />
     <meta name="theme-color" content="#0f172a" />
     <meta
       name="description"
@@ -20,8 +20,8 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://emdrbilateral.online/breathing" />
-    <link rel="manifest" href="/breathing-manifest.json?v=2.39.914-62184402" />
-    <link rel="icon" href="/favicon.ico?v=2.39.914-62184402" />
+    <link rel="manifest" href="/breathing-manifest.json?v=2.39.915-030286d3" />
+    <link rel="icon" href="/favicon.ico?v=2.39.915-030286d3" />
     <title>
       Breathing Timer · 4–7–8 | BilateralBound — Free Online Breathing Tool
     </title>
@@ -57,7 +57,7 @@
       content="https://emdrbilateral.online/calmflow.png"
     />
     <meta name="twitter:image:alt" content="BilateralBound" />
-    <script src="/js/telegram-ready.js?v=2.39.914-62184402"></script>
+    <script src="/js/telegram-ready.js?v=2.39.915-030286d3"></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -91,15 +91,15 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="/css/breathing.css?v=2.39.914-62184402" />
+    <link rel="stylesheet" href="/css/breathing.css?v=2.39.915-030286d3" />
     <link rel="apple-touch-icon" href="/calmflow.png" />
-    <script src="/js/ui/cookie-consent.js?v=2.39.914-62184402" defer></script>
+    <script src="/js/ui/cookie-consent.js?v=2.39.915-030286d3" defer></script>
     <script
-      src="/js/analytics/metrika-events.js?v=2.39.914-62184402"
+      src="/js/analytics/metrika-events.js?v=2.39.915-030286d3"
       defer
     ></script>
-    <script src="/js/network/csrf.js?v=2.39.914-62184402" defer></script>
-    <script src="/js/analytics/audience.js?v=2.39.914-62184402" defer></script>
+    <script src="/js/network/csrf.js?v=2.39.915-030286d3" defer></script>
+    <script src="/js/analytics/audience.js?v=2.39.915-030286d3" defer></script>
   </head>
   <body>
     <main id="practice" tabindex="-1">
@@ -258,6 +258,25 @@
       <section id="settings">
         <div id="methods"></div>
       </section>
+      <details id="offline">
+        <summary id="offlineTitle"></summary>
+        <small id="shellStatus" role="status"></small>
+        <button id="downloadPractice"></button>
+        <label
+          ><input type="checkbox" id="autoDownload" />
+          <span id="autoLabel"></span
+        ></label>
+        <button id="addStep"></button>
+        <ol id="steps"></ol>
+        <button id="downloadSequence"></button>
+        <button id="playSequence"></button>
+        <progress id="downloadProgress" hidden></progress>
+        <small id="downloadStatus" role="status"></small>
+        <details>
+          <summary id="library"></summary>
+          <ul id="downloaded"></ul>
+        </details>
+      </details>
       <nav id="sections" hidden></nav>
       <dialog id="sheet">
         <header>
@@ -306,12 +325,14 @@
     <script id="breath-copy" type="application/json">
       {}
     </script>
-    <script src="/js/breathing/breathing-engine.js?v=2.39.914-62184402"></script>
-    <script src="/js/breathing/audio.js?v=2.39.914-62184402"></script>
-    <script src="/js/breathing/panels.js?v=2.39.914-62184402"></script>
-    <script src="/js/breathing/body-scan.js?v=2.39.914-62184402"></script>
-    <script src="/js/breathing/sleep-rain.js?v=2.39.914-62184402"></script>
-    <script src="/js/breathing/sleep-soft.js?v=2.39.914-62184402"></script>
-    <script src="/js/breathing/practice.js?v=2.39.914-62184402"></script>
+    <script src="/js/breathing/breathing-engine.js?v=2.39.915-030286d3"></script>
+    <script src="/js/breathing/audio.js?v=2.39.915-030286d3"></script>
+    <script src="/js/breathing/panels.js?v=2.39.915-030286d3"></script>
+    <script src="/js/breathing/body-scan.js?v=2.39.915-030286d3"></script>
+    <script src="/js/breathing/sleep-rain.js?v=2.39.915-030286d3"></script>
+    <script src="/js/breathing/sleep-soft.js?v=2.39.915-030286d3"></script>
+    <script src="/js/breathing/vault.js?v=2.39.915-030286d3"></script>
+    <script src="/js/breathing/offline.js?v=2.39.915-030286d3"></script>
+    <script src="/js/breathing/practice.js?v=2.39.915-030286d3"></script>
   </body>
 </html>

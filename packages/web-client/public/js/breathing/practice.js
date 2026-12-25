@@ -79,6 +79,8 @@
   const options = {
     custom: [4, 0, 6, 0],
     favorites: [],
+    sequence: [],
+    autoDownload: false,
     cycles: {},
     fitTime: {},
     cues: saved.sound === undefined ? 45 : saved.sound ? 60 : 0,
@@ -114,7 +116,9 @@
   if (
     (tg || !query.has('lang')) &&
     Object.hasOwn(copy.languages, preferred) &&
-    preferred !== document.documentElement.lang
+    navigator.onLine &&
+    preferred !== document.documentElement.lang &&
+    query.get('lang') !== preferred
   ) {
     query.set('lang', preferred)
     location.replace(location.pathname + '?' + query + location.hash)
@@ -159,10 +163,10 @@
   const dryVoice = () => method === 'sleepRain' && options.voiceOnly
   const silentMix = { track: '', background: 0 }
   const sleep = () => method === 'night' || method === 'sleepRain'
-  const mix = () => {
-    if (dryVoice()) return silentMix
-    if (method === 'sleepRain') return options.rainMix
-    return method === 'night' ? options.nightMix : options
+  const mix = (m = method) => {
+    if (m === 'sleepRain')
+      return options.voiceOnly ? silentMix : options.rainMix
+    return m === 'night' ? options.nightMix : options
   }
   const storyMs = 600000
   let ambientOnly = false
@@ -196,7 +200,9 @@
   let state = 'ready'
   let elapsed = 0
 
+  let refreshDownloads
   function save() {
+    refreshDownloads?.()
     try {
       localStorage.setItem(
         key,
@@ -361,22 +367,41 @@
   recording.onplaying = () => {
     if (state === 'running' && narrated()) label('hint', copy.safety)
   }
-  function playRecording() {
-    if (recording.error || !recording.src) {
-      const length = method === 'night' ? 10 : minutes[method]
-      const suffix = options.narrator === 'male' ? '-male' : ''
-      recording.src = recordings[method]
-        ? '/sounds/breathing/' +
-          recordings[method].file +
-          '.m4a?v=' +
-          (method === 'bodyScan' ? 2 : 1)
-        : '/sounds/breathing/' + method + suffix + '-' + length + '.m4a?v=1'
-      recording.currentTime = elapsed / 1000
-    }
-    recording.playbackRate = rate()
-    recording.play().catch((error) => {
+  function recordingFile(m) {
+    if (recordings[m]) return recordings[m].file + '.m4a'
+    return (
+      m +
+      (options.narrator === 'male' ? '-male' : '') +
+      '-' +
+      (m === 'night' ? 10 : minutes[m]) +
+      '.m4a'
+    )
+  }
+  let loadingRecording
+  async function playRecording() {
+    try {
+      if (recording.error || !recording.src) {
+        loadingRecording?.abort()
+        const request = new window.AbortController()
+        loadingRecording = request
+        label('hint', copy.mixer.loading)
+        const bytes = await window.practiceVault.load(
+          recordingFile(method),
+          null,
+          request.signal
+        )
+        if (request.signal.aborted || state !== 'running') return
+        if (recording.src) window.URL.revokeObjectURL(recording.src)
+        recording.src = window.URL.createObjectURL(
+          new window.Blob([bytes], { type: 'audio/mp4' })
+        )
+        recording.currentTime = elapsed / 1000
+      }
+      recording.playbackRate = rate()
+      await recording.play()
+    } catch (error) {
       if (error.name !== 'AbortError') playbackError()
-    })
+    }
   }
   function setNarration(enabled) {
     options.narrated = enabled
@@ -504,6 +529,7 @@
   const practiceBack = el('practiceBack')
   practiceBack.textContent = '← ' + copy.back
   function setup() {
+    el('offline').hidden = !copy.offline
     homeLink.hidden = false
     practiceBack.hidden = true
     if (window.MetrikaEvents) trackPractice('opened')
@@ -671,6 +697,7 @@
           .filter(Boolean)
           .join(' · ')
       )
+    refreshDownloads?.()
     el('stop').hidden = true
     breatheOrb(0.75, 0)
   }
@@ -727,6 +754,7 @@
     }
   }
   function release() {
+    loadingRecording?.abort()
     if (narrated()) recording.pause()
 
     audio.stop()
@@ -737,6 +765,7 @@
   function finish(done) {
     release()
     if (recording.src) {
+      window.URL.revokeObjectURL(recording.src)
       recording.removeAttribute('src')
       recording.load()
     }
@@ -748,6 +777,8 @@
       if (duration > 0) panels.record(method, duration)
       save()
     }
+    if (!done) remainingSteps = []
+    if (done && remainingSteps.length) return playSequence(remainingSteps)
     if (done && engine.steps) {
       elapsed = engine.duration
       showProgress()
@@ -846,6 +877,7 @@
     label('startBtn', copy.resume)
   }
   function focusPractice() {
+    el('offline').hidden = true
     homeLink.hidden = true
     practiceBack.hidden = false
     el('favorite').hidden = el('shortcuts').hidden = true
@@ -1020,6 +1052,64 @@
   })
   if (tg?.isVersionAtLeast('6.1')) tg.BackButton.show()
   setup()
+  const stepSettings = [
+    'narrated',
+    'narrator',
+    'voiceOnly',
+    'track',
+    'background',
+    'nightMix',
+    'rainMix',
+    'rhythm',
+    'custom',
+    'speed',
+    'cues',
+    'meditationCues',
+    'haptic'
+  ]
+  function snapshot(m = method) {
+    const files = []
+    if (courses.includes(m) && options.narrated) files.push(recordingFile(m))
+    const sound = mix(m)
+    if (sound.track && sound.background) files.push(sound.track + '.mp3')
+    const settings = Object.fromEntries(
+      stepSettings.map((k) => [k, options[k]])
+    )
+    return {
+      method: m,
+      minutes: minutes[m],
+      short,
+      time: clock(engine.duration),
+      cycles: options.cycles[m],
+      fitTime: options.fitTime[m],
+      settings: JSON.parse(JSON.stringify(settings)),
+      files
+    }
+  }
+  let remainingSteps = []
+  function playSequence(steps) {
+    const [step, ...rest] = steps
+    remainingSteps = rest
+    method = step.method
+    short = step.short
+    minutes[method] = step.minutes
+    options.cycles[method] = step.cycles
+    options.fitTime[method] = step.fitTime
+    for (const k of stepSettings)
+      options[k] = JSON.parse(JSON.stringify(step.settings[k]))
+    state = 'ready'
+    setup()
+    el('startBtn').click()
+  }
+  if (copy.offline)
+    refreshDownloads = window.practiceDownloads({
+      copy,
+      options,
+      save,
+      snapshot,
+      play: playSequence
+    })
+  else el('offline').hidden = true
   const quick = query.get('go') === '1' && methods.includes(requested)
   if (quick) focusPractice()
   else panels.open(query.get('view'), false)

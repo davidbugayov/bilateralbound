@@ -647,6 +647,18 @@
     "close": "Fermer le conseil"
   },
   "breathing": {
+    "offline": {
+      "offlineTitle": "Mode hors ligne et séquences",
+      "autoLabel": "Télécharger automatiquement les favoris",
+      "addStep": "Ajouter une étape avec les réglages actuels",
+      "downloadSequence": "Télécharger la séquence",
+      "playSequence": "Lire dans l’ordre",
+      "library": "Enregistrements téléchargés",
+      "download": "Télécharger",
+      "ready": "Disponible hors ligne",
+      "remove": "Supprimer",
+      "error": "Échec de l’enregistrement. Vérifiez la connexion et l’espace libre."
+    },
     "meditationTitle": "Méditation gratuite en ligne, savasana et sons pour dormir",
     "bilateral": "Musique bilatérale",
     "bilateralHint": "Au casque, le son alterne entre la gauche et la droite. La musique est indépendante du mouvement de la balle.",

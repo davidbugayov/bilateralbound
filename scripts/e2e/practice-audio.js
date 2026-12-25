@@ -14,7 +14,7 @@ async function test() {
     const loads = new Set()
     page.on('request', (req) => {
       const path = new URL(req.url()).pathname
-      if (path.startsWith('/sounds/breathing/')) loads.add(path)
+      if (path.startsWith('/api/practice/audio/')) loads.add(path)
     })
     await page.setViewport({
       width: 390,
@@ -204,7 +204,7 @@ async function test() {
     await quiet()
     assert.deepEqual(
       loads,
-      new Set(tracks.map((track) => '/sounds/breathing/' + track + '.mp3'))
+      new Set(tracks.map((track) => '/api/practice/audio/' + track + '.mp3'))
     )
     assert.deepEqual(errors, [])
     console.log('PASS mixer, preview, pause, fade and finish', base)

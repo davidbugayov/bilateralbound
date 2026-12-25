@@ -24,6 +24,18 @@
     "remove": "Delete"
   },
   "breathing": {
+    "offline": {
+      "offlineTitle": "Offline & practice builder",
+      "autoLabel": "Automatically download favorites",
+      "addStep": "Add step with current settings",
+      "downloadSequence": "Download sequence",
+      "playSequence": "Play in order",
+      "library": "Downloaded audio",
+      "download": "Download",
+      "ready": "Available offline",
+      "remove": "Remove",
+      "error": "Could not save. Check your connection and free space."
+    },
     "meditationTitle": "Free online meditation timer, Shavasana and sleep sounds",
     "bilateral": "Bilateral music",
     "bilateralHint": "Use headphones to hear the sound move from side to side. The music plays independently of the ball.",

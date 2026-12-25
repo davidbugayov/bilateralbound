@@ -1421,3 +1421,34 @@ main.meditating:has(#player:not([hidden])) #pattern {
     grid-template-rows: auto auto minmax(0, 1fr);
   }
 }
+
+#offline {
+  width: min(100%, 30rem);
+  margin: 0.6rem auto;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+#offline summary {
+  cursor: pointer;
+  padding: 0.75rem;
+}
+
+#offline > button,
+#offline > small,
+#offline > label,
+#offline progress {
+  display: block;
+  width: 100%;
+  margin: 0.5rem auto;
+  white-space: normal;
+}
+
+#offline li button {
+  margin-inline-start: 0.5rem;
+  min-width: 44px;
+}
+
+#offline button:disabled {
+  opacity: 0.65;
+}

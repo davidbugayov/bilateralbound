@@ -72,12 +72,12 @@ function practiceAudio(options, mix, cueKey, report) {
     try {
       if (!buffers.has(track)) {
         report('loading')
-        const response = await fetch(
-          '/sounds/breathing/' + track + '.mp3?v=1',
-          { signal: request.signal }
+        const bytes = await window.practiceVault.load(
+          track + '.mp3',
+          null,
+          request.signal
         )
-        if (!response.ok) throw Error('audio')
-        const buffer = await ctx.decodeAudioData(await response.arrayBuffer())
+        const buffer = await ctx.decodeAudioData(bytes)
         if (request.signal.aborted) return
         buffers.clear()
         buffers.set(track, buffer)

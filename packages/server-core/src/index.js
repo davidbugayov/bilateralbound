@@ -132,6 +132,7 @@ app.use((req, res, next) => {
 
 // CSRF protection on all API routes
 app.use('/api/', csrfProtection)
+require('./controllers/practice-audio')(app)
 
 // Prevent search engines from indexing API endpoints
 app.use('/api/', (req, res, next) => {
