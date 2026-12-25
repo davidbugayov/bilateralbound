@@ -31,7 +31,7 @@ async function run() {
     )
     assert.equal(schema['@type'], 'FAQPage')
     assert.equal(schema.inLanguage, lang)
-    assert.equal(schema.mainEntity.length, 3)
+    assert.equal(schema.mainEntity.length, lang === 'es' ? 5 : 3)
     for (const q of schema.mainEntity) {
       assert.ok(html.includes('>' + q.name + '</h'))
       assert.ok(html.includes('<p>' + q.acceptedAnswer.text + '</p>'))

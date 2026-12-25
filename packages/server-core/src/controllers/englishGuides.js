@@ -2,7 +2,31 @@
 const guideAnalytics = require('../services/guideAnalytics')
 
 const domain = 'https://emdrbilateral.online'
+const russianDomain = 'https://emdrbilateral.ru'
 const guides = [
+  {
+    lang: 'ru',
+    slug: 'dpdg-sharik',
+    alternate: 'emdr-ball',
+    label: 'Как настроить шарик для ДПДГ',
+    title: 'Шарик для ДПДГ онлайн — настройка перед сессией',
+    description:
+      'Проверьте движение шарика на экране клиента. Как открыть тестовую вкладку, выбрать фон и размер точки и отправить клиенту ссылку без доступа к управлению.',
+    intro:
+      'Терапевт управляет шариком в своём браузере. На экране клиента виден шарик, а панель с настройками остаётся у терапевта. Для разговора оставьте открытым привычный видеозвонок.',
+    question: 'Как проверить движение шарика без клиента?',
+    steps: [
+      'Создайте бесплатную сессию и откройте экран клиента в новой вкладке для проверки.',
+      'На панели управления выберите горизонтальное движение. Нажмите «Старт» и переключитесь на вкладку клиента.',
+      'Проверьте, что шарик различим на фоне и виден у обоих краёв экрана. Вернитесь на панель и поставьте движение на паузу.',
+      'Закройте тестовую вкладку. Через кнопку «Поделиться» отправьте клиенту его ссылку. Адрес панели управления оставьте у себя.'
+    ],
+    tip: 'На телефоне путь шарика короче, чем на мониторе. Когда клиент откроет ссылку, попросите его подтвердить видимость шарика на своём экране.',
+    extra: [
+      'Что проверить, если шарик стоит на месте?',
+      'Проверьте, что клиент открыл именно свою ссылку и вернулся во вкладку с шариком. Убедитесь, что на панели видно подключение клиента, а движение не стоит на паузе.'
+    ]
+  },
   {
     slug: 'emdr-ball',
     alternate: 'pelota-emdr',
@@ -22,6 +46,10 @@ const guides = [
   },
   {
     slug: 'bilateral-stimulation-online',
+    extra: [
+      'What if the client returns from another tab?',
+      'Pause movement and ask the client to return to the viewer. Check the connection indicator and confirm that the dot is visible before restarting. The viewer can stay connected while a different tab is in front.'
+    ],
     alternate: 'estimulacion-bilateral-online',
     label: 'Bilateral stimulation online',
     title: 'Bilateral stimulation website for online EMDR sessions',
@@ -39,6 +67,10 @@ const guides = [
   },
   {
     slug: 'emdr-light-bar',
+    extra: [
+      'Can I use a phone as the remote control?',
+      'Open the controller on your phone. On the tablet or laptop, open the client link instead of mirroring the phone screen. Pause the sweep before switching displays and check the new screen width.'
+    ],
     alternate: 'barra-de-luz-emdr',
     label: 'EMDR light bar',
     title: 'Virtual EMDR light bar for desktop and tablet',
@@ -57,6 +89,10 @@ const guides = [
   {
     lang: 'es',
     slug: 'pelota-emdr',
+    extra: [
+      '¿Qué hago si la pelota se pierde sobre el fondo?',
+      'Pon el movimiento en pausa. Elige un fondo liso y un color que contraste, aumenta el tamaño del punto y vuelve a comprobar ambos extremos en la pantalla del cliente.'
+    ],
     alternate: 'emdr-ball',
     label: 'Pelota EMDR online',
     title: 'Pelota EMDR online para terapeutas',
@@ -76,6 +112,10 @@ const guides = [
   {
     lang: 'es',
     slug: 'estimulacion-bilateral-online',
+    extra: [
+      '¿Por qué se oye el mismo tono en ambos lados?',
+      'Comprueba que los auriculares estén conectados al dispositivo que muestra la pelota. Revisa si el sistema mezcla los dos canales en modo mono y prueba el sonido en estéreo antes de iniciar la sesión.'
+    ],
     alternate: 'bilateral-stimulation-online',
     label: 'Guía de estimulación bilateral online',
     title: 'Estimulación bilateral online para sesiones EMDR',
@@ -95,6 +135,10 @@ const guides = [
   {
     lang: 'es',
     slug: 'barra-de-luz-emdr',
+    extra: [
+      '¿Puedo usar el móvil como mando y una tableta como pantalla?',
+      'Sí. Abre el panel en el móvil y escanea el código QR con la tableta. Mantén la pestaña del cliente en primer plano y comprueba el recorrido después de girar la pantalla.'
+    ],
     alternate: 'emdr-light-bar',
     label: 'Barra de luz EMDR',
     title: 'Barra de luz EMDR virtual para ordenador y tableta',
@@ -117,7 +161,12 @@ function links(exclude, lang = 'en') {
     (g) => g !== exclude && (g.lang || 'en') === lang
   )
   if (!related.length) return ''
-  const label = lang === 'es' ? 'Guías de uso' : 'Tool guides'
+  const label =
+    lang === 'ru'
+      ? 'Инструкции'
+      : lang === 'es'
+        ? 'Guías de uso'
+        : 'Tool guides'
   return (
     '<nav lang="' +
     lang +
@@ -141,23 +190,38 @@ function links(exclude, lang = 'en') {
 function register(app) {
   for (const guide of guides) {
     app.get('/' + guide.slug, (req, res) => {
-      const url = domain + '/' + guide.slug
-      if (req.hostname.endsWith('.ru')) return res.redirect(301, url)
       const lang = guide.lang || 'en'
       const es = lang === 'es'
-      const other = domain + '/' + guide.alternate
-      const variants = guide.alternate
-        ? ['en', 'es', 'x-default']
-            .map(
-              (code) =>
-                '<link rel="alternate" hreflang="' +
-                code +
-                '" href="' +
-                ((code === 'es') === es ? url : other) +
-                '">'
-            )
-            .join('')
-        : ''
+      const ru = lang === 'ru'
+      const home = '/?lang=' + lang
+      const url = (ru ? russianDomain : domain) + '/' + guide.slug
+      if (
+        [domain, russianDomain].includes('https://' + req.hostname) &&
+        req.hostname.endsWith('.ru') !== ru
+      )
+        return res.redirect(301, url)
+      const englishSlug = lang === 'en' ? guide.slug : guide.alternate
+      const versions = guides.filter(
+        (g) => g.slug === englishSlug || g.alternate === englishSlug
+      )
+      const variants =
+        versions
+          .map(
+            (g) =>
+              `<link rel="alternate" hreflang="${g.lang || 'en'}" href="${g.lang === 'ru' ? russianDomain : domain}/${g.slug}">`
+          )
+          .join('') +
+        `<link rel="alternate" hreflang="x-default" href="${domain}/${englishSlug}">`
+      const start = ru
+        ? 'Открыть бесплатный тренажёр'
+        : es
+          ? 'Abrir la herramienta gratuita'
+          : 'Open the free tool'
+      const plan = ru
+        ? 'Обычные сессии бесплатны и доступны без регистрации. Подписка позволяет сохранить настройки и повторно использовать ссылку клиента.'
+        : es
+          ? 'Las sesiones estándar son gratuitas y no requieren registro. La suscripción permite reutilizar enlaces y guardar ajustes personales.'
+          : 'Standard sessions are free without registration. A subscription adds reusable links and personal presets.'
       const html = `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${guide.title} | BilateralBound</title>
@@ -169,12 +233,14 @@ a{color:#67e8f9}h1,h2{line-height:1.15;text-wrap:balance;color:#f8fafc}h1{font-s
 .start{display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:.75rem 1.25rem;border-radius:.85rem;font-weight:600}
 li{margin-block:.65rem}aside{border-left:3px solid #22d3ee;padding:1rem;background:#1e293b}footer{margin-top:2rem;border-top:1px solid #475569}
 </style>${guideAnalytics(lang)}</head>
-<body><a href="/?lang=${lang}">BilateralBound</a>
+<body><a href="${home}">BilateralBound</a>
 <main><h1>${guide.title}</h1><p>${guide.intro}</p>
-<a class="start" href="/?lang=${lang}#createSessionBtn">${es ? 'Abrir la herramienta gratuita' : 'Open the free tool'}</a>
+<a class="start" href="${home}#createSessionBtn">${start}</a>
 <h2>${guide.question}</h2><ol>${guide.steps.map((step) => '<li>' + step + '</li>').join('')}</ol>
-<aside>${guide.tip}</aside><p>${es ? 'Las sesiones estándar son gratuitas y no requieren registro. La suscripción permite reutilizar enlaces y guardar ajustes personales.' : 'Standard sessions are free without registration. A subscription adds reusable links and personal presets.'}</p>
-</main><footer>${links(guide, lang)}</footer></body></html>`
+<aside>${guide.tip}</aside>
+${guide.extra ? `<h2>${guide.extra[0]}</h2><p>${guide.extra[1]}</p>` : ''}
+<p>${plan}</p>
+</main><footer>${links(guide, lang)}<p><a href="/emdr-faq/${lang}">${ru ? 'Вопросы о тренажёре' : es ? 'Preguntas frecuentes' : 'Frequently asked questions'}</a></p></footer></body></html>`
       return res.type('html').send(html)
     })
   }

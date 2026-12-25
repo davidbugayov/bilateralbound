@@ -17,11 +17,14 @@ function register(app) {
       )
         return res.redirect(301, url(lang))
       const words = copy[lang]
-      const questions = [0, 2, 4].map((i) => ({
-        '@type': 'Question',
-        name: words[i],
-        acceptedAnswer: { '@type': 'Answer', text: words[i + 1] }
-      }))
+      const questions = (lang === 'es' ? [0, 2, 4, 8, 10] : [0, 2, 4]).map(
+        (i) => ({
+          '@type': 'Question',
+          name: words[i],
+          acceptedAnswer: { '@type': 'Answer', text: words[i + 1] }
+        })
+      )
+      const homePath = '/?lang=' + lang
       const schema = {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
@@ -42,10 +45,11 @@ ${[...languages, 'x-default'].map((l) => `<link rel="alternate" hreflang="${l}" 
 <link rel="stylesheet" href="/css/legal-page.css">
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
 ${guideAnalytics(lang)}</head><body><main class="container">
-<a href="/?lang=${lang}">BilateralBound</a>
+<a href="${homePath}">BilateralBound</a>
 ${questions.map((q, i) => `<h${i ? 2 : 1}>${q.name}</h${i ? 2 : 1}><p>${q.acceptedAnswer.text}</p>`).join('\n')}
-<p><a href="/?lang=${lang}">${words[6]} →</a></p>
+<p><a href="${homePath}">${words[6]} →</a></p>
 <hr><p>${words[7]} — <a href="https://pubmed.ncbi.nlm.nih.gov/23266601/">Lee &amp; Cuijpers (2013)</a></p>
+${require('./englishGuides').links(null, lang)}
 <footer>© BilateralBound · ${languages.map((l) => `<a lang="${l}" href="${url(l)}">${l.toUpperCase()}</a>`).join(' · ')}</footer>
 </main></body></html>`)
     })
@@ -60,9 +64,25 @@ function home(html) {
   const data = JSON.stringify(links)
     .replaceAll('&', '&amp;')
     .replaceAll('"', '&quot;')
+  const names = {
+    en: 'English',
+    ru: 'Русский',
+    es: 'Español',
+    fr: 'Français',
+    de: 'Deutsch',
+    pt: 'Português',
+    ja: '日本語',
+    zh: '中文'
+  }
+  const locales = languages
+    .map(
+      (l) =>
+        `<a class="footer-contact__link" lang="${l}" href="${siteUrl(l)}${['ru', 'en'].includes(l) ? '?lang=' + l : ''}">${names[l]}</a>`
+    )
+    .join(' · ')
   return html.replace(
     '<footer class="footer">',
-    `<footer class="footer"><p><a data-answer-links="${data}" class="footer-contact__link" href="${url(lang)}">${copy[lang][0]}</a></p>`
+    `<footer class="footer"><p>${locales}</p><p><a data-answer-links="${data}" class="footer-contact__link" href="${url(lang)}">${copy[lang][0]}</a></p>`
   )
 }
 module.exports = {

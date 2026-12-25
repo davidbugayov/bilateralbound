@@ -62,13 +62,7 @@ async function verifyHome(lang) {
   assert.ok(html.includes(locale.features.meditationDesc))
   for (const section of ['about', 'privacy', 'offer', 'breathing']) {
     const path = '/' + section + '?lang=' + lang
-    assert.ok(
-      html.includes(
-        'href="' +
-          (section === 'breathing' ? '/breathing' + suffix : path) +
-          '"'
-      )
-    )
+    assert.ok(html.includes('href="/' + section + suffix + '"'), path)
     const res = await fetch(base + path)
     assert.equal(res.status, 200, path)
     const page = await res.text()
@@ -276,6 +270,46 @@ async function verifyGuides() {
     xml.includes('hreflang="x-default" href="https://emdrbilateral.online/"')
   )
   const ru = new URL(base).hostname.endsWith('.ru')
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+  assert.equal(new Set(urls).size, urls.length)
+  for (const lang of SUPPORTED_LANGUAGES) {
+    for (const path of [
+      '/',
+      '/about',
+      '/privacy',
+      '/offer',
+      '/meditation',
+      '/breathing'
+    ]) {
+      const expected = new URL(siteUrl(lang))
+      expected.pathname = path
+      assert.equal(
+        urls.includes(expected.href),
+        (lang === 'ru') === ru,
+        expected.href
+      )
+    }
+  }
+  const russianBall = 'https://emdrbilateral.ru/dpdg-sharik'
+  assert.equal(urls.includes(russianBall), ru)
+  const guide = await fetch(base + '/dpdg-sharik', { redirect: 'manual' })
+  if (base === 'https://emdrbilateral.online') {
+    assert.equal(guide.status, 301)
+    assert.equal(guide.headers.get('location'), russianBall)
+  } else {
+    assert.equal(guide.status, 200)
+    const page = await guide.text()
+    assert.ok(page.includes('rel="canonical" href="' + russianBall + '"'))
+    assert.ok(
+      page.includes(
+        'hreflang="en" href="https://emdrbilateral.online/emdr-ball"'
+      )
+    )
+    if (ru)
+      assert.ok(
+        (await (await fetch(base)).text()).includes('href="/dpdg-sharik"')
+      )
+  }
   const breathingUrls = [
     ...xml.matchAll(/<loc>([^<]+\/breathing[^<]*)<\/loc>/g)
   ].map((m) => m[1])

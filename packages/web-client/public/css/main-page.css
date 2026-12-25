@@ -3796,6 +3796,7 @@ a.feature-item h3 {
   line-height: 2.5;
 }
 
+html:not(:lang(ru)) .main-wrap > nav[lang='ru'],
 html:not(:lang(es)) .main-wrap > nav[lang='es'],
 html:not(:lang(en)) .main-wrap > nav[lang='en'] {
   display: none !important;

@@ -27,7 +27,11 @@
     "¿Cómo comprobamos la configuración?",
     "Envía el enlace al cliente por un canal privado. Pídele que confirme que ve ambos extremos del recorrido y que el sonido cambia de lado.",
     "Crear una sesión",
-    "Estudio sobre movimientos oculares que no evaluó este producto"
+    "Estudio sobre movimientos oculares que no evaluó este producto",
+    "¿Puedo probar la pantalla del cliente antes de enviar el enlace?",
+    "Sí. Abre la vista de prueba en otra pestaña, inicia el movimiento desde el panel y vuelve a la vista del cliente. Pausa el movimiento y cierra la prueba antes de invitar al cliente.",
+    "¿Necesito una cuenta para usar la pelota EMDR?",
+    "No. Puedes crear una sesión gratuita y compartir el enlace del cliente sin registrarte. La suscripción permite reutilizar el mismo enlace en otras citas."
   ],
   "fr": [
     "Quel outil gratuit utiliser pour une séance d’EMDR en ligne ?",

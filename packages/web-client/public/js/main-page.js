@@ -817,13 +817,10 @@ void (function () {
             'a[href="/' + page + '"], a[href^="/' + page + '?lang="]'
           )
           .forEach((link) => {
-            const practice = page === 'breathing' || page === 'meditation'
             const defaultLang = location.hostname.endsWith('.ru') ? 'ru' : 'en'
             link.setAttribute(
               'href',
-              '/' +
-                page +
-                (practice && lang === defaultLang ? '' : '?lang=' + lang)
+              '/' + page + (lang === defaultLang ? '' : '?lang=' + lang)
             )
           })
       }

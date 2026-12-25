@@ -101,61 +101,44 @@ function registerSeoRoutes(app) {
             `    <xhtml:link rel="alternate" hreflang="${lang}" href="${pageUrl(lang, path)}" />`
         )
         .join('\n')
-    const breathingPages = languages.filter((lang) => (lang === 'ru') === isRu)
+    const siteLanguages = languages.filter((lang) => (lang === 'ru') === isRu)
+    const pages = [
+      '/',
+      '/about',
+      '/privacy',
+      '/offer',
+      '/breathing',
+      '/meditation'
+    ]
+    const toolGuides = englishGuides.guides.filter(
+      (g) => (g.lang === 'ru') === isRu
+    )
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url>
-    <loc>${base}/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+${pages
+  .flatMap((path) =>
+    siteLanguages.map(
+      (lang) => `  <url>
+    <loc>${pageUrl(lang, path)}</loc>${
+      path === '/' && (lang === 'en' || lang === 'ru')
+        ? `
     <image:image>
       <image:loc>${base}/emdr-eye.png</image:loc>
       <image:title>${imageTitle}</image:title>
       <image:caption>${imageCaption}</image:caption>
-    </image:image>
-${buildHreflang('/')}
-  </url>
-  <url>
-    <loc>${base}/privacy</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
-${buildHreflang('/privacy')}
-  </url>
-  <url>
-    <loc>${base}/offer</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
-${buildHreflang('/offer')}
-  </url>
-${breathingPages
-  .map(
-    (lang) => `  <url>
-    <loc>${pageUrl(lang, '/breathing')}</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-${buildHreflang('/breathing')}
+    </image:image>`
+        : ''
+    }
+${buildHreflang(path)}
   </url>`
+    )
   )
   .join('\n')}
-${breathingPages
-  .map(
-    (lang) => `  <url>
-    <loc>${pageUrl(lang, '/meditation')}</loc>
-${buildHreflang('/meditation')}
-  </url>`
-  )
-  .join('\n')}
-  <url>
-    <loc>${base}/about</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-${buildHreflang('/about')}
-  </url>
 ${practices.sitemap(isRu)}
 ${answerGuides.sitemap(isRu)}
-${isRu ? '' : englishGuides.guides.map((g) => '<url><loc>' + base + '/' + g.slug + '</loc></url>').join('\n')}
+${toolGuides.map((g) => '<url><loc>' + base + '/' + g.slug + '</loc></url>').join('\n')}
 </urlset>`
     res.setHeader('Content-Type', 'application/xml; charset=utf-8')
     res.setHeader('Cache-Control', 'public, max-age=86400')
@@ -185,6 +168,8 @@ ${isRu ? '' : englishGuides.guides.map((g) => '<url><loc>' + base + '/' + g.slug
 - [Условия использования](${base}/offer)
 - [Telegram](https://t.me/emdrbilateral_bot)
 
+- [Шарик для ДПДГ онлайн](${base}/dpdg-sharik)
+
 ## Практики
 ${practices.directory(true)}
 `
@@ -202,6 +187,11 @@ ${practices.directory(true)}
 - [Privacy](${base}/privacy)
 - [Terms](${base}/offer)
 - [Telegram](https://t.me/emdrbilateral_bot)
+
+${englishGuides.guides
+  .filter((g) => g.lang !== 'ru')
+  .map((g) => `- [${g.label}](${base}/${g.slug})`)
+  .join('\n')}
 
 ## Practice guides in English and Spanish
 ${practices.directory(false)}

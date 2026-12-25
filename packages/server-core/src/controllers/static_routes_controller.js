@@ -153,7 +153,12 @@ function registerStaticRoutes(
         )
       )
     }
-    res.send(html)
+    res.send(
+      html.replace(
+        '<footer class="footer">',
+        require('./englishGuides').links(null, 'ru') + '<footer class="footer">'
+      )
+    )
   })
 
   // Static files - only serve specific paths (from expressApp L617-631)

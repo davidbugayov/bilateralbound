@@ -6,6 +6,12 @@
 [![License](https://img.shields.io/badge/license-ISC-green.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen.svg)](https://nodejs.org/)
 
+## Настройка перед первой сессией
+
+- [ДПДГ-тренажёр](https://emdrbilateral.ru/) · [Как проверить шарик на экране клиента](https://emdrbilateral.ru/dpdg-sharik)
+- [Free EMDR tool](https://emdrbilateral.online/) · [Virtual light bar](https://emdrbilateral.online/emdr-light-bar) · [Check the client connection and audio](https://emdrbilateral.online/bilateral-stimulation-online)
+- [Pelota EMDR](https://emdrbilateral.online/pelota-emdr) · [Guía de estimulación bilateral](https://emdrbilateral.online/estimulacion-bilateral-online)
+
 ## Обзор
 
 Терапевт (controller) управляет движением шара через bilateral stimulation; пациент (viewer) наблюдает в реальном времени через WebSocket. Движение шара синхронизируется детерминированно — оба клиента запускают одинаковую физику локально, сервер передаёт только параметры (скорость, направление, цвет).

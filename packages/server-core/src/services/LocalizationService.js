@@ -447,6 +447,13 @@ class LocalizationService {
       const isRu = host.endsWith('.ru')
       if (lang === (isRu ? 'ru' : 'en')) {
         html = html
+          .replace(
+            new RegExp(
+              'href="/(about|privacy|offer)\\?lang=' + lang + '"',
+              'g'
+            ),
+            'href="/$1"'
+          )
           .replaceAll(
             'href="/breathing?lang=' + lang + '"',
             'href="/breathing"'
