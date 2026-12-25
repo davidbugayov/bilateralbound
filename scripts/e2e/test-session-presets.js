@@ -83,7 +83,8 @@ async function run() {
       () =>
         globalThis.audioManager.enabled &&
         globalThis.audioManager.soundType === 'tick' &&
-        globalThis.physicsEngine.getState().speed === 67
+        globalThis.physicsEngine.getState().speed === 67,
+      { polling: 100 }
     )
     const state = await v.evaluate(() => globalThis.physicsEngine.getState())
     assert.equal(state.paused, true)
