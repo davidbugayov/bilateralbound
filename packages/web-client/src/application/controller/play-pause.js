@@ -140,6 +140,8 @@ function setPlayPauseState(shouldPlay) {
       const clientSetupConfirmed = Boolean(
         setupStatus && !setupStatus.classList.contains('hidden')
       )
+      const checklist = document.getElementById('setupStatus')
+      if (checklist) checklist.hidden = true
       const pending = document.getElementById('setupPending')
       if (pending) pending.hidden = true
       trackSessionStart(clientSetupConfirmed)

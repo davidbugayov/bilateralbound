@@ -33,7 +33,15 @@ function registerViewerRoutes(
         ({ client, info }) =>
           info.role === 'controller' && client.readyState === 1
       )
-      if (!session.viewerConnected || !hasController) {
+      const soundType = session.ballState.soundEnabled
+        ? session.ballState.soundType
+        : null
+      if (
+        !session.viewerConnected ||
+        !hasController ||
+        !session.ballState.paused ||
+        (req.body?.soundType ?? null) !== soundType
+      ) {
         return res.status(409).json({ success: false })
       }
 

@@ -42,17 +42,40 @@ function profiles(id, state) {
       colorBg,
       direction,
       trackBand,
-      ballEmoji
+      ballEmoji,
+      soundEnabled: byId('soundEnabledCheckbox').checked,
+      soundType: byId('soundTypeSelect').value,
+      monitor: byId('controllerMonitorCheckbox').checked,
+      volume: Number(byId('controllerVolumeSlider').value),
+      passes: Number(byId('autoStopPassesInput').value),
+      seconds: Number(byId('autoStopSecondsInput').value)
     }
   }
   const previous = read('bb_last_visual', null)
-  const apply = (settings) => {
+  const apply = (settings, name) => {
     if (!connected()) {
       message.textContent = t('wait')
       return
     }
     message.textContent = ''
-    void globalThis.controllerSettingsManager?.applyPreset(settings)
+    for (const [id, value] of [
+      ['autoStopPassesInput', settings.passes],
+      ['autoStopSecondsInput', settings.seconds],
+      ['controllerVolumeSlider', settings.volume]
+    ]) {
+      const field = byId(id)
+      if (!Number.isInteger(value) || value < 0 || value > Number(field.max))
+        continue
+      field.value = String(value)
+      field.dispatchEvent(new globalThis.Event('input', { bubbles: true }))
+    }
+    const monitor = byId('controllerMonitorCheckbox')
+    if (
+      typeof settings.monitor === 'boolean' &&
+      monitor.checked !== settings.monitor
+    )
+      monitor.click()
+    void globalThis.controllerSettingsManager?.applyPreset(settings, name)
   }
   restore.disabled = !previous
   restore.onclick = () => apply(previous)
@@ -66,7 +89,12 @@ function profiles(id, state) {
     }, 350)
   }
   document.addEventListener('change', (e) => {
-    if (e.target.matches('#speedRange,#fsSpeed')) remember()
+    if (
+      e.target.matches(
+        '#speedRange,#fsSpeed,#controllerMonitorCheckbox,#controllerVolumeSlider,#soundEnabledCheckbox,#soundTypeSelect,#autoStopPassesInput,#autoStopSecondsInput'
+      )
+    )
+      remember()
   })
   document.addEventListener('click', (e) => {
     if (
@@ -78,7 +106,7 @@ function profiles(id, state) {
   })
   let expires = 0
   const items = read('bb_desk_profiles', [])
-  const list = Array.isArray(items)
+  let list = Array.isArray(items)
     ? items.filter((item) => item?.name && item.settings)
     : []
   const paint = (value) => {
@@ -92,26 +120,42 @@ function profiles(id, state) {
     if (!ok) paint('')
     return ok
   }
+  function persist(next) {
+    if (!store('bb_desk_profiles', next)) return false
+    list = next
+    render()
+    return true
+  }
   const render = () => {
+    const menu = byId('controllerPresets')
+    const quick = byId('presetControls')
+    quick.querySelectorAll('.saved-preset').forEach((button) => button.remove())
     const container = byId('deskList')
     container.replaceChildren()
     for (const item of list) {
       const row = document.createElement('div')
       const select = document.createElement('button')
       select.textContent = item.name
-      select.onclick = () => {
+      const usePreset = () => {
         if (unlock() && connected()) {
           paint(item.theme)
-          apply(item.settings)
+          apply(item.settings, item.name)
         } else message.textContent = t('wait')
       }
+      select.onclick = usePreset
+      const shortcut = document.createElement('button')
+      shortcut.className = 'preset-card saved-preset'
+      shortcut.textContent = '★ ' + item.name
+      shortcut.onclick = () => {
+        menu.open = false
+        usePreset()
+      }
+      quick.prepend(shortcut)
       const remove = document.createElement('button')
       remove.textContent = '×'
       remove.setAttribute('aria-label', t('remove') + ' ' + item.name)
       remove.onclick = () => {
-        list.splice(list.indexOf(item), 1)
-        store('bb_desk_profiles', list)
-        render()
+        persist(list.filter((entry) => entry !== item))
       }
       row.append(select, remove)
       container.append(row)
@@ -131,12 +175,12 @@ function profiles(id, state) {
     }
     const item = { name, settings: snapshot(), theme: theme.value }
     const index = list.findIndex((entry) => entry.name === name)
-    if (index < 0) list.push(item)
-    else list[index] = item
-    if (store('bb_desk_profiles', list)) {
+    const next = list.slice()
+    if (index < 0) next.push(item)
+    else next[index] = item
+    if (persist(next)) {
       input.value = ''
-      message.textContent = ''
-      render()
+      message.textContent = t('saved')
     }
   }
   theme.onchange = () => {
@@ -195,7 +239,16 @@ function profiles(id, state) {
   byId('deskProfiles').ontoggle = () => {
     if (byId('deskProfiles').open && !unlock()) void check()
   }
-  if (read('bb_desk_theme', '')) void check()
+  byId('controllerPresets').addEventListener('toggle', () => {
+    if (!byId('controllerPresets').open || !list.length) return
+    if (!unlock()) {
+      byId('presetControls')
+        .querySelectorAll('.saved-preset')
+        .forEach((button) => button.remove())
+      void check()
+    } else if (!byId('presetControls').querySelector('.saved-preset')) render()
+  })
+  if (read('bb_desk_theme', '') || list.length) void check()
 }
 
 module.exports = function desk(client, id, state) {
@@ -239,6 +292,23 @@ module.exports = function desk(client, id, state) {
         select(0)
       }
     }
+    const confirmed = !byId('viewerSetupConfirmed').classList.contains('hidden')
+    const sound = byId('soundEnabledCheckbox').checked
+    const rtt = client.getStats().rttMs
+    const line = (id, text, ok) => {
+      const node = byId(id)
+      const value = (ok ? '✓ ' : '○ ') + text
+      if (node.textContent !== value) node.textContent = value
+    }
+    line(
+      'checkConnection',
+      (poor || remote.unstable ? t('poor') : t('online')) +
+        (rtt > 0 ? ' · ' + t('serverLatency') + ' ' + rtt + ' ' + t('ms') : ''),
+      online && !poor && !remote.unstable
+    )
+    line('checkVisual', t('visual'), confirmed)
+    line('checkSound', t(sound ? 'heard' : 'silent'), !sound || confirmed)
+    line('checkReady', t('ready'), confirmed)
     const labels = []
     if (online) {
       if (!remote.hidden) labels.push(t('online'))
@@ -275,6 +345,8 @@ module.exports = function desk(client, id, state) {
     if (value.paused) pause.hidden = true
   })
   for (const name of [
+    'viewer_check',
+    'net_metrics',
     'initial_state',
     'viewer_status',
     'state_update',

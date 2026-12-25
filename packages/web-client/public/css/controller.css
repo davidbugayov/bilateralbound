@@ -3983,7 +3983,7 @@ main.wrap.controller-layout {
 
 #deskList > div {
   display: grid;
-  grid-template-columns: 1fr 44px;
+  grid-template-columns: minmax(0, 1fr) 44px;
   gap: 6px;
 }
 
@@ -4287,4 +4287,26 @@ body:is([data-accent='mint'], [data-accent='plum'])
 
 #inviteDialog button {
   width: 100%;
+}
+
+#setupStatus[hidden] {
+  display: none;
+}
+
+#setupStatus summary {
+  cursor: pointer;
+  padding-block: 4px;
+  font-weight: 600;
+}
+
+#setupChecklist {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+}
+
+#presetControls .saved-preset {
+  overflow-wrap: anywhere;
 }

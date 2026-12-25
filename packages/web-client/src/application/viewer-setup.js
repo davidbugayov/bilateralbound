@@ -1,6 +1,6 @@
 'use strict'
 
-function createViewerSetup(sessionId, { canTestSound, playTestSound }) {
+function createViewerSetup(sessionId, { soundMode, playTestSound }) {
   const panel = document.getElementById('viewerSetup')
   const details = panel.querySelector('details')
   const skip = document.getElementById('viewerSetupSkip')
@@ -43,13 +43,46 @@ function createViewerSetup(sessionId, { canTestSound, playTestSound }) {
   details.addEventListener('toggle', reportVisibility)
   document.addEventListener('visibilitychange', reportVisibility)
 
-  sound.addEventListener('click', playTestSound)
+  const appearance = require('./setup-appearance')
+  let visual
+  let mode = soundMode()
+  let tested = false
+  let revision = 0
+  let pending = false
+  function render() {
+    sound.hidden = !mode
+    sound.disabled = pending || checked
+    confirm.disabled = pending || checked || Boolean(mode && !tested)
+    document.getElementById('confirmVisual').hidden = Boolean(mode)
+    document.getElementById('confirmAudio').hidden = !mode
+    skip.disabled = pending
+    skip.hidden = checked
+  }
+  sound.addEventListener('click', async () => {
+    const current = revision
+    let played = false
+    try {
+      played = await playTestSound()
+    } catch {
+      played = false
+    }
+    if (revision !== current || started) return
+    tested = played
+    feedback.hidden = played
+    success.hidden = error.hidden = true
+    document.getElementById('setupSoundError').hidden = played
+    render()
+  })
 
   async function notifyTherapist() {
     try {
       const response = await globalThis.csrfFetch(
         `/api/session/${sessionId}/viewer/check`,
-        { method: 'POST' }
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ soundType: mode })
+        }
       )
       return response.ok
     } catch {
@@ -58,24 +91,36 @@ function createViewerSetup(sessionId, { canTestSound, playTestSound }) {
   }
 
   confirm.addEventListener('click', async () => {
-    confirm.disabled = true
-    skip.disabled = true
-    checked = await notifyTherapist()
-    skip.disabled = false
-    skip.hidden = checked
-    confirm.disabled = checked
+    const current = revision
+    pending = true
+    render()
+    const delivered = await notifyTherapist()
+    if (revision !== current || started) return
+    checked = delivered
+    pending = false
+    render()
+    document.getElementById('setupSoundError').hidden = true
     feedback.hidden = false
     success.hidden = !checked
     error.hidden = checked
   })
 
   return {
-    update({ connected, paused }) {
+    update({ connected, paused, state }) {
       if (paused === false) started = true
       const wasHidden = panel.hidden
       panel.hidden = !connected || started || skipped
       if (wasHidden && !panel.hidden) requestAnimationFrame(reportVisibility)
-      sound.hidden = !canTestSound()
+      if (started) return
+      const next = state ? appearance(state) : visual
+      if (!connected || mode !== soundMode() || next !== visual) {
+        visual = next
+        revision++
+        mode = soundMode()
+        pending = checked = tested = false
+        feedback.hidden = true
+      }
+      render()
     },
     notifyOnReconnect() {
       if (checked && !started) void notifyTherapist()

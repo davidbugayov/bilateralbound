@@ -497,6 +497,7 @@ async function initializeWebSocketClient(sessionId) {
     sessionId,
     () => ({
       ...previewPhysicsEngine?.getState(),
+      ...lastServerState,
       direction: getCurrentDirectionMode()
     })
   )
@@ -519,13 +520,27 @@ async function initializeWebSocketClient(sessionId) {
 function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
   let lastPlayingState = false
   const viewerSetupConfirmed = document.getElementById('viewerSetupConfirmed')
+  const setup = document.getElementById('setupStatus')
   function resetViewerSetup() {
+    setup.open = false
+    setup.hidden = false
     viewerSetupConfirmed?.classList.add('hidden')
     const pending = document.getElementById('setupPending')
     if (pending) pending.hidden = false
   }
+  const appearance = require('./application/setup-appearance')
+  let confirmedVisual
+  let confirmedSound
+  const soundMode = () =>
+    lastServerState?.soundEnabled ? lastServerState.soundType : null
   wsClient.on('viewer_check', (data) => {
-    if (data?.confirmed === true && globalThis.__current?.viewerConnected) {
+    if (
+      !setup.hidden &&
+      data?.confirmed === true &&
+      globalThis.__current?.viewerConnected
+    ) {
+      confirmedVisual = appearance(lastServerState)
+      confirmedSound = soundMode()
       viewerSetupConfirmed?.classList.remove('hidden')
     }
   })
@@ -705,7 +720,14 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
     wsClient,
     () => linearPlayback,
     (state) => {
-      lastServerState = state // Кэшируем состояние
+      lastServerState = state
+      if (
+        !setup.hidden &&
+        !viewerSetupConfirmed.classList.contains('hidden') &&
+        (confirmedSound !== soundMode() ||
+          confirmedVisual !== appearance(state))
+      )
+        resetViewerSetup()
       if (typeof state.viewerConnected === 'boolean') {
         const wasConnected = globalThis.__current.viewerConnected
         globalThis.__current.viewerConnected = state.viewerConnected

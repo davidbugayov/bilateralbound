@@ -252,10 +252,10 @@ class ControllerSettingsManager {
   /**
    * Применение предустановленных настроек
    */
-  async applyPreset(preset) {
+  async applyPreset(preset, name) {
     try {
       await this._applyPresetSettings(preset)
-      this._showPresetAppliedNotification(preset)
+      this._showPresetAppliedNotification(preset, name)
     } catch (error) {
       debugError('Apply preset error:', error)
       globalThis.notificationSystem?.error('Error', 'Failed to apply preset')
@@ -272,11 +272,11 @@ class ControllerSettingsManager {
    * Показывает уведомление об применении пресета
    * @private
    */
-  _showPresetAppliedNotification(preset) {
+  _showPresetAppliedNotification(preset, name) {
     const presetEntry = Object.entries(this.presets).find(
       ([, v]) => v === preset
     )
-    let presetName = ''
+    let presetName = name || ''
     if (presetEntry) {
       if (presetEntry[1].i18nKey) {
         presetName =
@@ -292,7 +292,9 @@ class ControllerSettingsManager {
       i18n?.isReady && i18n.t(appliedKey) !== appliedKey
         ? i18n.t(appliedKey)
         : 'Preset applied'
-    globalThis.successToast?.success(`${presetName} — ${appliedLabel}`)
+    globalThis.successToast?.success(
+      presetName ? `${presetName} — ${appliedLabel}` : appliedLabel
+    )
   }
   /**
    * Сохраняет текущее состояние как кастомный пресет

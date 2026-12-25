@@ -104,6 +104,10 @@ async function run() {
         original()
       }
     })
+    assert.equal(
+      await viewer.$eval('#viewerSetupConfirm', (node) => node.disabled),
+      true
+    )
     await viewer.click('#viewerSetupSound')
     await viewer.waitForFunction(() => globalThis.setupTestTicks === 1, polling)
     await viewer.click('#viewerSetupConfirm')
@@ -114,6 +118,46 @@ async function run() {
       true
     )
 
+    await therapist.$eval('#setupStatus', (node) => {
+      node.open = true
+    })
+    await therapist.waitForFunction(
+      () =>
+        document.querySelectorAll('#setupChecklist li').length === 4 &&
+        [...document.querySelectorAll('#setupChecklist li')].every((node) =>
+          node.textContent.startsWith('✓')
+        ),
+      polling
+    )
+    await therapist.evaluate(() => globalThis.setSoundType('tick'))
+    await therapist.waitForSelector('#setupPending', { visible: true })
+    await viewer.waitForFunction(
+      () =>
+        globalThis.audioManager.soundType === 'tick' &&
+        document.querySelector('#viewerSetupConfirm').disabled &&
+        !document.querySelector('#viewerSetupSound').disabled,
+      polling
+    )
+    await viewer.click('#viewerSetupSound')
+    await viewer.click('#viewerSetupConfirm')
+    await therapist.waitForSelector('#viewerSetupConfirmed', { visible: true })
+    await therapist.evaluate(() =>
+      globalThis.setDirection('horizontal', { radius: 20, soundEnabled: false })
+    )
+    await therapist.waitForSelector('#setupPending', { visible: true })
+    await viewer.waitForSelector('#viewerSetupSound', { hidden: true })
+    await viewer.click('#viewerSetupConfirm')
+    await therapist.waitForSelector('#viewerSetupConfirmed', { visible: true })
+    await therapist.evaluate(() =>
+      globalThis.setDirection('horizontal', { radius: 40 })
+    )
+    await therapist.waitForSelector('#setupPending', { visible: true })
+    await viewer.waitForFunction(
+      () => !document.querySelector('#viewerSetupConfirm').disabled,
+      polling
+    )
+    await viewer.click('#viewerSetupConfirm')
+    await therapist.waitForSelector('#viewerSetupConfirmed', { visible: true })
     await therapist.evaluate(() => {
       globalThis.addEventListener('bb_metrika_session_started', (event) => {
         globalThis.testSetupConfirmed = event.detail.clientSetupConfirmed

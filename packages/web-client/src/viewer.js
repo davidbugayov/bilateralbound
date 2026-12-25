@@ -283,7 +283,8 @@ function onStateUpdate(state) {
   updatePresence?.()
   viewerSetup?.update({
     connected: globalThis.__current?.controllerConnected,
-    paused: state?.paused
+    paused: state?.paused,
+    state: physicsEngine?.state.paused ? physicsEngine.getState() : undefined
   })
 }
 
@@ -955,14 +956,20 @@ async function initializeViewer(sessionId) {
     )
     globalThis.physicsEngine = physicsEngine
     viewerSetup = createViewerSetup(sessionId, {
-      canTestSound: () => Boolean(audioManager?.enabled),
+      soundMode: () => (audioManager?.enabled ? audioManager.soundType : null),
       playTestSound: async () => {
         if (!audioManager?.enabled || !physicsEngine.state.paused) return
         activateAudio()
         if (audioManager.audioContext?.state === 'suspended') {
           await audioManager.audioContext.resume().catch(() => {})
         }
-        if (physicsEngine.state.paused) audioManager.playTick()
+        if (
+          !physicsEngine.state.paused ||
+          audioManager.audioContext?.state !== 'running'
+        )
+          return false
+        audioManager.playTick()
+        return true
       }
     })
     physicsEngine.setWorldSize(globalThis.innerWidth, globalThis.innerHeight)

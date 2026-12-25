@@ -31,13 +31,13 @@
         }
       })()
     </script>
-    <script src="/js/i18n/i18n.js?v=2.39.916-59a062b3" defer></script>
+    <script src="/js/i18n/i18n.js?v=2.39.917-dfec3136" defer></script>
     <script
-      src="/js/i18n/language-selector.js?v=2.39.916-59a062b3"
+      src="/js/i18n/language-selector.js?v=2.39.917-dfec3136"
       defer
     ></script>
     <script
-      src="/js/constants/i18n-constants.js?v=2.39.916-59a062b3"
+      src="/js/constants/i18n-constants.js?v=2.39.917-dfec3136"
       defer
     ></script>
 
@@ -61,7 +61,7 @@
     <meta name="author" content="Bugaev David" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="language" content="multilingual" />
-    <meta name="version" content="2.39.916-59a062b3" />
+    <meta name="version" content="2.39.917-dfec3136" />
     <meta name="theme-color" content="#2563eb" />
     <meta name="therapy-type" content="EMDR Controller" />
     <meta
@@ -71,17 +71,17 @@
     <!-- Preload Critical Resources -->
     <link
       rel="preload"
-      href="/css/shared-components.css?v=2.39.916-59a062b3"
+      href="/css/shared-components.css?v=2.39.917-dfec3136"
       as="style"
     />
     <link
       rel="preload"
-      href="/css/light-theme.css?v=2.39.916-59a062b3"
+      href="/css/light-theme.css?v=2.39.917-dfec3136"
       as="style"
     />
     <link
       rel="preload"
-      href="/css/controller.css?v=2.39.916-59a062b3"
+      href="/css/controller.css?v=2.39.917-dfec3136"
       as="style"
     />
     <link
@@ -92,16 +92,16 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="/favicon-controller.svg?v=2.39.916-59a062b3"
+      href="/favicon-controller.svg?v=2.39.917-dfec3136"
     />
     <link
       rel="icon"
       type="image/x-icon"
-      href="/favicon-controller.ico?v=2.39.916-59a062b3"
+      href="/favicon-controller.ico?v=2.39.917-dfec3136"
     />
     <link
       rel="apple-touch-icon"
-      href="/favicon-controller.svg?v=2.39.916-59a062b3"
+      href="/favicon-controller.svg?v=2.39.917-dfec3136"
     />
     <meta property="og:type" content="website" />
     <meta
@@ -116,7 +116,7 @@
     />
     <meta
       property="og:image"
-      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.916-59a062b3"
+      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.917-dfec3136"
     />
     <meta property="og:url" content="https://emdrbilateral.ru/" />
     <meta property="og:site_name" content="BilateralBound" />
@@ -134,21 +134,21 @@
     />
     <meta
       name="twitter:image"
-      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.916-59a062b3"
+      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.917-dfec3136"
     />
     <meta name="twitter:site" content="@bilateralbound" />
     <link
-      href="/css/shared-components.css?v=2.39.916-59a062b3"
+      href="/css/shared-components.css?v=2.39.917-dfec3136"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/css/common.css?v=2.39.916-59a062b3" />
-    <link rel="stylesheet" href="/css/light-theme.css?v=2.39.916-59a062b3" />
-    <link rel="stylesheet" href="/css/controller.css?v=2.39.916-59a062b3" />
+    <link rel="stylesheet" href="/css/common.css?v=2.39.917-dfec3136" />
+    <link rel="stylesheet" href="/css/light-theme.css?v=2.39.917-dfec3136" />
+    <link rel="stylesheet" href="/css/controller.css?v=2.39.917-dfec3136" />
     <link
       rel="stylesheet"
-      href="/css/subscription-badge.css?v=2.39.916-59a062b3"
+      href="/css/subscription-badge.css?v=2.39.917-dfec3136"
     />
-    <link rel="stylesheet" href="/css/night-sky.css?v=2.39.916-59a062b3" />
+    <link rel="stylesheet" href="/css/night-sky.css?v=2.39.917-dfec3136" />
   </head>
   <body>
     <script>
@@ -515,7 +515,7 @@
       <!-- LEFT COLUMN: appearance + settings + presets -->
       <div class="controller-left-col">
         <details id="deskProfiles" class="control-section">
-          <summary data-i18n="desk.profiles">My settings</summary>
+          <summary data-i18n="desk.profiles">Session presets</summary>
           <button
             id="deskRestore"
             type="button"
@@ -1024,24 +1024,32 @@
         >
           <div class="preview-header">
             <div class="preview-header-left">
-              <span class="preview-dot"></span
-              ><span class="preview-state"
-                ><span id="liveStatus" role="status"></span>
+              <span class="preview-dot"></span>
+              <div class="preview-state">
+                <span id="liveStatus" role="status"></span>
                 <span id="preview-heading" data-i18n="controller.previewHeading"
                   >Movement preview</span
-                ><span id="setupStatus" role="status">
-                  <span id="setupPending" data-i18n="controller.setupPending"
-                    >Client check optional</span
-                  >
-                  <span
-                    id="viewerSetupConfirmed"
-                    class="hidden"
-                    data-i18n="controller.viewerSetupConfirmed"
-                  >
-                    Client ready · Dot visible
-                  </span>
-                </span>
-              </span>
+                >
+                <details id="setupStatus">
+                  <summary aria-live="polite">
+                    <span id="setupPending" data-i18n="controller.setupPending"
+                      >Check readiness</span
+                    >
+                    <span
+                      id="viewerSetupConfirmed"
+                      class="hidden"
+                      data-i18n="controller.viewerSetupConfirmed"
+                      >Client ready</span
+                    >
+                  </summary>
+                  <ul id="setupChecklist">
+                    <li id="checkConnection"></li>
+                    <li id="checkVisual"></li>
+                    <li id="checkSound"></li>
+                    <li id="checkReady"></li>
+                  </ul>
+                </details>
+              </div>
             </div>
             <button
               id="openPreviewFullscreenBtn"
@@ -1670,20 +1678,20 @@
     </div>
 
     <script
-      src="/js/ui/client-invitation.js?v=2.39.916-59a062b3"
+      src="/js/ui/client-invitation.js?v=2.39.917-dfec3136"
       defer
     ></script>
-    <script src="/js/ui/hint-banner.js?v=2.39.916-59a062b3" defer></script>
-    <script src="/js/ui/settings-modal.js?v=2.39.916-59a062b3" defer></script>
-    <script src="/js/ui/error-states.js?v=2.39.916-59a062b3" defer></script>
-    <script src="/js/ui/success-toast.js?v=2.39.916-59a062b3" defer></script>
+    <script src="/js/ui/hint-banner.js?v=2.39.917-dfec3136" defer></script>
+    <script src="/js/ui/settings-modal.js?v=2.39.917-dfec3136" defer></script>
+    <script src="/js/ui/error-states.js?v=2.39.917-dfec3136" defer></script>
+    <script src="/js/ui/success-toast.js?v=2.39.917-dfec3136" defer></script>
     <script
-      src="/js/ui/notifications/notification-system.js?v=2.39.916-59a062b3"
+      src="/js/ui/notifications/notification-system.js?v=2.39.917-dfec3136"
       defer
     ></script>
-    <script src="/dist/shared.bundle.js?v=2.39.916-59a062b3" defer></script>
-    <script src="/dist/controller.bundle.js?v=2.39.916-59a062b3" defer></script>
-    <script src="/js/subscription-badge.js?v=2.39.916-59a062b3" defer></script>
+    <script src="/dist/shared.bundle.js?v=2.39.917-dfec3136" defer></script>
+    <script src="/dist/controller.bundle.js?v=2.39.917-dfec3136" defer></script>
+    <script src="/js/subscription-badge.js?v=2.39.917-dfec3136" defer></script>
     <dialog id="inviteDialog" aria-labelledby="inviteTitle">
       <strong id="inviteTitle" data-i18n="controller.inviteQR">QR code</strong>
       <canvas id="inviteCode"></canvas>
