@@ -15,6 +15,7 @@ async function run() {
       hasTouch: true
     })
     const tags = []
+    await page.setBypassServiceWorker(true)
     await page.setRequestInterception(true)
     page.on('request', (request) => {
       const url = new URL(request.url())
@@ -34,8 +35,9 @@ async function run() {
     })
     await page.goto(base + '/?lang=es', { referer: 'https://www.google.com/' })
     for (const lang of ['de', 'es']) {
-      await page.click('#languageSelectorBtn')
-      await page.click('.language-option[data-lang="' + lang + '"]')
+      await page.locator('#languageSelectorBtn').click()
+      await page.waitForSelector('#languageDropdown:not([hidden])')
+      await page.locator('.language-option[data-lang="' + lang + '"]').click()
       await page.waitForFunction(
         (l) =>
           document.documentElement.lang === l &&
@@ -58,7 +60,7 @@ async function run() {
       )
     ) {
       await page.waitForSelector('.cookie-consent__btn--decline')
-      await page.click('.cookie-consent__btn--decline')
+      await page.locator('.cookie-consent__btn--decline').click()
       assert.equal(tags.length, 0)
       await page.evaluate(() => localStorage.removeItem('bb_cookie_consent'))
       const path = base.endsWith('.ru')
@@ -67,9 +69,12 @@ async function run() {
       await page.goto(base + path, { referer: 'https://www.google.com/' })
       await page.waitForSelector('.cookie-consent__btn--accept')
       assert.equal(tags.length, 0)
-      await page.click('.cookie-consent__btn--accept')
+      const tag = page.waitForResponse((response) =>
+        response.url().startsWith('https://mc.yandex.ru/metrika/tag.js?')
+      )
+      await page.locator('.cookie-consent__btn--accept').click()
       await page.waitForFunction(() => window.ym?.a?.[0]?.[1] === 'init')
-      await page.waitForNetworkIdle()
+      await tag
       assert.deepEqual(tags, ['104698530'])
       assert.equal(
         await page.evaluate(() => document.referrer),
