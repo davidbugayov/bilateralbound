@@ -438,9 +438,11 @@ void (function () {
     const botLink =
       globalThis.__config?.telegramBotLink || 'https://t.me/emdrbilateral_bot'
     const siteLang = globalThis.i18n?.currentLanguage || 'en'
-    const payload = encodeURIComponent(
-      customId + '__lang_' + siteLang + '_client'
-    )
+    const group = globalThis.bbVisitHeaders?.()['X-BB-Group']
+    const base = customId + '__lang_' + siteLang + '_client'
+    const tagged = group ? base + '_' + group : base
+    const payload = encodeURIComponent(tagged.length <= 64 ? tagged : base)
+    globalThis.bbMeasure?.('checkout')
     openTelegramBot(botLink + '?start=' + payload)
 
     startSubscriptionPolling(customId)

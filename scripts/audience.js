@@ -45,6 +45,83 @@ function report(sites, from, to) {
       : '—'
   return results
 }
+function channelReport(sites, from, to) {
+  const groups = {},
+    totalsByDay = {}
+  for (const stats of Object.values(sites)) {
+    for (const [day, buckets] of Object.entries(stats.channelsByDay || {})) {
+      for (const [group, counts] of Object.entries(buckets)) {
+        const site =
+          group[0] === 'r' ? 'emdrbilateral.ru' : 'emdrbilateral.online'
+        const daily = (totalsByDay[site] ??= {})
+        const row = (daily[day] ??= {})
+        for (const [metric, n] of Object.entries(counts))
+          row[metric] = (row[metric] || 0) + n
+        if (day < from || day > to) continue
+        const target = (groups[group] ??= {
+          site,
+          variant: group[1],
+          source: group.slice(2),
+          visits: 0,
+          created: 0,
+          paired: 0,
+          started: 0,
+          checkout: 0,
+          paid: 0
+        })
+        for (const [metric, n] of Object.entries(counts))
+          target[metric] = (target[metric] || 0) + n
+      }
+    }
+  }
+  const rows = Object.values(groups).map(
+    ({
+      site,
+      variant,
+      source,
+      visits,
+      demo = 0,
+      created,
+      paired,
+      started,
+      checkout,
+      paid
+    }) => ({
+      site,
+      variant,
+      source,
+      visits,
+      demo,
+      created,
+      paired,
+      started,
+      checkout,
+      paid,
+      paidPer100: visits ? +((paid * 100) / visits).toFixed(2) : null
+    })
+  )
+  const quality = []
+  for (const [site, daily] of Object.entries(totalsByDay)) {
+    const sum = totals(daily, from, to)
+    const result = { site }
+    for (const name of ['CLS', 'INP', 'LCP']) {
+      const good = sum[name + '_good'] || 0
+      const n =
+        good +
+        (sum[name + '_poor'] || 0) +
+        (sum[name + '_needs-improvement'] || 0)
+      result[name] = n ? good + '/' + n : null
+    }
+    for (const age of [7, 30]) {
+      const shift = (date) =>
+        new Date(Date.parse(date) - age * 86400000).toISOString().slice(0, 10)
+      const base = totals(daily, shift(from), shift(to)).D0
+      result['D' + age] = base ? (sum['D' + age] || 0) + '/' + base : null
+    }
+    quality.push(result)
+  }
+  return { rows, quality }
+}
 function aiReport(sites, from, to) {
   const rows = []
   for (const source of [
@@ -108,7 +185,7 @@ if (require.main === module) {
     const cmd =
       'curl -fsS --max-time 8 http://localhost:' +
       port +
-      '/api/analytics | python3 -c \'import json,sys;r=json.load(sys.stdin);print(json.dumps({k:r[k] for k in ("aiByDay","audienceByDay","funnelByCreationDay","setupByCreationDay")}))\''
+      '/api/analytics | python3 -c \'import json,sys;r=json.load(sys.stdin);print(json.dumps({k:r.get(k,{}) for k in ("channelsByDay","aiByDay","audienceByDay","funnelByCreationDay","setupByCreationDay")}))\''
     sites[domain] = JSON.parse(
       execFileSync('ssh', ['-o', 'BatchMode=yes', 'vps', cmd], {
         encoding: 'utf8'
@@ -158,6 +235,15 @@ if (require.main === module) {
         '— визиты с согласием не зарегистрированы, конверсия неизвестна.'
       )
   }
+  const channels = channelReport(sites, from, to)
+  console.log(
+    'Группы главной. Оплаты за период на 100 визитов, включая оплаты по ранее созданным счетам.'
+  )
+  console.table(channels.rows)
+  console.log(
+    'Главная. Хорошие показатели / измерения и возвраты / первые визиты когорты.'
+  )
+  console.table(channels.quality)
   console.table(rows)
   console.log(
     'ИИ — визиты с согласием на публичных страницах по первому источнику. Старт требует подключения обеих сторон. Ноль визитов означает отсутствие зарегистрированных переходов.'
@@ -173,3 +259,4 @@ if (require.main === module) {
 }
 module.exports = report
 module.exports.aiReport = aiReport
+module.exports.channelReport = channelReport

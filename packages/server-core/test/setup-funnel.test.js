@@ -227,3 +227,28 @@ test('AI landings do not inflate home visits and paired starts count once', () =
   )
   assert.equal(rows.find((r) => r.source === 'gemini').startRate, '—')
 })
+
+test('attribute valid groups, count visits and metrics once, combine bot and website', () => {
+  const stats = new TestCollector()
+  const id = '12345678-1234-1234-1234-123456789012'
+  for (let i = 0; i < 2; i++) {
+    stats.recordVisit(id, undefined, undefined, false, 'rBgoogle')
+    stats.recordMetric(id, 'demo')
+    stats.recordMetric(id, 'CLS_good')
+  }
+  assert.equal(stats.recordMetric(id, 'paid'), false)
+  stats.recordPayment('rBgoogle')
+  stats.recordPayment('__proto__')
+  const day = new Date().toISOString().slice(0, 10)
+  const { rows, quality } = require('../../../scripts/audience').channelReport(
+    { online: stats },
+    day,
+    day
+  )
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].visits, 1)
+  assert.equal(rows[0].demo, 1)
+  assert.equal(rows[0].paid, 1)
+  assert.equal(quality[0].CLS, '1/1')
+  assert.equal(rows[0].site, 'emdrbilateral.ru')
+})

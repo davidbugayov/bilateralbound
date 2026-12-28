@@ -2,6 +2,7 @@
 'use strict'
 const fs = require('node:fs')
 
+const { validGroup } = require('./acquisition')
 class AnalyticsCollector {
   constructor(logger) {
     this.logger = logger
@@ -27,6 +28,7 @@ class AnalyticsCollector {
     this.setupByCreationDay = {}
     this.funnelByCreationDay = {}
     this.aiByDay = {}
+    this.channelsByDay = {}
     this.audienceByDay = {}
     this._visits = new Map()
     this.sessionTimestamps = []
@@ -77,6 +79,7 @@ class AnalyticsCollector {
         this.totalStaleSessions = data.totalStaleSessions || 0
         this.recentSessionErrors = data.recentSessionErrors || []
         this.funnelByCreationDay = data.funnelByCreationDay || {}
+        this.channelsByDay = data.channelsByDay || {}
         this.aiByDay = data.aiByDay || {}
         this.audienceByDay = data.audienceByDay || {}
         this.setupByCreationDay = data.setupByCreationDay || {}
@@ -115,6 +118,7 @@ class AnalyticsCollector {
           sessionTimestamps: this._trimTimestamps(
             Date.now() - 90 * 24 * 3600 * 1000
           ),
+          channelsByDay: this.channelsByDay,
           aiByDay: this.aiByDay,
           audienceByDay: this.audienceByDay,
           funnelByCreationDay: this.funnelByCreationDay,
@@ -141,7 +145,35 @@ class AnalyticsCollector {
   }
 
   // Only aggregated counters persist. Visit keys stay in memory for up to 30 minutes.
-  recordVisit(key, sessionId, source, landing = false) {
+  channelRow(group, day) {
+    const groups = (this.channelsByDay[day] ??= {})
+    return (groups[group] ??= {})
+  }
+
+  recordPayment(group) {
+    if (!validGroup(group)) return
+    const row = this.channelRow(group, new Date().toISOString().slice(0, 10))
+    row.paid = (row.paid || 0) + 1
+    this._persist()
+  }
+
+  recordMetric(key, metric) {
+    const visit = this._visits.get(key)
+    if (
+      !visit?.channel ||
+      visit.until <= Date.now() ||
+      typeof metric !== 'string' ||
+      !/^(demo|checkout|D0|D7|D30|(CLS|INP|LCP)_(good|poor|needs-improvement))$/.test(
+        metric
+      )
+    )
+      return false
+    this._milestone({ visit }, metric)
+    this._persist()
+    return true
+  }
+
+  recordVisit(key, sessionId, source, landing = false, group) {
     const ai = [
       'chatgpt',
       'perplexity',
@@ -174,9 +206,17 @@ class AnalyticsCollector {
         this._visits.delete(this._visits.keys().next().value)
       this._visits.set(key, visit)
       const cutoff = new Date(now - 90 * 86400000).toISOString().slice(0, 10)
-      for (const history of [this.audienceByDay, this.aiByDay])
+      for (const history of [
+        this.audienceByDay,
+        this.aiByDay,
+        this.channelsByDay
+      ])
         for (const date of Object.keys(history))
           if (date < cutoff) delete history[date]
+    }
+    if (!landing && !visit.channel && validGroup(group)) {
+      visit.channel = this.channelRow(group, visit.day)
+      visit.channel.visits = (visit.channel.visits || 0) + 1
     }
     if (!landing && !visit.row) {
       visit.row = this.audienceByDay[visit.day] ??= {
@@ -203,6 +243,7 @@ class AnalyticsCollector {
     if (!visit || visit.until <= Date.now() || visit[stage]) return
     visit[stage] = true
     visit.row[stage] = (visit.row[stage] || 0) + 1
+    if (visit.channel) visit.channel[stage] = (visit.channel[stage] || 0) + 1
     if (visit.ai) visit.ai[stage] = (visit.ai[stage] || 0) + 1
   }
 
@@ -531,6 +572,7 @@ class AnalyticsCollector {
         uptimeSec,
         uptimeHuman: this._formatUptime(uptimeSec)
       },
+      channelsByDay: this.channelsByDay,
       aiByDay: this.aiByDay,
       audienceByDay: this.audienceByDay,
       funnelByCreationDay: this.funnelByCreationDay,

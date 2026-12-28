@@ -56,13 +56,19 @@ function registerSessionRoutes(
         visitKey(req),
         undefined,
         req.get('x-bb-ai'),
-        req.get('x-bb-entry') === 'landing'
+        req.get('x-bb-entry') === 'landing',
+        req.get('x-bb-group')
       )
     )
       return res.sendStatus(400)
     return res.sendStatus(204)
   })
 
+  app.post('/api/audience/metric', (req, res) => {
+    res.sendStatus(
+      analytics.recordMetric(visitKey(req), req.get('x-bb-metric')) ? 204 : 400
+    )
+  })
   app.post('/api/audience/copied', (req, res) => {
     analytics.recordCopy(visitKey(req))
     return res.sendStatus(204)
@@ -76,7 +82,14 @@ function registerSessionRoutes(
       })
       const session = await sessionService.createSession(initial)
       const key = visitKey(req)
-      if (key) analytics.recordVisit(key, session.id, req.get('x-bb-ai'))
+      if (key)
+        analytics.recordVisit(
+          key,
+          session.id,
+          req.get('x-bb-ai'),
+          false,
+          req.get('x-bb-group')
+        )
       logger.debug(
         { sessionId: session.id, requestId: req.id },
         'New session created'

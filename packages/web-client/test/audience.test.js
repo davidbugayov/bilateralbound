@@ -203,3 +203,26 @@ test('AI attribution keeps only the first provider on a consented tab', () => {
     }
   }
 })
+
+test('channel and demo variant are consent gated and contain no URL details', () => {
+  const site = 'emdrbilateral.ru'
+  for (const [host, source] of [
+    ['google.com', 'google'],
+    ['www.bing.com', 'bing'],
+    ['yandex.ru', 'yandex'],
+    ['other.test', 'referral'],
+    ['chatgpt.com', 'chatgpt']
+  ]) {
+    const result = run(site, 'accepted', '', {
+      document: { referrer: 'https://' + host + '/private' }
+    })
+    assert.match(
+      result.context.bbVisitHeaders()['X-BB-Group'],
+      new RegExp('^r[AB]' + source + '$')
+    )
+  }
+  assert.equal(
+    run(site, 'declined').context.bbVisitHeaders()['X-BB-Group'],
+    undefined
+  )
+})
