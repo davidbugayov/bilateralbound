@@ -188,7 +188,12 @@ class ThemeManager {
    * @private
    */
   loadTheme() {
-    const savedTheme = localStorage.getItem(this.themeKey) || 'dark'
+    let savedTheme
+    try {
+      savedTheme = localStorage.getItem(this.themeKey)
+    } catch {
+      return
+    }
     document.body.classList.remove('dark-theme', 'light-theme')
     if (savedTheme === 'light') {
       document.body.classList.add('light-theme')
@@ -207,12 +212,15 @@ class ThemeManager {
     body.classList.remove('dark-theme', 'light-theme')
     if (hasLightClass) {
       body.classList.add('dark-theme')
-      localStorage.setItem(this.themeKey, 'dark')
       this.updateThemeButton('🌙')
     } else {
       body.classList.add('light-theme')
-      localStorage.setItem(this.themeKey, 'light')
       this.updateThemeButton('☀️')
+    }
+    try {
+      localStorage.setItem(this.themeKey, hasLightClass ? 'dark' : 'light')
+    } catch {
+      // Storage may be disabled in private browsing.
     }
     // Notify controller to update viewer links with new theme
     globalThis.dispatchEvent(new CustomEvent('bb_theme_changed'))
@@ -223,7 +231,12 @@ class ThemeManager {
    */
   updateThemeButton(text) {
     const btn = document.getElementById('themeToggleBtn')
-    if (btn) {
+    if (btn?.getAttribute('role') === 'switch') {
+      btn.setAttribute(
+        'aria-checked',
+        String(document.body.classList.contains('light-theme'))
+      )
+    } else if (btn) {
       btn.textContent = text
     }
   }
@@ -238,12 +251,12 @@ class ThemeManager {
     }
   }
   /**
-   * Listens for theme changes from WebSocket and updates the UI.
+   * Apply theme changes from other tabs on this origin.
    * @private
    */
   setupThemeChangeListener() {
-    globalThis.addEventListener('bb_theme_changed', () => {
-      this.loadTheme()
+    globalThis.addEventListener('storage', (event) => {
+      if (event.key === this.themeKey) this.loadTheme()
     })
   }
 }

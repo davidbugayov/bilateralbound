@@ -1,5 +1,6 @@
 'use strict'
 
+const ValidationUtils = require('../utils/validation')
 const { clearStateCache } = require('../network/middleware')
 
 function registerSessionRoutes(
@@ -70,7 +71,10 @@ function registerSessionRoutes(
   // Create session (from expressApp L686-699)
   app.post('/api/session', async (req, res) => {
     try {
-      const session = await sessionService.createSession()
+      const initial = ValidationUtils.validateBallStateUpdates({
+        colorBg: req.body?.colorBg
+      })
+      const session = await sessionService.createSession(initial)
       const key = visitKey(req)
       if (key) analytics.recordVisit(key, session.id, req.get('x-bb-ai'))
       logger.debug(

@@ -23,7 +23,7 @@
     const badge = document.getElementById('bb-sub-badge')
     presets.open = false
     if (compact.matches) {
-      content.prepend(presets)
+      document.getElementById('themeToggleBtn').after(presets)
       if (badge) content.append(badge)
       openBtn.before(heading)
     } else {
@@ -53,6 +53,7 @@
   }
 
   function trapFocus(e) {
+    if (document.body.classList.contains('sub-dialog-open')) return
     if (e.key !== 'Tab' || modal.hasAttribute('hidden')) return
     const focusable = modal.querySelectorAll(
       'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
@@ -93,6 +94,7 @@
   })
 
   document.addEventListener('keydown', function (e) {
+    if (document.body.classList.contains('sub-dialog-open')) return
     if (e.key === 'Escape' && !modal.hasAttribute('hidden')) closeModal()
   })
 

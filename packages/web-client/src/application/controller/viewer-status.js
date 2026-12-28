@@ -14,8 +14,8 @@ function updateStatusUI() {
   const previewWrap = document.getElementById('previewWrap')
   if (el) {
     if (globalThis.__current.viewerConnected) {
-      el.textContent =
-        globalThis.i18n?.t('controller.viewerConnected') || 'Connected'
+      el.dataset.i18n = 'controller.viewerConnected'
+      el.textContent = globalThis.i18n?.t(el.dataset.i18n) || 'Connected'
       el.classList.add('connected')
       el.classList.remove('disconnected')
       el.style.fontWeight = '600'
@@ -27,8 +27,8 @@ function updateStatusUI() {
       _deps.setControlsEnabled(true)
       if (previewWrap) previewWrap.classList.add('viewer-connected')
     } else {
-      el.textContent =
-        globalThis.i18n?.t('controller.waitingViewer') || 'Waiting...'
+      el.dataset.i18n = 'controller.waitingViewer'
+      el.textContent = globalThis.i18n?.t(el.dataset.i18n) || 'Waiting...'
       el.classList.add('disconnected')
       el.classList.remove('connected')
       el.style.fontWeight = '400'

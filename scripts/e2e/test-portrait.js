@@ -121,7 +121,38 @@ async function run() {
       for (const [key, value] of Object.entries(result))
         assert.ok(value, width + ' ' + key)
     }
+    await controller.setViewport({
+      width: 320,
+      height: 568,
+      isMobile: true,
+      hasTouch: true
+    })
+    await controller.$eval('#inviteMore', (node) =>
+      node.scrollIntoView({ block: 'center', behavior: 'instant' })
+    )
+    await controller.tap('#inviteMore')
+    await controller.waitForSelector('#inviteOptions[open]', polling)
+    await controller.keyboard.press('Escape')
+    await controller.evaluate(() =>
+      globalThis.scrollTo({ top: 0, behavior: 'instant' })
+    )
     await controller.tap('#settingsBtn')
+    for (const key of ['Space', 'Escape']) {
+      await controller.click('#bb-sub-badge')
+      await controller.waitForSelector('.sub-dialog__close:focus', polling)
+      await controller.keyboard.press(key)
+      await controller.waitForSelector('.sub-dialog', {
+        hidden: true,
+        timeout: 3000
+      })
+      await controller.waitForSelector('#settingsModal', {
+        visible: true,
+        timeout: 2000
+      })
+      assert.ok(
+        await viewer.evaluate(() => globalThis.physicsEngine.state.paused)
+      )
+    }
     await controller.tap('#controllerPresets summary')
     const preset = '#controllerPresets[open] [data-preset-id="activation"]'
     await controller.waitForSelector(preset, { visible: true })
@@ -150,6 +181,15 @@ async function run() {
     await controller.tap('#playPauseBtn')
     await viewer.waitForFunction(
       () => !globalThis.physicsEngine.state.paused,
+      polling
+    )
+    await controller.evaluate(() => globalThis.i18n.changeLanguage('en'))
+    await controller.waitForFunction(
+      () =>
+        document.querySelector('#viewerStatus.connected')?.textContent ===
+          globalThis.i18n.t('controller.viewerConnected') &&
+        document.querySelector('#playPauseBtn.playing')?.textContent ===
+          globalThis.i18n.t('controller.stop'),
       polling
     )
     await controller.tap('#playPauseBtn')

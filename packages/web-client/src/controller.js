@@ -396,6 +396,7 @@ function setupFullscreenListeners() {
   })
 }
 function handleFullscreenKeydown(e) {
+  if (document.body.classList.contains('sub-dialog-open')) return
   if (
     e.target.closest?.(
       'input, textarea, dialog, #settingsModal, #deskInvite, #selfViewNotice'

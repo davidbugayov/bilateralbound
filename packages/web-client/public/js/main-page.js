@@ -39,9 +39,19 @@ void (function () {
         globalThis.i18n?.t('session.creating') || '🔄 Creating session...'
 
       console.log('🔄 Creating session...')
+      let colorBg
+      try {
+        colorBg = localStorage.getItem('bb_session_background')
+      } catch {
+        // Storage may be disabled in private browsing.
+      }
       const response = await globalThis.csrfFetch('/api/session', {
-        headers: globalThis.bbVisitHeaders?.() || {},
-        method: 'POST'
+        headers: {
+          ...globalThis.bbVisitHeaders?.(),
+          'Content-Type': 'application/json'
+        },
+        method: 'POST',
+        body: JSON.stringify({ colorBg })
       })
 
       if (!response.ok) {

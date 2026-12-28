@@ -119,6 +119,9 @@ function _initializeBgColorControl(onColorChange) {
       '#d1d5db'
     ],
     defaultValue: backgrounds.night,
+    mirrors: document.querySelectorAll(
+      '#fsScenes [data-color], [id^="fsBg"][data-color]'
+    ),
     title: '',
     onColorChange: (color) => {
       if (onColorChange) onColorChange(color)

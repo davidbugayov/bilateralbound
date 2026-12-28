@@ -10,7 +10,7 @@
  * Self-contained: builds DOM, fetches /api/subscription/:sessionId/check,
  * no external deps beyond globalThis.fetch.
  */
-(function () {
+void (function () {
   'use strict'
 
   if (document.getElementById('bb-sub-badge')) return
@@ -90,10 +90,7 @@
       return t('subscription.cta', 'Support with 75 ⭐')
     },
     ctaNote: function () {
-      return t(
-        'subscription.ctaNote',
-        'One-time via Telegram — no auto-charge'
-      )
+      return t('subscription.ctaNote', 'One-time via Telegram — no auto-charge')
     },
     alreadyActive: function () {
       return t('subscription.alreadyActive', 'Supporter Active')
@@ -389,6 +386,7 @@
     document.removeEventListener('keydown', handleDialogKey)
     document.body.classList.remove('sub-dialog-open')
     wrap.classList.remove('sub-dialog--show')
+    badge.focus()
     setTimeout(function () {
       if (wrap.parentNode) wrap.parentNode.removeChild(wrap)
     }, 200)

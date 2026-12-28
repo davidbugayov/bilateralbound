@@ -56,10 +56,9 @@ function setIsPlaying(v) {
 function updatePlayPauseButton() {
   const btn = document.getElementById('playPauseBtn')
   if (!btn) return
-  // Use i18n for button text
-  const startLabel = globalThis.i18n?.t('controller.start') || 'Start'
-  const stopLabel = globalThis.i18n?.t('controller.stop') || 'Stop'
-  btn.textContent = _isPlaying ? stopLabel : startLabel
+  btn.dataset.i18n = _isPlaying ? 'controller.stop' : 'controller.start'
+  btn.textContent =
+    globalThis.i18n?.t(btn.dataset.i18n) || (_isPlaying ? 'Stop' : 'Start')
   btn.classList.toggle('playing', _isPlaying)
   btn.disabled = false
 }

@@ -486,6 +486,7 @@
     "start": "Start",
     "stop": "⏸ Stop",
     "success": "Success",
+    "lightTheme": "Light theme",
     "themeButton": "🌓 Theme",
     "timerLabel": "Timer",
     "vertical": "↕️ Vertic.",

@@ -200,7 +200,7 @@ body:not(.light-theme) .main-wrap .features-grid {
 }
 
 body:has(.controller-layout) {
-  background: var(--night) var(--sky) center / 100% 100% fixed no-repeat;
+  background: var(--night);
 }
 
 body:not(.light-theme) > header.controller-header {
@@ -320,6 +320,30 @@ body
   transform: none;
 }
 
+#bgColorControl .color-btn.active,
+#previewFsPanel .color-btn[aria-pressed='true'] {
+  transform: none;
+  outline: 2px solid #148477;
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+#bgColorControl .color-btn.active::after,
+#previewFsPanel .color-btn[aria-pressed='true']::after {
+  content: '✓';
+  color: white;
+  background: #08574f;
+  border-radius: 50%;
+  display: inline-block;
+  vertical-align: middle;
+  width: 16px;
+  font: 700 12px/16px system-ui;
+}
+
+.scene-choices .color-btn.active::after {
+  margin-left: 4px;
+}
+
 .controller-layout .scene-choices .color-btn.active {
   border-color: #31c9ae;
   box-shadow: 0 0 0 1px #0e7869;
@@ -396,14 +420,41 @@ body:not(.light-theme, [data-accent='mint'], [data-accent='plum'])
   }
 }
 
-body:not(.light-theme) #deskInvite #view {
-  background: #081426 !important;
-  border-color: #476482 !important;
-  color: #d3ebff !important;
+body.light-theme #deskInvite #inviteShare {
+  color: white;
+  background: #14665e;
 }
 
-body:not(.light-theme) #deskInvite .copy-btn {
-  border-color: transparent;
+body.light-theme #deskInvite #viewerStatus.connected {
+  background: #dcfce7;
+  border-color: #86cba6;
+  color: #14532d;
+}
+
+body.light-theme #deskInvite #viewerStatus.disconnected {
+  background: #fff3d4;
+  border-color: #d6ad50;
+  color: #774409;
+}
+
+body.light-theme
+  .controller-layout
+  :is(.session-stat, .session-stat-value, .session-stats-row) {
+  box-shadow: none;
+  background: white;
+}
+
+body.light-theme .controller-layout .session-stats-row {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+body .controller-layout .scene-choices .color-btn[data-scene='night'] {
+  color: white !important;
+}
+
+body .controller-layout .scene-choices .color-btn[data-scene='morning'] {
+  color: #102640 !important;
 }
 
 body:not(.light-theme) .controller-layout .session-stat-label {

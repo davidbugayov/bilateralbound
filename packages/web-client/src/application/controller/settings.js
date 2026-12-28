@@ -187,6 +187,11 @@ function setBackgroundColor(color) {
     if (ls) ls.colorBg = color
     return
   }
+  try {
+    localStorage.setItem('bb_session_background', color)
+  } catch {
+    // Storage may be disabled in private browsing.
+  }
   _deps.safeSend?.(globalThis.WS_MSG.controllerUpdate, { colorBg: color })
   try {
     globalThis.dispatchEvent(

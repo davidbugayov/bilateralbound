@@ -215,10 +215,10 @@ class SharedComponents {
       }
     }
     component.render()
-    // Refresh speed label on language change
-    globalThis.addEventListener('i18nLanguageChanged', () => {
-      component.setSpeed(component.currentSpeed, true)
-    })
+    const refreshLabel = () => component.setSpeed(component.currentSpeed, true)
+    if (globalThis.i18n?.isReady) refreshLabel()
+    else globalThis.addEventListener('i18nReady', refreshLabel, { once: true })
+    globalThis.addEventListener('i18nLanguageChanged', refreshLabel)
     return component
   }
   /**
@@ -281,7 +281,7 @@ class SharedComponents {
       setColor(color, silent = false) {
         this.currentColor = color
         const buttons = container.querySelectorAll('.color-btn')
-        for (const btn of buttons) {
+        for (const btn of [...buttons, ...(this.options.mirrors || [])]) {
           const active = btn.dataset.color === color
           btn.classList.toggle('active', active)
           btn.setAttribute('aria-pressed', String(active))

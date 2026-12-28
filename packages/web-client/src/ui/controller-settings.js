@@ -473,6 +473,7 @@ class ControllerSettingsManager {
     document.addEventListener('keydown', (e) => this.handleKeyPress(e))
   }
   handleKeyPress(event) {
+    if (document.body.classList.contains('sub-dialog-open')) return
     if (
       event.target.closest?.(
         'input, textarea, dialog, #settingsModal, #deskInvite, #selfViewNotice'

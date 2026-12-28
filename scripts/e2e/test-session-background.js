@@ -77,10 +77,14 @@ async function run() {
     await expectBackground('morning', false)
     await c.click('#playPauseBtn')
     await expectBackground('morning', true)
-    await c.evaluate(() => {
-      document.body.classList.remove('dark-theme')
-      document.body.classList.add('light-theme')
-    })
+    await c.bringToFront()
+    await c.click('#settingsBtn')
+    await c.click('#themeToggleBtn')
+    await c.waitForSelector(
+      'body.light-theme #themeToggleBtn[aria-checked="true"]',
+      polling
+    )
+    await c.click('#smodalClose')
     await expectBackground('morning', true)
     await c.click('#playPauseBtn')
     await expectBackground('morning', false)
@@ -106,7 +110,16 @@ async function run() {
     await v.waitForSelector('#viewerCanvas[data-scene="morning"]', polling)
     await c.click('#exitPreviewFullscreenBtn')
     await expectBackground('morning', true)
-    await c.evaluate(() => localStorage.setItem('bb_theme', 'light'))
+    assert.equal(
+      await c.evaluate(() => localStorage.getItem('bb_theme')),
+      'light'
+    )
+    assert.equal(
+      await c.$eval('#fsScenes [data-scene="morning"]', (button) =>
+        button.getAttribute('aria-pressed')
+      ),
+      'true'
+    )
     await c.setCacheEnabled(false)
     await c.setRequestInterception(true)
     c.on('request', (request) => {
@@ -116,6 +129,37 @@ async function run() {
     })
     await c.reload()
     assert.equal(await c.evaluate(() => globalThis.firstTheme), true)
+    await expectBackground('morning', true)
+    const fresh = await browser.newPage()
+    await fresh.setViewport({
+      width: 390,
+      height: 844,
+      isMobile: true,
+      hasTouch: true
+    })
+    await fresh.goto(base + '/?lang=ru')
+    await Promise.all([
+      fresh.waitForNavigation(),
+      fresh.tap('#createSessionBtn')
+    ])
+    await fresh.waitForSelector(
+      'body.light-theme #preview[data-scene="morning"]',
+      polling
+    )
+    await fresh.tap('#settingsBtn')
+    await fresh.tap('#themeToggleBtn')
+    await fresh.waitForSelector(
+      'body.dark-theme #themeToggleBtn[aria-checked="false"]',
+      polling
+    )
+    await fresh.reload()
+    await fresh.waitForSelector(
+      'body.dark-theme #preview[data-scene="morning"]',
+      polling
+    )
+    await c.waitForSelector('body.dark-theme', polling)
+    await expectBackground('morning', true)
+    console.log('Theme, background and reload passed')
   } finally {
     await browser.close()
   }
