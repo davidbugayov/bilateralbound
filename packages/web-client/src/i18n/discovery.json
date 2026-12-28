@@ -1,0 +1,378 @@
+{
+  "en": {
+    "demo": [
+      "Try the moving dot",
+      "Play",
+      "Pause",
+      "Speed",
+      "Preview only. No session or link is created."
+    ],
+    "first": "First session",
+    "topics": [
+      {
+        "title": "Bilateral audio online",
+        "lead": "Connect stereo headphones before you start. Play a short test at low volume and ask which side sounds first.",
+        "detail": "If both ears hear the same signal, check mono audio in accessibility settings. Use the viewer tab for sound and mute the screen share to avoid an echo."
+      },
+      {
+        "title": "EMDR light bar in a browser",
+        "lead": "Open the viewer on the screen the client will use. Select horizontal movement, a contrasting background and a dot large enough to see at both edges.",
+        "detail": "Try full screen and check again after rotating a phone. To change speed without showing the controls, use the original tab."
+      },
+      {
+        "title": "EMDR for therapists via a client link",
+        "lead": "Start a free session without registering. Keep the controller address private. Send only the viewer link through your usual private channel.",
+        "detail": "Wait for the connection indicator. Ask the client to confirm the dot is visible, then test pause together. If the screen stays still, check that the viewer tab is active."
+      },
+      {
+        "title": "Free online EMDR without registration",
+        "lead": "A standard session needs no account. Try the preview on the home page, then create a session to test two screens.",
+        "detail": "For a rehearsal, open the client view in a second tab. Close that tab before inviting a client. A permanent link is optional."
+      },
+      {
+        "title": "Compare EMDR tools",
+        "lead": "Choose by workflow. The links below lead to each provider’s own description.",
+        "options": [
+          "Separate viewer link, adjustable dot and alternating sound. Keep your existing video call open.",
+          "Browser tool with optional hardware for tactile stimulation.",
+          "Free browser audio test with an optional moving light. The mobile app is a separate option.",
+          "Free basic mode without an account, alongside your preferred video call."
+        ]
+      },
+      {
+        "title": "About the author",
+        "lead": "Developer of BilateralBound. The guides describe software controls. Clinical decisions belong to a qualified practitioner.",
+        "contact": "Report an error or offer a professional review"
+      }
+    ]
+  },
+  "ru": {
+    "demo": [
+      "Посмотреть движение шарика",
+      "Запустить",
+      "Пауза",
+      "Скорость",
+      "Демонстрация без создания сессии и ссылки."
+    ],
+    "first": "Первая сессия",
+    "topics": [
+      {
+        "title": "Билатеральный звук онлайн",
+        "lead": "Подключите стереонаушники. На небольшой громкости включите звук на несколько секунд и спросите, с какой стороны он слышен первым.",
+        "detail": "Если звук одинаковый в обоих ушах, проверьте монофонический режим в настройках доступности. Включите звук на вкладке клиента и отключите передачу звука при демонстрации экрана, чтобы избежать эха."
+      },
+      {
+        "title": "Световая панель ДПДГ в браузере",
+        "lead": "Откройте экран клиента на его устройстве. Выберите горизонтальное движение, контрастный фон и размер шарика, при котором он хорошо виден с обоих краёв.",
+        "detail": "Попробуйте полноэкранный режим. После поворота телефона повторите проверку. Меняйте скорость на исходной вкладке, чтобы пульт оставался у вас."
+      },
+      {
+        "title": "ДПДГ для терапевта по ссылке для клиента",
+        "lead": "Создайте бесплатную сессию без регистрации. Оставьте адрес пульта у себя. Отправьте только ссылку клиента в личном сообщении.",
+        "detail": "Дождитесь индикатора подключения. Спросите, виден ли шарик, и вместе проверьте паузу. Если движения нет, убедитесь, что у клиента активна вкладка с шариком."
+      },
+      {
+        "title": "Бесплатная сессия ДПДГ онлайн без регистрации",
+        "lead": "Обычная сессия работает без аккаунта. Сначала попробуйте демо на главной, затем создайте сессию для проверки двух экранов.",
+        "detail": "Для репетиции откройте экран клиента во второй вкладке. Закройте её перед приглашением клиента. Постоянная ссылка необязательна."
+      },
+      {
+        "title": "Сравнение инструментов ДПДГ",
+        "lead": "Выбор зависит от формата работы. По ссылкам можно сверить функции на сайтах разработчиков.",
+        "options": [
+          "Отдельная ссылка клиента, настройка шарика и чередование звука. Видеозвонок остаётся в привычном приложении.",
+          "Браузерный инструмент с дополнительными устройствами для тактильной стимуляции.",
+          "Бесплатная проверка звука в браузере с возможностью включить световую точку. Есть отдельное мобильное приложение.",
+          "Бесплатный базовый режим без аккаунта для работы параллельно с видеозвонком."
+        ]
+      },
+      {
+        "title": "Об авторе",
+        "lead": "Разработчик BilateralBound. Инструкции описывают управление программой. Клинические решения принимает квалифицированный специалист.",
+        "contact": "Сообщить об ошибке или предложить экспертную проверку"
+      }
+    ]
+  },
+  "es": {
+    "demo": [
+      "Probar el punto móvil",
+      "Iniciar",
+      "Pausa",
+      "Velocidad",
+      "La vista previa no crea una sesión ni un enlace."
+    ],
+    "first": "Primera sesión",
+    "topics": [
+      {
+        "title": "Audio bilateral en línea",
+        "lead": "Conecta auriculares estéreo. Haz una prueba breve a volumen bajo y pregunta qué lado suena primero.",
+        "detail": "Si ambos oídos reciben la misma señal, revisa el audio mono en accesibilidad. Usa el sonido de la pestaña del cliente y silencia el de la pantalla compartida para evitar eco."
+      },
+      {
+        "title": "Barra de luz EMDR en el navegador",
+        "lead": "Abre la vista del cliente en su dispositivo. Elige movimiento horizontal, un fondo de contraste y un punto visible en ambos extremos.",
+        "detail": "Prueba la pantalla completa y repite la prueba al girar el móvil. Ajusta la velocidad desde la pestaña original para mantener privados los controles."
+      },
+      {
+        "title": "EMDR para terapeutas con enlace de cliente",
+        "lead": "Crea una sesión gratuita sin registro. Conserva la dirección del panel y envía solo el enlace del cliente por un canal privado.",
+        "detail": "Espera el indicador de conexión. Confirma que el cliente ve el punto y probad la pausa. Si no se mueve, comprueba que la pestaña del cliente está activa."
+      },
+      {
+        "title": "EMDR en línea gratis sin registro",
+        "lead": "La sesión estándar no requiere cuenta. Prueba la demostración en la página principal y crea una sesión para comprobar las dos pantallas.",
+        "detail": "Para ensayar, abre la vista del cliente en otra pestaña. Ciérrala antes de invitar al cliente. El enlace permanente es opcional."
+      },
+      {
+        "title": "Comparar herramientas EMDR",
+        "lead": "Elige según tu forma de trabajar. Consulta la descripción de cada proveedor en los enlaces.",
+        "options": [
+          "Enlace del cliente, punto ajustable y sonido alterno. Mantén abierta tu videollamada.",
+          "Herramienta web con dispositivos opcionales de estimulación táctil.",
+          "Prueba de audio gratuita en el navegador con luz móvil opcional. Hay una aplicación móvil aparte.",
+          "Modo básico gratuito sin cuenta para usar junto con tu videollamada."
+        ]
+      },
+      {
+        "title": "Sobre el autor",
+        "lead": "Desarrollador de BilateralBound. Las guías describen los controles del programa. Las decisiones clínicas corresponden a un profesional cualificado.",
+        "contact": "Informar de un error u ofrecer una revisión profesional"
+      }
+    ]
+  },
+  "fr": {
+    "demo": [
+      "Essayer le point mobile",
+      "Démarrer",
+      "Pause",
+      "Vitesse",
+      "Cet aperçu ne crée ni séance ni lien."
+    ],
+    "first": "Première séance",
+    "topics": [
+      {
+        "title": "Son bilatéral en ligne",
+        "lead": "Branchez un casque stéréo. Faites un bref essai à faible volume et demandez de quel côté le son arrive en premier.",
+        "detail": "Si le son est identique des deux côtés, vérifiez le mode mono dans les réglages d’accessibilité. Utilisez le son de l’onglet client et coupez celui du partage d’écran pour éviter l’écho."
+      },
+      {
+        "title": "Barre lumineuse EMDR dans le navigateur",
+        "lead": "Ouvrez la vue client sur son appareil. Choisissez un mouvement horizontal, un fond contrasté et un point visible aux deux extrémités.",
+        "detail": "Essayez le plein écran et refaites le test après avoir tourné le téléphone. Réglez la vitesse depuis l’onglet initial pour garder les commandes privées."
+      },
+      {
+        "title": "EMDR pour thérapeutes avec lien client",
+        "lead": "Créez une séance gratuite sans inscription. Gardez l’adresse du panneau et envoyez uniquement le lien client par message privé.",
+        "detail": "Attendez le signal de connexion. Vérifiez que le client voit le point et testez la pause ensemble. Si le point reste fixe, vérifiez que l’onglet client est actif."
+      },
+      {
+        "title": "EMDR en ligne gratuit sans inscription",
+        "lead": "Une séance standard ne nécessite aucun compte. Essayez la démonstration en page d’accueil puis créez une séance pour vérifier les deux écrans.",
+        "detail": "Pour répéter, ouvrez la vue client dans un deuxième onglet. Fermez-le avant d’inviter le client. Le lien permanent est facultatif."
+      },
+      {
+        "title": "Comparer les outils EMDR",
+        "lead": "Choisissez selon votre pratique. Les liens renvoient aux descriptions des fournisseurs.",
+        "options": [
+          "Lien client distinct, point réglable et son alterné. Gardez votre appel vidéo ouvert.",
+          "Outil web avec appareils de stimulation tactile en option.",
+          "Test audio gratuit dans le navigateur avec point lumineux facultatif. Une application mobile existe séparément.",
+          "Mode de base gratuit sans compte, en parallèle de votre appel vidéo."
+        ]
+      },
+      {
+        "title": "À propos de l’auteur",
+        "lead": "Développeur de BilateralBound. Ces guides décrivent les commandes du logiciel. Les décisions cliniques relèvent d’un professionnel qualifié.",
+        "contact": "Signaler une erreur ou proposer une relecture professionnelle"
+      }
+    ]
+  },
+  "de": {
+    "demo": [
+      "Bewegten Punkt testen",
+      "Start",
+      "Pause",
+      "Tempo",
+      "Die Vorschau erstellt weder Sitzung noch Link."
+    ],
+    "first": "Erste Sitzung",
+    "topics": [
+      {
+        "title": "Bilateraler Ton online",
+        "lead": "Schließen Sie einen Stereokopfhörer an. Testen Sie kurz bei geringer Lautstärke und fragen Sie, welche Seite zuerst zu hören ist.",
+        "detail": "Klingt der Ton auf beiden Seiten gleich, prüfen Sie Mono-Audio in den Bedienungshilfen. Nutzen Sie den Ton im Client-Tab und schalten Sie den Ton der Bildschirmfreigabe aus, um Echos zu vermeiden."
+      },
+      {
+        "title": "EMDR-Lichtleiste im Browser",
+        "lead": "Öffnen Sie die Client-Ansicht auf dem vorgesehenen Gerät. Wählen Sie horizontale Bewegung, einen kontrastreichen Hintergrund und einen Punkt, der an beiden Rändern sichtbar ist.",
+        "detail": "Testen Sie den Vollbildmodus und prüfen Sie nach dem Drehen des Handys erneut. Das Tempo lässt sich im ursprünglichen Tab einstellen, ohne die Steuerung zu zeigen."
+      },
+      {
+        "title": "EMDR für Therapeuten mit Client-Link",
+        "lead": "Erstellen Sie eine kostenlose Sitzung ohne Anmeldung. Behalten Sie die Adresse des Bedienfelds für sich. Versenden Sie nur den Client-Link per Privatnachricht.",
+        "detail": "Warten Sie auf die Verbindungsanzeige. Fragen Sie, ob der Punkt sichtbar ist, und testen Sie die Pause gemeinsam. Steht der Punkt still, prüfen Sie, ob der Client-Tab aktiv ist."
+      },
+      {
+        "title": "EMDR online kostenlos ohne Anmeldung",
+        "lead": "Für eine Standardsitzung ist kein Konto erforderlich. Probieren Sie die Vorschau auf der Startseite und erstellen Sie zum Testen beider Ansichten eine Sitzung.",
+        "detail": "Öffnen Sie die Client-Ansicht zur Probe in einem zweiten Tab. Schließen Sie diesen vor der Einladung. Ein dauerhafter Link ist optional."
+      },
+      {
+        "title": "EMDR-Tools vergleichen",
+        "lead": "Wählen Sie nach Ihrem Arbeitsablauf. Die Links führen zu den Angaben der Anbieter.",
+        "options": [
+          "Eigener Client-Link, einstellbarer Punkt und wechselnder Ton. Ihr Videoanruf bleibt geöffnet.",
+          "Browser-Tool mit optionalen Geräten zur taktilen Stimulation.",
+          "Kostenloser Audiotest im Browser mit optionalem Lichtpunkt. Eine separate App ist verfügbar.",
+          "Kostenloser Basismodus ohne Konto, parallel zum Videoanruf."
+        ]
+      },
+      {
+        "title": "Über den Autor",
+        "lead": "Entwickler von BilateralBound. Die Anleitungen erklären die Bedienung der Software. Klinische Entscheidungen trifft eine qualifizierte Fachkraft.",
+        "contact": "Fehler melden oder fachliche Prüfung anbieten"
+      }
+    ]
+  },
+  "pt": {
+    "demo": [
+      "Experimentar o ponto em movimento",
+      "Iniciar",
+      "Pausar",
+      "Velocidade",
+      "A prévia não cria sessão nem link."
+    ],
+    "first": "Primeira sessão",
+    "topics": [
+      {
+        "title": "Áudio bilateral online",
+        "lead": "Conecte fones estéreo. Faça um teste breve em volume baixo e pergunte qual lado toca primeiro.",
+        "detail": "Se os dois lados soarem iguais, verifique o áudio mono nas opções de acessibilidade. Use o áudio da aba do cliente e silencie o compartilhamento de tela para evitar eco."
+      },
+      {
+        "title": "Barra de luz EMDR no navegador",
+        "lead": "Abra a tela do cliente no dispositivo dele. Escolha um movimento horizontal, um fundo contrastante e um ponto visível nas duas extremidades.",
+        "detail": "Teste em tela cheia e repita ao girar o celular. Ajuste a velocidade na aba original para manter os controles privados."
+      },
+      {
+        "title": "EMDR para terapeutas com link do cliente",
+        "lead": "Crie uma sessão gratuita sem cadastro. Guarde o endereço do painel e envie apenas o link do cliente por mensagem privada.",
+        "detail": "Aguarde o indicador de conexão. Confirme se o cliente vê o ponto e testem a pausa juntos. Se o ponto ficar parado, verifique se a aba do cliente está ativa."
+      },
+      {
+        "title": "EMDR online grátis sem cadastro",
+        "lead": "A sessão padrão dispensa conta. Experimente a demonstração na página inicial e crie uma sessão para verificar as duas telas.",
+        "detail": "Para ensaiar, abra a tela do cliente em outra aba. Feche essa aba antes de convidar o cliente. O link permanente é opcional."
+      },
+      {
+        "title": "Comparar ferramentas de EMDR",
+        "lead": "Escolha conforme seu fluxo de trabalho. Os links levam às descrições dos fornecedores.",
+        "options": [
+          "Link separado do cliente, ponto ajustável e áudio alternado. Mantenha a videochamada aberta.",
+          "Ferramenta web com dispositivos opcionais para estimulação tátil.",
+          "Teste de áudio grátis no navegador com luz móvel opcional. Há um aplicativo móvel separado.",
+          "Modo básico gratuito sem conta para uso durante uma videochamada."
+        ]
+      },
+      {
+        "title": "Sobre o autor",
+        "lead": "Desenvolvedor do BilateralBound. Os guias descrevem os controles do programa. As decisões clínicas cabem a um profissional qualificado.",
+        "contact": "Relatar erro ou oferecer revisão profissional"
+      }
+    ]
+  },
+  "ja": {
+    "demo": [
+      "点の動きを試す",
+      "再生",
+      "一時停止",
+      "速度",
+      "プレビューではセッションもリンクも作成されません。"
+    ],
+    "first": "初めてのセッション",
+    "topics": [
+      {
+        "title": "オンラインで左右交互の音を確認する",
+        "lead": "ステレオヘッドホンを接続します。小さな音量で短く再生し、どちらから先に聞こえるか尋ねてください。",
+        "detail": "左右が同じ音なら、アクセシビリティ設定でモノラル音声を確認します。エコーを防ぐため、クライアントのタブで音を出し、画面共有の音声は切ってください。"
+      },
+      {
+        "title": "ブラウザで使うEMDRライトバー",
+        "lead": "クライアントの端末で表示画面を開きます。横方向の動きとコントラストの高い背景を選び、両端でも見えるよう点の大きさを調整します。",
+        "detail": "全画面表示を試し、スマートフォンを回転したらもう一度確認します。操作パネルが相手に見えないよう、元のタブで速度を変更します。"
+      },
+      {
+        "title": "セラピスト向けのEMDR用リンクの送り方",
+        "lead": "登録なしで無料セッションを作成します。操作画面のアドレスは手元に残し、クライアント用リンクだけを個別に送ります。",
+        "detail": "接続表示を待ちます。点が見えることを確認し、一緒に一時停止を試します。動かない場合はクライアント用タブが開かれているか確認してください。"
+      },
+      {
+        "title": "登録不要の無料オンラインEMDRツール",
+        "lead": "通常のセッションにアカウントは不要です。トップページでプレビューを試してからセッションを作成し、両方の画面を確認します。",
+        "detail": "練習では別のタブでクライアント画面を開きます。招待前にそのタブを閉じます。固定リンクは任意です。"
+      },
+      {
+        "title": "EMDRツールを比較",
+        "lead": "使い方に合うものを選びましょう。各リンクで提供元の説明を確認できます。",
+        "options": [
+          "専用リンク、調整できる点、左右交互の音声が使えます。ビデオ通話はそのまま続けます。",
+          "触覚刺激用の機器も選べるブラウザツールです。",
+          "動く光を追加できる無料のブラウザ音声テストです。別途スマホアプリもあります。",
+          "ビデオ通話と併用できる基本機能は無料で、登録不要です。"
+        ]
+      },
+      {
+        "title": "開発者について",
+        "lead": "BilateralBoundの開発者。ガイドではソフトの操作方法を説明します。臨床上の判断は資格を持つ専門家が行います。",
+        "contact": "誤りの報告・専門家によるレビューの申し出"
+      }
+    ]
+  },
+  "zh": {
+    "demo": [
+      "试用移动圆点",
+      "播放",
+      "暂停",
+      "速度",
+      "预览不会创建会话或链接。"
+    ],
+    "first": "首次会话",
+    "topics": [
+      {
+        "title": "在线测试双侧交替声音",
+        "lead": "连接立体声耳机，用较低音量短暂播放，请对方说出先听到声音的是哪一侧。",
+        "detail": "如果左右声音相同，请检查辅助功能中的单声道设置。使用来访者标签页的声音，关闭屏幕共享的音频以避免回声。"
+      },
+      {
+        "title": "浏览器中的 EMDR 光条",
+        "lead": "在来访者的设备上打开显示页面。选择水平运动和对比鲜明的背景，调整圆点大小，确保到达两端时仍然清晰可见。",
+        "detail": "试用全屏模式，旋转手机后再次检查。在原标签页调整速度，避免显示控制面板。"
+      },
+      {
+        "title": "治疗师如何发送 EMDR 来访者链接",
+        "lead": "无需注册即可创建免费会话。请保留控制面板地址，只通过私信发送来访者链接。",
+        "detail": "等待连接指示出现。确认对方能看到圆点后，一起测试暂停功能。如果圆点不动，请确认来访者的标签页处于活动状态。"
+      },
+      {
+        "title": "免注册的免费在线 EMDR 工具",
+        "lead": "标准会话无需账号。先在首页试用演示，再创建会话检查双方的屏幕。",
+        "detail": "演练时可在另一个标签页打开来访者视图。邀请来访者之前请关闭该标签页。永久链接是可选功能。"
+      },
+      {
+        "title": "比较 EMDR 工具",
+        "lead": "根据工作方式选择工具。点击链接可查看各提供方的说明。",
+        "options": [
+          "独立的来访者链接、可调圆点和交替音频。可继续使用原有的视频通话。",
+          "可搭配触觉刺激设备的浏览器工具。",
+          "免费的浏览器音频测试，可选移动光点。另有独立的手机应用。",
+          "免费基础模式免注册，可与视频通话同时使用。"
+        ]
+      },
+      {
+        "title": "关于开发者",
+        "lead": "BilateralBound 开发者。指南介绍软件操作。临床决策由具备资质的专业人士作出。",
+        "contact": "报告错误或提供专业审阅"
+      }
+    ]
+  }
+}

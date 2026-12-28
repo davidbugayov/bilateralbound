@@ -49,6 +49,7 @@ ${guideAnalytics(lang)}</head><body><main class="container">
 ${questions.map((q, i) => `<h${i ? 2 : 1}>${q.name}</h${i ? 2 : 1}><p>${q.acceptedAnswer.text}</p>`).join('\n')}
 <p><a href="${homePath}">${words[6]} →</a></p>
 <hr><p>${words[7]} — <a href="https://pubmed.ncbi.nlm.nih.gov/23266601/">Lee &amp; Cuijpers (2013)</a></p>
+${require('./discovery').links(lang)}
 ${require('./englishGuides').links(null, lang)}
 <footer>© BilateralBound · ${languages.map((l) => `<a lang="${l}" href="${url(l)}">${l.toUpperCase()}</a>`).join(' · ')}</footer>
 </main></body></html>`)

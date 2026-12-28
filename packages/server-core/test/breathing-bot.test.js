@@ -61,7 +61,9 @@ const subscriptions = {
   getStatus: () => ({ expiresAt: Date.now() + 86400000 }),
   getExpiringAutoRenewSubscriptions: () => []
 }
+const groups = []
 registerSubscriptionRoutes(app, subscriptions, {
+  analytics: { recordPayment: (group) => groups.push(group) },
   logger: { info: () => {} },
   telegramBot,
   baseUrl: 'https://example.org',
@@ -200,7 +202,7 @@ for (const id of ['breathe', 'renew_demo', 'renew_1', 'abc__lang_ru']) {
 send('/start __lang_ru')
 assert.equal(payload, 'subscription:1')
 send('/start breathe__lang_ru_client')
-const invoice = payload
+let invoice = payload
 function approve(id, amount = 75, currency = 'XTR') {
   update({
     pre_checkout_query: {
@@ -242,3 +244,12 @@ assert.deepEqual(paid, [1, 'fake1', 75, null])
 assert.equal(owner, 2)
 assert.match(lastMessage, /уже привязан/)
 assert.doesNotMatch(messages.pop()[0][0].url, /breathe/)
+assert.deepEqual(groups, [])
+owner = null
+send('/start demo__lang_ru_client_rBgoogle')
+invoice = payload
+assert.equal(invoice, 'client:demo:rBgoogle')
+assert.equal(approve(1), true)
+pay(1)
+assert.deepEqual(paid, [1, 'fake1', 75, 'demo'])
+assert.deepEqual(groups, ['rBgoogle'])

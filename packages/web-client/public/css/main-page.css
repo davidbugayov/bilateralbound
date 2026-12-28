@@ -3918,3 +3918,65 @@ html:not(:lang(en)) .main-wrap > nav[lang='en'] {
     animation: none;
   }
 }
+
+#dotDemo {
+  grid-column: 1 / -1;
+  justify-self: center;
+  text-align: center;
+  width: min(100%, 32rem);
+  font-size: 0.9rem;
+  color: inherit;
+  position: relative;
+}
+
+#dotDemo summary {
+  cursor: pointer;
+  padding: 8px;
+  font-weight: 600;
+}
+
+#dotDemo div {
+  padding: 16px 30px 16px 12px;
+  border-radius: 12px;
+  margin: 8px 0;
+  background: #10233d;
+}
+
+#dotDemo i {
+  display: block;
+}
+
+#dotDemo i::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: #76e3d3;
+  border-radius: 50%;
+}
+
+#dotDemo button {
+  background: #2252ad;
+  color: white;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 12px;
+  margin: 6px;
+  cursor: pointer;
+}
+
+#dotDemo input {
+  vertical-align: middle;
+  max-width: 40%;
+  margin: 0 8px;
+}
+
+#dotDemo small {
+  display: block;
+  margin: 8px;
+}
+
+#dotDemo a {
+  color: inherit;
+  text-decoration: underline;
+}

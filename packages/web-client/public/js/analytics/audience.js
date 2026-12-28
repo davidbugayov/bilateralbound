@@ -37,6 +37,38 @@ void (function () {
       return undefined
     }
   }
+  function channel(source) {
+    if (source) return source
+    const ref = document.referrer
+    const host = ref ? new URL(ref).hostname.replace(/^www\./, '') : ''
+    const tag = new URLSearchParams(globalThis.location.search)
+      .get('utm_source')
+      ?.toLowerCase()
+    const value = tag || host
+    if (
+      /^(google|yandex|bing)(?:\.(com|ru|de|es|fr|pt|co\.jp|com\.br))?$/.test(
+        value
+      )
+    )
+      return value.split('.')[0]
+    if (['telegram', 't.me', 'web.telegram.org'].includes(value))
+      return 'telegram'
+    return value && value !== globalThis.location.hostname
+      ? 'referral'
+      : 'direct'
+  }
+  function group(source) {
+    let variant = localStorage.getItem('bb_demo_v1')
+    if (!['A', 'B'].includes(variant)) {
+      variant = Math.random() < 0.5 ? 'A' : 'B'
+      localStorage.setItem?.('bb_demo_v1', variant)
+    }
+    return (
+      (globalThis.location.hostname.endsWith('.ru') ? 'r' : 'o') +
+      variant +
+      channel(source)
+    )
+  }
   const storageKey = 'bb_home_visit'
   let pageVisit
   function currentVisit() {
@@ -53,7 +85,7 @@ void (function () {
       /* Continue with a page-scoped visit. */
     }
     const source = pageVisit ? undefined : referral()
-    if (!home && !source) return null
+
     const crypto = globalThis.crypto
     const id =
       crypto.randomUUID?.() ||
@@ -61,7 +93,7 @@ void (function () {
         const n = crypto.getRandomValues(new Uint8Array(1))[0] & 15
         return (c === 'x' ? n : (n & 3) | 8).toString(16)
       })
-    pageVisit = { id, source, until: now + 1800000 }
+    pageVisit = { id, source, group: group(source), until: now + 1800000 }
     try {
       sessionStorage.setItem(storageKey, JSON.stringify(pageVisit))
     } catch {
@@ -91,6 +123,7 @@ void (function () {
       const visit = currentVisit()
       if (!visit || (!home && !visit.source)) return {}
       const headers = { 'X-BB-Visit': visit.id }
+      if (home && visit.group) headers['X-BB-Group'] = visit.group
       if (visit.source && sources.get(visit.source) === visit.source)
         headers['X-BB-AI'] = visit.source
       if (!home) headers['X-BB-Entry'] = 'landing'
@@ -100,6 +133,40 @@ void (function () {
     }
   }
   if (home) globalThis.bbVisitHeaders = visitHeaders
+  function measure(metric) {
+    const headers = visitHeaders()
+    if (!headers['X-BB-Group'] || !globalThis.csrfFetch) return
+    return globalThis
+      .csrfFetch('/api/audience/metric', {
+        method: 'POST',
+        headers: { ...headers, 'X-BB-Metric': metric },
+        keepalive: true
+      })
+      .catch(() => {})
+  }
+  if (home) globalThis.bbMeasure = measure
+  function retention() {
+    try {
+      const day = Math.floor(Date.now() / 86400000)
+      const first = localStorage.getItem('bb_first_day')
+      const age = first === null ? 0 : day - Number(first)
+      if (first === null) localStorage.setItem('bb_first_day', String(day))
+      if (
+        [0, 7, 30].includes(age) &&
+        localStorage.getItem('bb_seen_day') !== String(day)
+      ) {
+        measure('D' + age)?.then((res) => {
+          if (
+            res?.ok &&
+            localStorage.getItem('bb_cookie_consent') === 'accepted'
+          )
+            localStorage.setItem('bb_seen_day', String(day))
+        })
+      }
+    } catch {
+      /* Storage unavailable */
+    }
+  }
   function countVisit() {
     const headers = visitHeaders()
     if (headers['X-BB-Visit'] && globalThis.csrfFetch) {
@@ -109,6 +176,9 @@ void (function () {
           headers,
           keepalive: true
         })
+        .then((res) => {
+          if (res?.ok && home) retention()
+        })
         .catch(() => {})
     }
   }
@@ -117,6 +187,8 @@ void (function () {
     try {
       pageVisit = null
       sessionStorage.removeItem(storageKey)
+      for (const key of ['bb_demo_v1', 'bb_first_day', 'bb_seen_day'])
+        localStorage.removeItem(key)
     } catch {
       return
     }

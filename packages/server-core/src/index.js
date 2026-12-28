@@ -187,6 +187,7 @@ registerSubscriptionRoutes(
     telegramBot,
     reminders,
     access,
+    analytics,
     priceStars: config.subscription.PRICE_STARS,
     testMode: config.subscription.TEST_MODE,
     webhookSecret: telegramBot ? config.subscription.WEBHOOK_SECRET : '',

@@ -21,6 +21,7 @@ const {
 const { labels, language } = require('../services/PracticeReminders')
 const crypto = require('node:crypto')
 
+const { validGroup, splitInvoice } = require('../services/acquisition')
 function registerSubscriptionRoutes(
   app,
   subscriptionService,
@@ -29,6 +30,7 @@ function registerSubscriptionRoutes(
     telegramBot,
     reminders,
     access,
+    analytics,
     priceStars,
     testMode,
     webhookSecret,
@@ -252,8 +254,11 @@ function registerSubscriptionRoutes(
     if (payload === 'renew_' + userId) return { renewal: true, clientId: null }
     if (payload === 'subscription:' + userId) return { clientId: null }
     // Older invoices used the raw client ID.
-    const clientId = payload.replace(/^client:/, '')
-    return validClientId(clientId) ? { clientId } : null
+    const attributed = splitInvoice(payload)
+    const clientId = attributed.payload.replace(/^client:/, '')
+    return validClientId(clientId)
+      ? { clientId, group: attributed.group }
+      : null
   }
 
   function applyLanguage(userId, chatId, lang) {
@@ -270,7 +275,7 @@ function registerSubscriptionRoutes(
     let langFromPayload = null
     if (update.message?.text && update.message.text.startsWith('/start ')) {
       const payloadMatch = update.message.text.match(
-        /__lang_([a-z]{2}(?:-[A-Z]{2})?)(?:_client)?$/
+        /__lang_([a-z]{2}(?:-[A-Z]{2})?)(?:_client(?:_[a-zA-Z]+)?)?$/
       )
       if (payloadMatch) {
         langFromPayload = language(payloadMatch[1])
@@ -450,7 +455,7 @@ function registerSubscriptionRoutes(
         const telegramUserId = from.id
         const payload = msgText.slice(7).trim()
         const client = payload.match(
-          /^([A-Za-z0-9_-]{3,32})__lang_[a-z]{2}(?:-[A-Z]{2})?_client$/
+          /^([A-Za-z0-9_-]{3,32})__lang_[a-z]{2}(?:-[A-Z]{2})?_client(?:_([a-zA-Z]+))?$/
         )
         const rest = client
           ? client[1]
@@ -591,11 +596,16 @@ function registerSubscriptionRoutes(
 
         // Not subscribed — send invoice
         telegramBot
-          ?.sendInvoice(chatId, 'client:' + rest, STARS_PRICE, {
-            title: t('invoice_title', lang),
-            description: t('invoice_description_custom', lang),
-            label: t('invoice_label_custom', lang)
-          })
+          ?.sendInvoice(
+            chatId,
+            'client:' + rest + (validGroup(client?.[2]) ? ':' + client[2] : ''),
+            STARS_PRICE,
+            {
+              title: t('invoice_title', lang),
+              description: t('invoice_description_custom', lang),
+              label: t('invoice_label_custom', lang)
+            }
+          )
           .then(function (resp) {
             if (!resp?.ok) {
               telegramBot?.sendMessage(chatId, t('invoice_failed', lang))
@@ -874,6 +884,7 @@ function registerSubscriptionRoutes(
         return res.sendStatus(503)
       }
       res.status(200).json({ ok: true })
+      if (invoice?.group) analytics?.recordPayment(invoice.group)
 
       logger.info(
         {

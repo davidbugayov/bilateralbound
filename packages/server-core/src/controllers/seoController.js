@@ -3,7 +3,9 @@
 const practices = require('../services/practiceGuides')
 const englishGuides = require('./englishGuides')
 const answerGuides = require('./answerGuides')
+const discovery = require('./discovery')
 function registerSeoRoutes(app) {
+  discovery.register(app)
   answerGuides.register(app)
   englishGuides.register(app)
   practices.register(app)
@@ -138,6 +140,7 @@ ${buildHreflang(path)}
   .join('\n')}
 ${practices.sitemap(isRu)}
 ${answerGuides.sitemap(isRu)}
+${discovery.listing(isRu, false)}
 ${toolGuides.map((g) => '<url><loc>' + base + '/' + g.slug + '</loc></url>').join('\n')}
 </urlset>`
     res.setHeader('Content-Type', 'application/xml; charset=utf-8')
@@ -198,7 +201,14 @@ ${practices.directory(false)}
 `
     res.setHeader('Content-Type', 'text/markdown; charset=utf-8')
     res.setHeader('Cache-Control', 'public, max-age=86400')
-    res.send(content + '\n## FAQ\n' + answerGuides.directory(isRu) + '\n')
+    res.send(
+      content +
+        '\n## FAQ\n' +
+        answerGuides.directory(isRu) +
+        '\n\n## BilateralBound\n' +
+        discovery.listing(isRu, true) +
+        '\n'
+    )
   })
 
   // RSS feed
