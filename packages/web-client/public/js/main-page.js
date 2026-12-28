@@ -51,7 +51,12 @@ void (function () {
           'Content-Type': 'application/json'
         },
         method: 'POST',
-        body: JSON.stringify({ colorBg })
+        body: JSON.stringify({
+          colorBg,
+          theme: document.body.classList.contains('light-theme')
+            ? 'light'
+            : 'dark'
+        })
       })
 
       if (!response.ok) {

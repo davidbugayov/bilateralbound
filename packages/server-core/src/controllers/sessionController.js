@@ -1,5 +1,6 @@
 'use strict'
 
+const backgrounds = require('@emdr/shared/session-backgrounds')
 const ValidationUtils = require('../utils/validation')
 const { clearStateCache } = require('../network/middleware')
 
@@ -80,6 +81,9 @@ function registerSessionRoutes(
       const initial = ValidationUtils.validateBallStateUpdates({
         colorBg: req.body?.colorBg
       })
+      if (!initial.colorBg && req.body?.theme === 'light') {
+        initial.colorBg = backgrounds.morning
+      }
       const session = await sessionService.createSession(initial)
       const key = visitKey(req)
       if (key)

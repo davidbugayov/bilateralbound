@@ -147,7 +147,7 @@ async function run() {
       polling
     )
     await fresh.tap('#settingsBtn')
-    await fresh.tap('#themeToggleBtn')
+    await fresh.locator('#themeToggleBtn').setTimeout(5000).click()
     await fresh.waitForSelector(
       'body.dark-theme #themeToggleBtn[aria-checked="false"]',
       polling
@@ -159,7 +159,45 @@ async function run() {
     )
     await c.waitForSelector('body.dark-theme', polling)
     await expectBackground('morning', true)
-    console.log('Theme, background and reload passed')
+    const createInLightTheme = async () => {
+      await fresh.goto(base + '/?lang=ru')
+      if (!(await fresh.$('body.light-theme')))
+        await fresh.locator('#themeToggleBtn').setTimeout(5000).click()
+      await fresh.waitForSelector('body.light-theme', polling)
+      await Promise.all([
+        fresh.waitForNavigation(),
+        fresh.tap('#createSessionBtn')
+      ])
+    }
+    await fresh.evaluate(() => localStorage.removeItem('bb_session_background'))
+    await createInLightTheme()
+    await fresh.waitForSelector('#preview[data-scene="morning"]', polling)
+    const client = await (await browser.createBrowserContext()).newPage()
+    await fresh.waitForFunction(
+      () => document.querySelector('#view')?.value,
+      polling
+    )
+    await client.goto(await fresh.$eval('#view', (input) => input.value))
+    await client.waitForSelector('#viewerCanvas[data-scene="morning"]', polling)
+    await fresh.bringToFront()
+    await fresh.evaluate(() =>
+      localStorage.setItem('bb_session_background', '#0a2540')
+    )
+    await createInLightTheme()
+    await fresh.waitForFunction(
+      () =>
+        Array.from(
+          document
+            .querySelector('#preview')
+            .getContext('2d')
+            .getImageData(1, 1, 1, 1).data
+        ).join(',') === '10,37,64,255',
+      polling
+    )
+    await client.waitForSelector('#viewerCanvas[data-scene="morning"]', polling)
+    console.log(
+      'Theme, automatic morning, explicit background and reload passed'
+    )
   } finally {
     await browser.close()
   }
