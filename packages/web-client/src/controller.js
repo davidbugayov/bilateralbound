@@ -396,7 +396,11 @@ function setupFullscreenListeners() {
   })
 }
 function handleFullscreenKeydown(e) {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+  if (
+    e.target.closest?.(
+      'input, textarea, dialog, #settingsModal, #deskInvite, #selfViewNotice'
+    )
+  ) {
     return
   }
   const key = e?.key?.toLowerCase()
@@ -438,10 +442,6 @@ async function initializeDOMElements(sessionId) {
     // Use English "Created:" label initially, will be updated with i18n when ready
     const label = 'Created: '
     sessionTimestampEl.textContent = `${label}${new Date().toLocaleString()}`
-  }
-  const viewerSessionIdEl = document.getElementById('viewerSessionId')
-  if (viewerSessionIdEl) {
-    viewerSessionIdEl.textContent = sessionId
   }
   const viewerStatusEl = document.getElementById('viewerStatus')
   if (viewerStatusEl) {
@@ -1840,22 +1840,6 @@ function initHintSystem() {
   }
   const t = (key, fallback) => globalThis.i18n?.t(key) || fallback
 
-  // 1. 💡 Сохраните эти ссылки (links.tip)
-  const tipContainer = document.getElementById('linkTipContainer')
-  if (tipContainer) {
-    new globalThis.HintBanner({
-      container: tipContainer,
-      type: 'info',
-      message: t(
-        'links.tip',
-        '<strong>Save these links!</strong> They are permanent and will always work.'
-      ),
-      dismissKey: 'bb_hint_links_tip_dismissed',
-      closeLabel: t('hint.close', 'Close hint')
-    }).show()
-  }
-
-  // 2. ⌨️ Горячие клавиши
   const hkContainer = document.getElementById('hotkeysHintContainer')
   if (hkContainer) {
     const hotkeysHtml =

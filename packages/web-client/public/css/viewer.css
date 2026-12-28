@@ -769,7 +769,7 @@ body.light-theme .error-bar-close:hover {
   opacity: 0.65;
 }
 
-.viewer-setup:has(details[open]):not([hidden]) + .unmute-overlay {
+.viewer-setup:not([hidden]) + .unmute-overlay {
   display: none;
 }
 

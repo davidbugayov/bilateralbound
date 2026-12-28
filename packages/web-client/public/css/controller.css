@@ -3718,8 +3718,7 @@ main.wrap.controller-layout {
 
   .session-unified-block::before,
   #hotkeysHintContainer,
-  #sessionInfo,
-  #viewerSessionId {
+  #sessionInfo {
     display: none;
   }
 
@@ -3736,10 +3735,6 @@ main.wrap.controller-layout {
 
   .controller-center-col:has(#viewerStatus.connected) > section {
     display: contents;
-  }
-
-  .controller-center-col :is(#session-heading, .link-group, #linkTipContainer) {
-    order: 6;
   }
 
   .controller-left-col {
@@ -3903,11 +3898,8 @@ main.wrap.controller-layout {
 
 #deskTabs,
 #miniPreview,
-#linkFold,
 #liveStatus:empty,
-#liveStatus:not(:empty) + #preview-heading,
-#linkFold[aria-expanded='false']
-  ~ :is(.link-group, #linkTipContainer, #hotkeysHintContainer) {
+#liveStatus:not(:empty) + #preview-heading {
   display: none;
 }
 
@@ -3955,8 +3947,7 @@ main.wrap.controller-layout {
 }
 
 #deskProfiles :is(button, input, select),
-#deskTabs button,
-#linkFold {
+#deskTabs button {
   font: inherit;
   font-size: 0.875rem;
   color: inherit;
@@ -3985,20 +3976,6 @@ main.wrap.controller-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;
   gap: 6px;
-}
-
-.controller-center-col:has(#viewerStatus.connected) #linkFold {
-  display: block;
-  order: 5;
-  margin-block: 4px;
-}
-
-#linkFold::before {
-  content: '▸ ';
-}
-
-#linkFold[aria-expanded='true']::before {
-  content: '▾ ';
 }
 
 body[data-accent='mint'] {
@@ -4081,10 +4058,6 @@ body:is([data-accent='mint'], [data-accent='plum'])
     flex-shrink: 0;
   }
 
-  #linkFold {
-    margin: 0;
-  }
-
   .controller-layout.editing .controller-left-col {
     order: 4;
   }
@@ -4109,14 +4082,7 @@ body:is([data-accent='mint'], [data-accent='plum'])
   }
 
   .controller-layout:has(#viewerStatus.connected)
-    :is(
-      #previewWrap,
-      .session-actions-row,
-      #bbCounters,
-      #linkFold,
-      #deskInvite,
-      #linkTipContainer
-    ) {
+    :is(#previewWrap, .session-actions-row, #bbCounters, #deskInvite) {
     grid-column: 1;
     order: 0;
   }
@@ -4131,7 +4097,7 @@ body:is([data-accent='mint'], [data-accent='plum'])
     grid-area: 3/2;
   }
 
-  .controller-layout:has(#viewerStatus.connected) #linkFold {
+  .controller-layout:has(#viewerStatus.connected) #deskInvite {
     grid-row: 6;
   }
 
@@ -4209,12 +4175,6 @@ body:is([data-accent='mint'], [data-accent='plum'])
   color: white;
 }
 
-.invite-step {
-  margin: 4px 0;
-  font-size: 0.875rem;
-  line-height: 1.35;
-}
-
 #setupStatus {
   display: block;
   font-size: 0.8125rem;
@@ -4223,7 +4183,6 @@ body:is([data-accent='mint'], [data-accent='plum'])
   white-space: normal;
 }
 
-#deskInvite:has(.connected) .invite-step,
 .controller-layout:not(:has(#viewerStatus.connected)) #setupStatus,
 .controller-layout:has(#selfViewNotice:not([hidden])) #setupStatus,
 #setupStatus:has(#viewerSetupConfirmed:not(.hidden)) #setupPending,
@@ -4240,14 +4199,6 @@ body:is([data-accent='mint'], [data-accent='plum'])
   color: #047857;
 }
 
-.invite-actions {
-  flex: 1 1 100%;
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.invite-actions button,
 #inviteDialog button {
   flex: 1 1 7rem;
   min-height: 44px;
@@ -4259,11 +4210,11 @@ body:is([data-accent='mint'], [data-accent='plum'])
   cursor: pointer;
 }
 
-.invite-actions button:hover,
 #inviteDialog button:hover {
   background: rgb(70 140 240 / 24%);
 }
 
+#inviteOptions,
 #inviteDialog {
   background: #152238;
   color: #f1f5ff;
@@ -4274,6 +4225,7 @@ body:is([data-accent='mint'], [data-accent='plum'])
   box-sizing: border-box;
 }
 
+#inviteOptions::backdrop,
 #inviteDialog::backdrop {
   background: rgb(0 0 0 / 65%);
 }
@@ -4309,4 +4261,229 @@ body:is([data-accent='mint'], [data-accent='plum'])
 
 #presetControls .saved-preset {
   overflow-wrap: anywhere;
+}
+
+#deskInvite:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 8px;
+}
+
+#deskInvite #viewerStatus {
+  margin: 0;
+  justify-self: start;
+  font-size: 0.9rem;
+  padding: 5px 10px;
+}
+
+#viewerStatus.disconnected,
+#tryViewer {
+  grid-column: 1 / -1;
+}
+
+#deskInvite:has(.connected) #inviteShare,
+#deskInvite[hidden],
+#tryViewer[hidden] {
+  display: none;
+}
+
+#deskInvite button,
+#endSelfView,
+#inviteOptions button,
+#inviteLabel {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  min-height: 44px;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+#deskInvite #inviteShare {
+  background: #79ead4;
+  color: #092533;
+  font-weight: 600;
+  min-height: 48px;
+}
+
+#deskInvite #inviteMore {
+  border: 1px solid #71839b;
+  min-height: 48px;
+}
+
+#deskInvite button:hover,
+#endSelfView:hover,
+#inviteOptions button:hover,
+#inviteLabel:hover {
+  background-color: rgb(120 155 190 / 16%);
+}
+
+#selfViewNotice {
+  line-height: 1.4;
+}
+
+#endSelfView {
+  display: block;
+  margin: 4px auto 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+#inviteOptions {
+  width: min(400px, 94vw);
+  max-width: 94vw;
+  max-height: 86dvh;
+  text-align: left;
+  padding: 12px;
+}
+
+#inviteOptions form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 10px;
+  border-bottom: 1px solid #71839b;
+  margin-bottom: 6px;
+}
+
+#inviteOptions form button {
+  font-size: 22px;
+  width: 44px;
+}
+
+#inviteOptions > button,
+#inviteOptions textarea,
+#inviteOptions input {
+  width: 100%;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+#inviteOptions textarea,
+#inviteOptions input {
+  padding: 8px;
+  font: inherit;
+  border-radius: 8px;
+  line-height: 1.4;
+}
+
+.light-theme #inviteOptions {
+  background: white;
+  color: #152238;
+}
+
+@media (width <= 900px) and (orientation: portrait),
+  (width <= 900px) and (height <= 500px) {
+  #inviteOptions {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .controller-header #session-heading {
+    flex: 1;
+    text-align: center;
+    font-size: 1rem;
+    margin: 0;
+  }
+
+  .controller-header .back-btn span {
+    display: none;
+  }
+
+  .controller-header .back-btn {
+    width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .smodal__content #presetControls {
+    position: static;
+    width: 100%;
+    box-sizing: border-box;
+    box-shadow: none;
+  }
+
+  .smodal__content :is(#controllerPresets, #bb-sub-badge) {
+    margin: 8px 12px;
+  }
+
+  .smodal__content .sub-badge__text {
+    display: inline;
+  }
+
+  #selfViewNotice {
+    order: -2;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+
+  .controller-layout.controls-locked:has(#viewerStatus.disconnected)
+    .controller-right-col
+    > .controls-card:has(#speedControl, .dir-btns) {
+    display: none;
+  }
+
+  #deskInvite:has(.connected) {
+    order: 5;
+  }
+
+  body:not(.light-theme, .fullscreen-active) {
+    background: #0c1628 !important;
+  }
+}
+
+@media (width <= 900px) and (orientation: portrait) {
+  main.wrap.controller-layout {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+
+  body:not(.fullscreen-active) .session-actions-row {
+    position: fixed;
+    inset: auto 0 0;
+    background: #0c1628;
+    border-radius: 0;
+    padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+    border-top: 1px solid rgb(128 156 190 / 30%);
+    box-shadow: none;
+  }
+
+  .session-actions-row #playPauseBtn:not(.playing, :disabled) {
+    background: #79ead4 !important;
+    color: #092533 !important;
+  }
+}
+
+.controller-layout:has(#selfViewNotice:not([hidden])) #preview-heading {
+  display: inline;
+}
+
+.controller-layout:has(#selfViewNotice:not([hidden])) #liveStatus,
+#previewWrap:not(.viewer-connected) #viewerInfo {
+  display: none;
+}
+
+#deskInvite #viewerStatus.connected {
+  box-shadow: none;
+  animation: none;
+}
+
+.smodal__content #bb-sub-badge {
+  position: relative;
+  inset: auto;
+  box-shadow: none;
+}
+
+.smodal__content .settings-volume-slider {
+  min-width: 0;
+}
+
+body.light-theme:not(.fullscreen-active) .session-actions-row {
+  background: #f8fafc;
 }

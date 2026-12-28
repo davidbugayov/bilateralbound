@@ -80,7 +80,7 @@ async function run() {
             box('.dir-btns').bottom <= globalThis.innerHeight,
           singleMenu:
             !document.querySelector('#presetsQuickPills') &&
-            box('#controllerPresets').width > 0
+            document.querySelector('#settingsModal #controllerPresets') !== null
         }
       })
       result.reachable = await controller.evaluate(async () => {
@@ -121,6 +121,7 @@ async function run() {
       for (const [key, value] of Object.entries(result))
         assert.ok(value, width + ' ' + key)
     }
+    await controller.tap('#settingsBtn')
     await controller.tap('#controllerPresets summary')
     const preset = '#controllerPresets[open] [data-preset-id="activation"]'
     await controller.waitForSelector(preset, { visible: true })
@@ -145,6 +146,7 @@ async function run() {
     await controller.waitForFunction(
       () => !document.querySelector('#controllerPresets').open
     )
+    await controller.tap('#smodalClose')
     await controller.tap('#playPauseBtn')
     await viewer.waitForFunction(
       () => !globalThis.physicsEngine.state.paused,

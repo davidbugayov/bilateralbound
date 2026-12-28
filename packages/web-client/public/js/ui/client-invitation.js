@@ -42,10 +42,27 @@ void (function () {
   const preview = document.getElementById('tryViewer')
   const notice = document.getElementById('selfViewNotice')
   const status = document.getElementById('viewerStatus')
+  const options = document.getElementById('inviteOptions')
+  const share = document.getElementById('inviteShare')
+  const more = document.getElementById('inviteMore')
+  more.addEventListener('click', () => options.showModal())
+  options.addEventListener('click', (event) => {
+    if (event.target !== options) return
+    const box = options.getBoundingClientRect()
+    if (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    )
+      options.close()
+  })
+
   let tab
   function updatePreview() {
     const active = Boolean(tab && !tab.closed)
     notice.hidden = !active
+    document.getElementById('deskInvite').hidden = active
     preview.hidden = active || status.classList.contains('connected')
   }
   new globalThis.MutationObserver(updatePreview).observe(status, {
@@ -77,26 +94,29 @@ void (function () {
     updatePreview()
   })
 
-  let resetTimer
+  const manual = document.getElementById('manualCopy')
+  options.addEventListener('close', () => {
+    manual.hidden = true
+    manual.value = ''
+  })
+  let defaultText
   function refresh() {
     const text = globalThis.i18n?.t('controller.inviteText')
-    const link = viewer.value
+    if (text && text !== 'controller.inviteText' && text !== defaultText) {
+      defaultText = text
+      message.value = text
+    }
     const prefix = location.origin + '/s/'
-    const valid =
-      link.startsWith(prefix) &&
-      /^[a-zA-Z0-9_-]+$/.test(link.slice(prefix.length))
-    const value =
-      valid && text && text !== 'controller.inviteText'
-        ? text + '\n\n' + link
-        : ''
-    if (message.value !== value) message.value = value
+    return (
+      viewer.value.startsWith(prefix) &&
+      /^[a-zA-Z0-9_-]+$/.test(viewer.value.slice(prefix.length))
+    )
   }
 
   const dialog = document.getElementById('inviteDialog')
   const canvas = document.getElementById('inviteCode')
   document.getElementById('inviteQR').addEventListener('click', () => {
-    refresh()
-    if (!message.value) return
+    if (!refresh()) return
     if (!globalThis.drawInviteCode || !dialog.showModal) {
       details.open = true
       return
@@ -107,39 +127,61 @@ void (function () {
   dialog.addEventListener('close', () => {
     canvas.width = 0
   })
-  document.getElementById('inviteShare').addEventListener('click', async () => {
-    refresh()
-    if (!message.value) return
-    if (!navigator.share) return button.click()
+  share.addEventListener('click', async () => {
+    if (!refresh()) return
+    if (!navigator.share) return copyText(share)
     try {
       await navigator.share({
-        text: globalThis.i18n.t('controller.inviteText'),
+        text: message.value.trim(),
         url: viewer.value
       })
     } catch (error) {
-      if (error.name !== 'AbortError') button.click()
+      if (error.name !== 'AbortError') await copyText(share)
     }
   })
 
   details.addEventListener('toggle', refresh)
   globalThis.addEventListener('i18nReady', refresh)
   globalThis.addEventListener('i18nLanguageChanged', refresh)
-  button.addEventListener('click', async () => {
-    refresh()
-    if (!message.value) return
+  const linkButton = document.getElementById('copyLink')
+  linkButton.addEventListener('click', () => copyText(linkButton))
+  button.addEventListener('click', () => copyText(button))
+  const resets = new Map()
+  function feedback(target, key) {
+    target.textContent = globalThis.i18n.t(key)
+    clearTimeout(resets.get(target))
+    resets.set(
+      target,
+      setTimeout(() => {
+        target.textContent = globalThis.i18n.t(target.dataset.i18n)
+      }, 2500)
+    )
+  }
+
+  function selectManually(value, target) {
+    if (!options.open) options.showModal()
+    manual.value = value
+    manual.hidden = false
+    manual.focus()
+    manual.select()
+    feedback(target, 'controller.inviteManual')
+  }
+
+  async function copyText(target) {
+    if (!refresh()) return
+    const linkOnly = target === linkButton
+    const value = linkOnly
+      ? viewer.value
+      : [message.value.trim(), viewer.value].filter(Boolean).join('\n\n')
     try {
-      await navigator.clipboard.writeText(message.value)
+      await navigator.clipboard.writeText(value)
       reportCopy()
-      button.textContent = globalThis.i18n.t('controller.inviteCopied')
+      feedback(
+        target,
+        linkOnly ? 'controller.linkCopied' : 'controller.inviteCopied'
+      )
     } catch {
-      details.open = true
-      message.focus()
-      message.select()
-      button.textContent = globalThis.i18n.t('controller.inviteManual')
+      selectManually(value, linkOnly ? linkButton : button)
     }
-    clearTimeout(resetTimer)
-    resetTimer = setTimeout(() => {
-      button.textContent = globalThis.i18n.t('controller.inviteCopy')
-    }, 2500)
-  })
+  }
 })()

@@ -31,13 +31,13 @@
         }
       })()
     </script>
-    <script src="/js/i18n/i18n.js?v=2.39.920-7298dcd3" defer></script>
+    <script src="/js/i18n/i18n.js?v=2.39.921-194a1373" defer></script>
     <script
-      src="/js/i18n/language-selector.js?v=2.39.920-7298dcd3"
+      src="/js/i18n/language-selector.js?v=2.39.921-194a1373"
       defer
     ></script>
     <script
-      src="/js/constants/i18n-constants.js?v=2.39.920-7298dcd3"
+      src="/js/constants/i18n-constants.js?v=2.39.921-194a1373"
       defer
     ></script>
 
@@ -61,7 +61,7 @@
     <meta name="author" content="Bugaev David" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="language" content="multilingual" />
-    <meta name="version" content="2.39.920-7298dcd3" />
+    <meta name="version" content="2.39.921-194a1373" />
     <meta name="theme-color" content="#2563eb" />
     <meta name="therapy-type" content="EMDR Controller" />
     <meta
@@ -71,17 +71,17 @@
     <!-- Preload Critical Resources -->
     <link
       rel="preload"
-      href="/css/shared-components.css?v=2.39.920-7298dcd3"
+      href="/css/shared-components.css?v=2.39.921-194a1373"
       as="style"
     />
     <link
       rel="preload"
-      href="/css/light-theme.css?v=2.39.920-7298dcd3"
+      href="/css/light-theme.css?v=2.39.921-194a1373"
       as="style"
     />
     <link
       rel="preload"
-      href="/css/controller.css?v=2.39.920-7298dcd3"
+      href="/css/controller.css?v=2.39.921-194a1373"
       as="style"
     />
     <link
@@ -92,16 +92,16 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="/favicon-controller.svg?v=2.39.920-7298dcd3"
+      href="/favicon-controller.svg?v=2.39.921-194a1373"
     />
     <link
       rel="icon"
       type="image/x-icon"
-      href="/favicon-controller.ico?v=2.39.920-7298dcd3"
+      href="/favicon-controller.ico?v=2.39.921-194a1373"
     />
     <link
       rel="apple-touch-icon"
-      href="/favicon-controller.svg?v=2.39.920-7298dcd3"
+      href="/favicon-controller.svg?v=2.39.921-194a1373"
     />
     <meta property="og:type" content="website" />
     <meta
@@ -116,7 +116,7 @@
     />
     <meta
       property="og:image"
-      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.920-7298dcd3"
+      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.921-194a1373"
     />
     <meta property="og:url" content="https://emdrbilateral.ru/" />
     <meta property="og:site_name" content="BilateralBound" />
@@ -134,21 +134,21 @@
     />
     <meta
       name="twitter:image"
-      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.920-7298dcd3"
+      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.921-194a1373"
     />
     <meta name="twitter:site" content="@bilateralbound" />
     <link
-      href="/css/shared-components.css?v=2.39.920-7298dcd3"
+      href="/css/shared-components.css?v=2.39.921-194a1373"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/css/common.css?v=2.39.920-7298dcd3" />
-    <link rel="stylesheet" href="/css/light-theme.css?v=2.39.920-7298dcd3" />
-    <link rel="stylesheet" href="/css/controller.css?v=2.39.920-7298dcd3" />
+    <link rel="stylesheet" href="/css/common.css?v=2.39.921-194a1373" />
+    <link rel="stylesheet" href="/css/light-theme.css?v=2.39.921-194a1373" />
+    <link rel="stylesheet" href="/css/controller.css?v=2.39.921-194a1373" />
     <link
       rel="stylesheet"
-      href="/css/subscription-badge.css?v=2.39.920-7298dcd3"
+      href="/css/subscription-badge.css?v=2.39.921-194a1373"
     />
-    <link rel="stylesheet" href="/css/night-sky.css?v=2.39.920-7298dcd3" />
+    <link rel="stylesheet" href="/css/night-sky.css?v=2.39.921-194a1373" />
   </head>
   <body>
     <script>
@@ -184,7 +184,7 @@
         ></button>
       </div>
       <details class="controller-presets" id="controllerPresets">
-        <summary data-i18n="controller.presetsTitle">🎯 Presets</summary>
+        <summary data-i18n="controller.presetsTitle">Presets</summary>
         <div id="presetControls"></div>
       </details>
       <button
@@ -861,7 +861,7 @@
       <div class="controller-center-col">
         <section class="control-section" aria-labelledby="session-heading">
           <h3 id="session-heading">
-            <span data-i18n="controller.sessionHeading">🎮 Session:</span>
+            <span data-i18n="controller.sessionHeading">Session</span>
             <span id="curSid">...</span>
           </h3>
           <p id="sessionInfo" class="session-info">
@@ -871,149 +871,50 @@
               >
             </span>
           </p>
-          <button
-            type="button"
-            id="linkFold"
-            aria-expanded="true"
-            aria-controls="deskInvite"
-            data-i18n="desk.invite"
-          >
-            Client link
-          </button>
-          <div
-            id="selfViewNotice"
-            role="status"
-            hidden
-            style="padding: 8px; line-height: 1.45"
-          >
+          <div id="selfViewNotice" role="status" hidden>
             <span data-i18n="controller.selfViewNotice"
-              >Testing on this device. Close the test before inviting a
-              client.</span
+              >Testing on this device. Press Start and switch tabs.</span
             >
             <button
               type="button"
-              class="copy-btn"
               id="endSelfView"
               data-i18n="controller.endSelfView"
             >
               Close test
             </button>
           </div>
-          <div class="link-group" id="deskInvite">
-            <label for="view" class="link-group__label">
-              <span data-i18n="controller.viewerLinkLabel"
-                >👁️ Link for client (Viewer):</span
-              >
-              <span class="viewer-session-id" id="viewerSessionId"></span>
-              <span
-                class="disconnected"
-                data-i18n="controller.waiting"
-                id="viewerStatus"
-                role="status"
-                >waiting</span
-              >
-            </label>
-            <p class="invite-step" data-i18n="controller.inviteStep">
-              Send the invitation to your client. Start becomes available when
-              they open the link.
-            </p>
-            <div class="link-group__input-wrapper">
-              <input
-                type="text"
-                id="view"
-                class="link-group__input"
-                readonly="readonly"
-                data-i18n-attr="placeholder:controller.waitingViewer"
-                placeholder="Waiting for viewer..."
-              />
-              <button
-                class="copy-btn"
-                onclick="copy('view')"
-                data-i18n-attr="aria-label:controller.copyClientLink"
-              >
-                <span data-i18n="controller.copyClientLink"></span>
-              </button>
-            </div>
-            <div
-              style="
-                display: flex;
-                flex-wrap: wrap;
-                gap: 8px 16px;
-                align-items: baseline;
-                margin-top: 8px;
-              "
+          <div id="deskInvite">
+            <span
+              class="disconnected"
+              id="viewerStatus"
+              role="status"
+              data-i18n="controller.waitingViewer"
+              >Waiting for client</span
             >
-              <button
-                type="button"
-                id="copyInvitation"
-                aria-live="polite"
-                class="copy-btn copy-btn--controller"
-                style="max-width: 100%; white-space: normal"
-                data-i18n="controller.inviteCopy"
-              >
-                Copy invitation
-              </button>
-              <div class="invite-actions">
-                <button
-                  type="button"
-                  id="inviteQR"
-                  aria-haspopup="dialog"
-                  data-i18n="controller.inviteQR"
-                >
-                  QR code
-                </button>
-                <button
-                  type="button"
-                  id="inviteShare"
-                  data-i18n="controller.inviteShare"
-                >
-                  Share
-                </button>
-              </div>
-              <button
-                type="button"
-                style="
-                  flex: 1 1 100%;
-                  min-height: 44px;
-                  padding: 8px;
-                  border-radius: 12px;
-                  color: inherit;
-                  background: transparent;
-                  border: 1px solid currentColor;
-                  cursor: pointer;
-                  font: inherit;
-                "
-                id="tryViewer"
-                data-i18n="controller.tryViewer"
-              >
-                Open client screen in a new tab
-              </button>
-              <details id="inviteDetails" style="flex: 1 1 11rem; min-width: 0">
-                <summary
-                  id="inviteLabel"
-                  style="cursor: pointer; font-size: 0.9rem; padding: 8px 0"
-                  data-i18n="controller.invitePreview"
-                >
-                  Preview invitation
-                </summary>
-                <textarea
-                  id="inviteMessage"
-                  readonly
-                  rows="7"
-                  class="link-group__input"
-                  style="
-                    width: 100%;
-                    box-sizing: border-box;
-                    font: inherit;
-                    line-height: 1.45;
-                    resize: vertical;
-                  "
-                  aria-labelledby="inviteLabel"
-                ></textarea>
-              </details>
-            </div>
+            <button
+              type="button"
+              id="inviteShare"
+              data-i18n="controller.inviteShare"
+            >
+              Invite client
+            </button>
+            <button
+              type="button"
+              id="inviteMore"
+              aria-haspopup="dialog"
+              aria-controls="inviteOptions"
+              data-i18n-attr="aria-label:desk.invite"
+            >
+              •••
+            </button>
+            <button
+              type="button"
+              id="tryViewer"
+              data-i18n="controller.tryViewer"
+            >
+              Test on this device
+            </button>
           </div>
-          <div id="linkTipContainer"></div>
           <div id="hotkeysHintContainer"></div>
         </section>
 
@@ -1678,20 +1579,70 @@
     </div>
 
     <script
-      src="/js/ui/client-invitation.js?v=2.39.920-7298dcd3"
+      src="/js/ui/client-invitation.js?v=2.39.921-194a1373"
       defer
     ></script>
-    <script src="/js/ui/hint-banner.js?v=2.39.920-7298dcd3" defer></script>
-    <script src="/js/ui/settings-modal.js?v=2.39.920-7298dcd3" defer></script>
-    <script src="/js/ui/error-states.js?v=2.39.920-7298dcd3" defer></script>
-    <script src="/js/ui/success-toast.js?v=2.39.920-7298dcd3" defer></script>
+    <script src="/js/ui/hint-banner.js?v=2.39.921-194a1373" defer></script>
+    <script src="/js/ui/settings-modal.js?v=2.39.921-194a1373" defer></script>
+    <script src="/js/ui/error-states.js?v=2.39.921-194a1373" defer></script>
+    <script src="/js/ui/success-toast.js?v=2.39.921-194a1373" defer></script>
     <script
-      src="/js/ui/notifications/notification-system.js?v=2.39.920-7298dcd3"
+      src="/js/ui/notifications/notification-system.js?v=2.39.921-194a1373"
       defer
     ></script>
-    <script src="/dist/shared.bundle.js?v=2.39.920-7298dcd3" defer></script>
-    <script src="/dist/controller.bundle.js?v=2.39.920-7298dcd3" defer></script>
-    <script src="/js/subscription-badge.js?v=2.39.920-7298dcd3" defer></script>
+    <script src="/dist/shared.bundle.js?v=2.39.921-194a1373" defer></script>
+    <script src="/dist/controller.bundle.js?v=2.39.921-194a1373" defer></script>
+    <script src="/js/subscription-badge.js?v=2.39.921-194a1373" defer></script>
+    <dialog id="inviteOptions" aria-labelledby="inviteOptionsTitle">
+      <form method="dialog">
+        <strong id="inviteOptionsTitle" data-i18n="desk.invite"
+          >Client link</strong
+        >
+        <button data-i18n-attr="aria-label:common.close" autofocus>×</button>
+      </form>
+      <textarea
+        id="manualCopy"
+        readonly
+        hidden
+        rows="5"
+        data-i18n-attr="aria-label:controller.inviteManual"
+      ></textarea>
+      <button type="button" id="copyLink" data-i18n="controller.copyClientLink">
+        Copy link
+      </button>
+      <button
+        type="button"
+        id="copyInvitation"
+        aria-live="polite"
+        data-i18n="controller.inviteCopy"
+      >
+        Copy invitation
+      </button>
+      <details id="inviteDetails">
+        <summary id="inviteLabel" data-i18n="controller.invitePreview">
+          Preview invitation
+        </summary>
+        <textarea
+          id="inviteMessage"
+          rows="6"
+          aria-labelledby="inviteLabel"
+        ></textarea>
+        <input
+          id="view"
+          type="text"
+          readonly
+          data-i18n-attr="aria-label:desk.invite"
+        />
+      </details>
+      <button
+        type="button"
+        id="inviteQR"
+        aria-haspopup="dialog"
+        data-i18n="controller.inviteQR"
+      >
+        QR code
+      </button>
+    </dialog>
     <dialog id="inviteDialog" aria-labelledby="inviteTitle">
       <strong id="inviteTitle" data-i18n="controller.inviteQR">QR code</strong>
       <canvas id="inviteCode"></canvas>

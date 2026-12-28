@@ -473,7 +473,11 @@ class ControllerSettingsManager {
     document.addEventListener('keydown', (e) => this.handleKeyPress(e))
   }
   handleKeyPress(event) {
-    if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA')
+    if (
+      event.target.closest?.(
+        'input, textarea, dialog, #settingsModal, #deskInvite, #selfViewNotice'
+      )
+    )
       return
     if (event.ctrlKey || event.metaKey) {
       switch (event.key) {

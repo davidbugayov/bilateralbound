@@ -254,7 +254,6 @@ function profiles(id, state) {
 module.exports = function desk(client, id, state) {
   profiles(id, state)
   const tabs = byId('deskTabs')
-  const fold = byId('linkFold')
   const status = byId('liveStatus')
   const pause = byId('pauseRequested')
   const main = document.querySelector('.controller-layout')
@@ -276,16 +275,10 @@ module.exports = function desk(client, id, state) {
   }
   tabs.children[0].onclick = () => select(0)
   tabs.children[1].onclick = () => select(1)
-  fold.onclick = () =>
-    fold.setAttribute(
-      'aria-expanded',
-      String(fold.getAttribute('aria-expanded') !== 'true')
-    )
   function update() {
     const online = client.isConnected && connected()
     if (online !== paired) {
       paired = online
-      fold.setAttribute('aria-expanded', String(!online))
       if (!online) {
         remote = {}
         pause.hidden = true

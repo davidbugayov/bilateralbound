@@ -47,7 +47,7 @@ async function run() {
       polling
     )
     await c.bringToFront()
-    await c.waitForSelector('#linkFold[aria-expanded=false]', {
+    await c.waitForSelector('#inviteMore', {
       visible: true,
       timeout: 5000
     })
@@ -167,11 +167,10 @@ async function run() {
     await c.waitForFunction(
       () =>
         document.querySelector('#viewerStatus.disconnected') &&
-        document.querySelector('#linkFold').getAttribute('aria-expanded') ===
-          'true',
+        !document.querySelector('#deskInvite').hidden,
       polling
     )
-    await c.waitForSelector('#view', { visible: true, timeout: 5000 })
+    await c.waitForSelector('#inviteShare', { visible: true, timeout: 5000 })
     console.log('Desk and pause requests passed')
   } finally {
     await browser.close()

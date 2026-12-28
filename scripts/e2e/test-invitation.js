@@ -58,6 +58,7 @@ async function run() {
           text: strings.controller.inviteText,
           url: link
         })
+        await page.locator('#inviteMore').click()
         await page.locator('#inviteQR').setTimeout(4000).click()
         await page.waitForSelector('#inviteDialog[open]', { timeout: 2000 })
         assert.ok(
@@ -75,7 +76,7 @@ async function run() {
         await page.locator('#inviteLabel').setTimeout(4000).click()
         assert.equal(
           await page.$eval('#inviteMessage', (e) => e.value),
-          expected
+          strings.controller.inviteText
         )
         assert.ok(
           await page.$eval(
@@ -87,11 +88,27 @@ async function run() {
           )
         )
         await page.locator('#inviteLabel').setTimeout(4000).click()
-        await page.locator('#view + button').setTimeout(4000).click()
+        await page.locator('#copyLink').setTimeout(4000).click()
         assert.equal(await page.evaluate(() => globalThis.lastCopy), link)
+        await page.keyboard.press('Escape')
       }
       console.log(lang, 'invitation and link passed')
     }
+    await page.focus('#inviteMore')
+    await page.keyboard.press('Space')
+    await page.waitForSelector('#inviteOptions[open]', { timeout: 2000 })
+    await page.focus('#inviteLabel')
+    await page.keyboard.press('Space')
+    await page.waitForSelector('#inviteDetails[open]', { timeout: 2000 })
+    await page.$eval('#inviteMessage', (node) => {
+      node.value = 'Custom invitation'
+    })
+    await page.keyboard.press('Escape')
+    await page.click('#inviteShare')
+    assert.deepEqual(await page.evaluate(() => globalThis.sharePayload), {
+      text: 'Custom invitation',
+      url: link
+    })
     await page.evaluate(() => {
       Object.defineProperty(navigator, 'share', { value: undefined })
       navigator.clipboard.writeText = async () => {
@@ -99,13 +116,17 @@ async function run() {
       }
     })
     await page.locator('#inviteShare').click()
-    await page.waitForSelector('#inviteMessage', {
+    await page.waitForSelector('#manualCopy', {
       visible: true,
       timeout: 3000
     })
+    assert.equal(
+      await page.$eval('#manualCopy', (node) => node.value),
+      'Custom invitation\n\n' + link
+    )
     assert.ok(
       await page.$eval(
-        '#inviteMessage',
+        '#manualCopy',
         (e) => e.selectionStart === 0 && e.selectionEnd === e.value.length
       )
     )

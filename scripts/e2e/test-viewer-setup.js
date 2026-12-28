@@ -84,7 +84,6 @@ async function run() {
     assert.equal(await viewer.evaluate(backgroundAlpha), 0)
     await viewer.waitForSelector('#viewerSetupConfirm', { visible: true })
     await therapist.waitForSelector('#setupPending', { visible: true })
-    await viewer.click('#viewerSetup summary')
     await viewer.waitForFunction(
       () => document.getElementById('viewerSetupSound').hidden,
       polling
@@ -94,6 +93,9 @@ async function run() {
       globalThis.setSoundEnabled(true)
     })
     await viewer.waitForSelector('#viewerSetupSound', { visible: true })
+    await viewer.waitForSelector('#unmuteOverlay', { hidden: true })
+    await viewer.click('#viewerSetup summary')
+    await viewer.waitForSelector('#unmuteOverlay', { hidden: true })
     await viewer.evaluate(() => {
       const original = globalThis.audioManager.playTick.bind(
         globalThis.audioManager
@@ -188,11 +190,20 @@ async function run() {
     await viewer.close()
     await therapist.waitForSelector('#viewerSetupConfirmed', { hidden: true })
 
-    const nextViewer = await context.newPage()
+    const nextViewer = await (await browser.createBrowserContext()).newPage()
     await nextViewer.goto(viewerUrl, navigation)
     await nextViewer.waitForSelector('#viewerSetup', { visible: true })
+    await therapist.evaluate(() => globalThis.setSoundEnabled(true))
+    await nextViewer.waitForSelector('#viewerSetupSound', { visible: true })
+    await nextViewer.waitForSelector('#unmuteOverlay', { hidden: true })
     await nextViewer.click('#viewerSetupSkip')
     await nextViewer.waitForSelector('#viewerSetup', { hidden: true })
+    await nextViewer.waitForFunction(
+      () =>
+        globalThis.audioActivated ||
+        document.querySelector('#unmuteBtn').offsetWidth > 0,
+      polling
+    )
     await therapist.waitForSelector('#setupPending', { visible: true })
     await therapist.waitForFunction(
       () => !document.getElementById('playPauseBtn').disabled,

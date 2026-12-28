@@ -13,6 +13,30 @@
   const panels = modal.querySelectorAll('.smodal__panel')
   const langBtns = modal.querySelectorAll('.smodal__lang-btn')
 
+  const compact = globalThis.matchMedia(
+    '(max-width:900px) and (orientation:portrait),(max-width:900px) and (max-height:500px)'
+  )
+  const presets = document.getElementById('controllerPresets')
+  const heading = document.getElementById('session-heading')
+  const content = modal.querySelector('.smodal__content')
+  function positionControls() {
+    const badge = document.getElementById('bb-sub-badge')
+    presets.open = false
+    if (compact.matches) {
+      content.prepend(presets)
+      if (badge) content.append(badge)
+      openBtn.before(heading)
+    } else {
+      document.getElementById('sessionInfo').before(heading)
+      openBtn.before(presets)
+      if (badge) openBtn.before(badge)
+    }
+  }
+  compact.addEventListener('change', positionControls)
+  document.addEventListener('DOMContentLoaded', positionControls, {
+    once: true
+  })
+
   function openModal(tabId) {
     modal.removeAttribute('hidden')
     document.body.style.overflow = 'hidden'

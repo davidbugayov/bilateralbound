@@ -46,6 +46,7 @@ async function run() {
         !document.querySelector('#playPauseBtn').disabled
     )
     await c.waitForSelector('#endSelfView', { visible: true })
+    assert.ok(await c.$eval('#deskInvite', (e) => e.hidden))
     assert.equal(await c.$eval('#view', (e) => e.value), link)
     assert.equal(
       await c.evaluate(
@@ -78,6 +79,7 @@ async function run() {
           .classList.contains('disconnected')
     )
     assert.ok(v.isClosed())
+    await c.waitForSelector('#inviteShare', { visible: true })
     const other = await (await browser.createBrowserContext()).newPage()
     await other.goto(link)
     await c.bringToFront()
@@ -88,6 +90,8 @@ async function run() {
         !document.querySelector('#playPauseBtn').disabled
     )
     assert.ok(await c.$eval('#tryViewer', (e) => e.hidden))
+    await c.waitForSelector('#inviteShare', { hidden: true })
+    await c.waitForSelector('#inviteMore', { visible: true })
     await c.click('#playPauseBtn')
     await other.waitForFunction(
       () => globalThis.physicsEngine.state.paused === false,
