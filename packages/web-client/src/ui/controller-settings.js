@@ -476,7 +476,7 @@ class ControllerSettingsManager {
     if (document.body.classList.contains('sub-dialog-open')) return
     if (
       event.target.closest?.(
-        'input, textarea, dialog, #settingsModal, #deskInvite, #selfViewNotice'
+        'input, textarea, dialog, .speed-step, #settingsModal, #deskInvite, #selfViewNotice'
       )
     )
       return

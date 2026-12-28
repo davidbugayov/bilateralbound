@@ -170,6 +170,20 @@ async function run() {
       polling,
       originalSpeed
     )
+    for (const [selector, expected] of [
+      ['last-child', originalSpeed + 1],
+      ['first-of-type', originalSpeed]
+    ]) {
+      await controller.focus('#speedControl .speed-step:' + selector)
+      await controller.keyboard.press('Space')
+      await viewer.waitForFunction(
+        (speed) =>
+          globalThis.physicsEngine.state.paused &&
+          globalThis.physicsEngine.getState().speed === speed,
+        polling,
+        expected
+      )
+    }
     await controller.tap('#settingsBtn')
     for (const key of ['Space', 'Escape']) {
       await controller.focus('#bb-sub-badge')
