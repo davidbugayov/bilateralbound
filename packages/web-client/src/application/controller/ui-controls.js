@@ -25,7 +25,13 @@ function _initializeSpeedControl(onSpeedChange) {
     const button = document.createElement('button')
     button.type = 'button'
     button.className = 'speed-step'
-    button.textContent = label
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    icon.setAttribute('viewBox', '0 0 20 20')
+    icon.setAttribute('aria-hidden', 'true')
+    const path = document.createElementNS(icon.namespaceURI, 'path')
+    path.setAttribute('d', delta > 0 ? 'M3 10H17 M10 3V17' : 'M3 10H17')
+    icon.appendChild(path)
+    button.appendChild(icon)
     button.setAttribute('aria-controls', range.id)
     button.setAttribute(
       'aria-label',

@@ -168,7 +168,12 @@ class SharedComponents {
           Math.min(this.options.max, speed)
         )
         if (this.elements.range) {
-          this.elements.range.value = this.currentSpeed
+          const range = this.elements.range
+          range.value = this.currentSpeed
+          const progress =
+            (range.valueAsNumber - this.options.min) /
+            (this.options.max - this.options.min)
+          range.style.setProperty('--speed-progress', progress * 100 + '%')
         }
         // Get speed category and color based on current speed
         const { category, color } = this._getSpeedCategoryAndColor(

@@ -74,6 +74,23 @@ async function run() {
             preview.width > 0 &&
             preview.top >= box('.controller-header').bottom &&
             preview.bottom <= start.top,
+          speedAligned: [
+            ...document.querySelectorAll('#speedControl .speed-step')
+          ].every((button) => {
+            const b = button.getBoundingClientRect()
+            const icon = button.querySelector('svg').getBoundingClientRect()
+            const range = box('#speedRange')
+            return (
+              b.width >= 44 &&
+              b.height >= 44 &&
+              Math.abs(b.left + b.width / 2 - icon.left - icon.width / 2) <
+                0.6 &&
+              Math.abs(b.top + b.height / 2 - icon.top - icon.height / 2) <
+                0.6 &&
+              Math.abs(b.top + b.height / 2 - range.top - range.height / 2) <
+                0.6
+            )
+          }),
           controls:
             start.height >= 44 &&
             box('#speedRange').bottom <= globalThis.innerHeight &&
@@ -136,9 +153,27 @@ async function run() {
     await controller.evaluate(() =>
       globalThis.scrollTo({ top: 0, behavior: 'instant' })
     )
+    await controller.focus('#speedRange')
+    const originalSpeed = await controller.$eval(
+      '#speedRange',
+      (input) => input.valueAsNumber
+    )
+    await controller.keyboard.press('ArrowRight')
+    await viewer.waitForFunction(
+      (speed) => globalThis.physicsEngine.getState().speed === speed,
+      polling,
+      originalSpeed + 1
+    )
+    await controller.keyboard.press('ArrowLeft')
+    await viewer.waitForFunction(
+      (speed) => globalThis.physicsEngine.getState().speed === speed,
+      polling,
+      originalSpeed
+    )
     await controller.tap('#settingsBtn')
     for (const key of ['Space', 'Escape']) {
-      await controller.click('#bb-sub-badge')
+      await controller.focus('#bb-sub-badge')
+      await controller.keyboard.press('Enter')
       await controller.waitForSelector('.sub-dialog__close:focus', polling)
       await controller.keyboard.press(key)
       await controller.waitForSelector('.sub-dialog', {

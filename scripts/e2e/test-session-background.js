@@ -172,6 +172,10 @@ async function run() {
     await fresh.evaluate(() => localStorage.removeItem('bb_session_background'))
     await createInLightTheme()
     await fresh.waitForSelector('#preview[data-scene="morning"]', polling)
+    await fresh.waitForSelector(
+      '#bgColorControl [data-scene="morning"][aria-pressed="true"]',
+      polling
+    )
     const client = await (await browser.createBrowserContext()).newPage()
     await fresh.waitForFunction(
       () => document.querySelector('#view')?.value,

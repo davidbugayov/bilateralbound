@@ -143,10 +143,6 @@ function syncSound(ballState) {
 }
 function syncAll(ballState) {
   if (!ballState) return
-  _deps.updatePreviewSize(ballState.viewerScreenSize)
-  globalThis.__current.viewerConnected = ballState.viewerConnected
-  globalThis.__current.viewerScreenSize = ballState.viewerScreenSize
-  _deps.updateViewerStatusUI()
   syncSpeed(ballState)
   syncSize(ballState)
   syncColors(ballState)

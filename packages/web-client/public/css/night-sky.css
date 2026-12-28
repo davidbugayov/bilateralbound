@@ -507,19 +507,65 @@ body.light-theme > header.controller-header {
 }
 
 #speedControl #speedRange {
+  --rail: #475f7d;
+  --fill: #73b5ff;
+
   max-width: none;
-  margin-inline: 0;
+  margin: 0;
+  padding: 0;
+  height: 44px;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+  background: linear-gradient(
+      to right,
+      var(--fill) var(--speed-progress, 0%),
+      var(--rail) 0
+    )
+    center / 100% 5px no-repeat;
+}
+
+.light-theme #speedControl #speedRange {
+  --rail: #c1d1e4;
+  --fill: #245fbe;
+}
+
+#speedControl #speedRange:focus-visible {
+  outline: 2px solid var(--fill);
+  outline-offset: 1px;
+}
+
+#speedControl #speedRange::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--fill);
+  border: 2px solid var(--night);
+  box-shadow: 0 0 0 1px var(--fill);
+}
+
+#speedControl #speedRange::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--fill);
+  border: 2px solid var(--night);
+  box-shadow: 0 0 0 1px var(--fill);
+}
+
+#speedControl .speed-step svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 #speedControl .speed-step {
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  flex-basis: 44px;
-  height: 44px;
   padding: 0;
   border-radius: 12px;
-  font: 500 24px/1 system-ui;
   background: #192c45;
   border-color: #476482;
   color: #dcedff;
