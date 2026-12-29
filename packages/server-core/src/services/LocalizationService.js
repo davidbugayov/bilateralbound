@@ -5,6 +5,7 @@ const path = require('node:path')
 const fs = require('node:fs')
 
 const practices = require('./practiceGuides')
+const discoveryCopy = require('../../../web-client/src/i18n/discovery.json')
 const practiceCopy = require('../../../web-client/src/i18n/practice.json')
 const SUPPORTED_LANGS = ['en', 'ru', 'de', 'es', 'fr', 'pt', 'ja', 'zh']
 
@@ -215,6 +216,7 @@ class LocalizationService {
       try {
         const locale = JSON.parse(fs.readFileSync(filePath, 'utf8'))
         Object.assign(locale.breathing, practiceCopy[lang])
+        locale.demo = discoveryCopy[lang].demo
         locales.set(lang, locale)
       } catch (e) {
         this._logger.error(`Failed to load locale ${lang}: ${e.message}`)

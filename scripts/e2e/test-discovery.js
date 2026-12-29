@@ -45,14 +45,22 @@ async function run() {
       await page.goto(base + '/?lang=' + lang)
       await page.waitForFunction(
         (label) =>
-          document.querySelector('#dotDemo summary')?.textContent === label,
+          document.querySelector('#dotDemo summary')?.textContent.trim() ===
+          label,
         { timeout: 6000 },
         words.demo[0]
       )
       for (const width of [360, 1280]) {
         await page.setViewport({ width, height: 820 })
-        await page.evaluate(
-          () => (document.querySelector('#dotDemo').open = true)
+        await page.evaluate(() => {
+          if (!document.querySelector('#dotDemo').open)
+            document.querySelector('#dotDemo summary').click()
+        })
+        await page.focus('#demoSpeed')
+        await page.keyboard.press('End')
+        assert.equal(
+          await page.$eval('#dotDemo output', (el) => el.value),
+          '2×'
         )
         await page.evaluate(() =>
           document.querySelector('#dotDemo button').click()
@@ -60,7 +68,9 @@ async function run() {
         await page.waitForFunction(
           () =>
             document.querySelector('#dotDemo i').getAnimations()[0]
-              ?.currentTime > 60,
+              ?.playState === 'running' &&
+            document.querySelector('#dotDemo i').getAnimations()[0]
+              .currentTime > 860,
           { timeout: 3000 }
         )
         assert.ok(
@@ -76,9 +86,28 @@ async function run() {
           await page.$eval('#dotDemo button', (el) => el.textContent),
           words.demo[1]
         )
+        assert.equal(
+          await page.$eval(
+            '#dotDemo i',
+            (el) => el.getAnimations()[0].playState
+          ),
+          'paused'
+        )
       }
       console.log(lang, '6 pages + demo OK')
     }
+    await page.focus('#languageSelectorBtn')
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('ArrowDown')
+    assert.ok(await page.$('[role="option"]:focus'))
+    await page.keyboard.press('ArrowUp')
+    assert.ok(await page.$('[aria-selected="true"]:focus'))
+    await page.keyboard.press('Escape')
+    assert.ok(await page.$('#languageSelectorBtn:focus[aria-expanded="false"]'))
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Tab')
+    assert.ok(await page.$('#languageDropdown[hidden]'))
+    assert.ok(await page.$('#createSessionBtn:focus'))
     assert.deepEqual(errors, [])
   } finally {
     await browser.close()

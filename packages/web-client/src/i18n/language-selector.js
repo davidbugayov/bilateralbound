@@ -37,7 +37,7 @@ const LanguageSelector = (function () {
   function init() {
     const btn = document.getElementById('languageSelectorBtn')
     const dropdown = document.getElementById('languageDropdown')
-    const options = document.querySelectorAll('.language-option')
+    const options = dropdown?.querySelectorAll('.language-option')
 
     if (!btn || !dropdown || options.length === 0) {
       return
@@ -46,75 +46,58 @@ const LanguageSelector = (function () {
     const currentLang = detectCurrentLanguage()
     updateCurrentLanguage(currentLang)
 
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation()
-      const isHidden = dropdown.hasAttribute('hidden')
-      if (isHidden) {
-        dropdown.removeAttribute('hidden')
-        btn.setAttribute('aria-expanded', 'true')
-      } else {
-        dropdown.setAttribute('hidden', '')
-        btn.setAttribute('aria-expanded', 'false')
+    function setOpen(open) {
+      dropdown.hidden = !open
+      btn.setAttribute('aria-expanded', String(open))
+      if (open) {
+        const selected = dropdown.querySelector('[aria-selected="true"]')
+        ;(selected || options[0]).focus()
+      }
+    }
+
+    btn.addEventListener('click', () => setOpen(dropdown.hidden))
+    btn.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        setOpen(true)
       }
     })
 
     for (const option of options) {
-      option.addEventListener('click', (e) => {
-        e.preventDefault()
-        const lang = option.dataset.lang
-        changeLanguage(lang)
-        dropdown.setAttribute('hidden', '')
-        btn.setAttribute('aria-expanded', 'false')
-      })
-
-      option.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          const lang = option.dataset.lang
-          changeLanguage(lang)
-          dropdown.setAttribute('hidden', '')
-          btn.setAttribute('aria-expanded', 'false')
-        } else if (e.key === 'Escape') {
-          dropdown.setAttribute('hidden', '')
-          btn.setAttribute('aria-expanded', 'false')
-          btn.focus()
-        }
+      option.setAttribute('role', 'option')
+      option.tabIndex = -1
+      option.addEventListener('click', () => {
+        setOpen(false)
+        btn.focus()
+        changeLanguage(option.dataset.lang)
       })
     }
 
-    document.addEventListener('click', (e) => {
-      if (!dropdown.contains(e.target) && e.target !== btn) {
-        dropdown.setAttribute('hidden', '')
-        btn.setAttribute('aria-expanded', 'false')
+    dropdown.addEventListener('keydown', (event) => {
+      const current = Array.from(options).indexOf(event.target)
+      if (current < 0) return
+      const last = options.length - 1
+      const destination = {
+        ArrowDown: current === last ? 0 : current + 1,
+        ArrowUp: current === 0 ? last : current - 1,
+        Home: 0,
+        End: last
+      }
+      if (Object.hasOwn(destination, event.key)) {
+        event.preventDefault()
+        options[destination[event.key]].focus()
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        event.target.click()
+      } else if (event.key === 'Escape' || event.key === 'Tab') {
+        setOpen(false)
+        btn.focus()
       }
     })
 
-    document.addEventListener('keydown', (e) => {
-      if (btn.getAttribute('aria-expanded') === 'true') {
-        if (e.key === 'ArrowDown') {
-          e.preventDefault()
-          const activeOption = dropdown.querySelector('[role="option"]:focus')
-          const allOptions = Array.from(
-            dropdown.querySelectorAll('[role="option"]')
-          )
-          const currentIndex = activeOption
-            ? allOptions.indexOf(activeOption)
-            : -1
-          const nextIndex = (currentIndex + 1) % allOptions.length
-          allOptions[nextIndex].focus()
-        } else if (e.key === 'ArrowUp') {
-          e.preventDefault()
-          const activeOption = dropdown.querySelector('[role="option"]:focus')
-          const allOptions = Array.from(
-            dropdown.querySelectorAll('[role="option"]')
-          )
-          const currentIndex = activeOption
-            ? allOptions.indexOf(activeOption)
-            : 0
-          const prevIndex =
-            currentIndex === 0 ? allOptions.length - 1 : currentIndex - 1
-          allOptions[prevIndex].focus()
-        }
+    document.addEventListener('click', (event) => {
+      if (!dropdown.contains(event.target) && !btn.contains(event.target)) {
+        setOpen(false)
       }
     })
   }
