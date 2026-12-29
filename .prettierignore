@@ -1,0 +1,15 @@
+# Translation scripts are maintained by the build.
+packages/web-client/public/js/i18n/
+**/dist/
+**/build/
+**/node_modules/
+**/vendor/
+package-lock.json
+
+# AGENTS.md requires explicit approval for edits to the shared engine.
+# Keep automated format writes away from it. ESLint still checks the file.
+packages/shared/physics-engine.js
+
+# Preserve archived design notes as written.
+docs/superpowers/
+openspec/changes/archive/

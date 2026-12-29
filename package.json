@@ -1,6 +1,6 @@
 {
   "name": "emdr-therapy-platform",
-  "version": "2.39.940",
+  "version": "2.39.941",
   "description": "Distributed EMDR therapy platform with modular architecture",
   "private": true,
   "workspaces": [
@@ -19,9 +19,9 @@
     "build:dev": "node scripts/generate-i18n-iife.js && npm run build:dev --workspace=packages/web-client",
     "dev:server": "cd packages/server-core && npm run dev",
     "dev:client": "cd packages/web-client && npm run dev",
-    "clean": "rm -rf node_modules packages/*/node_modules package-lock.json",
+    "clean": "rm -rf node_modules packages/*/node_modules",
     "clean:cache": "npm cache clean --force && rm -rf node_modules/.cache",
-    "reinstall": "npm run clean && npm install",
+    "reinstall": "npm run clean && npm ci",
     "test": "node scripts/e2e/e2e_test.js",
     "test:local": "node scripts/e2e/e2e_test.js http://localhost:3000",
     "audience": "node scripts/audience.js",
@@ -32,12 +32,12 @@
     "test:sync:local": "node scripts/e2e/test-sync-params.js http://localhost:3000",
     "test:sync:dev": "node scripts/e2e/test-sync-params.js https://dev.emdrbilateral.online",
     "test:bad-internet": "node scripts/e2e/test-bad-internet.js",
-    "lint": "npx eslint .",
-    "lint:fix": "npx eslint . --fix",
-    "lint:css": "npx stylelint 'packages/web-client/public/css/**/*.css'",
-    "lint:css:fix": "npx stylelint 'packages/web-client/public/css/**/*.css' --fix",
-    "format": "npx prettier --write '**/*.{js,json,css,html,md}'",
-    "format:check": "npx prettier --check '**/*.{js,json,css,html,md}'",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "lint:css": "stylelint 'packages/web-client/public/css/**/*.css'",
+    "lint:css:fix": "stylelint 'packages/web-client/public/css/**/*.css' --fix",
+    "format": "prettier --write '**/*.{js,json,css,html,md}'",
+    "format:check": "prettier --check '**/*.{js,json,css,html,md}'",
     "version:update": "node scripts/update-version.js",
     "deploy:dev": "bash scripts/deploy-dev.sh",
     "deploy:dev:logs": "bash scripts/deploy-dev-logs.sh",
@@ -47,11 +47,20 @@
     "deploy:prod:status": "bash scripts/deploy-prod-status.sh",
     "ship:dev": "git push origin main && bash scripts/deploy-dev.sh",
     "ship:prod": "git push origin stable && bash scripts/deploy-prod.sh",
-    "prepare": "husky"
+    "prepare": "husky",
+    "check": "npm run lint && npm run lint:css && npm run format:check && npm run test:unit",
+    "test:home": "node scripts/e2e/test-localized-home.js http://localhost:3000 && node scripts/e2e/test-discovery.js http://localhost:3000 && node scripts/e2e/test-subscription-ui.js && node scripts/e2e/test-checkout-return.js"
   },
   "lint-staged": {
-    "*.js": "npx eslint --fix",
-    "*.{js,json,css,html,md}": "npx prettier --write"
+    "*.js": [
+      "prettier --write",
+      "eslint --fix"
+    ],
+    "*.css": [
+      "prettier --write",
+      "stylelint --fix"
+    ],
+    "*.{json,html,md}": "prettier --write"
   },
   "keywords": [
     "emdr",
@@ -69,21 +78,18 @@
     "npm": ">=8.0.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.1",
+    "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^5.5.0",
-    "@typescript-eslint/eslint-plugin": "^8.57.2",
-    "@typescript-eslint/parser": "^8.57.2",
     "concurrently": "^9.2.1",
     "copy-webpack-plugin": "^14.0.0",
-    "eslint": "^9.39.1",
+    "eslint": "^10.17.0",
     "globals": "^16.5.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.6",
-    "prettier": "^3.6.2",
+    "prettier": "^3.10.3",
     "puppeteer": "^24.35.0",
     "stylelint": "^16.25.0",
     "stylelint-config-standard": "^39.0.1",
-    "stylelint-prettier": "^5.0.3",
-    "typescript": "^5.9.3"
+    "stylelint-prettier": "^5.1.0"
   }
 }

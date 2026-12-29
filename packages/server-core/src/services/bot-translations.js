@@ -139,7 +139,7 @@ const TRANSLATIONS = {
       'Clientes: {clients}\n\n' +
       '¡Vuelve al sitio — los enlaces están listos!',
     fr:
-      '✅ <b>L\'abonnement est déjà actif !</b>\n\n' +
+      "✅ <b>L'abonnement est déjà actif !</b>\n\n" +
       'Expire le : {expDate}\n' +
       'Clients : {clients}\n\n' +
       'Retournez sur le site — les liens sont prêts !',
@@ -201,10 +201,10 @@ const TRANSLATIONS = {
       '✅ <b>Abonnement actif !</b>\n\n' +
       'Expire : {expDate}  ·  Clients : {clients}\n\n' +
       '🌬 <b>/breathe</b> — séance gratuite de respiration\n' +
-      '📋 <b>/status</b> — état de l\'abonnement\n' +
-      '🔄 <b>/renew</b> — prolonger l\'abonnement\n\n' +
+      "📋 <b>/status</b> — état de l'abonnement\n" +
+      "🔄 <b>/renew</b> — prolonger l'abonnement\n\n" +
       '🔗 <b>Lier des clients :</b>\n' +
-      'Allez sur le site → entrez un Custom ID → cliquez sur « Subscribe via Telegram » → l\'ID se lie automatiquement.\n\n' +
+      "Allez sur le site → entrez un Custom ID → cliquez sur « Subscribe via Telegram » → l'ID se lie automatiquement.\n\n" +
       '🌐 <a href="https://emdrbilateral.online">emdrbilateral.online</a>  ·  <a href="https://emdrbilateral.ru">emdrbilateral.ru</a>\n\n' +
       'Soutenez le projet 👇',
     de:
@@ -319,8 +319,8 @@ const TRANSLATIONS = {
       'Después del pago, puedes crear enlaces permanentes ilimitados.',
     fr:
       '<b>👋 Bienvenue chez BilateralBound Premium!</b>\n\n' +
-      'Ce bot gère votre abonnement à l\'outil EMDR.\n\n' +
-      '👉 <b>Comment s\'abonner :</b>\n' +
+      "Ce bot gère votre abonnement à l'outil EMDR.\n\n" +
+      "👉 <b>Comment s'abonner :</b>\n" +
       '1. Allez sur <a href="{siteUrl}">{siteUrl}</a>\n' +
       '2. Entrez un nom de client (ex. anna_2025)\n' +
       '3. Cliquez sur "Subscribe via Telegram"\n' +
@@ -528,7 +528,7 @@ const TRANSLATIONS = {
     en: '❌ <b>No Active Subscription</b>',
     ru: '❌ <b>Нет активной подписки</b>',
     es: '❌ <b>Sin Suscripción Activa</b>',
-    fr: '❌ <b>Pas d\'abonnement actif</b>',
+    fr: "❌ <b>Pas d'abonnement actif</b>",
     de: '❌ <b>Kein aktives Abonnement</b>',
     pt: '❌ <b>Nenhuma Assinatura Ativa</b>',
     ja: '❌ <b>有効なサブスクリプションがありません</b>',
@@ -570,7 +570,7 @@ const TRANSLATIONS = {
     en: '✅ <b>Subscription renewed!</b>\n\n🎉 Your Premium is extended!\nNew expiry date: {expDate}',
     ru: '✅ <b>Подписка продлена!</b>\n\n🎉 Premium продлён!\nНовая дата истечения: {expDate}',
     es: '✅ <b>¡Suscripción renovada!</b>\n\n🎉 ¡Tu Premium ha sido extendido!\nNueva fecha de vencimiento: {expDate}',
-    fr: '✅ <b>Abonnement renouvelé !</b>\n\n🎉 Votre Premium est prolongé !\nNouvelle date d\'expiration : {expDate}',
+    fr: "✅ <b>Abonnement renouvelé !</b>\n\n🎉 Votre Premium est prolongé !\nNouvelle date d'expiration : {expDate}",
     de: '✅ <b>Abonnement verlängert!</b>\n\n🎉 Ihr Premium wurde verlängert!\nNeues Ablaufdatum: {expDate}',
     pt: '✅ <b>Assinatura renovada!</b>\n\n🎉 Seu Premium foi estendido!\nNova data de expiração: {expDate}',
     ja: '✅ <b>サブスクリプションが更新されました！</b>\n\n🎉 プレミアムが延長されました！\n新しい期限: {expDate}',
@@ -582,7 +582,7 @@ const TRANSLATIONS = {
     en: '✅ <b>Subscription renewed!</b>\n\nNew expiry date: {expDate}',
     ru: '✅ <b>Подписка продлена!</b>\n\nНовая дата истечения: {expDate}',
     es: '✅ <b>¡Suscripción renovada!</b>\n\nNueva fecha de vencimiento: {expDate}',
-    fr: '✅ <b>Abonnement renouvelé !</b>\n\nNouvelle date d\'expiration : {expDate}',
+    fr: "✅ <b>Abonnement renouvelé !</b>\n\nNouvelle date d'expiration : {expDate}",
     de: '✅ <b>Abonnement verlängert!</b>\n\nNeues Ablaufdatum: {expDate}',
     pt: '✅ <b>Assinatura renovada!</b>\n\nNova data de expiração: {expDate}',
     ja: '✅ <b>サブスクリプションが更新されました！</b>\n\n新しい期限: {expDate}',
@@ -592,7 +592,7 @@ const TRANSLATIONS = {
     en: '❌ <b>No Active Subscription</b>\n\nUse /start to subscribe.',
     ru: '❌ <b>Нет активной подписки</b>\n\nИспользуйте /start для оформления.',
     es: '❌ <b>Sin Suscripción Activa</b>\n\nUsa /start para suscribirte.',
-    fr: '❌ <b>Pas d\'abonnement actif</b>\n\nUtilisez /start pour vous abonner.',
+    fr: "❌ <b>Pas d'abonnement actif</b>\n\nUtilisez /start pour vous abonner.",
     de: '❌ <b>Kein aktives Abonnement</b>\n\nVerwenden Sie /start zum Abonnieren.',
     pt: '❌ <b>Nenhuma Assinatura Ativa</b>\n\nUse /start para assinar.',
     ja: '❌ <b>有効なサブスクリプションがありません</b>\n\n購読するには /start を使用してください。',
@@ -602,7 +602,7 @@ const TRANSLATIONS = {
     en: '❌ Failed to renew subscription. Try again later.',
     ru: '❌ Не удалось продлить подписку. Попробуйте позже.',
     es: '❌ No se pudo renovar la suscripción. Inténtalo más tarde.',
-    fr: '❌ Échec du renouvellement de l\'abonnement. Réessayez plus tard.',
+    fr: "❌ Échec du renouvellement de l'abonnement. Réessayez plus tard.",
     de: '❌ Verlängerung fehlgeschlagen. Versuchen Sie es später erneut.',
     pt: '❌ Falha ao renovar assinatura. Tente novamente mais tarde.',
     ja: '❌ サブスクリプションの更新に失敗しました。後でもう一度お試しください。',
@@ -634,7 +634,7 @@ const TRANSLATIONS = {
     en: '❌ <b>No Active Subscription</b>\n\nUse /start to subscribe.',
     ru: '❌ <b>Нет активной подписки</b>\n\nИспользуйте /start для оформления.',
     es: '❌ <b>Sin Suscripción Activa</b>\n\nUsa /start para suscribirte.',
-    fr: '❌ <b>Pas d\'abonnement actif</b>\n\nUtilisez /start pour vous abonner.',
+    fr: "❌ <b>Pas d'abonnement actif</b>\n\nUtilisez /start pour vous abonner.",
     de: '❌ <b>Kein aktives Abonnement</b>\n\nVerwenden Sie /start zum Abonnieren.',
     pt: '❌ <b>Nenhuma Assinatura Ativa</b>\n\nUse /start para assinar.',
     ja: '❌ <b>有効なサブスクリプションがありません</b>\n\n購読するには /start を使用してください。',
@@ -676,7 +676,7 @@ const TRANSLATIONS = {
     en: '❌ <b>Activation error:</b>\n\n{error}\n\nPlease contact support.',
     ru: '❌ <b>Ошибка активации:</b>\n\n{error}\n\nПожалуйста, свяжитесь с поддержкой.',
     es: '❌ <b>Error de activación:</b>\n\n{error}\n\nPor favor, contacta al soporte.',
-    fr: '❌ <b>Erreur d\'activation :</b>\n\n{error}\n\nVeuillez contacter le support.',
+    fr: "❌ <b>Erreur d'activation :</b>\n\n{error}\n\nVeuillez contacter le support.",
     de: '❌ <b>Aktivierungsfehler:</b>\n\n{error}\n\nBitte kontaktieren Sie den Support.',
     pt: '❌ <b>Erro de ativação:</b>\n\n{error}\n\nEntre em contato com o suporte.',
     ja: '❌ <b>アクティベーションエラー：</b>\n\n{error}\n\nサポートにお問い合わせください。',

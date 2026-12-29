@@ -3,7 +3,7 @@
  * HintBanner — единая система подсказок (bb-hint)
  * Используется на контроллере, viewer и главном экране.
  */
-(function () {
+void (function () {
   'use strict'
 
   const ICONS = { info: '💡', success: '✅', warning: '⚠️', error: '🚫' }

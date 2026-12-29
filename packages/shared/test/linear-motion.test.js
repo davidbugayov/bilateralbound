@@ -16,7 +16,12 @@ const motion = {
 }
 
 assert.deepEqual(linearMotionAt(motion, 900), {
-  x: 400, y: 300, vx: 3800, vy: -2850, wallsX: 0, wallsY: 0
+  x: 400,
+  y: 300,
+  vx: 3800,
+  vy: -2850,
+  wallsX: 0,
+  wallsY: 0
 })
 const reflected = linearMotionAt(motion, 1100)
 assert.equal(reflected.x, 750)

@@ -19,16 +19,16 @@ Single persistent banner at bottom of screen. Use for connection issues, loading
 ```javascript
 // Show error with optional retry
 globalThis.viewerErrorBar.show(
-  "Connection Lost", // title
-  "Reconnecting...", // message
+  'Connection Lost', // title
+  'Reconnecting...', // message
   () => {
     // retryCallback (optional)
     // Retry logic
-  },
-);
+  }
+)
 
 // Hide
-globalThis.viewerErrorBar.hide();
+globalThis.viewerErrorBar.hide()
 
 // Check if visible
 if (globalThis.viewerErrorBar.isVisible()) {
@@ -66,23 +66,23 @@ Multiple inline error cards positioned at bottom-left. Use for section-specific 
 
 ```javascript
 // Show error with actions
-globalThis.errorStateManager.show("connection-failed", {
-  title: "Viewer Connection Failed",
-  message: "Unable to reach viewer. Check network connection.",
+globalThis.errorStateManager.show('connection-failed', {
+  title: 'Viewer Connection Failed',
+  message: 'Unable to reach viewer. Check network connection.',
   actions: [
     {
-      label: "Retry",
-      callback: () => reestablishConnection(),
-    },
+      label: 'Retry',
+      callback: () => reestablishConnection()
+    }
   ],
-  duration: 0, // 0 = persist, or milliseconds to auto-hide
-});
+  duration: 0 // 0 = persist, or milliseconds to auto-hide
+})
 
 // Hide specific error
-globalThis.errorStateManager.hide("connection-failed");
+globalThis.errorStateManager.hide('connection-failed')
 
 // Clear all errors
-globalThis.errorStateManager.clearAll();
+globalThis.errorStateManager.clearAll()
 ```
 
 ## Design Principles
@@ -125,59 +125,59 @@ globalThis.errorStateManager.clearAll();
 
 ```javascript
 globalThis.viewerErrorBar.show(
-  "Connection Lost",
-  "Retrying connection...",
+  'Connection Lost',
+  'Retrying connection...',
   () => {
-    websocketClient.reconnect();
-  },
-);
+    websocketClient.reconnect()
+  }
+)
 ```
 
 ### Controller: Viewer Not Connected
 
 ```javascript
-globalThis.errorStateManager.show("viewer-offline", {
-  title: "Viewer Not Connected",
-  message: "Waiting for patient to join. Share the link to continue.",
-  duration: 0, // Persist until manually dismissed
-});
+globalThis.errorStateManager.show('viewer-offline', {
+  title: 'Viewer Not Connected',
+  message: 'Waiting for patient to join. Share the link to continue.',
+  duration: 0 // Persist until manually dismissed
+})
 ```
 
 ### Controller: Settings Update Failed
 
 ```javascript
-globalThis.errorStateManager.show("settings-update-failed", {
-  title: "Failed to Update Settings",
-  message: "Unable to save ball color. Please try again.",
+globalThis.errorStateManager.show('settings-update-failed', {
+  title: 'Failed to Update Settings',
+  message: 'Unable to save ball color. Please try again.',
   actions: [
     {
-      label: "Retry",
-      callback: () => updateBallColor(selectedColor),
-    },
+      label: 'Retry',
+      callback: () => updateBallColor(selectedColor)
+    }
   ],
-  duration: 5000, // Auto-dismiss after 5 seconds
-});
+  duration: 5000 // Auto-dismiss after 5 seconds
+})
 ```
 
 ### Controller: Multiple Errors
 
 ```javascript
 // Each error has unique ID, shown as separate cards
-globalThis.errorStateManager.show("audio-init", {
-  title: "Audio Failed",
-  message: "Microphone not available.",
-});
+globalThis.errorStateManager.show('audio-init', {
+  title: 'Audio Failed',
+  message: 'Microphone not available.'
+})
 
-globalThis.errorStateManager.show("viewer-sync", {
-  title: "Sync Lost",
-  message: "Trying to resync with viewer...",
-});
+globalThis.errorStateManager.show('viewer-sync', {
+  title: 'Sync Lost',
+  message: 'Trying to resync with viewer...'
+})
 
 // Clear specific error
-globalThis.errorStateManager.hide("audio-init");
+globalThis.errorStateManager.hide('audio-init')
 
 // Or clear all at once
-globalThis.errorStateManager.clearAll();
+globalThis.errorStateManager.clearAll()
 ```
 
 ## CSS Classes

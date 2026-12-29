@@ -9,9 +9,10 @@ function axisAt(position, velocity, min, max, seconds) {
   const period = 2 * size
   const phase = ((unfolded % period) + period) % period
   const reflected = phase > size
-  const count = velocity < 0
-    ? Math.ceil(start / size) - Math.ceil(unfolded / size)
-    : Math.floor(unfolded / size) - Math.floor(start / size)
+  const count =
+    velocity < 0
+      ? Math.ceil(start / size) - Math.ceil(unfolded / size)
+      : Math.floor(unfolded / size) - Math.floor(start / size)
   return {
     position: min + (reflected ? period - phase : phase),
     velocity: Object.is(velocity, -0) ? 0 : reflected ? -velocity : velocity,

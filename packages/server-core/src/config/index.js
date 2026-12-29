@@ -2,10 +2,7 @@
 
 const isDev = (process.env.NODE_ENV || 'development') !== 'production'
 
-const prodOrigins = [
-  'https://emdrbilateral.ru',
-  'https://emdrbilateral.online'
-]
+const prodOrigins = ['https://emdrbilateral.ru', 'https://emdrbilateral.online']
 
 const devOrigins = [
   'http://localhost:3000',

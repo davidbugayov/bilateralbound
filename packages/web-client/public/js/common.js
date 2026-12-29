@@ -1,5 +1,5 @@
 /* jshint esversion: 11, asi: true */
-(function () {
+void (function () {
   'use strict'
   /**
    * Common utilities and functions for BilateralBound

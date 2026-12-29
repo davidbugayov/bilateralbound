@@ -267,7 +267,11 @@ class ValidationUtils {
       validated.dirY = data.dirY
     }
 
-    if (Number.isFinite(data.phase) && data.phase >= 0 && data.phase < 2 * Math.PI) {
+    if (
+      Number.isFinite(data.phase) &&
+      data.phase >= 0 &&
+      data.phase < 2 * Math.PI
+    ) {
       validated.phase = data.phase
     }
 

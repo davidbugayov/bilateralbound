@@ -381,7 +381,10 @@ test('brainspotting chase moves ball toward cursor target smoothly', () => {
   // A few steps: ball must move toward target but not teleport or overshoot
   engine.update(1 / 60)
   const x1 = engine.ball.x
-  assert.ok(x1 > 400 && x1 < 600, `Ball should be between start and target: x=${x1}`)
+  assert.ok(
+    x1 > 400 && x1 < 600,
+    `Ball should be between start and target: x=${x1}`
+  )
   assert.ok(
     x1 < 500,
     `Ball should not overshoot halfway on first step: x=${x1}`
@@ -405,7 +408,11 @@ test('brainspotting chase reaches target and clears it', () => {
     Math.abs(engine.ball.x - 600) <= 1,
     `Ball should reach target x: ${engine.ball.x}`
   )
-  assert.strictEqual(engine._bsTarget, null, 'Target should be cleared on arrival')
+  assert.strictEqual(
+    engine._bsTarget,
+    null,
+    'Target should be cleared on arrival'
+  )
 })
 
 test('brainspotting chase is cleared when mode is exited', () => {

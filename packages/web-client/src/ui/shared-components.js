@@ -147,7 +147,7 @@ class SharedComponents {
         for (const preset of this.elements.presets) {
           preset.classList.remove('active')
         }
-        let activePreset = null
+        let activePreset
         if (speed <= 30) {
           activePreset = 'slow'
         } else if (speed <= 60) {

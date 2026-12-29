@@ -505,7 +505,9 @@ async function initializeWebSocketClient(sessionId) {
       try {
         await wsClient.connect()
       } catch (error) {
-        throw new Error(`Realtime connection failed: ${error.message}`)
+        throw new Error(`Realtime connection failed: ${error.message}`, {
+          cause: error
+        })
       }
     })(),
     new Promise((_resolve, reject) =>

@@ -67,7 +67,7 @@ test('a single ledger serves two sites without sharing session state', async (t)
       check: async (id) => (await post('subscription/' + id + '/check')).json()
     }
   }
-  let primary = await launch(true)
+  const primary = await launch(true)
   const secondary = await launch(false)
   const id = 'demo_sub'
   assert.equal((await secondary.check(id)).active, false)
@@ -112,7 +112,7 @@ test('a single ledger serves two sites without sharing session state', async (t)
     503
   )
   assert.equal((await fetch(secondary.base + '/s/free_demo')).status, 200)
-  primary = await launch(true)
+  await launch(true)
   assert.deepEqual(await secondary.check(id), grant)
   assert.ok(
     !fs.existsSync(path.join(dir, String(port + 1), 'subscriptions.json'))

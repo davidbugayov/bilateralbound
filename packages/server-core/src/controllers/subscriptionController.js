@@ -281,14 +281,12 @@ function registerSubscriptionRoutes(
 
   function detectLanguage(update) {
     let lang = update.message?.from?.language_code || 'en'
-    let langFromPayload = null
     if (update.message?.text && update.message.text.startsWith('/start ')) {
       const payloadMatch = update.message.text.match(
         /__lang_([a-z]{2}(?:-[A-Z]{2})?)(?:_client(?:_[a-zA-Z]+)?|_status)?$/
       )
       if (payloadMatch) {
-        langFromPayload = language(payloadMatch[1])
-        lang = langFromPayload
+        lang = language(payloadMatch[1])
         const senderId = update.message?.from?.id
         if (senderId) {
           applyLanguage(senderId, update.message.chat.id, lang)

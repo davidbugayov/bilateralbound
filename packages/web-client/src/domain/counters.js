@@ -35,9 +35,7 @@ const bbCounters = {
     this.$speedInfo = document.getElementById('speedInfo')
     this.$countdownRow = document.getElementById('autoStopCountdownRow')
     this.$countdownPasses = document.getElementById('autoStopCountdownPasses')
-    this.$countdownSeconds = document.getElementById(
-      'autoStopCountdownSeconds'
-    )
+    this.$countdownSeconds = document.getElementById('autoStopCountdownSeconds')
     const resetBtn = document.getElementById('bbResetBtn')
     if (resetBtn) {
       resetBtn.addEventListener('click', () => this.resetAll())
@@ -193,8 +191,8 @@ const bbCounters = {
     const speedComponent = globalThis.components?.speed
     if (speedComponent && this.$speedInfo) {
       const currentSpeed = speedComponent.getSpeed()
-      let speedCategory = ''
-      let speedColor = ''
+      let speedCategory
+      let speedColor
       if (currentSpeed <= 15) {
         speedCategory =
           globalThis.i18n?.t('controller.speed.verySlow') || 'Very slow'

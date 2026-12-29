@@ -1,10 +1,10 @@
-'use strict';
+'use strict'
 /**
  * @fileoverview Shared i18n constants - Single Source of Truth
  * All language-related constants are defined here to avoid duplication
  * @module constants/i18n-constants
  */
-(function (root) {
+;(function (root) {
   /**
    * List of supported languages
    * @constant {string[]}

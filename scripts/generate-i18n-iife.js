@@ -56,13 +56,13 @@ function generateI18n() {
       }
       if (
         line.includes(
-          'typeof globalThis !== \'undefined\' && globalThis.document'
+          "typeof globalThis !== 'undefined' && globalThis.document"
         )
       ) {
         output.push(
           line.replace(
-            'globalThis !== \'undefined\' && globalThis.document',
-            'root !== \'undefined\' && root.document'
+            "globalThis !== 'undefined' && globalThis.document",
+            "root !== 'undefined' && root.document"
           )
         )
         inExportBlock = false

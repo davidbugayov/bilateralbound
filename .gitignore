@@ -5,7 +5,6 @@ jspm_packages/
 .eslintcache
 
 # Package manager files
-package-lock.json
 yarn.lock
 *.tgz
 .yarn-integrity

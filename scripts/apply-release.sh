@@ -32,10 +32,14 @@ wait_idle() {
   done
 }
 health() {
+  local response
   for attempt in {1..30}; do
     if systemctl is-active --quiet "$service" &&
-      curl -fsS --max-time 4 "$base/health" | node -e '
-        if (JSON.parse(require("fs").readFileSync(0)).status !== "ok") process.exit(1)'
+      response=$(curl -fsS --max-time 4 "$base/health") &&
+      node -e '
+        try {
+          if (JSON.parse(require("fs").readFileSync(0)).status !== "ok") process.exit(1)
+        } catch { process.exit(1) }' <<<"$response"
     then return 0; fi
     sleep 2
   done

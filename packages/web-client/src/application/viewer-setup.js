@@ -65,7 +65,7 @@ function createViewerSetup(sessionId, { soundMode, playTestSound }) {
     const current = revision
     testing = true
     render()
-    let played = false
+    let played
     try {
       played = await playTestSound()
     } catch {

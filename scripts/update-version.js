@@ -159,11 +159,18 @@ function updateVersion() {
     }
   })
 
+  const lockPath = path.join(ROOT, 'package-lock.json')
+  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'))
+  lock.version = version
+  for (const workspace of ['', ...lock.packages[''].workspaces]) {
+    lock.packages[workspace].version = version
+  }
+  fs.writeFileSync(lockPath, JSON.stringify(lock, null, 2) + '\n')
+
   // Update HTML files
   updateHtmlFiles(version, hash)
 
   console.log(`\n✅ Version updated to ${version}-${hash}`)
-  console.log('📝 Files staged for commit\n')
 }
 
 // Run if called directly

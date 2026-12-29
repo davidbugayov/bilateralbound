@@ -3,7 +3,7 @@
  * Reads the csrfToken cookie and returns it for use in X-CSRF-Token header.
  * Standalone version for non-bundled scripts (main-page.js, etc.)
  */
-(function () {
+void (function () {
   'use strict'
 
   /**

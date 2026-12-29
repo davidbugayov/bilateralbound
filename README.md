@@ -1,9 +1,9 @@
-# 🧠 EMDR Bilateral Platform
+# BilateralBound
 
 Профессиональная платформа для EMDR-терапии с билатеральной стимуляцией в реальном времени.
 
 [![Version](https://img.shields.io/github/package-json/v/davidbugayov/bilateralbound)](package.json)
-[![License](https://img.shields.io/badge/license-ISC-green.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-ISC-green.svg)](package.json)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.0.0-brightgreen.svg)](https://nodejs.org/)
 
 ## Настройка перед первой сессией
@@ -12,9 +12,15 @@
 - [Free EMDR tool](https://emdrbilateral.online/) · [Virtual light bar](https://emdrbilateral.online/emdr-light-bar) · [Check the client connection and audio](https://emdrbilateral.online/bilateral-stimulation-online)
 - [Pelota EMDR](https://emdrbilateral.online/pelota-emdr) · [Guía de estimulación bilateral](https://emdrbilateral.online/estimulacion-bilateral-online)
 
+### Как начать
+
+На главной нажмите **Создать сессию**. На пульте скопируйте ссылку для клиента, отправьте её и дождитесь подключения. Когда клиент подтвердит, что видит шарик, выберите скорость и нажмите **Старт**. Для разовой сессии регистрация и подписка не нужны.
+
+Для повторных встреч откройте **Подписка**. Введите ID клиента один раз и нажмите **Проверить статус**. Если доступ ещё не подтверждён, выберите **Перейти в Telegram** и нажмите «Старт» в боте. Вернитесь с тем же ID и нажмите **Создать ссылки**. Клиенту отправляйте только ссылку для просмотра. Для уже созданной сессии раскройте **Восстановить сессию по ID**.
+
 ## Обзор
 
-Терапевт (controller) управляет движением шара через bilateral stimulation; пациент (viewer) наблюдает в реальном времени через WebSocket. Движение шара синхронизируется детерминированно — оба клиента запускают одинаковую физику локально, сервер передаёт только параметры (скорость, направление, цвет).
+Терапевт управляет движением шарика с пульта (controller), а клиент видит его на своём экране (viewer). Оба устройства рассчитывают движение локально и обмениваются параметрами через WebSocket.
 
 Если 15 минут подряд подключена только одна сторона, сервер закрывает её соединения. Отсчёт начинается с первого подключения или с ухода последней вкладки второй стороны. Возвращение второй стороны отменяет таймер. После тайм-аута для нового подключения нужно перезагрузить страницу. Пока обе стороны подключены, длительность сеанса и частота изменения настроек не ограничены этим таймером.
 
@@ -36,7 +42,7 @@
 ## 📁 Структура проекта
 
 ```
-bilateral_bound/
+bilateralbound/
 ├── packages/
 │   ├── server-core/              # Backend (Node.js + Express + WebSocket)
 │   │   └── src/
@@ -55,30 +61,34 @@ bilateral_bound/
 ## 🚀 Быстрый старт
 
 ```bash
-# Предварительные требования: Node.js v22+
-git clone https://github.com/davidbugaev/bilateral_bound.git
-cd bilateral_bound
-npm install
+# Для разработки используйте Node.js 22.13+ из ветки 22 или версию 24+
+git clone https://github.com/davidbugayov/bilateralbound.git
+cd bilateralbound
+nvm install
+nvm use
+npm ci
 
 # Запустить dev сервер (сервер + webpack watch одновременно)
 npm run dev
 ```
 
-Приложение: `http://localhost:3000`
+Откройте [локальную главную](http://localhost:3000). Команда `npm run dev` включает тестовый режим подписок. Используйте отдельный каталог данных и тестовые настройки без токена рабочего бота.
 
 ## 🛠 Основные команды
 
 ```bash
-npm run dev              # Dev сервер (hot-reload)
-npm start                # Production сборка + запуск
-npm test                 # E2E тесты
-npm run lint             # ESLint
-npm run format           # Prettier
-
-# Деплой (SSH key auth)
-npm run deploy:dev       # На dev.emdrbilateral.online
-npm run deploy:prod      # На emdrbilateral.online + emdrbilateral.ru
+npm run build            # Генерация i18n и сборка клиента
+npm start                # Сборка клиента и запуск сервера
+npm run check            # ESLint, Stylelint, Prettier и модульные тесты
+npm run format:check     # Проверить форматирование без записи
+npm run test:local       # E2E на localhost:3000 при запущенном npm run dev
+npm run test:home        # Локальная главная, языки, подписка и возврат из Telegram
+npm test                 # E2E на dev.emdrbilateral.online
 ```
+
+Для браузерных тестов нужен Chrome для Puppeteer. Если он установлен отдельно, задайте `PUPPETEER_EXECUTABLE_PATH`. Запускайте `test:home` на локальном сервере с тестовыми данными. Проверка подписки использует тестовую активацию без списания Stars.
+
+Требования к Node.js для линтера описаны в [руководстве по миграции на ESLint 10](https://eslint.org/docs/latest/use/migrate-to-10.0.0). Перед коммитом Husky обновляет версию и запускает lint-staged. Для JavaScript и CSS форматирование и проверка идут последовательно. Исходники локализации находятся в `packages/web-client/src/i18n/`, словари в `packages/web-client/public/locales/`. Не правьте сгенерированные файлы `public/js/i18n/` вручную. Prettier пропускает их и защищённый файл `packages/shared/physics-engine.js`. ESLint продолжает проверять движок.
 
 ## 🌐 Окружения
 
@@ -88,9 +98,12 @@ npm run deploy:prod      # На emdrbilateral.online + emdrbilateral.ru
 | Production  | https://emdrbilateral.online     | `stable` | `emdrbilateral-online` | 8080 |
 | Production  | https://emdrbilateral.ru         | `stable` | `emdrbilateral-ru`     | 8081 |
 
-**Сервер**: 144.31.254.153 (u1host, Ubuntu 24.04), домены emdrbilateral.online / emdrbilateral.ru
-**SSH**: `ssh -i ~/.ssh/id_rsa_emdr root@144.31.254.153`
-**VPN**: StrongSwan IKEv2 (Wi-Fi) + VLESS/Xray (мобильная сеть, порт 443, маскировка кинопоиск)
+### Выкладка
+
+1. Проверьте `npm run check` и локальные сценарии. После публикации в `main` проверьте результат workflow Deploy to Dev. Для ручной выкладки того же коммита используйте `npm run deploy:dev`, когда автоматическая выкладка не запущена.
+2. На dev проверьте создание сессии, подключение клиента, запуск и паузу. Для проверки восстановления соединения запустите `node scripts/e2e/test-session-recovery.js https://dev.emdrbilateral.online --retry-test`.
+3. После проверки опубликуйте тот же коммит в `stable` и запустите `npm run deploy:prod`. Скрипт проверяет совпадение HEAD с удалённой веткой, создаёт резервную копию каждого сервиса и ждёт завершения активных подключений перед перезапуском.
+4. Убедитесь, что на обоих доменах открывается нужная версия главной и проходят проверки `/health` и парной сессии. При ошибке скрипт восстанавливает затронутые сервисы из временных копий.
 
 ## SEO и аналитика
 
@@ -98,7 +111,7 @@ npm run deploy:prod      # На emdrbilateral.online + emdrbilateral.ru
 
 ## Дыхание на телефоне
 
-На главной нажмите **Дыхание** или откройте [4–7–8](https://emdrbilateral.ru/breathing?technique=478). Выберите длительность, при желании включите звук и нажмите **Начать**. При темпе в одну секунду четыре цикла 4–7–8 занимают 1 минуту 16 секунд.
+На главной нажмите **Дыхание и медитации** или откройте [4–7–8](https://emdrbilateral.ru/breathing?technique=478). Выберите длительность, при желании включите звук и нажмите **Начать**. При темпе в одну секунду четыре цикла 4–7–8 занимают 1 минуту 16 секунд.
 
 Также доступны квадратное дыхание 4–4–4–4, ровное дыхание 5–5 и длинный выдох 4–6. Нажмите на круг с временем или на «•••», чтобы прокруткой выбрать от 1 до 60 минут. Кнопки на 1, 3, 5 и 10 минут доступны сразу. Таймер округляет время вверх до полного цикла. Например, для 4–7–8 при секундном счёте выбор 10 минут даёт 32 цикла за 10:08. Трёхсекундная подготовка в это время не входит. При скрытии вкладки упражнение ставится на паузу.
 
@@ -155,18 +168,18 @@ node scripts/e2e/test-localized-home.js https://emdrbilateral.ru
 **Backend**: Node.js, Express, WebSocket (ws)
 **Frontend**: Vanilla JS (ES6+), webpack, Canvas API, CSS3, Service Worker
 **i18n**: 8 языков (EN, RU, DE, ES, FR, PT, JA, ZH)
-**Quality**: ESLint 9, Stylelint, Prettier, E2E (Puppeteer)
+**Quality**: ESLint 10, Stylelint, Prettier, E2E (Puppeteer)
 **DevOps**: systemd, Nginx, Let's Encrypt, GitHub
 **Payments**: Telegram Stars (XTR)
 **VPN**: StrongSwan IKEv2/IPsec
 
 ## 📄 Лицензия
 
-[ISC](LICENSE)
+[ISC](package.json)
 
 ## 👤 Автор
 
-**Bugaev David** — [@davidbugaev](https://github.com/davidbugaev)
+**Bugaev David** — [@davidbugayov](https://github.com/davidbugayov)
 
 ---
 

@@ -3,8 +3,6 @@
 const globals = require('globals')
 const js = require('@eslint/js')
 const stylistic = require('@stylistic/eslint-plugin')
-const tsParser = require('@typescript-eslint/parser')
-const tsPlugin = require('@typescript-eslint/eslint-plugin')
 
 // Define common rules to be shared across configurations
 const commonRules = {
@@ -31,7 +29,7 @@ const commonRules = {
   '@stylistic/no-trailing-spaces': 'error',
   '@stylistic/no-extra-semi': 'error',
   '@stylistic/semi': ['error', 'never'],
-  '@stylistic/quotes': ['error', 'single'],
+  '@stylistic/quotes': ['error', 'single', { avoidEscape: true }],
   '@stylistic/quote-props': ['error', 'as-needed'],
   '@stylistic/comma-dangle': ['error', 'never'],
 
@@ -66,11 +64,7 @@ module.exports = [
       'test-results/**',
       'packages/web-client/dist/**',
       'packages/web-client/public/js/vendor/**',
-      'eslint.config.js',
-      'webpack.config.js',
-      'packages/web-client/.eslintrc.js',
-      'packages/web-client/webpack.config.js',
-      'scripts/update-version.js',
+      'packages/web-client/public/js/i18n/**',
       'jsconfig.json',
       '.scannerwork/**',
       'reports/**',
