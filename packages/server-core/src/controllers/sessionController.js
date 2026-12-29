@@ -1,4 +1,5 @@
 'use strict'
+const { isSynthetic } = require('../services/acquisition')
 
 const backgrounds = require('@emdr/shared/session-backgrounds')
 const ValidationUtils = require('../utils/validation')
@@ -43,6 +44,7 @@ function registerSessionRoutes(
   })
 
   function visitKey(req) {
+    if (isSynthetic(req)) return null
     const host = req.hostname
     if (
       !['emdrbilateral.online', 'emdrbilateral.ru'].includes(host) ||
@@ -84,7 +86,9 @@ function registerSessionRoutes(
       if (!initial.colorBg && req.body?.theme === 'light') {
         initial.colorBg = backgrounds.morning
       }
-      const session = await sessionService.createSession(initial)
+      const session = await sessionService.createSession(initial, {
+        synthetic: isSynthetic(req)
+      })
       const key = visitKey(req)
       if (key)
         analytics.recordVisit(
@@ -128,7 +132,11 @@ function registerSessionRoutes(
         })
       }
 
-      const session = sessionService.findOrCreateSession(sessionId)
+      const session = sessionService.findOrCreateSession(
+        sessionId,
+        {},
+        { synthetic: isSynthetic(req) }
+      )
       if (!session) {
         return res
           .status(400)

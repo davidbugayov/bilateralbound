@@ -36,6 +36,9 @@ async function run() {
       assert.ok(html.includes('>' + q.name + '</h'))
       assert.ok(html.includes('<p>' + q.acceptedAnswer.text + '</p>'))
     }
+    assert.ok(html.includes('#createSessionBtn'))
+    if (['en', 'es', 'ru'].includes(lang))
+      assert.ok(html.includes('class="practice-guides"'))
     assert.ok(html.includes('data-guide-consent'))
     console.log(lang, 'FAQ OK')
   }

@@ -119,6 +119,7 @@ function viewerSignals(client, sessionId, engine) {
 }
 
 function countBrowserStart(client, sessionId) {
+  if (globalThis.navigator?.webdriver) return
   let counted = false
   client.on('state_update', (state) => {
     if (

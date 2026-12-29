@@ -20,6 +20,8 @@ function report(sites, from, to) {
       visits: a.visits || 0,
       created: a.created || 0,
       copied: a.copied || 0,
+      qrShown: a.qrShown || 0,
+      shared: a.shared || 0,
       previewed: a.previewed || 0,
       viewerRequested: a.viewerRequested || 0,
       viewerJoined: a.viewerJoined || 0,
@@ -44,6 +46,42 @@ function report(sites, from, to) {
       ? ((100 * row.started) / row.visits).toFixed(1) + '%'
       : '—'
   return results
+}
+function entryReport(sites, from, to) {
+  const rows = []
+  for (const [domain, stats] of Object.entries(sites)) {
+    const groups = new Map()
+    for (const [day, sources] of Object.entries(stats.entriesByDay || {})) {
+      if (day < from || day > to) continue
+      for (const [source, data] of Object.entries(sources)) {
+        if (!groups.has(source)) groups.set(source, {})
+        groups.get(source)[day] = data
+      }
+    }
+    for (const [source, days] of groups) {
+      const row = totals(days, from, to)
+      const stages = [
+        'visits',
+        'home',
+        'created',
+        'copied',
+        'qrShown',
+        'shared',
+        'paired',
+        'started',
+        'confirmed'
+      ]
+      rows.push({
+        domain,
+        source,
+        ...Object.fromEntries(stages.map((k) => [k, row[k] || 0])),
+        startRate: row.visits
+          ? ((100 * (row.started || 0)) / row.visits).toFixed(1) + '%'
+          : '—'
+      })
+    }
+  }
+  return rows
 }
 function channelReport(sites, from, to) {
   const groups = {},
@@ -185,7 +223,7 @@ if (require.main === module) {
     const cmd =
       'curl -fsS --max-time 8 http://localhost:' +
       port +
-      '/api/analytics | python3 -c \'import json,sys;r=json.load(sys.stdin);print(json.dumps({k:r.get(k,{}) for k in ("channelsByDay","aiByDay","audienceByDay","funnelByCreationDay","setupByCreationDay")}))\''
+      '/api/analytics | python3 -c \'import json,sys;r=json.load(sys.stdin);print(json.dumps({k:r.get(k,{}) for k in ("entriesByDay","excludedByDay","channelsByDay","aiByDay","audienceByDay","funnelByCreationDay","setupByCreationDay")}))\''
     sites[domain] = JSON.parse(
       execFileSync('ssh', ['-o', 'BatchMode=yes', 'vps', cmd], {
         encoding: 'utf8'
@@ -220,6 +258,7 @@ if (require.main === module) {
     )
     const { confirmed = 0, opened = 0, shown = 0, unobserved = 0 } = starts
     sessions[domain] = {
+      excludedTests: totals(stats.excludedByDay || {}, from, to).synthetic || 0,
       created,
       controllers,
       paired,
@@ -246,17 +285,22 @@ if (require.main === module) {
   console.table(channels.quality)
   console.table(rows)
   console.log(
+    'Первый источник на публичных страницах. home — дошли до главной. Действия приглашения могут пересекаться.'
+  )
+  console.table(entryReport(sites, from, to))
+  console.log(
     'ИИ — визиты с согласием на публичных страницах по первому источнику. Старт требует подключения обеих сторон. Ноль визитов означает отсутствие зарегистрированных переходов.'
   )
   console.table(aiReport(sites, from, to))
   console.log(
-    'Все серверные сессии по дате создания UTC, включая тесты. Этап проверки для первого старта. unobserved — данных о проверке нет.'
+    'Все серверные сессии по дате создания UTC, без распознанных автотестов с версии 2.39.927. Этап проверки для первого старта. unobserved — данных о проверке нет.'
   )
   console.table(sessions)
   console.log(
-    'firstStarts и repeatStarts — первые и повторные запуски всех сессий по дате создания, включая тесты. Rejoins — повторные подключения. Сумма доменов не является числом уникальных людей.'
+    'firstStarts и repeatStarts — первые и повторные запуски всех сессий по дате создания, без распознанных автотестов с версии 2.39.927. Rejoins — повторные подключения. Сумма доменов не является числом уникальных людей.'
   )
 }
 module.exports = report
+module.exports.entryReport = entryReport
 module.exports.aiReport = aiReport
 module.exports.channelReport = channelReport

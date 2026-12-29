@@ -20,6 +20,6 @@ module.exports = function guideAnalytics(lang) {
   .cookie-consent--hidden{display:none}
   </style>
   <script defer src="/js/network/csrf.js"></script>
-  <script defer src="/js/analytics/audience.js?v=3"></script>
+  <script defer src="/js/analytics/audience.js?v=4"></script>
   <script defer src="/js/ui/cookie-consent.js?v=guide1" data-guide-consent data-text="${text.replaceAll('"', '&quot;')}" data-accept="${accept}" data-decline="${decline}"></script>`
 }

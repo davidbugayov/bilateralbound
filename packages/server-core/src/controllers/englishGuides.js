@@ -240,6 +240,8 @@ li{margin-block:.65rem}aside{border-left:3px solid #22d3ee;padding:1rem;backgrou
 <aside>${guide.tip}</aside>
 ${guide.extra ? `<h2>${guide.extra[0]}</h2><p>${guide.extra[1]}</p>` : ''}
 <p>${plan}</p>
+<p>${ru ? 'Создайте сессию и отправьте клиенту ссылку или покажите QR-код. Панель управления останется у вас.' : es ? 'Crea una sesión y envía el enlace al cliente o muéstrale el código QR. El panel de control se queda contigo.' : 'Create a session and send your client the link or show them the QR code. You keep the controls.'}</p>
+<a class="start" href="${home}#createSessionBtn">${start}</a>
 </main><footer>${links(guide, lang)}<p><a href="/emdr-faq/${lang}">${ru ? 'Вопросы о тренажёре' : es ? 'Preguntas frecuentes' : 'Frequently asked questions'}</a></p></footer></body></html>`
       return res.type('html').send(html)
     })

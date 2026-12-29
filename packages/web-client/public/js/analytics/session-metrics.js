@@ -40,6 +40,13 @@ void (function () {
     // Store both values as categories in the goal parameters report.
     globalThis.ym?.(id, 'reachGoal', 'session_started', {
       clientSetupConfirmed: String(event.data.clientSetupConfirmed),
+      firstSource:
+        typeof event.data.firstSource === 'string' &&
+        /^(chatgpt|perplexity|copilot|gemini|alice|claude|google|yandex|bing|telegram|referral|direct)$/.test(
+          event.data.firstSource
+        )
+          ? event.data.firstSource
+          : 'unknown',
       site: location.hostname,
       startKind: started ? 'repeat_on_page' : 'first_on_page'
     })

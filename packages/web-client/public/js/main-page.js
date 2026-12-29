@@ -45,9 +45,11 @@ void (function () {
       } catch {
         // Storage may be disabled in private browsing.
       }
+      const visitHeaders = globalThis.bbVisitHeaders?.() || {}
       const response = await globalThis.csrfFetch('/api/session', {
         headers: {
-          ...globalThis.bbVisitHeaders?.(),
+          ...visitHeaders,
+          ...(navigator.webdriver ? { 'X-BB-Test': '1' } : {}),
           'Content-Type': 'application/json'
         },
         method: 'POST',
@@ -116,6 +118,15 @@ void (function () {
         return
       }
 
+      try {
+        const visit = JSON.parse(sessionStorage.getItem('bb_home_visit'))
+        if (visit?.id && visit.id === visitHeaders['X-BB-Visit']) {
+          visit.controller = '/c/' + sessionId
+          sessionStorage.setItem('bb_home_visit', JSON.stringify(visit))
+        }
+      } catch {
+        // Session creation works without browser storage.
+      }
       // Track session creation in Metrika (via event system)
       try {
         globalThis.dispatchEvent(new CustomEvent('bb_metrika_session_created'))

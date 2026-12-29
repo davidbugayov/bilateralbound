@@ -1,4 +1,5 @@
 'use strict'
+const { isSynthetic } = require('../services/acquisition')
 
 const path = require('node:path')
 const crypto = require('node:crypto')
@@ -297,7 +298,11 @@ function registerStaticRoutes(
   // paywall overlay script injected before </body>.
   app.get('/s/:sessionId', async (req, res) => {
     const { sessionId } = req.params
-    const session = sessionService.findOrCreateSession(sessionId)
+    const session = sessionService.findOrCreateSession(
+      sessionId,
+      {},
+      { synthetic: isSynthetic(req) }
+    )
     let html = localizationService.getLocalizedHtml('viewer', req, session)
     html = await applyAccess(req, res, sessionId, html)
     if (res.statusCode === 200 && req.method === 'GET') {
@@ -319,7 +324,11 @@ function registerStaticRoutes(
   // On deny: serve the real content page with a paywall overlay injected.
   app.get('/c/:sessionId', async (req, res) => {
     const { sessionId } = req.params
-    const session = sessionService.findOrCreateSession(sessionId)
+    const session = sessionService.findOrCreateSession(
+      sessionId,
+      {},
+      { synthetic: isSynthetic(req) }
+    )
     let html = localizationService.getLocalizedHtml('controller', req, session)
     html = await applyAccess(req, res, sessionId, html)
     html = injectWsToken(html, sessionId, 'controller')

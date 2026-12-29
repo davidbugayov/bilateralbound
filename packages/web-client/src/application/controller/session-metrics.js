@@ -12,8 +12,28 @@ function trackSessionStart(confirmed) {
   }
 
   const send = () => {
+    let firstSource = 'unknown'
+    try {
+      if (localStorage.getItem('bb_cookie_consent') !== 'accepted') return
+      const visit = JSON.parse(sessionStorage.getItem('bb_home_visit'))
+      const source = visit?.group?.slice(2)
+      if (
+        visit?.controller === location.pathname &&
+        visit.until > Date.now() &&
+        typeof source === 'string' &&
+        /^(chatgpt|perplexity|copilot|gemini|alice|claude|google|yandex|bing|telegram|referral|direct)$/.test(
+          source
+        )
+      )
+        firstSource = source
+    } catch {
+      // No attribution when storage is unavailable.
+    }
     // A sandboxed frame has an opaque origin.
-    frame.contentWindow.postMessage({ clientSetupConfirmed: confirmed }, '*')
+    frame.contentWindow.postMessage(
+      { clientSetupConfirmed: confirmed, firstSource },
+      '*'
+    )
   }
 
   if (!frame) {

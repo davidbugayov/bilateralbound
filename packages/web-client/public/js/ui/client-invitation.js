@@ -7,11 +7,11 @@ void (function () {
   const viewer = document.getElementById('view')
   if (!details || !message || !button || !viewer) return
 
-  let copied = false
-  function reportCopy() {
+  const sent = new Set()
+  function reportAction(metric) {
     try {
       if (
-        copied ||
+        sent.has(metric) ||
         !['emdrbilateral.online', 'emdrbilateral.ru'].includes(
           location.hostname
         ) ||
@@ -19,25 +19,35 @@ void (function () {
       )
         return
       const visit = JSON.parse(sessionStorage.getItem('bb_home_visit'))
-      if (!visit?.id || !(visit.until > Date.now())) return
-      copied = true
+      if (
+        !visit?.id ||
+        visit.controller !== location.pathname ||
+        !(visit.until > Date.now())
+      )
+        return
+      sent.add(metric)
       globalThis
-        .csrfFetch('/api/audience/copied', {
-          method: 'POST',
-          headers: { 'X-BB-Visit': visit.id },
-          keepalive: true
-        })
+        .csrfFetch(
+          metric === 'copied' ? '/api/audience/copied' : '/api/audience/metric',
+          {
+            method: 'POST',
+            headers: { 'X-BB-Visit': visit.id, 'X-BB-Metric': metric },
+            keepalive: true
+          }
+        )
         .then((response) => {
-          copied = response.ok
+          if (!response.ok) sent.delete(metric)
         })
         .catch(() => {
-          copied = false
+          sent.delete(metric)
         })
     } catch {
-      copied = false
+      sent.delete(metric)
     }
   }
-  globalThis.addEventListener('bb_viewer_link_copied', reportCopy)
+  globalThis.addEventListener('bb_viewer_link_copied', () =>
+    reportAction('copied')
+  )
 
   const preview = document.getElementById('tryViewer')
   const notice = document.getElementById('selfViewNotice')
@@ -115,15 +125,19 @@ void (function () {
 
   const dialog = document.getElementById('inviteDialog')
   const canvas = document.getElementById('inviteCode')
-  document.getElementById('inviteQR').addEventListener('click', () => {
+  function showQR() {
     if (!refresh()) return
     if (!globalThis.drawInviteCode || !dialog.showModal) {
+      if (!options.open) options.showModal()
       details.open = true
       return
     }
     globalThis.drawInviteCode(canvas, viewer.value)
     dialog.showModal()
-  })
+    reportAction('qrShown')
+  }
+  document.getElementById('inviteQR').addEventListener('click', showQR)
+  document.getElementById('inviteQuickQR').addEventListener('click', showQR)
   dialog.addEventListener('close', () => {
     canvas.width = 0
   })
@@ -135,6 +149,7 @@ void (function () {
         text: message.value.trim(),
         url: viewer.value
       })
+      reportAction('shared')
     } catch (error) {
       if (error.name !== 'AbortError') await copyText(share)
     }
@@ -175,7 +190,7 @@ void (function () {
       : [message.value.trim(), viewer.value].filter(Boolean).join('\n\n')
     try {
       await navigator.clipboard.writeText(value)
-      reportCopy()
+      reportAction('copied')
       feedback(
         target,
         linkOnly ? 'controller.linkCopied' : 'controller.inviteCopied'

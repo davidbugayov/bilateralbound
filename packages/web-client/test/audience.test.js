@@ -99,7 +99,14 @@ test('session metrics send a sanitized hit and both goal values only from the sa
     }
     vm.runInNewContext(script, context)
     const send = (source, url, value) =>
-      receive({ source, origin: url, data: { clientSetupConfirmed: value } })
+      receive({
+        source,
+        origin: url,
+        data: {
+          clientSetupConfirmed: value,
+          firstSource: 'https://private.invalid/c/secret'
+        }
+      })
     send({}, origin, true)
     send(parent, 'https://other.invalid', false)
     send(parent, origin, 'false')
@@ -129,6 +136,7 @@ test('session metrics send a sanitized hit and both goal values only from the sa
         {
           site: hostname,
           clientSetupConfirmed: value,
+          firstSource: 'unknown',
           startKind: value === 'true' ? 'first_on_page' : 'repeat_on_page'
         }
       ])
@@ -225,4 +233,23 @@ test('channel and demo variant are consent gated and contain no URL details', ()
     run(site, 'declined').context.bbVisitHeaders()['X-BB-Group'],
     undefined
   )
+})
+
+test('search landings keep the original channel through home', () => {
+  const hostname = 'emdrbilateral.online'
+  const first = run(hostname, 'accepted', '', {
+    location: { hostname, pathname: '/emdr-faq/en', search: '' },
+    document: { referrer: 'https://www.google.com/search?q=private' }
+  })
+  const headers = first.requests[0][2]
+  assert.equal(headers['X-BB-Entry'], 'landing')
+  assert.match(headers['X-BB-Group'], /^o[AB]google$/)
+  const home = run(hostname, 'accepted', '', {
+    sessionStorage: first.context.sessionStorage
+  })
+  assert.equal(
+    home.context.bbVisitHeaders()['X-BB-Group'],
+    headers['X-BB-Group']
+  )
+  assert.doesNotMatch(JSON.stringify([...first.store]), /private/)
 })

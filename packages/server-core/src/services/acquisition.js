@@ -9,4 +9,10 @@ function splitInvoice(payload) {
     ? { payload: 'client:' + match[1], group: match[2] }
     : { payload }
 }
-module.exports = { validGroup, splitInvoice }
+function isSynthetic(req) {
+  return (
+    req.get('x-bb-test') === '1' ||
+    /HeadlessChrome/i.test(req.get('user-agent') || '')
+  )
+}
+module.exports = { isSynthetic, validGroup, splitInvoice }

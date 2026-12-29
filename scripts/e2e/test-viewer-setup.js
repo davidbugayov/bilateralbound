@@ -165,9 +165,18 @@ async function run() {
         globalThis.testSetupConfirmed = event.detail.clientSetupConfirmed
       })
     })
-    await therapist.evaluate(() =>
+    await therapist.evaluate((live) => {
       localStorage.setItem('bb_cookie_consent', 'accepted')
-    )
+      if (!live)
+        sessionStorage.setItem(
+          'bb_home_visit',
+          JSON.stringify({
+            controller: globalThis.location.pathname,
+            group: 'oAgoogle',
+            until: Date.now() + 60000
+          })
+        )
+    }, liveMetrika)
     await therapist.bringToFront()
     await therapist.click('#playPauseBtn')
     await viewer.waitForFunction(
@@ -210,6 +219,8 @@ async function run() {
       polling
     )
     await therapist.bringToFront()
+    if (!liveMetrika)
+      await therapist.evaluate(() => sessionStorage.removeItem('bb_home_visit'))
     await therapist.click('#playPauseBtn')
     await nextViewer.waitForFunction(
       () => globalThis.physicsEngine.state.paused === false,
@@ -274,6 +285,7 @@ async function run() {
             {
               clientSetupConfirmed: 'true',
               site: new URL(base).hostname,
+              firstSource: 'google',
               startKind: 'first_on_page'
             }
           ],
@@ -284,6 +296,7 @@ async function run() {
             {
               clientSetupConfirmed: 'false',
               site: new URL(base).hostname,
+              firstSource: 'unknown',
               startKind: 'repeat_on_page'
             }
           ]

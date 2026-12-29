@@ -28,6 +28,8 @@ class AnalyticsCollector {
     this.setupByCreationDay = {}
     this.funnelByCreationDay = {}
     this.aiByDay = {}
+    this.excludedByDay = {}
+    this.entriesByDay = {}
     this.channelsByDay = {}
     this.audienceByDay = {}
     this._visits = new Map()
@@ -81,6 +83,8 @@ class AnalyticsCollector {
         this.funnelByCreationDay = data.funnelByCreationDay || {}
         this.channelsByDay = data.channelsByDay || {}
         this.aiByDay = data.aiByDay || {}
+        this.excludedByDay = data.excludedByDay || {}
+        this.entriesByDay = data.entriesByDay || {}
         this.audienceByDay = data.audienceByDay || {}
         this.setupByCreationDay = data.setupByCreationDay || {}
         this.sessionTimestamps = data.sessionTimestamps || []
@@ -120,6 +124,8 @@ class AnalyticsCollector {
           ),
           channelsByDay: this.channelsByDay,
           aiByDay: this.aiByDay,
+          excludedByDay: this.excludedByDay,
+          entriesByDay: this.entriesByDay,
           audienceByDay: this.audienceByDay,
           funnelByCreationDay: this.funnelByCreationDay,
           setupByCreationDay: this.setupByCreationDay,
@@ -163,7 +169,8 @@ class AnalyticsCollector {
       !visit?.channel ||
       visit.until <= Date.now() ||
       typeof metric !== 'string' ||
-      !/^(demo|checkout|D0|D7|D30|(CLS|INP|LCP)_(good|poor|needs-improvement))$/.test(
+      (!visit.created && (metric === 'shared' || metric === 'qrShown')) ||
+      !/^(shared|qrShown|demo|checkout|D0|D7|D30|(CLS|INP|LCP)_(good|poor|needs-improvement))$/.test(
         metric
       )
     )
@@ -182,7 +189,7 @@ class AnalyticsCollector {
       'alice',
       'claude'
     ].includes(source)
-    if (landing && !ai) return false
+    if (landing && !ai && !validGroup(group)) return false
     if (
       typeof key !== 'string' ||
       !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(key)
@@ -197,6 +204,11 @@ class AnalyticsCollector {
     if (!visit) {
       const day = new Date(now).toISOString().slice(0, 10)
       visit = { day, until: now + 1800000 }
+      if (validGroup(group)) {
+        const sources = (this.entriesByDay[day] ??= {})
+        visit.entry = sources[group.slice(2)] ??= { visits: 0 }
+        visit.entry.visits++
+      }
       if (ai) {
         const sources = (this.aiByDay[day] ??= {})
         visit.ai = sources[source] ??= { visits: 0 }
@@ -209,6 +221,7 @@ class AnalyticsCollector {
       for (const history of [
         this.audienceByDay,
         this.aiByDay,
+        this.entriesByDay,
         this.channelsByDay
       ])
         for (const date of Object.keys(history))
@@ -228,6 +241,7 @@ class AnalyticsCollector {
         returning: 0
       }
       visit.row.visits++
+      if (visit.entry) visit.entry.home = (visit.entry.home || 0) + 1
     }
     const meta = this._sessionMeta.get(sessionId)
     if (meta && !meta.visit) {
@@ -244,6 +258,7 @@ class AnalyticsCollector {
     visit[stage] = true
     visit.row[stage] = (visit.row[stage] || 0) + 1
     if (visit.channel) visit.channel[stage] = (visit.channel[stage] || 0) + 1
+    if (visit.entry) visit.entry[stage] = (visit.entry[stage] || 0) + 1
     if (visit.ai) visit.ai[stage] = (visit.ai[stage] || 0) + 1
   }
 
@@ -264,7 +279,19 @@ class AnalyticsCollector {
     this._persist()
   }
 
-  recordSessionCreated(sessionId) {
+  recordSessionCreated(sessionId, synthetic = false) {
+    if (synthetic) {
+      const day = new Date().toISOString().slice(0, 10)
+      const row = (this.excludedByDay[day] ??= { synthetic: 0 })
+      row.synthetic++
+      const cutoff = new Date(Date.now() - 90 * 86400000)
+        .toISOString()
+        .slice(0, 10)
+      for (const date of Object.keys(this.excludedByDay))
+        if (date < cutoff) delete this.excludedByDay[date]
+      this._persist()
+      return
+    }
     this.totalSessionsCreated++
     this.sessionTimestamps.push(Date.now())
     // Trim entries older than 90 days to cap memory
@@ -574,6 +601,8 @@ class AnalyticsCollector {
       },
       channelsByDay: this.channelsByDay,
       aiByDay: this.aiByDay,
+      excludedByDay: this.excludedByDay,
+      entriesByDay: this.entriesByDay,
       audienceByDay: this.audienceByDay,
       funnelByCreationDay: this.funnelByCreationDay,
       setupByCreationDay: this.setupByCreationDay,

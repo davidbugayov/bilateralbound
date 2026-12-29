@@ -58,6 +58,16 @@ async function run() {
           text: strings.controller.inviteText,
           url: link
         })
+        await page.locator('#inviteQuickQR').setTimeout(4000).click()
+        await page.waitForSelector('#inviteDialog[open]', { timeout: 2000 })
+        assert.ok(await page.$eval('#inviteCode', (c) => c.width > 100))
+        await page.click('#inviteDialog button')
+        assert.ok(
+          await page.$eval(
+            '#inviteMore',
+            (b) => b.getBoundingClientRect().right <= globalThis.innerWidth
+          )
+        )
         await page.locator('#inviteMore').click()
         await page.locator('#inviteQR').setTimeout(4000).click()
         await page.waitForSelector('#inviteDialog[open]', { timeout: 2000 })

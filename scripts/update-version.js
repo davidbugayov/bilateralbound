@@ -57,6 +57,7 @@ function updateHtmlFiles(version, hash) {
   const htmlFiles = [
     'index.html',
     'session-controller.html',
+    'session-metrics.html',
     'viewer.html',
     'breathing.html',
     'meditation.html',

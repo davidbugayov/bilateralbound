@@ -4316,6 +4316,11 @@ body:is([data-accent='mint'], [data-accent='plum'])
   grid-column: 1 / -1;
 }
 
+#deskInvite:not([hidden]):has(.disconnected) {
+  grid-template-columns: minmax(0, 1fr) 48px 48px;
+}
+
+#deskInvite:has(.connected) #inviteQuickQR,
 #deskInvite:has(.connected) #inviteShare,
 #deskInvite[hidden],
 #tryViewer[hidden] {
@@ -4344,6 +4349,7 @@ body:is([data-accent='mint'], [data-accent='plum'])
   min-height: 48px;
 }
 
+#deskInvite #inviteQuickQR,
 #deskInvite #inviteMore {
   border: 1px solid #71839b;
   min-height: 48px;

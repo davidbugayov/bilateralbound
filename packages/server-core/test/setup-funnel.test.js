@@ -252,3 +252,54 @@ test('attribute valid groups, count visits and metrics once, combine bot and web
   assert.equal(quality[0].CLS, '1/1')
   assert.equal(rows[0].site, 'emdrbilateral.ru')
 })
+
+test('landing attribution survives the home page and invite actions count once', () => {
+  const stats = new TestCollector()
+  const key = '00000000-0000-4000-8000-000000000001'
+  assert.ok(stats.recordVisit(key, undefined, undefined, true, 'oAgoogle'))
+  assert.deepEqual(stats.audienceByDay, {})
+  stats.recordVisit(key, undefined, undefined, false, 'oAgoogle')
+  assert.equal(stats.recordMetric(key, 'shared'), false)
+  stats.recordSessionCreated('real')
+  stats.recordVisit(key, 'real', undefined, false, 'oAgoogle')
+  for (const metric of ['qrShown', 'shared', 'qrShown'])
+    assert.ok(stats.recordMetric(key, metric))
+  stats.recordControllerConnected('real')
+  stats.recordViewerConnected('real')
+  stats.recordFirstStart('real')
+  const { entryReport } = require('../../../scripts/audience')
+  assert.deepEqual(entryReport({ online: stats.getStats(0) }, '2000', '2099'), [
+    {
+      domain: 'online',
+      source: 'google',
+      visits: 1,
+      home: 1,
+      created: 1,
+      qrShown: 1,
+      shared: 1,
+      copied: 0,
+      paired: 1,
+      started: 1,
+      confirmed: 0,
+      startRate: '100.0%'
+    }
+  ])
+})
+
+test('synthetic creations do not enter the funnel', () => {
+  const { isSynthetic } = require('../src/services/acquisition')
+  for (const headers of [
+    { 'user-agent': 'HeadlessChrome/123' },
+    { 'x-bb-test': '1' }
+  ])
+    assert.ok(isSynthetic({ get: (k) => headers[k] }))
+  assert.equal(isSynthetic({ get: () => undefined }), false)
+  const stats = new TestCollector()
+  stats.recordSessionCreated('test', true)
+  stats.recordControllerConnected('test')
+  stats.recordViewerConnected('test')
+  stats.recordFirstStart('test')
+  const data = stats.getStats(0)
+  assert.deepEqual(data.funnelByCreationDay, {})
+  assert.deepEqual(Object.values(data.excludedByDay), [{ synthetic: 1 }])
+})

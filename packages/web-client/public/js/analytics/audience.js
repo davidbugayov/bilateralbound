@@ -121,9 +121,9 @@ void (function () {
       )
         return {}
       const visit = currentVisit()
-      if (!visit || (!home && !visit.source)) return {}
+      if (!visit) return {}
       const headers = { 'X-BB-Visit': visit.id }
-      if (home && visit.group) headers['X-BB-Group'] = visit.group
+      if (visit.group) headers['X-BB-Group'] = visit.group
       if (visit.source && sources.get(visit.source) === visit.source)
         headers['X-BB-AI'] = visit.source
       if (!home) headers['X-BB-Entry'] = 'landing'
