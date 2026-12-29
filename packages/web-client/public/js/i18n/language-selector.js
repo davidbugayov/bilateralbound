@@ -43,8 +43,16 @@ const LanguageSelector = (function () {
       return
     }
 
-    const currentLang = detectCurrentLanguage()
-    updateCurrentLanguage(currentLang)
+    updateCurrentLanguage(detectCurrentLanguage())
+    let pendingLanguage
+    const i18n = globalThis.i18n
+    if (i18n?.ready && !i18n.isReady) {
+      // The server-rendered menu can be used before the initial dictionary arrives.
+      i18n.ready(() => {
+        if (pendingLanguage) changeLanguage(pendingLanguage)
+        else updateCurrentLanguage(i18n.currentLanguage)
+      })
+    }
 
     function setOpen(open) {
       dropdown.hidden = !open
@@ -69,7 +77,12 @@ const LanguageSelector = (function () {
       option.addEventListener('click', () => {
         setOpen(false)
         btn.focus()
-        changeLanguage(option.dataset.lang)
+        if (i18n?.ready && !i18n.isReady) {
+          pendingLanguage = option.dataset.lang
+          updateCurrentLanguage(pendingLanguage)
+        } else {
+          changeLanguage(option.dataset.lang)
+        }
       })
     }
 
@@ -345,67 +358,15 @@ const LanguageSelector = (function () {
   }
 })()
 
-// Инициализируем после готовности i18n и DOM
-;(function () {
-  if (globalThis?.window === undefined) return
-
-  let initialized = false
-  let domListenerAdded = false
-
-  const initSelector = () => {
-    if (initialized) return
-    initialized = true
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', LanguageSelector.init, {
+      once: true
+    })
+  } else {
     LanguageSelector.init()
   }
-
-  // Если i18n уже готов, инициализируем сразу
-  if (globalThis.i18n?.isReady) {
-    if (document.readyState === 'loading') {
-      if (!domListenerAdded) {
-        domListenerAdded = true
-        document.addEventListener('DOMContentLoaded', initSelector, {
-          once: true
-        })
-      }
-    } else {
-      initSelector()
-    }
-  } else {
-    // Ждем события i18nReady
-    globalThis.addEventListener(
-      'i18nReady',
-      () => {
-        if (document.readyState === 'loading') {
-          if (!domListenerAdded) {
-            domListenerAdded = true
-            document.addEventListener('DOMContentLoaded', initSelector, {
-              once: true
-            })
-          }
-        } else {
-          initSelector()
-        }
-      },
-      { once: true }
-    )
-
-    // Fallback на случай если событие не сработает
-    setTimeout(() => {
-      if (!initialized) {
-        if (document.readyState === 'loading') {
-          if (!domListenerAdded) {
-            domListenerAdded = true
-            document.addEventListener('DOMContentLoaded', initSelector, {
-              once: true
-            })
-          }
-        } else {
-          initSelector()
-        }
-      }
-    }, 2000)
-  }
-})()
+}
 
 // Expose globally for debugging
 if (typeof globalThis !== 'undefined') {

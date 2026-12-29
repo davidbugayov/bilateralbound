@@ -17,7 +17,11 @@ async function run() {
     const tags = []
     await page.setBypassServiceWorker(true)
     await page.setRequestInterception(true)
-    page.on('request', (request) => {
+    let releaseDictionary
+    const firstSelection = new Promise((resolve) => {
+      releaseDictionary = resolve
+    })
+    page.on('request', async (request) => {
       const url = new URL(request.url())
       if (
         url.hostname === 'mc.yandex.ru' &&
@@ -31,6 +35,7 @@ async function run() {
       }
       if (url.origin !== base || request.method() !== 'GET')
         return request.abort()
+      if (url.pathname === '/locales/es/common.json') await firstSelection
       return request.continue()
     })
     await page.goto(base + '/?lang=es', { referer: 'https://www.google.com/' })
@@ -38,6 +43,7 @@ async function run() {
       await page.locator('#languageSelectorBtn').click()
       await page.waitForSelector('#languageDropdown:not([hidden])')
       await page.locator('.language-option[data-lang="' + lang + '"]').click()
+      releaseDictionary()
       await page.waitForFunction(
         (l) =>
           document.documentElement.lang === l &&
