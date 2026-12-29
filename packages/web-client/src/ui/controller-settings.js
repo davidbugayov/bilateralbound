@@ -4,7 +4,7 @@
  * Генерирует уникальный идентификатор сессии
  * @returns {string} Уникальный ID сессии
  */
-/* global debugWarn, debugError, globalThis, crypto, togglePlayPause, setDirection, document, Blob, URL, localStorage, prompt, WS_MSG */
+/* global debugWarn, debugError, globalThis, crypto, setDirection, document, Blob, URL, localStorage, prompt, WS_MSG */
 
 function _generateId() {
   if (crypto?.randomUUID) {
@@ -476,7 +476,7 @@ class ControllerSettingsManager {
     if (document.body.classList.contains('sub-dialog-open')) return
     if (
       event.target.closest?.(
-        'input, textarea, dialog, .speed-step, #settingsModal, #deskInvite, #selfViewNotice'
+        'input, textarea, select, [contenteditable], dialog, .speed-step, #settingsModal, #deskInvite, #selfViewNotice'
       )
     )
       return
@@ -494,12 +494,6 @@ class ControllerSettingsManager {
       return
     }
     switch (event.key) {
-      case ' ':
-        event.preventDefault()
-        if (typeof togglePlayPause === 'function') {
-          togglePlayPause()
-        }
-        break
       case 'ArrowUp':
       case 'ArrowDown':
       case 'ArrowLeft':

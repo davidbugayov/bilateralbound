@@ -66,7 +66,9 @@ function updatePlayPauseButton() {
 function syncFsPlayPauseButton() {
   const fsBtn = document.getElementById('fsPlayPauseBtn')
   if (!fsBtn) return
-  fsBtn.textContent = _isPlaying ? '⏸' : '▶️'
+  fsBtn.dataset.i18n = _isPlaying ? 'controller.stop' : 'controller.start'
+  fsBtn.textContent =
+    globalThis.i18n?.t(fsBtn.dataset.i18n) || (_isPlaying ? 'Stop' : 'Start')
   fsBtn.classList.toggle('playing', _isPlaying)
 }
 

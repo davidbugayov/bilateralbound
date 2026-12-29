@@ -107,19 +107,19 @@ body.light-theme:not([data-accent='mint'], [data-accent='plum'])
 }
 
 body .controller-layout #playPauseBtn,
-body #previewFsPanel #fsPlayPauseBtn {
+body #previewOverlay #fsPlayPauseBtn {
   animation: none !important;
   box-shadow: none !important;
 }
 
 body .controller-layout #playPauseBtn.playing,
-body #previewFsPanel #fsPlayPauseBtn.playing {
+body #previewOverlay #fsPlayPauseBtn.playing {
   background: #ffcb9c !important;
   color: #482507;
 }
 
 body.light-theme .controller-layout #playPauseBtn.playing,
-body.light-theme #previewFsPanel #fsPlayPauseBtn.playing {
+body.light-theme #previewOverlay #fsPlayPauseBtn.playing {
   background: #993e13 !important;
   color: #fff;
 }
@@ -183,6 +183,7 @@ body
   box-shadow: none;
 }
 
+#ballColorControl .color-btn[aria-pressed='true']::after,
 #bgColorControl .color-btn.active::after,
 #previewFsPanel .color-btn[aria-pressed='true']::after {
   content: '✓';
@@ -443,24 +444,8 @@ body.light-theme > header.controller-header {
 }
 
 #speedControl .speed-control::before,
-.controller-layout
-  .dir-btn:is(
-    [data-mode='diagRL'],
-    [data-mode='diagRLL'],
-    [data-mode='infinity']
-  )
-  .dir-icon {
+.controller-layout .dir-btn .dir-lbl {
   display: none;
-}
-
-.controller-layout
-  .dir-btn:is(
-    [data-mode='diagRL'],
-    [data-mode='diagRLL'],
-    [data-mode='infinity']
-  )
-  .dir-lbl {
-  font-size: 1rem;
 }
 
 @media (width > 900px) {
@@ -484,23 +469,6 @@ body.light-theme > header.controller-header {
 
   .controller-layout .session-actions-row .session-start-btn {
     border-radius: 100px !important;
-  }
-}
-
-@media (width <= 900px) {
-  .controller-layout
-    .dir-btn:is([data-mode='diagRL'], [data-mode='diagRLL'])
-    .dir-icon {
-    display: block;
-  }
-
-  .controller-layout
-    .dir-btn:is([data-mode='diagRL'], [data-mode='diagRLL'])
-    .dir-lbl {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
   }
 }
 
@@ -531,13 +499,15 @@ body.light-theme > header.controller-header {
 
 #previewFsPanel .fs-seg-btn:hover,
 #previewFsPanel .fs-seg-btn.active,
-#previewFsPanel #fsPlayPauseBtn:not(.playing) {
+#previewOverlay #fsPlayPauseBtn:not(.playing) {
   background: var(--mint);
   color: #09262a;
 }
 
-#previewFsPanel #fsDirRandom {
+#previewFsPanel #fsCurrentDirection {
   grid-column: 1 / -1;
+  color: var(--mint);
+  font-size: 14px;
 }
 
 #previewFullscreenCanvas[data-scene='night']
@@ -547,4 +517,257 @@ body.light-theme > header.controller-header {
   + #previewFsPanel
   [data-scene='morning'] {
   border-color: #31c9ae;
+}
+
+.controller-layout .motion-icon {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.controller-layout .dir-btns .dir-btn {
+  min-height: 44px;
+  padding: 0;
+  transform: none;
+  color: #c9dbef;
+}
+
+.light-theme .controller-layout .dir-btns .dir-btn {
+  color: #354e70;
+  border: 1px solid #c9d7e6;
+}
+
+.light-theme .controller-layout .dir-btns .dir-btn.active {
+  color: #07574f;
+  border: 2px solid #14665e;
+  background: #d3f6eb;
+}
+
+.controller-layout #currentDirectionDisplay {
+  margin-inline-start: auto;
+  font-size: 14px;
+  text-align: end;
+  font-weight: 600;
+  color: var(--mint);
+}
+
+.light-theme .controller-layout #currentDirectionDisplay {
+  color: #14665e;
+}
+
+body.light-theme #bbCounters :is(#bbTimer, #bbSets, #bbPasses) {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.controller-header #settingsBtn,
+#previewWrap .preview-fs-btn {
+  width: 44px;
+  height: 44px;
+}
+
+.controller-layout :is(button, summary, input):focus-visible {
+  outline: 3px solid #83bcff;
+  outline-offset: 2px;
+}
+
+.light-theme .controller-layout :is(button, summary, input):focus-visible {
+  outline-color: #1d4ed8;
+}
+
+#previewOverlay .fs-toolbar {
+  position: absolute;
+  inset: max(10px, env(safe-area-inset-top)) 10px auto;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#previewOverlay .fs-toolbar button {
+  position: static;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 1px solid #657c98;
+  border-radius: 22px;
+  margin: 0;
+  min-height: 44px;
+  background: #102037;
+  color: #eef6ff;
+  box-shadow: none;
+  font-weight: 600;
+}
+
+#previewOverlay #fsSettings {
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+#previewOverlay #fsSettings[aria-expanded='true'] {
+  color: var(--mint);
+  border-color: currentcolor;
+}
+
+#previewOverlay #fsPlayPauseBtn {
+  width: min(36vw, 180px);
+  font-size: 16px;
+  padding: 6px;
+  border: 0;
+}
+
+#fsPauseRequested {
+  position: absolute;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  border-radius: 16px;
+  padding: 8px 14px;
+  background: #ffcb9c;
+  color: #482507;
+  font-weight: 600;
+  z-index: 3;
+}
+
+#previewFsPanel[hidden] {
+  display: none;
+}
+
+#previewOverlay #previewFsPanel {
+  box-sizing: border-box;
+  top: max(66px, env(safe-area-inset-top) + 56px);
+  max-height: calc(100dvh - 82px - env(safe-area-inset-top));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+#fsCurSid {
+  touch-action: none;
+  cursor: grab;
+}
+
+#fsSpeed {
+  min-width: 0;
+  height: 44px;
+  accent-color: var(--mint);
+}
+
+#fsSpeedValue {
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controller-layout *,
+  .controller-header * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+#previewFsPanel .fs-btn-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+#previewFsPanel .fs-seg-btn {
+  padding: 0;
+  min-width: 0;
+}
+
+#previewFsPanel .fs-size-btn {
+  min-height: 44px;
+}
+
+#previewFsPanel .fs-control-group--colors {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+#previewFsPanel .fs-label {
+  grid-column: 1/-1;
+}
+
+#previewFsPanel .fs-color-btn {
+  width: 100%;
+  height: 32px;
+}
+
+.controller-layout .controls-title:has(#currentDirectionDisplay) {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.controller-layout:has(#viewerStatus.disconnected) .preview-dot {
+  background: #94a3b8;
+  box-shadow: none;
+  animation: none;
+}
+
+#deskTabs button {
+  min-height: 44px;
+}
+
+body:not(.light-theme)
+  .controller-layout
+  :is(.sound-card__desc, .sound-card__row-desc) {
+  color: #a7bdd3;
+}
+
+@media (width > 900px) {
+  .controller-layout #sessionInfo {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    font-size: 13px;
+    margin: 0 0 10px;
+  }
+
+  .controller-layout #session-heading {
+    margin-bottom: 4px;
+  }
+
+  .controller-layout #autoStopRow input {
+    min-height: 36px;
+  }
+
+  .controller-layout .color-palette .color-btn {
+    height: 32px;
+  }
+}
+
+.controller-layout:has(#liveStatus.warning) .preview-dot {
+  background: #e9a43c;
+  box-shadow: none;
+}
+
+#previewOverlay:has(#fsPauseRequested:not([hidden])) #previewFsPanel {
+  top: 106px;
+  max-height: calc(100dvh - 120px);
+}
+
+#previewOverlay #fsCurrentDirection {
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 900px) {
+  .controller-layout #autoStopRow input {
+    min-height: 40px;
+  }
+}
+
+body.light-theme
+  .controller-layout
+  :is(.sound-card__desc, .sound-card__row-desc) {
+  color: #536884;
 }

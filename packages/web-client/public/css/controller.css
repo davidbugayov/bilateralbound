@@ -715,7 +715,8 @@ main.controls-locked #previewFsPanel .fs-slider-group {
   cursor: not-allowed;
 }
 
-main.controls-locked #previewFsPanel #fsPlayPauseBtn,
+main.controls-locked #fsPlayPauseBtn,
+main.controls-locked #previewFsPanel .fs-reset-btn,
 main.controls-locked #previewFsPanel .fs-btn-grid button,
 main.controls-locked #previewFsPanel .fs-control-group button,
 main.controls-locked #previewFsPanel .fs-control-group input,
@@ -4428,6 +4429,10 @@ body:is([data-accent='mint'], [data-accent='plum'])
 
   .controller-header #session-heading {
     flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     text-align: center;
     font-size: 1rem;
     margin: 0;
@@ -4466,7 +4471,7 @@ body:is([data-accent='mint'], [data-accent='plum'])
 
   .controller-layout.controls-locked:has(#viewerStatus.disconnected)
     .controller-right-col
-    > .controls-card:has(#speedControl, .dir-btns) {
+    > .controls-card:has(#speedControl, .dir-btns, #posButtons) {
     display: none;
   }
 
@@ -4568,4 +4573,13 @@ body.light-theme:not(.fullscreen-active) .session-actions-row {
   html:has(.controller-layout) {
     scroll-padding-block: 60px calc(80px + env(safe-area-inset-bottom));
   }
+}
+
+body:has(.controller-header) .bb-notification-container {
+  top: max(64px, env(safe-area-inset-top) + 60px);
+}
+
+body.fullscreen-active .bb-notification-container {
+  top: auto;
+  bottom: max(12px, env(safe-area-inset-bottom));
 }

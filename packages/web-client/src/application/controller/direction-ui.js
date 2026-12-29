@@ -15,68 +15,30 @@ function updateDirectionButtons() {
   const currentMode = _deps.getCurrentDirectionMode()
   const directionButtons = document.querySelectorAll('[data-mode]')
   for (const button of directionButtons) {
-    button.classList.toggle('active', button.dataset.mode === currentMode)
-  }
-  const fsDirectionButtons = {
-    fsDirH: 'horizontal',
-    fsDirV: 'vertical',
-    fsDirDL: 'diagRLL',
-    fsDirDR: 'diagRL',
-    fsDirRandom: 'random'
-  }
-  for (const [id, mode] of Object.entries(fsDirectionButtons)) {
-    const button = document.getElementById(id)
-    if (button) {
-      button.classList.toggle('active', mode === currentMode)
-    }
+    const active = button.dataset.mode === currentMode
+    button.classList.toggle('active', active)
+    button.setAttribute('aria-pressed', String(active))
   }
 }
 
+const directions = {
+  horizontal: ['horizontalFull', '↔️', 'Horizontal'],
+  vertical: ['verticalFull', '↕️', 'Vertical'],
+  diagRL: ['diagLTRB', '↘️', 'Diagonal'],
+  diagRLL: ['diagLBRT', '↗️', 'Diagonal'],
+  random: ['randomFull', '🎲', 'Random'],
+  infinity: ['infinityFull', '∞', 'Infinity'],
+  brainspotting: ['brainspottingFull', '⊕', 'Brainspotting'],
+  unknown: ['unknownDirection', '❓', 'Unknown']
+}
+
 function getDirectionInfo(mode) {
-  switch (mode) {
-    case 'horizontal':
-      return {
-        text:
-          globalThis.i18n?.t('controller.horizontalFull') || '↔️ Horizontal',
-        icon: '↔️'
-      }
-    case 'vertical':
-      return {
-        text: globalThis.i18n?.t('controller.verticalFull') || '↕️ Vertical',
-        icon: '↕️'
-      }
-    case 'diagRL':
-      return {
-        text: globalThis.i18n?.t('controller.diagLTRB') || '↘️ Diagonal',
-        icon: '↘️'
-      }
-    case 'diagRLL':
-      return {
-        text: globalThis.i18n?.t('controller.diagLBRT') || '↗️ Diagonal',
-        icon: '↗️'
-      }
-    case 'random':
-      return {
-        text: globalThis.i18n?.t('controller.randomFull') || '🎲 Random',
-        icon: '🎲'
-      }
-    case 'infinity':
-      return {
-        text: globalThis.i18n?.t('controller.infinityFull') || '∞ Infinity',
-        icon: '∞'
-      }
-    case 'brainspotting':
-      return {
-        text:
-          globalThis.i18n?.t('controller.brainspottingFull') ||
-          '⊕ Brainspotting',
-        icon: '⊕'
-      }
-    default:
-      return {
-        text: globalThis.i18n?.t('controller.unknownDirection') || '❓ Unknown',
-        icon: '❓'
-      }
+  const [name, icon, fallback] = directions[mode] || directions.unknown
+  const key = 'controller.' + name
+  const translated = globalThis.i18n?.t(key)
+  return {
+    text: translated && translated !== key ? translated : fallback,
+    icon
   }
 }
 
@@ -92,7 +54,12 @@ function updateDirectionDisplay(dirX, dirY, customText = null) {
       directionIcon = directionInfo.icon
     }
     if (directionDisplay) {
-      directionDisplay.textContent = directionIcon || '❓'
+      const label =
+        directionText.replace(/^[^\p{L}\p{N}]+/u, '') || directionIcon
+      const diagonal = directionIcon === '↘️' || directionIcon === '↗️'
+      directionDisplay.textContent = diagonal
+        ? directionIcon[0] + ' ' + label
+        : label
       directionDisplay.title = directionText
     }
     const fsDirectionDisplay = document.getElementById('fsCurrentDirection')

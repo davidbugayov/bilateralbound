@@ -368,11 +368,6 @@ function setupFullscreenListeners() {
     centerBallInViewer,
     setDirection,
     togglePlayPause,
-    updateSpeed,
-    setBallSize,
-    setBallSizeMultiplier,
-    setBallColor,
-    setBackgroundColor,
     getIsPlaying: () => _PlayPause.getIsPlaying(),
     getComponents: () => components,
     calculatePreviewDimensions,
@@ -396,23 +391,31 @@ function setupFullscreenListeners() {
 }
 function handleFullscreenKeydown(e) {
   if (document.body.classList.contains('sub-dialog-open')) return
+  if (e.key === 'Escape' && isPreviewFullscreen) {
+    e.preventDefault()
+    e.stopPropagation()
+    closePreviewFullscreen()
+    return
+  }
   if (
+    e.defaultPrevented ||
+    e.repeat ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey ||
     e.target.closest?.(
-      'input, textarea, dialog, .speed-step, #settingsModal, #deskInvite, #selfViewNotice'
+      'input, textarea, select, dialog, [contenteditable], #settingsModal, #deskInvite, #selfViewNotice'
     )
   ) {
     return
   }
   const key = e?.key?.toLowerCase()
   if (key === ' ' || e?.code === 'Space') {
+    if (e.target.closest?.('button, summary, a')) return
     e.preventDefault()
     e.stopPropagation()
     togglePlayPause()
-  } else if (key === 'escape' && isPreviewFullscreen) {
-    e.preventDefault()
-    e.stopPropagation()
-    closePreviewFullscreen()
-  } else if (key === 'f' && !e.ctrlKey && !e.metaKey) {
+  } else if (key === 'f') {
     e.preventDefault()
     e.stopPropagation()
     if (isPreviewFullscreen) {
@@ -768,9 +771,6 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
           }
           updateViewerInfo(nextSize)
           _ViewerStatus.updateStatusUI()
-          if (isPreviewFullscreen) {
-            _ViewerStatus.updateFullscreenStatus()
-          }
         }
       }
       applyServerStateToPreview(state)
@@ -1075,8 +1075,10 @@ function applyServerStateToPreview(state) {
       isPlaying = newIsPlaying
       _PlayPause.updatePlayPauseButton()
       // Show notification when viewer toggles play/pause (no title, just message)
-      // Suppress during direction change pause/resume cycle
-      if (!globalThis.__suppressPauseNotification) {
+      // A manual positioning command also starts playback on the server.
+      const manualStart =
+        newIsPlaying && getCurrentDirectionMode() === 'brainspotting'
+      if (!globalThis.__suppressPauseNotification && !manualStart) {
         const _t = (k, fallback) => globalThis.i18n?.t(k) || fallback
         if (state.paused) {
           globalThis.notificationSystem?.info(
@@ -1259,11 +1261,21 @@ function initializeComponents() {
   _initializeControllerAudio()
   // Lock controls until viewer connects (updateViewerStatusUI will unlock when ready)
   setControlsEnabled(false)
-  updateDirectionDisplay(1, 0)
+  updateDirectionButtons()
+  globalThis.i18n.ready(() => updateDirectionDisplay())
+  globalThis.addEventListener('i18nLanguageChanged', () =>
+    updateDirectionDisplay()
+  )
 }
 function setControlsEnabled(enabled) {
   const main = document.querySelector('main.wrap')
-  if (main) main.classList.toggle('controls-locked', !enabled)
+  if (!main) return
+  main.classList.toggle('controls-locked', !enabled)
+  for (const control of main.querySelectorAll(
+    '#fsPlayPauseBtn, .fs-reset-btn, .fs-btn-grid, .fs-control-group, .fs-slider-group'
+  )) {
+    control.inert = !enabled
+  }
 }
 function safeSend(type, payload) {
   try {

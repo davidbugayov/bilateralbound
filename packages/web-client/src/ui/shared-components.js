@@ -175,6 +175,9 @@ class SharedComponents {
             (this.options.max - this.options.min)
           range.style.setProperty('--speed-progress', progress * 100 + '%')
         }
+        if (this.options.mirror) this.options.mirror.value = this.currentSpeed
+        if (this.options.mirrorOutput)
+          this.options.mirrorOutput.value = this.currentSpeed + '%'
         // Get speed category and color based on current speed
         const { category, color } = this._getSpeedCategoryAndColor(
           this.currentSpeed
@@ -349,11 +352,12 @@ class SharedComponents {
       setSize(size, silent = false) {
         this.currentSize = size
         const buttons = container.querySelectorAll('.size-btn')
-        for (const btn of buttons) {
-          btn.classList.toggle(
-            'active',
-            Number.parseInt(btn.dataset.size, 10) === size
-          )
+        for (const [index, btn] of buttons.entries()) {
+          const active = Number(btn.dataset.size) === size
+          for (const item of [btn, this.options.mirrors?.[index]]) {
+            item?.classList.toggle('active', active)
+            item?.setAttribute('aria-pressed', String(active))
+          }
         }
         if (!silent) this.options.onSizeChange?.(size)
       }

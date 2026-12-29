@@ -5,22 +5,21 @@
  */
 /* global BallRenderer, debugError, debugWarn */
 
+const {
+  updateFullscreenStatus: updateFullscreenViewerStatus
+} = require('./viewer-status')
+
 let _isPreviewFullscreen = false
 let _previewFsCanvas = null
 let _previewFsRenderer = null
 let _fsPanelHideTimer = null
-const _fsPanelDrag = { active: false, offsetX: 0, offsetY: 0 }
+const _fsPanelDrag = { offsetX: 0, offsetY: 0 }
 let _fsListenersAdded = false
 let _callbacks = {
   getPreviewPhysicsEngine: () => null,
   centerBallInViewer: () => {},
   setDirection: () => {},
   togglePlayPause: () => {},
-  updateSpeed: () => {},
-  setBallSize: () => {},
-  setBallSizeMultiplier: () => {},
-  setBallColor: () => {},
-  setBackgroundColor: () => {},
   getIsPlaying: () => false,
   getComponents: () => ({}),
   calculatePreviewDimensions: () => ({
@@ -58,8 +57,8 @@ function _initializeFullscreenRenderer() {
           preserveWorldSize: true // Fullscreen canvas ≠ viewer world; prevent canvas resize from overwriting world size
         }
       )
-      _previewFsRenderer.start()
     }
+    _previewFsRenderer.start()
   } catch (err) {
     if (typeof debugError === 'function')
       debugError('Error initializing fullscreen preview:', err)
@@ -70,7 +69,7 @@ function _initializeFullscreenRenderer() {
  */
 function openPreviewFullscreen() {
   const overlay = document.getElementById('previewOverlay')
-  if (!overlay || !_previewFsCanvas) return
+  if (!overlay || !_previewFsCanvas || _isPreviewFullscreen) return
   const currentUrl = globalThis.location.href
   const fullscreenUrl = currentUrl.split('#')[0] + '#fullscreen-preview'
   history.pushState(
@@ -79,6 +78,16 @@ function openPreviewFullscreen() {
     fullscreenUrl
   )
   overlay.style.display = 'block'
+  overlay.classList.remove('hidden')
+  for (const sibling of overlay.parentElement.children) {
+    if (sibling !== overlay && !sibling.inert) {
+      sibling.inert = true
+      sibling.dataset.fsInert = ''
+    }
+  }
+  document
+    .getElementById('exitPreviewFullscreenBtn')
+    .focus({ preventScroll: true })
   _isPreviewFullscreen = true
   document.body.classList.add('fullscreen-active')
   // Track fullscreen usage
@@ -117,9 +126,19 @@ function closePreviewFullscreen() {
   const currentUrl = globalThis.location.href
   const baseUrl = currentUrl.split('#')[0]
   history.replaceState(null, '', baseUrl)
+  clearTimeout(_fsPanelHideTimer)
+  _previewFsRenderer?.stop()
   overlay.style.display = 'none'
+  overlay.classList.add('hidden')
+  for (const sibling of document.querySelectorAll('[data-fs-inert]')) {
+    sibling.inert = false
+    delete sibling.dataset.fsInert
+  }
   _isPreviewFullscreen = false
   document.body.classList.remove('fullscreen-active')
+  document
+    .getElementById('openPreviewFullscreenBtn')
+    .focus({ preventScroll: true })
   // Restore preview to correct size after fullscreen
   const canvas = document.getElementById('preview')
   const vs = globalThis.__current?.viewerScreenSize
@@ -141,7 +160,7 @@ function closePreviewFullscreen() {
         previewPhysicsEngine.setWorldSize(500, 250)
       }
     }
-    if (previewPhysicsEngine) {
+    if (previewPhysicsEngine && !globalThis.__current?.viewerConnected) {
       const cx = previewPhysicsEngine.options.worldWidth / 2
       const cy = previewPhysicsEngine.options.worldHeight / 2
       previewPhysicsEngine.setPosition(cx, cy)
@@ -155,6 +174,8 @@ function closePreviewFullscreen() {
  */
 function resizePreviewFullscreen() {
   if (!_previewFsCanvas) return
+  const panel = document.getElementById('previewFsPanel')
+  panel.style.left = panel.style.top = ''
   _previewFsCanvas.width = globalThis.innerWidth
   _previewFsCanvas.height = globalThis.innerHeight
   // Override CSS 100vw/100vh with explicit px values so BallRenderer.renderLoop()
@@ -182,76 +203,54 @@ function resizePreviewFullscreen() {
  * Автоскрытие панели
  */
 function setupFsPanelAutoHide() {
-  if (_fsListenersAdded) return
   const panel = document.getElementById('previewFsPanel')
-  const overlay = document.getElementById('previewOverlay')
-  if (!panel || !overlay) return
-  const show = () => {
-    panel.style.opacity = '1'
-  }
-  const hide = () => {
-    panel.style.opacity = '0'
+  const toggle = document.getElementById('fsSettings')
+  const show = (visible) => {
+    clearTimeout(_fsPanelHideTimer)
+    panel.hidden = !visible
+    toggle.setAttribute('aria-expanded', String(visible))
   }
   const scheduleHide = () => {
     clearTimeout(_fsPanelHideTimer)
-    _fsPanelHideTimer = setTimeout(hide, 2000)
+    _fsPanelHideTimer = setTimeout(() => {
+      if (!panel.matches(':hover, :focus-within')) show(false)
+    }, 3500)
   }
-  overlay.addEventListener('mousemove', () => {
-    show()
-    scheduleHide()
-  })
-  overlay.addEventListener('click', () => {
-    show()
-    scheduleHide()
-  })
-  show()
-  scheduleHide()
+  show(globalThis.innerWidth >= 960 && globalThis.innerHeight >= 600)
+  if (!panel.hidden) scheduleHide()
+  if (_fsListenersAdded) return
+  toggle.onclick = () => show(panel.hidden)
+  panel.addEventListener('pointerenter', () => clearTimeout(_fsPanelHideTimer))
+  panel.addEventListener('pointerleave', scheduleHide)
+  _previewFsCanvas.addEventListener('click', () => show(false))
 }
-/**
- * Перетаскивание панели
- */
+
 function setupFsPanelDrag() {
   if (_fsListenersAdded) return
   const panel = document.getElementById('previewFsPanel')
-  const overlay = document.getElementById('previewOverlay')
-  if (!panel || !overlay) return
-  const onDown = (x, y) => {
+  const handle = document.getElementById('fsCurSid')
+  handle.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return
     const rect = panel.getBoundingClientRect()
-    _fsPanelDrag.active = true
-    _fsPanelDrag.offsetX = x - rect.left
-    _fsPanelDrag.offsetY = y - rect.top
-  }
-  const onMove = (x, y) => {
-    if (_fsPanelDrag.active) {
-      panel.style.left = `${x - _fsPanelDrag.offsetX}px`
-      panel.style.top = `${y - _fsPanelDrag.offsetY}px`
-      panel.style.transform = 'translateX(0)'
-    }
-  }
-  const onUp = () => {
-    _fsPanelDrag.active = false
-  }
-  panel.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY))
-  overlay.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY))
-  globalThis.addEventListener('mouseup', onUp)
-  panel.addEventListener(
-    'touchstart',
-    (e) => {
-      const t = e.touches[0]
-      onDown(t.clientX, t.clientY)
-    },
-    { passive: true }
-  )
-  overlay.addEventListener(
-    'touchmove',
-    (e) => {
-      const t = e.touches[0]
-      onMove(t.clientX, t.clientY)
-    },
-    { passive: true }
-  )
-  globalThis.addEventListener('touchend', onUp, { passive: true })
+    _fsPanelDrag.offsetX = event.clientX - rect.left
+    _fsPanelDrag.offsetY = event.clientY - rect.top
+    handle.setPointerCapture(event.pointerId)
+  })
+  handle.addEventListener('pointermove', (event) => {
+    if (!handle.hasPointerCapture(event.pointerId)) return
+    const left = Math.min(
+      event.clientX - _fsPanelDrag.offsetX,
+      globalThis.innerWidth - panel.offsetWidth
+    )
+    const top = Math.min(
+      event.clientY - _fsPanelDrag.offsetY,
+      globalThis.innerHeight - panel.offsetHeight
+    )
+    panel.style.left = Math.max(0, left) + 'px'
+    panel.style.top = Math.max(64, top) + 'px'
+  })
 }
+
 /**
  * Обработка свайпов
  */
@@ -279,6 +278,13 @@ function setupFullscreenGestures() {
   let swiping = false
   const threshold = 40
   const handleTouchStart = (e) => {
+    swiping = false
+    if (
+      e.target !== _previewFsCanvas ||
+      e.touches.length !== 1 ||
+      _callbacks.getPreviewPhysicsEngine()?.ball.brainspotting
+    )
+      return
     const t = e.touches[0]
     startX = t.clientX
     startY = t.clientY
@@ -295,6 +301,9 @@ function setupFullscreenGestures() {
   }
   overlay.addEventListener('touchstart', handleTouchStart, { passive: true })
   overlay.addEventListener('touchend', handleTouchEnd, { passive: true })
+  overlay.addEventListener('touchcancel', () => {
+    swiping = false
+  })
 }
 /**
  * Синхронизация кнопки Play/Pause (fallback без DI)
@@ -319,79 +328,40 @@ function syncFsPlayPauseButton() {
  */
 function wireFullscreenControls() {
   const speed = document.getElementById('fsSpeed')
-  if (speed) {
-    const components = _callbacks.getComponents()
-    if (components.speed?.getSpeed) {
-      speed.value = components.speed.getSpeed()
-    } else {
-      speed.value = 40
-    }
-    speed.oninput = (e) => {
-      const target = e?.target
-      if (target?.value !== undefined) {
-        _callbacks.updateSpeed(Number(target.value))
-      }
-    }
-  }
-  const sizes = ['fsSize1', 'fsSize2', 'fsSize3', 'fsSize4']
-  sizes.forEach((id, i) => {
-    const btn = document.getElementById(id)
-    if (btn) btn.onclick = () => _callbacks.setBallSizeMultiplier(i + 1)
+  const components = _callbacks.getComponents()
+  const original = document.getElementById('speedRange')
+  speed.min = original.min
+  speed.max = original.max
+  speed.value = original.value
+  document.getElementById('fsSpeedValue').value = speed.value + '%'
+  speed.oninput = () => components.speed.setSpeed(speed.valueAsNumber)
+  const sizes = document.querySelectorAll('#sizeControl .size-btn')
+  sizes.forEach((source, i) => {
+    const btn = document.getElementById('fsSize' + (i + 1))
+    btn.onclick = () => source.click()
   })
-  const dirs = {
-    fsDirH: 'horizontal',
-    fsDirV: 'vertical',
-    fsDirDL: 'diagRLL',
-    fsDirDR: 'diagRL',
-    fsDirRandom: 'random'
-  }
-  Object.entries(dirs).forEach(([id, mode]) => {
-    const btn = document.getElementById(id)
-    if (btn) btn.onclick = () => _callbacks.setDirection(mode)
-  })
-  const ballColors = [
-    '#60a5fa',
-    '#ef4444',
-    '#10b981',
-    '#f59e0b',
-    '#8b5cf6',
-    '#f97316',
-    '#06b6d4',
-    '#84cc16',
-    '#fb7185',
-    '#ffffff',
-    '#a855f7',
-    '#14b8a6'
-  ]
-  for (let i = 1; i <= 12; i++) {
-    const btn = document.getElementById(`fsBallCol${i}`)
-    if (btn) {
-      const color = btn.dataset.color || ballColors[i - 1]
-      btn.style.backgroundColor = color
-      btn.onclick = () => _callbacks.setBallColor(color)
+  const directions = document.querySelector('#previewFsPanel .fs-btn-grid')
+  if (!directions.querySelector('button')) {
+    for (const source of document.querySelectorAll('.dir-btns [data-mode]')) {
+      const button = source.cloneNode(true)
+      button.className = 'dir-btn fs-seg-btn'
+      directions.appendChild(button)
     }
   }
-  const bgColors = [
-    '#020617',
-    '#000000',
-    '#111827',
-    '#0a2540',
-    '#052e16',
-    '#1a102a',
-    '#fef3c7',
-    '#dbeafe',
-    '#fce7f3',
-    '#f3f4f6',
-    '#e5e7eb',
-    '#d1d5db'
-  ]
-  for (let i = 1; i <= 12; i++) {
-    const btn = document.getElementById(`fsBg${i}`)
-    if (btn) {
-      const color = btn.dataset.color || bgColors[i - 1]
-      btn.style.backgroundColor = color
-      btn.onclick = () => _callbacks.setBackgroundColor(color)
-    }
+  document.getElementById('fsCurrentDirection').textContent =
+    document.getElementById('currentDirectionDisplay').textContent
+  for (const btn of document.querySelectorAll(
+    '#previewFsPanel .fs-color-btn'
+  )) {
+    const color = btn.dataset.color
+    const isBall = btn.id.startsWith('fsBallCol')
+    const label = document.getElementById(
+      isBall ? 'fsBallColorLabel' : 'fsBgColorLabel'
+    )
+    btn.style.backgroundColor = color
+    btn.setAttribute('aria-label', label.textContent + ' ' + color)
+    btn.onclick = () =>
+      (isBall ? components.ballColor : components.bgColor).setColor(color)
   }
 }
 /**
@@ -410,24 +380,6 @@ function fillFsSessionInfo() {
   } catch (err) {
     if (typeof debugWarn === 'function')
       debugWarn('Error in fillFsSessionInfo:', err)
-  }
-}
-/**
- * Обновить статус вьювера
- */
-function updateFullscreenViewerStatus() {
-  const fsViewerStatus = document.getElementById('fsViewerStatus')
-  if (!fsViewerStatus) return
-  const statusText = fsViewerStatus.querySelector('.fs-status-text')
-  if (!statusText) return
-  if (globalThis.__current?.viewerConnected) {
-    fsViewerStatus.classList.add('connected')
-    statusText.textContent =
-      globalThis.i18n?.t('controller.viewerConnected') || 'Connected'
-  } else {
-    fsViewerStatus.classList.remove('connected')
-    statusText.textContent =
-      globalThis.i18n?.t('controller.waitingViewer') || 'Waiting...'
   }
 }
 /**

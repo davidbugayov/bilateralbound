@@ -255,7 +255,10 @@ module.exports = function desk(client, id, state) {
   profiles(id, state)
   const tabs = byId('deskTabs')
   const status = byId('liveStatus')
-  const pause = byId('pauseRequested')
+  const setPauseRequest = (visible) => {
+    byId('pauseRequested').hidden = !visible
+    byId('fsPauseRequested').hidden = !visible
+  }
   const main = document.querySelector('.controller-layout')
   const mini = byId('miniPreview')
   const preview = byId('preview')
@@ -281,7 +284,7 @@ module.exports = function desk(client, id, state) {
       paired = online
       if (!online) {
         remote = {}
-        pause.hidden = true
+        setPauseRequest(false)
         select(0)
       }
     }
@@ -331,11 +334,11 @@ module.exports = function desk(client, id, state) {
   })
   client.on('viewer_presence', (value) => {
     remote = value
-    if (value.pause) pause.hidden = false
+    if (value.pause) setPauseRequest(true)
     update()
   })
   client.on('state_update', (value) => {
-    if (value.paused) pause.hidden = true
+    if (value.paused) setPauseRequest(false)
   })
   for (const name of [
     'viewer_check',
@@ -348,6 +351,7 @@ module.exports = function desk(client, id, state) {
   ]) {
     client.on(name, () => globalThis.queueMicrotask(update))
   }
+  globalThis.addEventListener('i18nLanguageChanged', update)
   if (compact.addEventListener) compact.addEventListener('change', update)
   else compact.addListener(update)
   if (!globalThis.IntersectionObserver) return undefined

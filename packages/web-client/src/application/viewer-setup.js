@@ -49,10 +49,13 @@ function createViewerSetup(sessionId, { soundMode, playTestSound }) {
   let tested = false
   let revision = 0
   let pending = false
+  let testing = false
   function render() {
     sound.hidden = !mode
-    sound.disabled = pending || checked
-    confirm.disabled = pending || checked || Boolean(mode && !tested)
+    panel.classList.toggle('is-ready', checked)
+    panel.classList.toggle('sound-tested', tested)
+    sound.disabled = pending || checked || testing
+    confirm.disabled = pending || testing || checked || Boolean(mode && !tested)
     document.getElementById('confirmVisual').hidden = Boolean(mode)
     document.getElementById('confirmAudio').hidden = !mode
     skip.disabled = pending
@@ -60,6 +63,8 @@ function createViewerSetup(sessionId, { soundMode, playTestSound }) {
   }
   sound.addEventListener('click', async () => {
     const current = revision
+    testing = true
+    render()
     let played = false
     try {
       played = await playTestSound()
@@ -67,6 +72,7 @@ function createViewerSetup(sessionId, { soundMode, playTestSound }) {
       played = false
     }
     if (revision !== current || started) return
+    testing = false
     tested = played
     feedback.hidden = played
     success.hidden = error.hidden = true
@@ -114,10 +120,12 @@ function createViewerSetup(sessionId, { soundMode, playTestSound }) {
       if (started) return
       const next = state ? appearance(state) : visual
       if (!connected || mode !== soundMode() || next !== visual) {
+        if (state?.radius)
+          panel.style.setProperty('--setup-radius', state.radius + 'px')
         visual = next
         revision++
         mode = soundMode()
-        pending = checked = tested = false
+        testing = pending = checked = tested = false
         feedback.hidden = true
       }
       render()

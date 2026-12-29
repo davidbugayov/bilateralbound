@@ -13,6 +13,8 @@ function _initializeSpeedControl(onSpeedChange) {
   const container = document.getElementById('speedControl')
   if (!container) return
   components.speed = sharedComponents.createSpeedControl(container, {
+    mirror: document.getElementById('fsSpeed'),
+    mirrorOutput: document.getElementById('fsSpeedValue'),
     onSpeedChange: throttle((speed) => {
       if (onSpeedChange) onSpeedChange(speed)
     }, 100)
@@ -75,6 +77,7 @@ function _initializeBallColorControl(onColorChange) {
       '#14b8a6'
     ],
     defaultValue: '#60a5fa',
+    mirrors: document.querySelectorAll('[id^="fsBallCol"][data-color]'),
     title: '',
     onColorChange: (color) => {
       if (onColorChange) onColorChange(color)
@@ -142,6 +145,7 @@ function _initializeSizeControl(onSizeChange) {
   if (!container) return
   components.size = sharedComponents.createSizeControl(container, {
     sizes: [20, 40, 80, 100],
+    mirrors: document.querySelectorAll('#previewFsPanel .fs-size-btn'),
     defaultValue: 40,
     title: '',
     onSizeChange: (size) => {

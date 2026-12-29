@@ -474,49 +474,46 @@ function setupEventListeners() {
     }
   })
 
-  globalThis.toggleFullscreen = function () {
-    const fsEl =
-      document.fullscreenElement ||
-      document.webkitFullscreenElement ||
-      document.msFullscreenElement ||
-      document.mozFullScreenElement
-    if (!fsEl) {
-      const el = document.documentElement
-      const request =
-        el.requestFullscreen ||
-        el.webkitRequestFullscreen ||
-        el.msRequestFullscreen ||
-        el.mozRequestFullScreen
-      if (request) {
-        request.call(el).catch((err) => {
-          debugWarn('Error attempting to enable fullscreen:', err)
-        })
-      }
-    } else {
-      const exit =
-        document.exitFullscreen ||
-        document.webkitExitFullscreen ||
-        document.msExitFullscreen ||
-        document.mozCancelFullScreen
-      if (exit) {
-        exit.call(document).catch((err) => {
-          debugWarn('Error attempting to exit fullscreen:', err)
-        })
-      }
+  const fullscreenElement = () =>
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    document.msFullscreenElement ||
+    document.mozFullScreenElement
+
+  const root = document.documentElement
+  const enter =
+    root.requestFullscreen ||
+    root.webkitRequestFullscreen ||
+    root.msRequestFullscreen ||
+    root.mozRequestFullScreen
+  const exit =
+    document.exitFullscreen ||
+    document.webkitExitFullscreen ||
+    document.msExitFullscreen ||
+    document.mozCancelFullScreen
+  globalThis.toggleFullscreen = async function () {
+    try {
+      if (fullscreenElement()) await exit?.call(document)
+      else await enter?.call(root)
+    } catch (error) {
+      debugWarn('Fullscreen unavailable:', error)
     }
   }
 
   function updateFullscreenButton() {
     const btn = document.querySelector('.fullscreen-btn')
     if (!btn) return
-    const isFs = !!document.fullscreenElement
+    const isFs = Boolean(fullscreenElement())
+    btn.hidden = !enter || !exit
     const key = isFs ? 'viewer.exitFullscreen' : 'viewer.fullscreen'
     const fallback = isFs ? '⛶ Exit' : '⛶ Fullscreen'
-    btn.textContent = globalThis.i18n?.t ? globalThis.i18n.t(key) : fallback
-    if (btn instanceof HTMLElement) {
-      btn.dataset.i18n = key
-    }
+    const label = globalThis.i18n?.t(key)
+    btn.textContent = label && label !== key ? label : fallback
+    btn.dataset.i18n = key
+    btn.dataset.i18nAttr = 'aria-label:' + key
+    btn.setAttribute('aria-label', btn.textContent)
   }
+  updateFullscreenButton()
 
   function onFullscreenChange() {
     updateFullscreenButton()
@@ -552,7 +549,15 @@ function setupEventListeners() {
   })
 
   document.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat)
+      return
     if (e.key === ' ' || e.key === 'Spacebar') {
+      if (
+        e.target.closest?.(
+          'button, summary, input, select, textarea, a, [contenteditable]'
+        )
+      )
+        return
       e.preventDefault()
       if (wsClient && physicsEngine) {
         const currentPaused = physicsEngine.state?.paused ?? true
@@ -563,13 +568,13 @@ function setupEventListeners() {
         wsClient.send('viewer_update', { paused: newPaused })
       }
     }
-    if (e.key === 'f' && !e.ctrlKey && !e.metaKey) {
+    if (e.key.toLowerCase() === 'f') {
       e.preventDefault()
       if (typeof globalThis.toggleFullscreen === 'function') {
         globalThis.toggleFullscreen()
       }
     }
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && fullscreenElement()) {
       e.preventDefault()
       if (typeof globalThis.toggleFullscreen === 'function') {
         globalThis.toggleFullscreen()
@@ -753,24 +758,10 @@ function initAudioManager() {
 }
 
 function setupAudioActivationHandlers() {
-  const initAudioContextOnFirstUserGesture = () => {
-    const shouldInitAudio =
-      audioActivated === false && audioManager && audioManager.enabled
-    if (!shouldInitAudio) return
-    audioManager.init()
-    audioActivated = true
-    globalThis.audioActivated = true
-    localStorage.setItem('bb_audioActivated', 'true')
-    if (typeof logger !== 'undefined') {
-      logger.audio(
-        '🖱️ Audio context initialized on user gesture (implicit click) - кнопка скрыта'
-      )
-    }
-    document.removeEventListener('click', initAudioContextOnFirstUserGesture)
-    document.removeEventListener(
-      'touchstart',
-      initAudioContextOnFirstUserGesture
-    )
+  const initAudioContextOnFirstUserGesture = (event) => {
+    if (event.target.closest?.('#viewerSetupSound, #unmuteBtn')) return
+    if (!audioActivated && audioManager?.enabled)
+      activateAudio(initAudioContextOnFirstUserGesture)
   }
 
   document.addEventListener('click', initAudioContextOnFirstUserGesture, {
@@ -871,7 +862,7 @@ function checkAudioOverlay() {
 
   const audioControls = document.getElementById('viewerAudioControls')
   if (audioControls) {
-    const isAudioActive = audioManager && audioActivated
+    const isAudioActive = audioManager?.enabled && audioActivated
     audioControls.classList.toggle('hidden', !isAudioActive)
     audioControls.style.display = isAudioActive ? 'flex' : 'none'
   }

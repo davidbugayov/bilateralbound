@@ -37,6 +37,7 @@ function updateStatusUI() {
       if (previewWrap) previewWrap.classList.remove('viewer-connected')
     }
   }
+  updateFullscreenStatus()
   updateAudioIndicators()
   updateLinkVisualState()
 }
@@ -86,20 +87,17 @@ function updateAudioIndicators() {
 }
 function updateFullscreenStatus() {
   const el = document.getElementById('fsViewerStatus')
-  if (!el) return
-  if (globalThis.__current.viewerConnected) {
-    const text =
-      globalThis.i18n?.t('controller.viewerConnected') || 'Viewer connected'
-    el.textContent = `🟢 ${text}`
-    el.classList.add('connected')
-    el.classList.remove('disconnected')
-  } else {
-    const text =
-      globalThis.i18n?.t('controller.waitingViewer') || 'Waiting for viewer'
-    el.textContent = `🔴 ${text}`
-    el.classList.add('disconnected')
-    el.classList.remove('connected')
-  }
+  const label = el?.querySelector('.fs-status-text')
+  if (!label) return
+  const connected = Boolean(globalThis.__current?.viewerConnected)
+  el.classList.toggle('connected', connected)
+  el.classList.toggle('disconnected', !connected)
+  label.dataset.i18n = connected
+    ? 'controller.viewerConnected'
+    : 'controller.waitingViewer'
+  label.textContent =
+    globalThis.i18n?.t(label.dataset.i18n) ||
+    (connected ? 'Connected' : 'Waiting...')
 }
 globalThis.ViewerStatus = {
   init,

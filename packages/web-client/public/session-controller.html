@@ -31,13 +31,13 @@
         }
       })()
     </script>
-    <script src="/js/i18n/i18n.js?v=2.39.932-57947aeb" defer></script>
+    <script src="/js/i18n/i18n.js?v=2.39.933-609931c2" defer></script>
     <script
-      src="/js/i18n/language-selector.js?v=2.39.932-57947aeb"
+      src="/js/i18n/language-selector.js?v=2.39.933-609931c2"
       defer
     ></script>
     <script
-      src="/js/constants/i18n-constants.js?v=2.39.932-57947aeb"
+      src="/js/constants/i18n-constants.js?v=2.39.933-609931c2"
       defer
     ></script>
 
@@ -61,7 +61,7 @@
     <meta name="author" content="Bugaev David" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="language" content="multilingual" />
-    <meta name="version" content="2.39.932-57947aeb" />
+    <meta name="version" content="2.39.933-609931c2" />
     <meta name="theme-color" content="#2563eb" />
     <meta name="therapy-type" content="EMDR Controller" />
     <meta
@@ -71,17 +71,17 @@
     <!-- Preload Critical Resources -->
     <link
       rel="preload"
-      href="/css/shared-components.css?v=2.39.932-57947aeb"
+      href="/css/shared-components.css?v=2.39.933-609931c2"
       as="style"
     />
     <link
       rel="preload"
-      href="/css/light-theme.css?v=2.39.932-57947aeb"
+      href="/css/light-theme.css?v=2.39.933-609931c2"
       as="style"
     />
     <link
       rel="preload"
-      href="/css/controller.css?v=2.39.932-57947aeb"
+      href="/css/controller.css?v=2.39.933-609931c2"
       as="style"
     />
     <link
@@ -92,16 +92,16 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="/favicon-controller.svg?v=2.39.932-57947aeb"
+      href="/favicon-controller.svg?v=2.39.933-609931c2"
     />
     <link
       rel="icon"
       type="image/x-icon"
-      href="/favicon-controller.ico?v=2.39.932-57947aeb"
+      href="/favicon-controller.ico?v=2.39.933-609931c2"
     />
     <link
       rel="apple-touch-icon"
-      href="/favicon-controller.svg?v=2.39.932-57947aeb"
+      href="/favicon-controller.svg?v=2.39.933-609931c2"
     />
     <meta property="og:type" content="website" />
     <meta
@@ -116,7 +116,7 @@
     />
     <meta
       property="og:image"
-      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.932-57947aeb"
+      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.933-609931c2"
     />
     <meta property="og:url" content="https://emdrbilateral.ru/" />
     <meta property="og:site_name" content="BilateralBound" />
@@ -134,21 +134,21 @@
     />
     <meta
       name="twitter:image"
-      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.932-57947aeb"
+      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.933-609931c2"
     />
     <meta name="twitter:site" content="@bilateralbound" />
     <link
-      href="/css/shared-components.css?v=2.39.932-57947aeb"
+      href="/css/shared-components.css?v=2.39.933-609931c2"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/css/common.css?v=2.39.932-57947aeb" />
-    <link rel="stylesheet" href="/css/light-theme.css?v=2.39.932-57947aeb" />
-    <link rel="stylesheet" href="/css/controller.css?v=2.39.932-57947aeb" />
+    <link rel="stylesheet" href="/css/common.css?v=2.39.933-609931c2" />
+    <link rel="stylesheet" href="/css/light-theme.css?v=2.39.933-609931c2" />
+    <link rel="stylesheet" href="/css/controller.css?v=2.39.933-609931c2" />
     <link
       rel="stylesheet"
-      href="/css/subscription-badge.css?v=2.39.932-57947aeb"
+      href="/css/subscription-badge.css?v=2.39.933-609931c2"
     />
-    <link rel="stylesheet" href="/css/night-sky.css?v=2.39.932-57947aeb" />
+    <link rel="stylesheet" href="/css/night-sky.css?v=2.39.933-609931c2" />
   </head>
   <body>
     <script>
@@ -206,15 +206,41 @@
       </button>
     </header>
     <main class="wrap controller-layout">
-      <div id="previewOverlay" class="fullscreen-overlay hidden">
-        <button
-          class="fs-close-btn"
-          id="exitPreviewFullscreenBtn"
-          title="Close fullscreen mode"
-          aria-label="Close fullscreen mode"
+      <div
+        id="previewOverlay"
+        class="fullscreen-overlay hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="preview-heading"
+      >
+        <div class="fs-toolbar">
+          <button
+            class="fs-close-btn"
+            id="exitPreviewFullscreenBtn"
+            data-i18n-attr="aria-label:common.close"
+            aria-label="Close fullscreen mode"
+          >
+            ✕
+          </button>
+          <button
+            class="btn fs-btn"
+            onclick="togglePlayPause()"
+            id="fsPlayPauseBtn"
+            data-i18n="controller.start"
+          ></button>
+          <button
+            id="fsSettings"
+            type="button"
+            aria-expanded="false"
+            aria-controls="previewFsPanel"
+            data-i18n="controller.settingsLabel"
+          >
+            Settings
+          </button>
+        </div>
+        <span id="fsPauseRequested" hidden data-i18n="desk.pause"
+          >Client requests a pause</span
         >
-          ✕
-        </button>
         <canvas id="previewFullscreenCanvas" class="fullscreen-canvas"></canvas>
         <div id="previewFsPanel" class="fullscreen-panel">
           <div class="fs-panel-header">
@@ -249,58 +275,27 @@
             </div>
           </div>
           <button
-            class="btn fs-btn"
-            onclick="togglePlayPause()"
-            id="fsPlayPauseBtn"
-            data-i18n="controller.start"
-          ></button>
-          <button
             class="btn outline fs-btn fs-reset-btn"
             onclick="resetSession()"
             data-i18n="controller.reset"
           ></button>
-          <div class="fs-btn-grid">
-            <button
-              class="seg-btn fs-seg-btn"
-              id="fsDirH"
-              data-i18n="controller.horizontal"
-            ></button>
-            <button
-              class="seg-btn fs-seg-btn"
-              id="fsDirV"
-              data-i18n="controller.vertical"
-            ></button>
-            <button
-              class="seg-btn fs-seg-btn"
-              id="fsDirDL"
-              data-i18n="controller.diagRTL"
-            ></button>
-            <button
-              class="seg-btn fs-seg-btn"
-              id="fsDirDR"
-              data-i18n="controller.diagRBL"
-            ></button>
-            <button
-              class="seg-btn fs-seg-btn"
-              id="fsDirRandom"
-              data-i18n="controller.random"
-            ></button>
+          <div
+            class="fs-btn-grid"
+            role="group"
+            aria-labelledby="fsCurrentDirection"
+          >
+            <span id="fsCurrentDirection"></span>
           </div>
           <div class="fs-slider-group">
-            <label
-              for="fsSpeed"
-              class="sr-only"
-              data-i18n="controller.speedTitle"
-              >Speed</label
-            >
+            <label for="fsSpeed" data-i18n="controller.speedTitle">Speed</label>
             <input
               type="range"
               id="fsSpeed"
               min="5"
-              max="60"
-              value="20"
+              max="100"
+              value="30"
               class="fs-slider"
-            />
+            /><output for="fsSpeed" id="fsSpeedValue">30%</output>
           </div>
           <div class="fs-control-group">
             <span
@@ -1022,7 +1017,7 @@
             <button
               class="btn outline session-reset-btn"
               onclick="resetSession()"
-              aria-label="Reset session"
+              data-i18n-attr="aria-label:controller.reset"
               data-i18n="controller.reset"
             ></button>
           </div>
@@ -1147,54 +1142,106 @@
               class="dir-btn"
               data-mode="horizontal"
               onclick="setDirection('horizontal')"
-              data-i18n-attr="title:controller.horizontalFull"
+              data-i18n-attr="title:controller.horizontalFull;aria-label:controller.horizontalFull"
             >
-              <span class="dir-icon">↔️</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                class="motion-icon"
+              >
+                <path d="M3 12h18M8 7l-5 5 5 5m8-10 5 5-5 5" />
+              </svg>
               <span class="dir-lbl" data-i18n="controller.dirHShort"></span>
             </button>
             <button
               class="dir-btn"
               data-mode="vertical"
               onclick="setDirection('vertical')"
-              data-i18n-attr="title:controller.verticalFull"
+              data-i18n-attr="title:controller.verticalFull;aria-label:controller.verticalFull"
             >
-              <span class="dir-icon">↕️</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                class="motion-icon"
+              >
+                <path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5" />
+              </svg>
               <span class="dir-lbl" data-i18n="controller.dirVShort"></span>
             </button>
             <button
               class="dir-btn"
               data-mode="diagRL"
               onclick="setDirection('diagRL')"
-              data-i18n-attr="title:controller.diagLTRB"
+              data-i18n-attr="title:controller.diagLTRB;aria-label:controller.diagLTRB"
             >
-              <span class="dir-icon">↖↘</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                class="motion-icon"
+              >
+                <path d="M5 5l14 14M5 12V5h7m0 14h7v-7" />
+              </svg>
               <span class="dir-lbl" data-i18n="controller.diagRTL">↖→↘</span>
             </button>
             <button
               class="dir-btn"
               data-mode="diagRLL"
               onclick="setDirection('diagRLL')"
-              data-i18n-attr="title:controller.diagLBRT"
+              data-i18n-attr="title:controller.diagLBRT;aria-label:controller.diagLBRT"
             >
-              <span class="dir-icon">↙↗</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                class="motion-icon"
+              >
+                <path d="M5 19 19 5M5 12v7h7m0-14h7v7" />
+              </svg>
               <span class="dir-lbl" data-i18n="controller.diagRBL">↙→↗</span>
             </button>
             <button
               class="dir-btn"
               data-mode="random"
               onclick="setDirection('random')"
-              data-i18n-attr="title:controller.randomFull"
+              data-i18n-attr="title:controller.randomFull;aria-label:controller.randomFull"
             >
-              <span class="dir-icon">🎲</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                class="motion-icon"
+              >
+                <path
+                  d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-7q1-2 4-2h2m-3-3 3 3-3 3"
+                />
+              </svg>
               <span class="dir-lbl" data-i18n="controller.randomShort"></span>
             </button>
             <button
               class="dir-btn dir-infinity-btn"
               data-mode="infinity"
               onclick="setDirection('infinity')"
-              data-i18n-attr="title:controller.infinityFull"
+              data-i18n-attr="title:controller.infinityFull;aria-label:controller.infinityFull"
             >
-              <span class="dir-icon">∞</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                class="motion-icon"
+              >
+                <path
+                  d="M12 12C9 8 8 7 6 7a5 5 0 0 0 0 10c4 0 8-10 12-10a5 5 0 0 1 0 10c-2 0-3-1-6-5Z"
+                />
+              </svg>
               <span class="dir-lbl" data-i18n="controller.infinityShort"
                 >∞</span
               >
@@ -1203,9 +1250,19 @@
               class="dir-btn dir-brainspotting-btn"
               data-mode="brainspotting"
               onclick="setDirection('brainspotting')"
-              data-i18n-attr="title:controller.brainspottingFull"
+              data-i18n-attr="title:controller.brainspottingFull;aria-label:controller.brainspottingFull"
             >
-              <span class="dir-icon">⊕</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                class="motion-icon"
+              >
+                <circle cx="12" cy="12" r="8" />
+                <path d="M12 1v6m0 10v6M1 12h6m10 0h6" />
+                <circle cx="12" cy="12" r="1" />
+              </svg>
               <span class="dir-lbl" data-i18n="controller.brainspottingShort"
                 >BSP</span
               >
@@ -1590,20 +1647,20 @@
     </div>
 
     <script
-      src="/js/ui/client-invitation.js?v=2.39.932-57947aeb"
+      src="/js/ui/client-invitation.js?v=2.39.933-609931c2"
       defer
     ></script>
-    <script src="/js/ui/hint-banner.js?v=2.39.932-57947aeb" defer></script>
-    <script src="/js/ui/settings-modal.js?v=2.39.932-57947aeb" defer></script>
-    <script src="/js/ui/error-states.js?v=2.39.932-57947aeb" defer></script>
-    <script src="/js/ui/success-toast.js?v=2.39.932-57947aeb" defer></script>
+    <script src="/js/ui/hint-banner.js?v=2.39.933-609931c2" defer></script>
+    <script src="/js/ui/settings-modal.js?v=2.39.933-609931c2" defer></script>
+    <script src="/js/ui/error-states.js?v=2.39.933-609931c2" defer></script>
+    <script src="/js/ui/success-toast.js?v=2.39.933-609931c2" defer></script>
     <script
-      src="/js/ui/notifications/notification-system.js?v=2.39.932-57947aeb"
+      src="/js/ui/notifications/notification-system.js?v=2.39.933-609931c2"
       defer
     ></script>
-    <script src="/dist/shared.bundle.js?v=2.39.932-57947aeb" defer></script>
-    <script src="/dist/controller.bundle.js?v=2.39.932-57947aeb" defer></script>
-    <script src="/js/subscription-badge.js?v=2.39.932-57947aeb" defer></script>
+    <script src="/dist/shared.bundle.js?v=2.39.933-609931c2" defer></script>
+    <script src="/dist/controller.bundle.js?v=2.39.933-609931c2" defer></script>
+    <script src="/js/subscription-badge.js?v=2.39.933-609931c2" defer></script>
     <dialog id="inviteOptions" aria-labelledby="inviteOptionsTitle">
       <form method="dialog">
         <strong id="inviteOptionsTitle" data-i18n="desk.invite"
