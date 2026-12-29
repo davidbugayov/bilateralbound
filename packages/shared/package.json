@@ -1,6 +1,6 @@
 {
   "name": "@emdr/shared",
-  "version": "2.39.937",
+  "version": "2.39.938",
   "description": "Shared modules for EMDR therapy platform",
   "main": "physics-engine.js",
   "type": "commonjs",

@@ -179,6 +179,15 @@ class ThemeManager {
    * @private
    */
   init() {
+    this.viewerCanvas = document.getElementById('viewerCanvas')
+    if (this.viewerCanvas) {
+      new globalThis.MutationObserver(() => this.loadTheme()).observe(
+        this.viewerCanvas,
+        {
+          attributeFilter: ['data-scene']
+        }
+      )
+    }
     this.setupThemeToggle()
     this.loadTheme()
     this.setupThemeChangeListener()
@@ -192,10 +201,17 @@ class ThemeManager {
     try {
       savedTheme = localStorage.getItem(this.themeKey)
     } catch {
-      return
+      // Private browsing can block storage even on the first visit.
+    }
+    const light =
+      savedTheme === 'light' ||
+      (!savedTheme && this.viewerCanvas?.dataset.scene === 'morning')
+    if (this.viewerCanvas) {
+      const meta = document.querySelector('meta[name="theme-color"]')
+      if (meta) meta.content = light ? '#f4f8fc' : '#080f1e'
     }
     document.body.classList.remove('dark-theme', 'light-theme')
-    if (savedTheme === 'light') {
+    if (light) {
       document.body.classList.add('light-theme')
       this.updateThemeButton('☀️')
     } else {

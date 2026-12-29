@@ -1332,13 +1332,14 @@ body:has(.controller-header) .success-toast-container {
 
 .controller-left-col .color-palette {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 3px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .controller-left-col .color-btn {
   width: 100%;
-  height: 20px;
+  height: 36px;
+  padding: 0;
   min-width: 0;
   min-height: 0;
   border-radius: 4px;
@@ -4497,14 +4498,6 @@ body:is([data-accent='mint'], [data-accent='plum'])
     .controller-right-col
     > .controls-card:has(#speedControl, .dir-btns, #posButtons) {
     display: none;
-  }
-
-  #bgColorControl .color-palette {
-    gap: 6px;
-  }
-
-  #bgColorControl .color-palette button {
-    height: 36px;
   }
 
   #deskInvite:has(.connected) {

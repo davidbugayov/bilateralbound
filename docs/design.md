@@ -24,12 +24,14 @@
 - **Шаги подписки.** Цифры одинаковой ширины (`tabular-nums`) стоят по центру кружков 22 × 22 px. Кружок выровнен по первой строке инструкции, даже когда текст переносится.
 - **Ссылка клиента.** Показывайте полный адрес с переносом длинного ID. Кнопка копирует только URL, «Пригласить клиента» передаёт ещё и текст. При ширине контейнера менее 490 px кнопка копирования сохраняет значок и доступное имя. Ожидание клиента не меняет цвет поля.
 - **Настройки.** У кнопки закрытия и переключателя темы отдельные области нажатия. Размер кнопки закрытия 44 × 44 px. Прокручивается содержимое вкладки.
+- **Палитра пульта.** Обычная и полноэкранная панели используют один набор цветов. Галочка 16 × 16 px с белой обводкой находится в центре образца. При выборе размер кнопки не меняется. На кнопках «Ночь» и «Рассвет» значок стоит рядом с подписью.
+- **Экран клиента.** Статус, звук, полноэкранная кнопка, проверка готовности и запрос паузы используют одну тему. Если клиент ещё не выбрал тему, «Рассвет» включает светлые панели, остальные фоны — тёмные. Автоматический выбор не записывается в настройки. Сохранённая клиентом тема имеет приоритет и не меняет фон упражнения.
 - **Статусы.** Зелёный показывает подключение, янтарный — ожидание или паузу, красный — ошибку. Дублируйте смысл текстом или значком. Цвета шарика, фон упражнения и выбранные пользователем акценты на пульте настраиваются отдельно.
 
 ## Где менять стили
 
 - [Общая тема](../packages/web-client/public/css/night-sky.css) задаёт `--sky-blue`, `--brand-blue` и переключение пары `--brand-accent` / `--brand-ink` через `body.light-theme`.
-- [Главная и подписка](../packages/web-client/public/css/main-page.css), [диалог подписки](../packages/web-client/public/css/subscription-badge.css), [пульт](../packages/web-client/public/css/controller.css) и [экран клиента](../packages/web-client/public/css/viewer.css) используют общую тему. На тёмной панели поверх упражнения сохраняйте светлый акцент.
+- [Главная и подписка](../packages/web-client/public/css/main-page.css), [диалог подписки](../packages/web-client/public/css/subscription-badge.css), [пульт](../packages/web-client/public/css/controller.css) и [экран клиента](../packages/web-client/public/css/viewer.css) используют общую тему.
 - [Дыхание](../packages/web-client/public/css/breathing.css) загружает собственные стили. Проверяйте `--accent`, `--selected`, `--start-fill` и `--start-ink` в `:root` и `.light`. При смене палитры сверяйте также [информационные страницы](../packages/web-client/public/css/legal-page.css) и [медитации](../packages/web-client/public/meditation.html).
 
 ## Проверка изменений
@@ -45,4 +47,6 @@ node scripts/e2e/test-subscription-ui.js
 node scripts/e2e/practice.js http://localhost:3000
 node scripts/e2e/test-invitation.js http://localhost:3000
 node scripts/e2e/test-session-background.js http://localhost:3000
+node scripts/e2e/test-viewer-setup.js http://localhost:3000
+node scripts/e2e/test-session-controls.js http://localhost:3000
 ```

@@ -3,6 +3,60 @@ const assert = require('node:assert/strict')
 const puppeteer = require('puppeteer')
 const base = process.argv[2] || 'http://localhost:3000'
 
+async function checkViewerTheme(page, theme) {
+  await page.waitForSelector('body.' + theme + '-theme #viewerSetup', {
+    visible: true,
+    timeout: 6000
+  })
+  const surfaces = await page.evaluate(() =>
+    [
+      '#viewerSetup',
+      '#statusContainer .status-indicator',
+      '.fullscreen-btn',
+      '#viewerAudioControls',
+      '#requestPause'
+    ].map(
+      (selector) =>
+        globalThis.getComputedStyle(document.querySelector(selector))
+          .backgroundColor
+    )
+  )
+  assert.equal(new Set(surfaces).size, 1, surfaces.join(', '))
+  assert.ok(
+    surfaces[0].startsWith(
+      theme === 'light' ? 'rgba(255, 255, 255,' : 'rgba(13, 25, 46,'
+    )
+  )
+}
+
+async function checkPalette(page) {
+  for (const [source, mirror] of [
+    ['#ballColorControl', '[id^="fsBallCol"]'],
+    ['#bgColorControl', '[id^="fsBg"]']
+  ]) {
+    const colors = (buttons) => buttons.map((button) => button.dataset.color)
+    assert.deepEqual(
+      await page.$$eval(source + ' .color-palette button', colors),
+      await page.$$eval(mirror + '.fs-color-btn', colors)
+    )
+  }
+  assert.ok(
+    await page.$eval('#ballColorControl [aria-pressed="true"]', (button) => {
+      const style = globalThis.getComputedStyle(button)
+      const badge = globalThis.getComputedStyle(button, '::after')
+      return (
+        style.alignItems === 'center' &&
+        style.justifyContent === 'center' &&
+        style.transform === 'none' &&
+        button.offsetHeight >= 32 &&
+        Number.parseFloat(badge.height) +
+          2 * Number.parseFloat(style.paddingTop) <=
+          button.clientHeight
+      )
+    })
+  )
+}
+
 async function run() {
   const browser = await puppeteer.launch()
   try {
@@ -65,6 +119,8 @@ async function run() {
       polling
     )
     await expectBackground('night', true)
+    await checkViewerTheme(v, 'dark')
+    await checkPalette(c)
     assert.deepEqual(
       await c.$$eval('#bgColorControl [data-scene]', (buttons) =>
         buttons.map((b) => b.textContent)
@@ -75,6 +131,7 @@ async function run() {
     await expectBackground('night', false)
     await c.click('#bgColorControl [data-scene="morning"]')
     await expectBackground('morning', false)
+    await v.waitForSelector('body.light-theme', polling)
     await c.click('#playPauseBtn')
     await expectBackground('morning', true)
     await c.bringToFront()
@@ -114,8 +171,14 @@ async function run() {
     await expectBackground('morning', true)
     await v.reload()
     await expectBackground('morning', true)
+    await checkViewerTheme(v, 'light')
+    assert.equal(await v.evaluate(() => localStorage.getItem('bb_theme')), null)
+    await v.evaluate(() => localStorage.setItem('bb_theme', 'light'))
+    await v.reload()
+    await expectBackground('morning', true)
     await c.click('#bgColorControl [data-color="#0a2540"]')
     await expectBackground(null, true)
+    await checkViewerTheme(v, 'light')
     await c.click('#playPauseBtn')
     await expectBackground(null, false)
     await c.click('#bgColorControl [data-scene="night"]')
@@ -206,7 +269,16 @@ async function run() {
     )
     await client.goto(await fresh.$eval('#view', (input) => input.value))
     await client.waitForSelector('#viewerCanvas[data-scene="morning"]', polling)
+    await checkViewerTheme(client, 'light')
     await fresh.bringToFront()
+    await fresh.tap('#deskTabs button:last-child')
+    await fresh.waitForSelector('#ballColorControl .active', { visible: true })
+    await checkPalette(fresh)
+    await fresh.tap('#ballColorControl [data-color="#14b8a6"]')
+    await fresh.waitForSelector(
+      '.fs-color-btn[data-color="#14b8a6"][aria-pressed="true"]',
+      polling
+    )
     await fresh.evaluate(() =>
       localStorage.setItem('bb_session_background', '#0a2540')
     )

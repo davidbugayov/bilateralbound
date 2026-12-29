@@ -40,8 +40,8 @@ body:not(.light-theme) .site-name::before {
 body:not(.light-theme) #deskInvite .copy-btn,
 .viewer-setup #viewerSetupConfirm,
 .viewer-container .unmute-btn {
-  background: var(--sky-blue);
-  color: #0b2142;
+  background: var(--brand-accent);
+  color: var(--brand-ink);
   box-shadow: 0 6px 26px rgb(67 143 255 / 13%);
 }
 
@@ -174,45 +174,52 @@ body
     600 0.875rem system-ui,
     sans-serif;
   padding: 0 2px 9px;
+}
+
+.controller-layout .color-btn[data-color] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   transform: none;
 }
 
-#bgColorControl .color-btn.active,
-#previewFsPanel .color-btn[aria-pressed='true'] {
-  transform: none;
-  outline: 2px solid #148477;
-  outline-offset: 1px;
-  box-shadow: none;
+main.controls-locked .controls-card .color-btn[aria-pressed='true'],
+main.controls-locked
+  #previewFsPanel
+  .fs-control-group
+  .color-btn[aria-pressed='true'] {
+  opacity: 0.8;
 }
 
-#ballColorControl .color-btn[aria-pressed='true']::after,
-#bgColorControl .color-btn.active::after,
-#previewFsPanel .color-btn[aria-pressed='true']::after {
-  content: '✓';
-  color: white;
-  background: var(--brand-blue);
-  border-radius: 50%;
-  display: inline-block;
-  vertical-align: middle;
+.controller-layout .color-btn[aria-pressed='true'] {
+  border-color: var(--brand-accent);
+  box-shadow: 0 0 0 1px var(--brand-accent);
+}
+
+.controller-layout .color-btn[aria-pressed='true']::after {
+  content: '';
+  flex: none;
   width: 16px;
-  font: 700 12px/16px system-ui;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--brand-blue)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 8 3 3 5-6' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  box-shadow: 0 0 0 1px white;
 }
 
-.scene-choices .color-btn.active::after {
-  margin-left: 4px;
-}
-
-.controller-layout .scene-choices .color-btn.active {
-  border-color: #65adff;
-  box-shadow: 0 0 0 1px var(--brand-blue);
+.controller-layout .color-btn:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 2px;
 }
 
 .viewer-container
   :is(.viewer-setup, .fullscreen-btn, .hotkeys-hint, .request-pause) {
   background: var(--glass);
   border: 1px solid var(--rim);
-  color: #e6f4ff;
-  box-shadow: 0 8px 24px #04091430;
+  color: var(--viewer-ink);
+  box-shadow: var(--viewer-shadow);
 }
 
 .viewer-container .viewer-setup {
@@ -221,7 +228,7 @@ body
 
 .viewer-setup summary {
   font-weight: 600;
-  color: var(--sky-blue);
+  color: var(--brand-accent);
 }
 
 body:not(.light-theme) .controller-layout .dir-btn.active,
@@ -496,26 +503,22 @@ body.light-theme > header.controller-header {
   border: 1px solid #536880;
 }
 
-#previewFsPanel .fs-seg-btn:hover,
-#previewFsPanel .fs-seg-btn.active,
+.light-theme #previewFsPanel .fs-seg-btn {
+  background: #f4f8fc;
+  border-color: #c9d7e6;
+  color: #354e70;
+}
+
+#previewFsPanel .fs-seg-btn:is(:hover, .active, [aria-pressed='true']),
 #previewOverlay #fsPlayPauseBtn:not(.playing) {
-  background: var(--sky-blue);
-  color: #0b2142;
+  background: var(--brand-accent);
+  color: var(--brand-ink);
 }
 
 #previewFsPanel #fsCurrentDirection {
   grid-column: 1 / -1;
-  color: var(--sky-blue);
+  color: var(--brand-accent);
   font-size: 14px;
-}
-
-#previewFullscreenCanvas[data-scene='night']
-  + #previewFsPanel
-  [data-scene='night'],
-#previewFullscreenCanvas[data-scene='morning']
-  + #previewFsPanel
-  [data-scene='morning'] {
-  border-color: #65adff;
 }
 
 .controller-layout .motion-icon {
@@ -651,14 +654,21 @@ body.light-theme #bbCounters :is(#bbTimer, #bbSets, #bbPasses) {
   cursor: grab;
 }
 
-#fsSpeed {
+#previewFsPanel #fsSpeed {
   min-width: 0;
   height: 44px;
-  accent-color: var(--sky-blue);
+  padding: 0;
+  border: none;
+  background: linear-gradient(#8097b2, #8097b2) center / 100% 5px no-repeat;
+  box-shadow: none;
+}
+
+#fsSpeed:focus-visible {
+  outline: 2px solid var(--brand-accent);
 }
 
 #fsSpeedValue {
-  color: var(--sky-blue);
+  color: var(--brand-accent);
   font-variant-numeric: tabular-nums;
 }
 
@@ -688,6 +698,23 @@ body.light-theme #bbCounters :is(#bbTimer, #bbSets, #bbPasses) {
 #previewFsPanel .fs-control-group--colors {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+#ballColorControl .color-palette,
+#previewFsPanel .fs-control-group:has(#fsBallColorLabel) {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.controller-layout
+  :is(#ballColorControl, #previewFsPanel)
+  .color-btn[data-color='#ffffff'] {
+  grid-column: 7;
+  grid-row: 1 / 3;
+  height: 100%;
+}
+
+.controller-layout #previewFsPanel .fs-color-btn[data-color='#ffffff'] {
+  grid-row: 2 / 4;
 }
 
 #previewFsPanel .fs-label {

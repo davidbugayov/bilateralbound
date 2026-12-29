@@ -55,29 +55,47 @@ function _initializeSpeedControl(onSpeedChange) {
     else range.after(button)
   }
 }
+
+function createFullscreenPalette(labelId, prefix, colors) {
+  const label = document.getElementById(labelId)
+  if (!label) return []
+  const buttons = colors.map((color, index) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.id = prefix + (index + 1)
+    button.className = 'color-btn fs-color-btn'
+    button.dataset.color = color
+    return button
+  })
+  label.parentElement.replaceChildren(label, ...buttons)
+  return buttons
+}
+
 /**
  * Инициализация контрола цвета мяча
  */
 function _initializeBallColorControl(onColorChange) {
   const container = document.getElementById('ballColorControl')
   if (!container) return
+  const colors = [
+    '#60a5fa',
+    '#ef4444',
+    '#10b981',
+    '#f59e0b',
+    '#8b5cf6',
+    '#f97316',
+    '#06b6d4',
+    '#84cc16',
+    '#fb7185',
+    '#ffffff',
+    '#a855f7',
+    '#14b8a6',
+    '#f472b6'
+  ]
   components.ballColor = sharedComponents.createColorControl(container, {
-    colors: [
-      '#60a5fa',
-      '#ef4444',
-      '#10b981',
-      '#f59e0b',
-      '#8b5cf6',
-      '#f97316',
-      '#06b6d4',
-      '#84cc16',
-      '#fb7185',
-      '#ffffff',
-      '#a855f7',
-      '#14b8a6'
-    ],
+    colors,
     defaultValue: '#60a5fa',
-    mirrors: document.querySelectorAll('[id^="fsBallCol"][data-color]'),
+    mirrors: createFullscreenPalette('fsBallColorLabel', 'fsBallCol', colors),
     title: '',
     onColorChange: (color) => {
       if (onColorChange) onColorChange(color)
@@ -112,25 +130,33 @@ function _initializeBgColorControl(onColorChange) {
     }
     fullscreen.replaceChildren(copy)
   }
+  const colors = [
+    '#020617',
+    '#000000',
+    '#111827',
+    '#0a2540',
+    '#052e16',
+    '#1a102a',
+    '#fef3c7',
+    '#dbeafe',
+    '#fce7f3',
+    '#f3f4f6',
+    '#e5e7eb',
+    '#d1d5db',
+    '#2b1b0e',
+    '#032f2f',
+    '#2a0e14',
+    '#0f172a',
+    '#1a0b3d',
+    '#3d1a0b'
+  ]
   components.bgColor = sharedComponents.createColorControl(container, {
-    colors: [
-      '#020617',
-      '#000000',
-      '#111827',
-      '#0a2540',
-      '#052e16',
-      '#1a102a',
-      '#fef3c7',
-      '#dbeafe',
-      '#fce7f3',
-      '#f3f4f6',
-      '#e5e7eb',
-      '#d1d5db'
-    ],
+    colors,
     defaultValue: backgrounds.night,
-    mirrors: document.querySelectorAll(
-      '#fsScenes [data-color], [id^="fsBg"][data-color]'
-    ),
+    mirrors: [
+      ...document.querySelectorAll('#fsScenes [data-color]'),
+      ...createFullscreenPalette('fsBgColorLabel', 'fsBg', colors)
+    ],
     title: '',
     onColorChange: (color) => {
       if (onColorChange) onColorChange(color)
