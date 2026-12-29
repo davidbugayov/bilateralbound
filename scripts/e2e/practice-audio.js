@@ -110,6 +110,7 @@ async function test() {
     await page.goto(base + '/breathing?lang=ru')
     await page.waitForSelector('#meditations')
     await click('#meditations')
+    await click('[data-course="grounding"]')
     await click('#sound')
     await slider('cues', 0)
     await click('#back')
@@ -176,6 +177,7 @@ async function test() {
     await click('[data-track=""]')
     await click('#back')
     await quiet()
+    await click('#rhythms')
     await click('#methods button:last-child')
     await page.$$eval('#panel input', (fields) =>
       fields.forEach((f, i) => {

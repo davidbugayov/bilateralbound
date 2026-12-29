@@ -1,0 +1,50 @@
+{
+  "ru": {
+    "rhythms": "Ритмы",
+    "meditationSummary": "Выберите медитацию с русской озвучкой или без неё. Попробуйте шавасану, заземление или звуки природы с таймером сна.",
+    "bodyIntro": "Расслабляйте тело постепенно, от пальцев ног до лица.",
+    "textOnly": "Подсказки на экране без озвучки. Фон можно выбрать в разделе «Звук»."
+  },
+  "en": {
+    "rhythms": "Rhythms",
+    "meditationSummary": "Choose a meditation with or without Russian narration. Try Shavasana, grounding or nature sounds with a sleep timer.",
+    "bodyIntro": "Relax your body gradually, from your toes to your face.",
+    "textOnly": "Follow the on-screen prompts without narration. Choose a background in Sound."
+  },
+  "es": {
+    "rhythms": "Ritmos",
+    "meditationSummary": "Elige una meditación con o sin voz en ruso. Prueba savasana, el anclaje o sonidos de la naturaleza con temporizador de sueño.",
+    "bodyIntro": "Relaja el cuerpo poco a poco, desde los dedos de los pies hasta la cara.",
+    "textOnly": "Sigue las indicaciones en pantalla sin voz. Elige un fondo en Sonido."
+  },
+  "de": {
+    "rhythms": "Rhythmen",
+    "meditationSummary": "Meditiere mit oder ohne russische Sprachführung. Wähle Shavasana, Erdung oder Naturklänge mit Einschlaftimer.",
+    "bodyIntro": "Entspanne deinen Körper nach und nach von den Zehen bis zum Gesicht.",
+    "textOnly": "Folge den Hinweisen auf dem Bildschirm ohne Stimme. Wähle einen Hintergrundklang im Tonmenü."
+  },
+  "fr": {
+    "rhythms": "Rythmes",
+    "meditationSummary": "Choisissez une méditation avec ou sans voix en russe. Essayez le savasana, l’ancrage ou les sons de la nature avec une minuterie de sommeil.",
+    "bodyIntro": "Détendez progressivement votre corps, des orteils au visage.",
+    "textOnly": "Suivez les indications à l’écran sans voix. Choisissez un fond sonore dans le menu Son."
+  },
+  "pt": {
+    "rhythms": "Ritmos",
+    "meditationSummary": "Escolha uma meditação com ou sem narração em russo. Experimente shavasana, aterramento ou sons da natureza com temporizador de sono.",
+    "bodyIntro": "Relaxe o corpo aos poucos, dos dedos dos pés até o rosto.",
+    "textOnly": "Siga as instruções na tela sem narração. Escolha um som de fundo no menu de som."
+  },
+  "ja": {
+    "rhythms": "リズム",
+    "meditationSummary": "ロシア語の音声ガイドの有無を選び、シャヴァーサナやグラウンディングを試せます。自然音にはスリープタイマーも使えます。",
+    "bodyIntro": "足の指先から顔まで、少しずつ体の力を抜いていきます。",
+    "textOnly": "音声なしで画面の案内に従います。サウンド設定で環境音を選べます。"
+  },
+  "zh": {
+    "rhythms": "节奏",
+    "meditationSummary": "选择开启或关闭俄语语音引导，体验挺尸式、接地冥想或搭配睡眠定时器的自然音。",
+    "bodyIntro": "从脚趾到脸部，逐渐放松身体。",
+    "textOnly": "关闭语音后，请跟随屏幕提示。可以在声音设置中选择背景音。"
+  }
+}

@@ -160,12 +160,13 @@
         : { file: 'sleep-rain', duration: 1140000, cues: sleepRainCues }
     }
   }
-  const dryVoice = () => method === 'sleepRain' && options.voiceOnly
+  const dryVoice = () =>
+    method === 'sleepRain' && options.voiceOnly && options.narrated
   const silentMix = { track: '', background: 0 }
   const sleep = () => method === 'night' || method === 'sleepRain'
   const mix = (m = method) => {
     if (m === 'sleepRain')
-      return options.voiceOnly ? silentMix : options.rainMix
+      return options.voiceOnly && options.narrated ? silentMix : options.rainMix
     return m === 'night' ? options.nightMix : options
   }
   const storyMs = 600000
@@ -440,7 +441,6 @@
   })
   el('withHold').setAttribute('aria-label', '4–7–8 · ' + copy.withHold)
   el('withHold').onclick = () => selectMethod('478')
-  label('breaths', copy.belly)
   label('meditations', copy.meditations)
   function selectMethod(value) {
     method = value
@@ -448,26 +448,29 @@
     save()
     setup()
   }
-  el('breaths').onclick = () => selectMethod('belly')
-  const meditations = el('meditations')
-  let catalogOpen = !options.favorites.includes(method)
-  function showCatalog(visible) {
-    el('courses').hidden = !visible
-    meditations.setAttribute('aria-expanded', visible)
-  }
-  meditations.onclick = () => {
-    if (courses.includes(method)) {
-      catalogOpen = !catalogOpen
-      showCatalog(catalogOpen)
-    } else {
-      catalogOpen = true
-      selectMethod('grounding')
+  const catalogs = { rhythms: 'methods', meditations: 'courses' }
+  function showCatalog(active) {
+    for (const [trigger, list] of Object.entries(catalogs)) {
+      el(list).hidden = active !== trigger
+      el(trigger).setAttribute('aria-expanded', active === trigger)
     }
   }
+  for (const [trigger, list] of Object.entries(catalogs)) {
+    el(trigger).onclick = () => showCatalog(el(list).hidden ? trigger : null)
+  }
+  el('practice').addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || el('sheet').open) return
+    const trigger = el('practiceModes').querySelector('[aria-expanded="true"]')
+    if (trigger) {
+      showCatalog(null)
+      trigger.focus()
+    }
+  })
   const tabs = methods.map((m, i) => {
     const meditation = courses.includes(m)
     const b = button(meditation ? 'courses' : 'methods', () => {
       method = m
+      el(meditation ? 'meditations' : 'rhythms').focus()
       if (m === 'custom') panels.open('custom')
     })
     if (meditation) {
@@ -475,6 +478,7 @@
       b.dataset.course = m
       return b
     }
+    if (m === 'belly') b.id = 'breaths'
     const rhythm = document.createElement('span')
     rhythm.textContent = (breathingPatterns[m] || options.custom)
       .filter(Boolean)
@@ -538,10 +542,10 @@
     el('practice').classList.toggle('meditating', meditation)
     el('practiceModes').hidden = false
     el('withHold').setAttribute('aria-pressed', method === '478')
-    el('breaths').setAttribute('aria-pressed', belly)
-    meditations.setAttribute('aria-pressed', meditation)
-    showCatalog(meditation && catalogOpen)
-    el('methods').hidden = el('scenarios').hidden = meditation
+    el('rhythms').setAttribute('aria-pressed', !meditation && method !== '478')
+    el('meditations').setAttribute('aria-pressed', meditation)
+    showCatalog(null)
+    el('quickStart').hidden = meditation
     const night = method === 'night'
     const track = recordings[method]
     el('player').hidden = true
@@ -568,7 +572,7 @@
     for (const id of editions)
       el(id).setAttribute(
         'aria-pressed',
-        options.voiceOnly === (id === 'voiceOnly')
+        narrated() && options.voiceOnly === (id === 'voiceOnly')
       )
     voice.checked = narrated()
     for (const id of narrators)
@@ -622,11 +626,15 @@
         ? choices.find((n) => engine.cyclesFor(n) === engine.cycles)
         : minutes[method]
     durations.forEach((b, i) => {
-      b.textContent = choices[i] + ' ' + copy.unit
+      const duration = choices[i] * 60000
+      const actual = meditation
+        ? duration
+        : engine.cyclesFor(choices[i]) * engine.cycle
+      b.textContent = meditation ? choices[i] + ' ' + copy.unit : clock(actual)
       b.setAttribute('aria-pressed', selected === choices[i])
     })
     const other = selected && !choices.includes(selected)
-    more.textContent = other ? selected + ' ' + copy.unit : '•••'
+    more.textContent = other ? clock(engine.duration) : '•••'
     more.setAttribute('aria-pressed', Boolean(other))
     more.setAttribute(
       'aria-label',
@@ -659,8 +667,9 @@
     label('phase', done ? copy.complete : names[methods.indexOf(method)])
     label('count', clock(engine.duration))
     let pattern
-    if (method === 'sleepRain' && options.voiceOnly)
-      pattern = copy.softDescription
+    if (track && !narrated()) pattern = copy.textOnly
+    else if (method === 'bodyScan') pattern = copy.bodyIntro
+    else if (dryVoice()) pattern = copy.softDescription
     else if (meditation) pattern = copy.guides[method][0]
     else if (belly) pattern = copy.bellyGuide
     else
@@ -680,23 +689,15 @@
     label('startBtn', done ? copy.repeat : copy.start)
     label(
       'hint',
-      method === '478'
-        ? copy.guide
-        : method === 'equal'
-          ? copy.butterfly + ' · ' + copy.instruction
-          : copy.gentle
+      meditation
+        ? ''
+        : method === '478'
+          ? copy.guide
+          : method === 'equal'
+            ? copy.butterfly + ' · ' + copy.instruction
+            : copy.gentle
     )
     el('timerSettings').hidden = el('settings').hidden = false
-    if (night)
-      label(
-        'hint',
-        [
-          narrated() && copy.voice + ' · 10 ' + copy.unit,
-          copy.mixer[mix().track || 'none']
-        ]
-          .filter(Boolean)
-          .join(' · ')
-      )
     refreshDownloads?.()
     el('stop').hidden = true
     breatheOrb(0.75, 0)
@@ -754,6 +755,7 @@
     }
   }
   function release() {
+    el('practice').classList.remove('running')
     loadingRecording?.abort()
     if (narrated()) recording.pause()
 
@@ -881,7 +883,8 @@
     homeLink.hidden = true
     practiceBack.hidden = false
     el('favorite').hidden = el('shortcuts').hidden = true
-    el('practiceModes').hidden = el('courses').hidden = true
+    showCatalog(null)
+    el('practiceModes').hidden = true
     el('repeatPractice').hidden = true
     el('menu').hidden = true
     el('sections').hidden = true
@@ -925,6 +928,7 @@
     }
     if (!dryVoice() && (options[cueKey()] || mix().track)) audio.unlock()
     state = 'running'
+    el('practice').classList.add('running')
     started = performance.now() - elapsed / rate()
     if (engine.steps) {
       el('count').hidden = true
@@ -951,6 +955,7 @@
   function returnToPracticeMenu() {
     finish(false)
     el('startBtn').focus({ preventScroll: true })
+    el('actions').scrollIntoView({ block: 'nearest' })
   }
   practiceBack.onclick = el('stop').onclick = returnToPracticeMenu
   document.addEventListener('visibilitychange', () => {

@@ -93,12 +93,23 @@ async function test() {
     })
     await go('lang=ru')
     await shot('home')
+    assert.equal(
+      await p.$eval('#durations [aria-pressed=true]', (n) => n.textContent),
+      '1:16'
+    )
+    await p.click('#rhythms')
+    await p.click('#methods button:nth-child(2)')
+    assert.equal(await p.$eval('#phase', (n) => n.textContent), 'Квадрат')
+    assert.ok(await p.$eval('#methods', (n) => n.hidden))
+    await p.click('#withHold')
     assert.ok(await p.$eval('#shortcuts', (n) => n.hidden))
     await click('#favorite')
-    await click('#breaths')
+    await p.click('#rhythms')
+    await p.click('#breaths')
     await click('#favorite')
-    await click('#meditations')
-    await click('[data-course="shavasana"]')
+    await p.click('#meditations')
+    await p.click('[data-course="shavasana"]')
+    assert.ok(await p.$eval('#courses', (n) => n.hidden))
     await click('#favorite')
     await go('lang=ru')
     assert.ok(await p.$eval('#courses', (n) => n.hidden))
@@ -137,7 +148,8 @@ async function test() {
     assert.equal(await p.$eval('#count', (n) => n.textContent), '1:16')
     await click('#practiceBack')
     await click('#favorite')
-    await click('#breaths')
+    await p.click('#rhythms')
+    await p.click('#breaths')
     await click('#favorite')
     await p.click('#favoritesList button')
     await click('#practiceBack')
@@ -146,7 +158,8 @@ async function test() {
     await click('#withHold')
     const time = () => p.$eval('#count', (n) => n.textContent)
     assert.equal(await time(), '1:16')
-    await click('#breaths')
+    await p.click('#rhythms')
+    await p.click('#breaths')
     assert.equal(await time(), '3:04')
     assert.equal(await p.$eval('#rhythm', (n) => n.value), 'moderate')
     await p.select('#rhythm', 'fast')
@@ -166,8 +179,9 @@ async function test() {
     assert.equal(await time(), '2:00')
     assert.ok(await p.$eval('#repeatPractice', (n) => n.hidden))
     await click('#practiceBack')
-    await click('#meditations')
-    await click('[data-course="shavasana"]')
+    await p.click('#meditations')
+    await p.click('[data-course="shavasana"]')
+    assert.ok(await p.$eval('#courses', (n) => n.hidden))
     assert.deepEqual(
       await p.$$eval('#voices button', (nodes) => nodes.map((n) => n.id)),
       ['male', 'female']
@@ -209,7 +223,8 @@ async function test() {
     await p.waitForSelector('#female[aria-pressed=true]')
     await click('#male')
     for (const id of ['shavasana', 'grounding', 'listening', 'night']) {
-      await click('[data-course="' + id + '"]')
+      await p.click('#meditations')
+      await p.click('[data-course="' + id + '"]')
       assert.equal(
         await p.$eval('#male', (n) => n.getAttribute('aria-pressed')),
         'true'
@@ -284,7 +299,8 @@ async function test() {
     await click('#menu')
     await shot('menu')
     await click('#back')
-    await click('#methods button:last-child')
+    await p.click('#rhythms')
+    await p.click('#methods button:last-child')
     await p.evaluate(() =>
       document.querySelectorAll('#panel input').forEach((input, i) => {
         input.value = i % 2 ? 0 : 1
@@ -452,7 +468,7 @@ async function test() {
     await click('#stop')
     await click('#withHold')
     await click('#meditations')
-    await click('[data-course="sleepRain"]')
+    await p.click('[data-course="sleepRain"]')
     assert.equal(await time(), '19:00')
     await click('#transcript summary')
     await p.waitForSelector('#transcript p')
@@ -471,6 +487,11 @@ async function test() {
     await click('#practiceBack')
     await click('#voiceOnly')
     assert.ok(await p.$eval('#sound', (n) => n.hidden))
+    await p.click('#voice')
+    assert.ok(await p.$eval('#sound', (n) => !n.hidden))
+    assert.equal(await p.$('#sleepVoices [aria-pressed=true]'), null)
+    assert.match(await p.$eval('#pattern', (n) => n.textContent), /без озвучки/)
+    await p.click('#voiceOnly')
     await click('#transcript summary')
     await p.waitForSelector('#transcript p')
     assert.match(
@@ -512,12 +533,17 @@ async function test() {
     )
     await click('#back')
     await go('lang=ru&technique=grounding')
-    await click('[data-course="night"]')
+    await p.click('#meditations')
+    await p.click('[data-course="night"]')
     await go('lang=ru')
     await p.waitForSelector('#meditations[aria-pressed=true]')
     await go('lang=ru&technique=478')
     await p.waitForSelector('#withHold[aria-pressed=true]')
+    assert.ok(await p.$eval('#methods', (n) => n.hidden))
+    await p.click('#rhythms')
     assert.ok(await p.$eval('#methods', (n) => !n.hidden))
+    await p.keyboard.press('Escape')
+    assert.ok(await p.$eval('#methods', (n) => n.hidden))
     assert.ok(await p.$eval('#settings', (n) => !n.hidden))
     await go('lang=ru&technique=478&go=1')
     assert.equal(await p.$eval('#startBtn', (b) => b.textContent), 'Старт')

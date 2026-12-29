@@ -132,10 +132,43 @@ async function verifyHome(lang) {
       assert.ok(page.includes(copy.timerQuestion))
       assert.equal(collection.url, canonical)
       assert.equal(collection.inLanguage, lang)
-      assert.equal(
-        collection.mainEntity.itemListElement.length,
-        Object.keys(copy.guides).length
+      const cards = [...meditation.matchAll(/<article id="([^"]+)">/g)].map(
+        ([, id]) => id
       )
+      assert.deepEqual(
+        [...cards].sort(),
+        [...Object.keys(copy.guides), 'bilateral'].sort()
+      )
+      assert.deepEqual(
+        collection.mainEntity.itemListElement,
+        cards.map((id, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: copy[id],
+          url: canonical + '#' + id
+        }))
+      )
+      assert.ok(collection.description && collection.description.length <= 160)
+      for (const attr of [
+        'name="description"',
+        'name="twitter:description"',
+        'property="og:description"'
+      ])
+        assert.ok(
+          meditation.includes(
+            attr + ' content="' + collection.description + '"'
+          )
+        )
+      for (const technique of ['478', 'box', 'equal', 'long', 'belly'])
+        assert.ok(
+          page.includes(
+            'href="/breathing?lang=' +
+              lang +
+              '&amp;technique=' +
+              technique +
+              '#practice"'
+          )
+        )
       for (const k of Object.keys(copy.guides)) {
         assert.ok(
           meditation.includes(
@@ -143,7 +176,7 @@ async function verifyHome(lang) {
               lang +
               '&amp;technique=' +
               k +
-              '&amp;go=1#practice"'
+              '#practice"'
           ),
           k
         )

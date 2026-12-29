@@ -5,6 +5,7 @@ const path = require('node:path')
 const fs = require('node:fs')
 
 const practices = require('./practiceGuides')
+const practiceCopy = require('../../../web-client/src/i18n/practice.json')
 const SUPPORTED_LANGS = ['en', 'ru', 'de', 'es', 'fr', 'pt', 'ja', 'zh']
 
 const viewerMetaMap = [
@@ -85,7 +86,7 @@ const staticMetaMaps = {
     ...entry,
     key: entry.key.endsWith('metaTitle')
       ? 'breathing.meditationTitle'
-      : 'breathing.stepsMeditate'
+      : 'breathing.meditationSummary'
   })),
   'paywall.html': [
     // Subscription gate page — title and description localized via i18n keys
@@ -212,7 +213,9 @@ class LocalizationService {
     for (const lang of SUPPORTED_LANGS) {
       const filePath = path.join(publicPath, 'locales', lang, 'common.json')
       try {
-        locales.set(lang, JSON.parse(fs.readFileSync(filePath, 'utf8')))
+        const locale = JSON.parse(fs.readFileSync(filePath, 'utf8'))
+        Object.assign(locale.breathing, practiceCopy[lang])
+        locales.set(lang, locale)
       } catch (e) {
         this._logger.error(`Failed to load locale ${lang}: ${e.message}`)
       }
@@ -406,6 +409,10 @@ class LocalizationService {
           '/breathing-manifest.json?',
           '/breathing-manifest.json?lang=' + lang + '&amp;'
         )
+        .replaceAll(
+          'href="/breathing?technique=',
+          'href="/breathing?lang=' + lang + '&amp;technique='
+        )
         .replace('href="/meditation"', 'href="/meditation?lang=' + lang + '"')
     } else if (metaMap === staticMetaMaps['meditation.html']) {
       result = result
@@ -570,16 +577,19 @@ class LocalizationService {
             '@type': 'CollectionPage',
             url: canonicalUrl,
             name: b.meditationTitle,
-            description: b.stepsMeditate,
+            description: b.meditationSummary,
             inLanguage: lang,
             mainEntity: {
               '@type': 'ItemList',
-              itemListElement: Object.keys(b.guides).map((key, i) => ({
-                '@type': 'ListItem',
-                position: i + 1,
-                name: b[key],
-                url: canonicalUrl + '#' + key
-              }))
+              itemListElement: Array.from(
+                html.matchAll(/<article id="([a-zA-Z]+)">/g),
+                ([, key], i) => ({
+                  '@type': 'ListItem',
+                  position: i + 1,
+                  name: b[key],
+                  url: canonicalUrl + '#' + key
+                })
+              )
             }
           }).replace(/</g, '\\u003c')
         } else if (copy?.metaDescription) {

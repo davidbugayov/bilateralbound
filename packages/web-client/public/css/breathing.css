@@ -5,7 +5,13 @@
 :root {
   color-scheme: dark;
 
-  --primary-action: linear-gradient(110deg, #007b86, #006872);
+  --primary-action: linear-gradient(110deg, #087b78, #00636f);
+  --surface: #c9ecff0a;
+  --line: #b6dafe30;
+  --selected: #77f0d7;
+  --tint: #35dbc91c;
+  --start-fill: linear-gradient(110deg, #8df1dc, #53d9c9);
+  --start-ink: #003434;
   --accent: #91caff;
   --dim: #b3c5d6;
 }
@@ -13,7 +19,7 @@
 body {
   margin: 0;
   background:
-    radial-gradient(ellipse at 50% 25%, #193461, transparent 58%), #0f172a;
+    radial-gradient(ellipse 75% 700px at 50% 0, #153349, transparent), #0c1627;
   color: #f5fbff;
   font:
     16px/1.35 system-ui,
@@ -30,7 +36,7 @@ main {
   margin: auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 14px;
   text-align: center;
 }
@@ -98,8 +104,8 @@ button {
   cursor: pointer;
   touch-action: manipulation;
   justify-content: center;
-  border: 1px solid #ffffff20;
-  background: #ffffff08;
+  border: 1px solid var(--line);
+  background: var(--surface);
   color: inherit;
   font: inherit;
   font-weight: 550;
@@ -114,7 +120,7 @@ button:active {
 
 button:focus-visible,
 a:focus-visible {
-  outline: 3px solid white;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -229,8 +235,9 @@ small {
 
 #startBtn {
   flex: 1;
-  background: var(--primary-action);
-  color: white;
+  background: var(--start-fill);
+  color: var(--start-ink);
+  text-shadow: none;
   font-weight: 700;
 }
 
@@ -286,12 +293,8 @@ small {
     grid-column: 1/-1;
   }
 
-  #guide {
+  main:has(#settings[hidden]) #guide {
     grid-row: 2/4;
-  }
-
-  main:has(#shortcuts:not([hidden])) #guide {
-    grid-row: auto / span 2;
   }
 }
 
@@ -432,7 +435,7 @@ main {
   color: var(--accent);
 }
 
-#meditations::after {
+#practiceModes [aria-expanded]::after {
   content: '';
   flex: 0 0 6px;
   height: 6px;
@@ -441,12 +444,15 @@ main {
   transform: rotate(45deg);
 }
 
-#meditations[aria-expanded='true']::after {
+#practiceModes [aria-expanded='true']::after {
   transform: rotate(225deg);
 }
 
 #repeatPractice {
   color: var(--accent);
+  border: none;
+  background: transparent;
+  font-weight: 500;
 }
 
 #sheet {
@@ -587,6 +593,12 @@ main {
 
   --accent: #174bbb;
   --dim: #405b70;
+  --surface: #ffffff75;
+  --line: #a7c2d5;
+  --selected: #005e61;
+  --tint: #ccf1ec;
+  --start-fill: var(--primary-action);
+  --start-ink: white;
 }
 
 .light body {
@@ -609,7 +621,6 @@ main {
   border-color: #407ae4;
 }
 
-.light #startBtn,
 .light .practice-link,
 .light mark {
   color: white;
@@ -824,7 +835,11 @@ main {
 }
 
 main:has(#settings[hidden]) #installPractice,
-main:has(#settings[hidden]) #scenarios,
+main:has(#settings[hidden]) #quickStart,
+main:has(#settings[hidden]) #nightSounds,
+main:has(#settings[hidden]) #durationHint,
+#settings:not(:has(> :not([hidden]))),
+#hint:empty,
 .sync:empty {
   display: none;
 }
@@ -967,9 +982,11 @@ main:has(#settings[hidden]) #scenarios,
 }
 
 main:has(#settings:not([hidden])) #guide {
-  padding: 10px;
+  flex: none;
+  padding: 14px;
   background:
-    linear-gradient(#00334955, #002535c9),
+    linear-gradient(120deg, #034f5e33, #002c39a6),
+    linear-gradient(transparent 25%, #001d2dbd),
     url('/breathing-lake.webp') center 62% / cover #034a60;
   color: white;
   border-radius: 24px;
@@ -1081,7 +1098,7 @@ main #stop {
     width: 36dvh;
   }
 
-  main:has(#settings[hidden]) #actions {
+  main:has(#settings[hidden]) #controls {
     grid-row: 2/4;
     align-self: center;
   }
@@ -1102,14 +1119,12 @@ main #stop {
 }
 
 #practiceModes {
-  grid-template-columns: auto repeat(2, minmax(0, 1fr));
-}
-
-@media (width >= 740px) and (height <= 540px) {
-  main:has(#shortcuts:not([hidden])) #practiceModes,
-  main #shortcuts {
-    grid-column: auto;
-  }
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.25fr);
+  border-radius: 17px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  gap: 2px;
 }
 
 #practiceModes button,
@@ -1117,6 +1132,22 @@ main #stop {
   font-size: 15px;
   overflow-wrap: anywhere;
   padding: 6px;
+}
+
+#practiceModes button {
+  background: none;
+  color: var(--dim);
+  border-color: transparent;
+  border-radius: 12px;
+  line-height: 1.2;
+  gap: 6px;
+  padding-inline: 5px;
+  font-size: clamp(13px, 3.8vw, 15px);
+}
+
+#practiceModes button[aria-expanded='true'] {
+  border-color: var(--selected);
+  color: var(--selected);
 }
 
 .periods button[aria-pressed='true'],
@@ -1127,9 +1158,42 @@ main #stop {
 #nightSounds button[aria-pressed='true'],
 #practiceModes button[aria-pressed='true'],
 #courses button[aria-pressed='true'] {
-  background: #006872;
-  color: white;
-  border-color: #1dafba;
+  background: var(--tint);
+  color: var(--selected);
+  border-color: var(--selected);
+}
+
+#voices button[aria-pressed='true']::before,
+#sleepVoices button[aria-pressed='true']::before {
+  content: '';
+  width: 10px;
+  height: 5px;
+  flex: none;
+  border: solid currentcolor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-2px) rotate(-45deg);
+}
+
+#nightSounds button[aria-pressed='true'],
+#durations button[aria-pressed='true'] {
+  box-shadow: inset 0 -3px currentcolor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #voice::before,
+  #practiceModes [aria-expanded]::after {
+    transition: transform 150ms ease-out;
+  }
+
+  #controls button {
+    transition:
+      background-color 120ms ease-out,
+      border-color 120ms ease-out;
+  }
+
+  #controls button:active {
+    transform: scale(0.98);
+  }
 }
 
 #courses button {
@@ -1159,13 +1223,41 @@ main #stop {
   display: flex;
   align-items: center;
   min-height: 44px;
-  gap: 6px;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 15px;
+  cursor: pointer;
 }
 
 #voice {
-  width: 20px;
-  height: 20px;
-  accent-color: #007b86;
+  appearance: none;
+  width: 40px;
+  height: 24px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  margin: 0;
+  padding: 3px;
+}
+
+#voice::before {
+  content: '';
+  display: block;
+  background: var(--dim);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+#voice:checked {
+  background: #087b78;
+}
+
+#voice:checked::before {
+  transform: translateX(16px);
+  background: white;
 }
 
 .meditating #pattern {
@@ -1192,7 +1284,9 @@ main.meditating:has(#settings[hidden]) #pattern {
   #practiceModes button {
     font-size: 13px;
   }
+}
 
+@media (width <= 520px), (height <= 620px) {
   #shortcuts {
     display: flex;
     align-items: center;
@@ -1233,11 +1327,12 @@ main.meditating:has(#settings[hidden]) #pattern {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 #nightSounds {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 0;
 }
 
 #nightSounds button {
@@ -1297,14 +1392,8 @@ body:has(.night #settings[hidden]) {
   font: inherit;
 }
 
-#transcript {
-  text-align: left;
-}
-
 #transcript summary {
   cursor: pointer;
-  padding: 10px;
-  text-align: center;
 }
 
 #transcript p {
@@ -1423,9 +1512,7 @@ main.meditating:has(#player:not([hidden])) #pattern {
 }
 
 #offline {
-  width: min(100%, 30rem);
-  margin: 0.6rem auto;
-  text-align: left;
+  width: 100%;
   overflow-wrap: anywhere;
 }
 
@@ -1451,4 +1538,175 @@ main.meditating:has(#player:not([hidden])) #pattern {
 
 #offline button:disabled {
   opacity: 0.65;
+}
+
+#controls {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  align-content: center;
+}
+
+#quickStart h2 {
+  text-align: left;
+  font-size: 16px;
+  margin: 12px 0;
+}
+
+#startBtn::before {
+  content: '';
+  border-block: 7px solid transparent;
+  border-left: 11px solid;
+}
+
+main.running #startBtn::before {
+  width: 5px;
+  height: 14px;
+  border: solid;
+  border-width: 0 4px;
+}
+
+#durationHint {
+  display: block;
+  text-align: left;
+  margin: 0;
+}
+
+#timerSettings .row:has(#timerLabel[hidden]) #narration {
+  flex-grow: 1;
+}
+
+#guide #phase {
+  font-weight: 650;
+}
+
+#favorite[aria-pressed='true'] {
+  color: var(--selected);
+  background: var(--tint);
+  border-color: var(--selected);
+}
+
+#transcript,
+#offline {
+  background: var(--surface);
+  border-radius: 16px;
+  margin: 0;
+  text-align: left;
+}
+
+#transcript div,
+#offline[open] {
+  padding: 0 14px 12px;
+}
+
+#transcript summary,
+#offline > summary {
+  text-align: left;
+  padding: 13px 15px;
+  font-size: 15px;
+}
+
+#offline[open] > summary {
+  padding-inline: 0;
+}
+
+.practice-guides ul,
+.exercise-links {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 4px 18px;
+  flex-wrap: wrap;
+}
+
+.instructions .exercise-links a {
+  font-size: 15px;
+  color: var(--selected);
+}
+
+.instructions .exercise-links {
+  margin-top: -10px;
+}
+
+@media (height <= 740px) {
+  main:has(#settings:not([hidden])) #guide {
+    padding: 10px;
+  }
+
+  #controls {
+    gap: 8px;
+  }
+}
+
+@media (width >= 820px), (orientation: landscape) and (height <= 540px) {
+  main:has(#settings:not([hidden])) {
+    display: grid;
+    width: min(100%, 940px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px 24px;
+    align-content: start;
+  }
+
+  main:has(#settings:not([hidden])) > :not(#guide, #controls) {
+    grid-column: 1/-1;
+  }
+
+  #courses,
+  #methods {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #sections {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 820px) and (height > 540px) {
+  main:has(#settings:not([hidden])) {
+    padding-block: 28px;
+    min-height: auto;
+    gap: 18px 32px;
+  }
+
+  main:has(#settings:not([hidden])) #guide {
+    min-height: 248px;
+    padding: 24px;
+  }
+
+  #practiceModes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  #shortcuts {
+    display: flex;
+    gap: 16px;
+  }
+
+  #shortcuts .row {
+    margin: 0;
+    gap: 12px;
+  }
+
+  #favoritesList {
+    flex: 1;
+  }
+
+  .instructions {
+    width: min(100%, 940px);
+  }
+}
+
+@media (orientation: landscape) and (height <= 540px) {
+  main:has(#settings:not([hidden])) {
+    gap: 4px 12px;
+  }
+
+  #controls {
+    gap: 4px;
+  }
+
+  #controls button {
+    min-height: 40px;
+  }
 }

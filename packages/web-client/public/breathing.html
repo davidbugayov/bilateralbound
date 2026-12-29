@@ -12,7 +12,7 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="version" content="2.39.929-81bd8b9d" />
+    <meta name="version" content="2.39.930-3cc75a53" />
     <meta name="theme-color" content="#0f172a" />
     <meta
       name="description"
@@ -20,8 +20,8 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://emdrbilateral.online/breathing" />
-    <link rel="manifest" href="/breathing-manifest.json?v=2.39.929-81bd8b9d" />
-    <link rel="icon" href="/favicon.ico?v=2.39.929-81bd8b9d" />
+    <link rel="manifest" href="/breathing-manifest.json?v=2.39.930-3cc75a53" />
+    <link rel="icon" href="/favicon.ico?v=2.39.930-3cc75a53" />
     <title>
       Breathing Timer · 4–7–8 | BilateralBound — Free Online Breathing Tool
     </title>
@@ -57,7 +57,7 @@
       content="https://emdrbilateral.online/calmflow.png"
     />
     <meta name="twitter:image:alt" content="BilateralBound" />
-    <script src="/js/telegram-ready.js?v=2.39.929-81bd8b9d"></script>
+    <script src="/js/telegram-ready.js?v=2.39.930-3cc75a53"></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -91,15 +91,15 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="/css/breathing.css?v=2.39.929-81bd8b9d" />
+    <link rel="stylesheet" href="/css/breathing.css?v=2.39.930-3cc75a53" />
     <link rel="apple-touch-icon" href="/calmflow.png" />
-    <script src="/js/ui/cookie-consent.js?v=2.39.929-81bd8b9d" defer></script>
+    <script src="/js/ui/cookie-consent.js?v=2.39.930-3cc75a53" defer></script>
     <script
-      src="/js/analytics/metrika-events.js?v=2.39.929-81bd8b9d"
+      src="/js/analytics/metrika-events.js?v=2.39.930-3cc75a53"
       defer
     ></script>
-    <script src="/js/network/csrf.js?v=2.39.929-81bd8b9d" defer></script>
-    <script src="/js/analytics/audience.js?v=2.39.929-81bd8b9d" defer></script>
+    <script src="/js/network/csrf.js?v=2.39.930-3cc75a53" defer></script>
+    <script src="/js/analytics/audience.js?v=2.39.930-3cc75a53" defer></script>
   </head>
   <body>
     <main id="practice" tabindex="-1">
@@ -146,9 +146,19 @@
       </header>
       <div id="practiceModes">
         <button id="withHold">4–7–8</button>
-        <button id="breaths"></button>
+        <button
+          id="rhythms"
+          aria-controls="methods"
+          data-i18n="breathing.rhythms"
+        >
+          Rhythms
+        </button>
         <button id="meditations" aria-controls="courses"></button>
       </div>
+      <section id="settings">
+        <div id="methods" hidden></div>
+        <div id="courses" hidden></div>
+      </section>
       <section id="shortcuts" hidden aria-labelledby="favoritesTitle">
         <div class="row">
           <strong id="favoritesTitle"></strong>
@@ -160,8 +170,7 @@
         </div>
         <div id="favoritesList"></div>
       </section>
-      <div id="courses" hidden></div>
-      <section id="guide">
+      <section id="guide" aria-labelledby="phase">
         <svg id="lake" viewBox="0 0 240 240" aria-hidden="true">
           <defs>
             <radialGradient id="mist">
@@ -196,35 +205,45 @@
           </div>
         </div>
       </section>
-      <section id="timerSettings">
-        <div class="row">
-          <b id="timerLabel"></b><button id="pace"></button>
-          <select id="rhythm" hidden></select>
-          <label id="narration" hidden>
-            <input id="voice" type="checkbox" /><span id="voiceLabel"></span>
-          </label>
-        </div>
-        <small id="durationHint" hidden></small>
-        <div
-          id="durations"
-          role="group"
-          aria-labelledby="timerLabel"
-          aria-describedby="durationHint"
-        ></div>
-        <div id="voices" hidden>
-          <button id="male"></button>
-          <button id="female"></button>
-        </div>
-        <div id="sleepVoices" hidden>
-          <button id="withRain"></button>
-          <button id="voiceOnly"></button>
+      <div id="controls">
+        <section id="timerSettings">
+          <div class="row">
+            <b id="timerLabel"></b><button id="pace"></button>
+            <select id="rhythm" hidden></select>
+            <label id="narration" hidden>
+              <input id="voice" type="checkbox" role="switch" /><span
+                id="voiceLabel"
+              ></span>
+            </label>
+          </div>
+          <div
+            id="durations"
+            role="group"
+            aria-labelledby="timerLabel"
+            aria-describedby="durationHint"
+          ></div>
+          <div id="voices" role="group" aria-labelledby="voiceLabel" hidden>
+            <button id="male"></button>
+            <button id="female"></button>
+          </div>
+          <div
+            id="sleepVoices"
+            role="group"
+            aria-labelledby="voiceLabel"
+            hidden
+          >
+            <button id="withRain"></button>
+            <button id="voiceOnly"></button>
+          </div>
+        </section>
+        <div id="actions">
+          <button id="stop" hidden></button>
+          <button id="startBtn"></button>
+          <button id="favorite"></button>
         </div>
         <div id="nightSounds" hidden></div>
-      </section>
-      <div id="actions">
-        <button id="stop" hidden></button>
-        <button id="startBtn"></button>
-        <button id="favorite"></button>
+        <small id="durationHint" hidden></small>
+        <small id="hint"></small>
       </div>
       <button id="repeatPractice" hidden></button>
       <details id="transcript" hidden>
@@ -232,7 +251,10 @@
         <div lang="ru"></div>
       </details>
       <audio id="recording" preload="none"></audio>
-      <small id="hint"></small>
+      <section id="quickStart">
+        <h2 data-i18n="breathing.quick">Quick start</h2>
+        <div id="scenarios"></div>
+      </section>
       <button id="installPractice" hidden>
         <svg
           width="20"
@@ -254,10 +276,6 @@
           >
         </span>
       </button>
-      <div id="scenarios"></div>
-      <section id="settings">
-        <div id="methods"></div>
-      </section>
       <details id="offline">
         <summary id="offlineTitle"></summary>
         <small id="shellStatus" role="status"></small>
@@ -278,7 +296,7 @@
         </details>
       </details>
       <nav id="sections" hidden></nav>
-      <dialog id="sheet">
+      <dialog id="sheet" aria-labelledby="heading">
         <header>
           <button id="back"></button><strong id="heading"></strong>
         </header>
@@ -297,12 +315,38 @@
         How to practise 4–7–8 breathing
       </h2>
       <p data-i18n="breathing.steps478"></p>
+      <div class="exercise-links">
+        <a href="/breathing?technique=478#practice"
+          ><span data-i18n="breathing.start">Start</span> · 4–7–8</a
+        >
+      </div>
       <h2 id="howBox" data-i18n="breathing.howBox">Box breathing 4–4–4–4</h2>
       <p data-i18n="breathing.stepsBox"></p>
+      <div class="exercise-links">
+        <a href="/breathing?technique=box#practice"
+          ><span data-i18n="breathing.start">Start</span> ·
+          <span data-i18n="breathing.box"></span
+        ></a>
+      </div>
       <h2 id="noHold" data-i18n="breathing.noHold">Breathing without holds</h2>
       <p data-i18n="breathing.stepsNoHold"></p>
+      <div class="exercise-links">
+        <a href="/breathing?technique=equal#practice"
+          ><span data-i18n="breathing.start">Start</span> ·
+          <span data-i18n="breathing.equal"></span></a
+        ><a href="/breathing?technique=long#practice"
+          ><span data-i18n="breathing.start">Start</span> ·
+          <span data-i18n="breathing.long"></span
+        ></a>
+      </div>
       <h2 id="howBelly" data-i18n="breathing.belly">Belly breathing</h2>
       <p data-i18n="breathing.bellyGuide"></p>
+      <div class="exercise-links">
+        <a href="/breathing?technique=belly#practice"
+          ><span data-i18n="breathing.start">Start</span> ·
+          <span data-i18n="breathing.belly"></span
+        ></a>
+      </div>
       <p data-i18n="breathing.safety"></p>
       <h2 id="howMeditate" data-i18n="breathing.howMeditate"></h2>
       <p data-i18n="breathing.stepsMeditate"></p>
@@ -325,14 +369,14 @@
     <script id="breath-copy" type="application/json">
       {}
     </script>
-    <script src="/js/breathing/breathing-engine.js?v=2.39.929-81bd8b9d"></script>
-    <script src="/js/breathing/audio.js?v=2.39.929-81bd8b9d"></script>
-    <script src="/js/breathing/panels.js?v=2.39.929-81bd8b9d"></script>
-    <script src="/js/breathing/body-scan.js?v=2.39.929-81bd8b9d"></script>
-    <script src="/js/breathing/sleep-rain.js?v=2.39.929-81bd8b9d"></script>
-    <script src="/js/breathing/sleep-soft.js?v=2.39.929-81bd8b9d"></script>
-    <script src="/js/breathing/vault.js?v=2.39.929-81bd8b9d"></script>
-    <script src="/js/breathing/offline.js?v=2.39.929-81bd8b9d"></script>
-    <script src="/js/breathing/practice.js?v=2.39.929-81bd8b9d"></script>
+    <script src="/js/breathing/breathing-engine.js?v=2.39.930-3cc75a53"></script>
+    <script src="/js/breathing/audio.js?v=2.39.930-3cc75a53"></script>
+    <script src="/js/breathing/panels.js?v=2.39.930-3cc75a53"></script>
+    <script src="/js/breathing/body-scan.js?v=2.39.930-3cc75a53"></script>
+    <script src="/js/breathing/sleep-rain.js?v=2.39.930-3cc75a53"></script>
+    <script src="/js/breathing/sleep-soft.js?v=2.39.930-3cc75a53"></script>
+    <script src="/js/breathing/vault.js?v=2.39.930-3cc75a53"></script>
+    <script src="/js/breathing/offline.js?v=2.39.930-3cc75a53"></script>
+    <script src="/js/breathing/practice.js?v=2.39.930-3cc75a53"></script>
   </body>
 </html>
