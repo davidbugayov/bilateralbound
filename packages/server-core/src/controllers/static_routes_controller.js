@@ -261,7 +261,7 @@ function registerStaticRoutes(
     '/meditation.html': '/meditation',
     '/viewer.html': '/',
     '/session-controller.html': '/',
-    '/paywall.html': '/'
+    '/paywall.html': '/#subscription'
   }
   for (const [from, to] of Object.entries(htmlRedirects)) {
     app.get(from, (req, res) => {

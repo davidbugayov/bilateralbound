@@ -294,7 +294,7 @@
   },
   "premiumHub": {
     "manageTitle": "Управление подпиской",
-    "heading": "Premium подписка"
+    "heading": "Подписка"
   },
   "restore": {
     "heading": "🔄 Восстановить сессию по ID",
@@ -632,6 +632,10 @@
     "s13p3": "Регистрация в реестре операторов персональных данных (Роскомнадзор) не требуется."
   },
   "subscription": {
+    "pendingAccess": "Доступ пока не подтверждён. Завершите привязку в Telegram и повторите проверку.",
+    "commandHint": "Отправьте боту эту команду, затем вернитесь сюда и проверьте доступ.",
+    "sessionHint": "Бот получит ID этой сессии. Нажмите «Старт» в Telegram, затем вернитесь сюда и проверьте доступ.",
+    "openBot": "Перейти в Telegram",
     "price": "75 ⭐ / 30 дней",
     "planName": "Спонсор",
     "benefit1": "Персональные постоянные ID сессий (например, anna_2025)",
@@ -659,13 +663,13 @@
     "activateTgInvalid": "❌ Неверный Telegram User ID — должно быть числом",
     "managementTitle": "Подписка",
     "howToTitle": "Как подписаться",
-    "howToStep1": "Введите ID клиента и нажмите <strong>Проверить статус</strong>.",
-    "howToStep2": "Оплатите 75 ⭐ через <a href=\"https://t.me/emdrbilateral_bot\" target=\"_blank\">@emdrbilateral_bot</a>",
-    "howToStep3": "Введите свой Telegram ID и нажмите <strong>Привязать подписку</strong>.",
+    "howToStep1": "Введите ID клиента и проверьте статус.",
+    "howToStep2": "Откройте Telegram и нажмите «Старт». Если подписка уже есть, бот привяжет ID без оплаты.",
+    "howToStep3": "Вернитесь на сайт и создайте ссылки с тем же ID.",
     "customIdLabel": "ID клиента",
     "customIdPlaceholder": "Введите ID клиента",
     "customIdRequired": "❌ Пожалуйста, введите ваш custom client ID",
-    "manageInBot": "Управлять в Telegram Bot",
+    "manageInBot": "Управлять в Telegram",
     "priceUnit": "дней"
   },
   "cookie": {

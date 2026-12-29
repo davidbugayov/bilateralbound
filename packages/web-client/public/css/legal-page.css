@@ -371,3 +371,313 @@ a:hover {
     min-width: 0;
   }
 }
+
+:root {
+  --bg: #080f1e;
+  --card-bg: #112138;
+  --text: #f1f7ff;
+  --text-muted: #c6d6e9;
+  --accent: #8beed7;
+  --accent-hover: #cff9f1;
+  --border: #314763;
+  --radius: 18px;
+}
+
+body {
+  background:
+    linear-gradient(to bottom, rgb(8 15 30 / 35%), var(--bg) 360px),
+    url('/night-sky.svg?design=2') center top / auto 440px no-repeat,
+    var(--bg);
+  overflow-wrap: anywhere;
+  min-height: 100vh;
+  font:
+    1.05rem/1.65 system-ui,
+    sans-serif;
+  padding: 0 clamp(16px, 4vw, 36px);
+}
+
+.container {
+  max-width: 44rem;
+  padding: clamp(16px, 4vw, 36px) 0 64px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  scroll-margin-top: 1.4rem;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 5vw, 2.7rem);
+  line-height: 1.16;
+  letter-spacing: -0.028em;
+  margin: 24px 0 18px;
+}
+
+h2 {
+  font-size: clamp(1.24rem, 3vw, 1.52rem);
+  line-height: 1.32;
+  color: var(--text);
+  margin-top: 30px;
+}
+
+h3 {
+  line-height: 1.35;
+  color: var(--accent);
+}
+
+.card {
+  padding: clamp(18px, 4vw, 28px);
+  margin-bottom: 16px;
+}
+
+.card h2:first-child {
+  margin-top: 0;
+}
+
+.card :last-child {
+  margin-bottom: 0;
+}
+
+p,
+li {
+  margin-bottom: 0.82rem;
+}
+
+a {
+  text-underline-offset: 0.23em;
+}
+
+p a,
+li a {
+  text-decoration: underline;
+  text-decoration-color: rgb(139 238 215 / 56%);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.header-bar {
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.breadcrumbs {
+  min-width: 0;
+  flex: 1 1 11rem;
+  line-height: 1.4;
+}
+
+.breadcrumbs a,
+.container > a:first-child,
+.container header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.container > a:first-child,
+.container header a:first-child,
+.breadcrumbs a {
+  font-weight: 700;
+  color: var(--accent);
+  gap: 0.5rem;
+}
+
+.container > a:first-child::before,
+.container header a:first-child::before,
+.breadcrumbs a::before {
+  content: '←';
+  font-weight: 400;
+}
+
+.language-selector__dropdown {
+  max-height: min(57dvh, 26rem);
+  overflow: auto;
+}
+
+.language-option {
+  min-height: 44px;
+}
+
+.contents {
+  background: rgb(17 33 56 / 82%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin: 16px 0;
+  padding: 0 18px;
+}
+
+.contents summary {
+  padding: 13px 0;
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--accent);
+}
+
+.contents nav,
+.container > nav,
+footer nav {
+  display: grid;
+  gap: 0;
+}
+
+.contents nav a,
+.container > nav p a,
+footer nav a,
+.practice-guides a {
+  display: block;
+  padding: 11px 0;
+  border-top: 1px solid var(--border);
+  line-height: 1.42;
+  text-decoration: none;
+}
+
+.container nav p,
+footer nav p {
+  margin: 0;
+}
+
+.contents nav a:hover,
+.container nav p a:hover {
+  text-decoration: underline;
+}
+
+.container > h2 {
+  border-top: 1px solid var(--border);
+  padding-top: 22px;
+}
+
+.container > h2 a::after {
+  content: ' ↗';
+  font-weight: 400;
+}
+
+.container > h1 + p {
+  font-size: 1.11rem;
+}
+
+hr,
+.footer,
+footer {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 28px 0 16px;
+  padding-top: 16px;
+}
+
+footer a[lang] {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 40px;
+  min-height: 44px;
+}
+
+footer a[aria-current] {
+  text-decoration: underline;
+  color: white;
+}
+
+.container .start,
+.container .timer,
+.footer p a {
+  display: inline-block;
+  margin: 6px 0;
+  padding: 0.8rem 1.2rem;
+  background: var(--accent);
+  color: #09262a;
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 14px;
+  line-height: 1.42;
+}
+
+.container :is(.start, .timer):hover,
+.footer p a:hover {
+  background: var(--accent-hover);
+}
+
+.container :is(.start, .timer):active {
+  filter: brightness(0.92);
+}
+
+.container header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.15rem;
+  font-size: 0.95rem;
+}
+
+.container header a:first-child {
+  margin-right: auto;
+}
+
+.container aside {
+  margin: 24px 0;
+  padding: 20px;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  border-left: 3px solid var(--accent);
+}
+
+.container aside h2 {
+  margin-top: 0;
+}
+
+.container aside :last-child {
+  margin-bottom: 0;
+}
+
+.container li::marker {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+@media (width <= 520px) {
+  body {
+    font-size: 1rem;
+  }
+
+  .container header a:first-child {
+    flex-basis: 100%;
+  }
+
+  .container header a {
+    min-height: 44px;
+  }
+
+  .container > h2 {
+    margin-top: 20px;
+    padding-top: 18px;
+  }
+
+  .container .start,
+  .container .timer {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (width <= 600px) {
+  .breadcrumbs {
+    flex: 1 1 auto;
+  }
+
+  .breadcrumbs span {
+    display: none;
+  }
+
+  .header-bar {
+    gap: 4px;
+  }
+
+  .header-bar + h1 {
+    margin-top: 16px;
+  }
+}

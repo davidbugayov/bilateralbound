@@ -345,6 +345,10 @@
     "breathing": "🌬️ 呼吸エクササイズ"
   },
   "subscription": {
+    "pendingAccess": "まだ確認できません。Telegramで連携を完了し、再度確認してください。",
+    "commandHint": "ボットにこのコマンドを送り、ここに戻ってアクセスを確認してください。",
+    "sessionHint": "ボットにセッションIDが送られます。Telegramで「開始」を押してから、ここに戻ってアクセスを確認してください。",
+    "openBot": "Telegramで続ける",
     "price": "75 ⭐ / 30日",
     "benefit1": "カスタム永久セッションID（例：anna_2025）",
     "benefit2": "リンクは期限切れなし — 同じクライアントで再利用可能",
@@ -361,9 +365,9 @@
     "activated": "✅ サブスクリプションがリンクされました！",
     "managementTitle": "サブスクリプション",
     "howToTitle": "購読方法",
-    "howToStep1": "上でCustom IDを作成し、<strong>Check Status</strong>をクリック",
-    "howToStep2": "<a href=\"https://t.me/emdrbilateral_bot\" target=\"_blank\">@emdrbilateral_bot</a>で75 ⭐を支払う",
-    "howToStep3": "TelegramユーザーIDを入力し、<strong>Link</strong>をクリック",
+    "howToStep1": "クライアントIDを入力し、状態を確認してください。",
+    "howToStep2": "Telegramで「開始」を押します。契約中の場合、ボットが無料でIDを連携します。",
+    "howToStep3": "サイトに戻り、同じIDでリンクを作成します。",
     "customIdLabel": "カスタムID",
     "customIdPlaceholder": "カスタムクライアントIDを入力",
     "customIdRequired": "❌ カスタムクライアントIDを入力してください",
@@ -378,7 +382,7 @@
     "polling": "⏳ 支払い待機中...",
     "pollingSuccess": "✅ 支払い確認！サポーターステータスが有効です — 上で永久リンクを作成してください！",
     "pollingTimeout": "⏰ 支払いが検出されませんでした。Telegramで支払いを完了して再試行してください。",
-    "manageInBot": "Telegram Botで管理",
+    "manageInBot": "Telegramで管理",
     "priceUnit": "日"
   },
   "privacy": {
@@ -631,7 +635,7 @@
     "proofRequired": "Telegramアカウントの所有権の証明が必要です"
   },
   "premiumHub": {
-    "heading": "プレミアムサブスクリプション",
+    "heading": "サブスクリプション",
     "manageTitle": "サブスクリプションを管理"
   },
   "subscriptionBadge": {

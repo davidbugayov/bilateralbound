@@ -26,14 +26,17 @@
     </script>
     <script
       defer
-      src="/js/analytics/metrika-events.js?v=2.39.933-609931c2"
+      src="/js/analytics/metrika-events.js?v=2.39.934-851ea18d"
     ></script>
-    <script defer src="/js/ui/cookie-consent.js?v=2.39.933-609931c2"></script>
-    <link rel="stylesheet" href="/css/common.css?v=2.39.933-609931c2" />
+    <script defer src="/js/ui/cookie-consent.js?v=2.39.934-851ea18d"></script>
+    <link rel="stylesheet" href="/css/common.css?v=2.39.934-851ea18d" />
     <style>
       body {
         margin: 0;
-        background: radial-gradient(ellipse at top, #16364c, #091321 75%);
+        background:
+          linear-gradient(transparent, #080f1e 380px),
+          url('/night-sky.svg?design=2') center top / auto 440px no-repeat,
+          #080f1e;
         color: #e8f4ff;
         font:
           1rem/1.6 system-ui,
@@ -84,7 +87,7 @@
       article {
         position: relative;
         padding: 1rem 1.2rem;
-        background: #11263b;
+        background: #112138;
         border: 1px solid #335168;
         border-radius: 1rem;
         overflow-wrap: anywhere;
@@ -95,7 +98,26 @@
         margin: 0 0 0.7rem;
       }
 
+      nav a:first-child {
+        font-weight: 700;
+        text-decoration: none;
+      }
+      nav a:first-child::before {
+        content: '←';
+        margin-right: 0.5rem;
+      }
+      a:focus-visible {
+        outline: 3px solid #83f2d5;
+        outline-offset: 4px;
+      }
+      article:active {
+        background: #16485b;
+      }
+      article:has(a:focus-visible) {
+        outline: 3px solid #83f2d5;
+      }
       h2 a {
+        padding-right: 1.5rem;
         display: block;
         text-decoration: none;
         line-height: 1.3;
@@ -134,12 +156,15 @@
       }
 
       h2 a::after {
-        content: ' →';
+        content: '→';
+        position: absolute;
+        right: 1rem;
+        top: 1rem;
         color: #fff;
       }
     </style>
-    <script src="/js/network/csrf.js?v=2.39.933-609931c2" defer></script>
-    <script src="/js/analytics/audience.js?v=2.39.933-609931c2" defer></script>
+    <script src="/js/network/csrf.js?v=2.39.934-851ea18d" defer></script>
+    <script src="/js/analytics/audience.js?v=2.39.934-851ea18d" defer></script>
   </head>
   <body>
     <main>

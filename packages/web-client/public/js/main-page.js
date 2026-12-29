@@ -166,6 +166,7 @@ void (function () {
   function updateValidationMessage(message, isError) {
     const msgElement = document.getElementById('linkValidationMessage')
     if (msgElement) {
+      msgElement.removeAttribute('data-i18n')
       msgElement.textContent = message
       msgElement.classList.toggle('hub-validation--error', isError)
     }
@@ -175,7 +176,8 @@ void (function () {
    * Setup auto-select on click/focus for URL inputs
    */
   function setupUrlInputClick(input) {
-    if (input) {
+    if (input && !input.dataset.autoSelect) {
+      input.dataset.autoSelect = 'true'
       input.addEventListener('click', function () {
         input.select()
       })
@@ -218,11 +220,12 @@ void (function () {
     const viewerUrlInput = document.getElementById('generatedViewerUrl')
     const controllerUrlInput = document.getElementById('generatedControllerUrl')
 
-    if (!input || !btn) return
+    if (!input || !btn || btn.disabled) return
     const clientId = input.value.trim()
 
     if (!validatePurchaseId(input, clientId)) return
 
+    input.readOnly = true
     const originalBtnText = btn.innerHTML
     try {
       btn.innerHTML = globalThis.i18n?.t('links.creating') || '⏳ Creating...'
@@ -241,6 +244,7 @@ void (function () {
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: globalThis.AbortSignal.timeout(15000),
           body: body
         }
       )
@@ -304,23 +308,22 @@ void (function () {
       }
 
       setTimeout(() => {
-        container.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+        container.scrollIntoView({
+          behavior: globalThis.matchMedia('(prefers-reduced-motion: reduce)')
+            .matches
+            ? 'instant'
+            : 'smooth',
+          block: 'nearest'
+        })
       }, 100)
     } catch (error) {
-      console.error('❌ Error creating permanent links:', error)
-      updateValidationMessage('❌ ' + error.message, true)
-      if (window.showErrorNotification) {
-        window.showErrorNotification(
-          (globalThis.i18n?.t('links.errorCreating') ||
-            'Error creating links: ') + error.message
-        )
-      } else {
-        alert(
-          (globalThis.i18n?.t('links.errorCreating') ||
-            'Error creating links: ') + error.message
-        )
-      }
+      const message =
+        error.name === 'TimeoutError' || error.name === 'TypeError'
+          ? globalThis.i18n.t('paywall.errorNetwork')
+          : error.message
+      updateValidationMessage(message, true)
     } finally {
+      input.readOnly = false
       btn.innerHTML = originalBtnText
       btn.disabled = false
     }
@@ -349,27 +352,33 @@ void (function () {
       return
     }
 
+    if (btn.disabled) return
     const sessionId = input.value.trim()
     container.style.display = 'none'
 
-    if (!sessionId) {
-      messageEl.textContent =
-        globalThis.i18n?.t('messages.enterSessionId') ||
-        '❌ Please enter a session ID.'
-      messageEl.style.color = '#ef4444'
+    if (!/^[a-zA-Z0-9_-]{3,64}$/.test(sessionId)) {
+      messageEl.textContent = sessionId
+        ? globalThis.i18n.t('restore.notFound')
+        : globalThis.i18n?.t('messages.enterSessionId') ||
+          '❌ Please enter a session ID.'
+      messageEl.style.color = 'var(--error)'
       input.focus()
       return
     }
 
+    input.readOnly = true
     const originalBtnText = btn.innerHTML
     try {
       btn.innerHTML = globalThis.i18n?.t('restore.loading') || '⏳ Loading...'
       btn.disabled = true
       messageEl.textContent =
         globalThis.i18n?.t('messages.checkingSession') || 'Checking session...'
-      messageEl.style.color = '#94a3b8'
+      messageEl.style.color = 'var(--hint)'
 
-      const response = await fetch('/api/session/' + sessionId + '/state')
+      const response = await fetch(
+        '/api/session/' + encodeURIComponent(sessionId) + '/state',
+        { signal: globalThis.AbortSignal.timeout(10000) }
+      )
       if (!response.ok) {
         if (response.status === 404) {
           throw new Error(
@@ -383,8 +392,7 @@ void (function () {
         )
       }
 
-      const data = await response.json()
-      console.log('✅ Session found:', data)
+      await response.json()
       messageEl.textContent = ''
 
       const baseUrl = window.location.protocol + '//' + window.location.host
@@ -404,13 +412,23 @@ void (function () {
       }
 
       setTimeout(() => {
-        container.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+        container.scrollIntoView({
+          behavior: globalThis.matchMedia('(prefers-reduced-motion: reduce)')
+            .matches
+            ? 'instant'
+            : 'smooth',
+          block: 'nearest'
+        })
       }, 100)
     } catch (error) {
       console.error('❌ Session load error:', error)
-      messageEl.textContent = '❌ ' + error.message
-      messageEl.style.color = '#ef4444'
+      messageEl.textContent =
+        error.name === 'TimeoutError' || error.name === 'TypeError'
+          ? globalThis.i18n.t('paywall.errorNetwork')
+          : error.message
+      messageEl.style.color = 'var(--error)'
     } finally {
+      input.readOnly = false
       btn.innerHTML = originalBtnText
       btn.disabled = false
     }
@@ -461,7 +479,8 @@ void (function () {
     globalThis.bbMeasure?.('checkout')
     openTelegramBot(botLink + '?start=' + payload)
 
-    startSubscriptionPolling(customId)
+    byId('subCustomId').value = customId
+    checkSubscriptionStatus(true)
   }
 
   /**
@@ -472,249 +491,150 @@ void (function () {
     window.open(url, '_blank', 'noopener,noreferrer')
   }
 
-  /**
-   * Poll subscription check after opening Telegram bot.
-   * Polls every 3 seconds for up to 2 minutes (40 attempts).
-   */
-  function startSubscriptionPolling(customId) {
-    const MAX_POLLS = 40
-    const POLL_INTERVAL = 3000
-    let attempts = 0
-    const poll = setInterval(async function () {
-      attempts++
-      if (attempts > MAX_POLLS) {
-        clearInterval(poll)
-        const msgEl = document.getElementById('subStatusMessage')
-        if (msgEl) {
-          msgEl.textContent =
-            globalThis.i18n?.t('subscription.pollingTimeout') ||
-            '⏰ Payment not detected. Complete payment in Telegram and try again.'
-          msgEl.style.color = '#f59e0b'
-        }
-        const promptMsgEl = document.getElementById('subscribePromptStatus')
-        if (promptMsgEl) {
-          promptMsgEl.textContent =
-            globalThis.i18n?.t('subscription.pollingTimeout') ||
-            '⏰ Payment not detected. Complete payment in Telegram and try again.'
-          promptMsgEl.style.color = '#f59e0b'
-        }
-        return
-      }
+  const byId = (id) => document.getElementById(id)
+  let checkTimer
+  let checkVersion = 0
 
+  function clearStatus() {
+    clearTimeout(checkTimer)
+    checkTimer = null
+    checkVersion++
+    for (const id of ['subStatus', 'subActivationInline', 'subActiveInfo'])
+      byId(id).style.display = 'none'
+    byId('supporterPlanCard').hidden = false
+    byId('subCheckBtn').disabled = false
+    byId('subCustomId').removeAttribute('aria-invalid')
+    showMessage('')
+  }
+
+  function showMessage(key, error = false, checkout = false) {
+    const message = key ? globalThis.i18n.t(key) : ''
+    for (const id of [
+      'subStatusMessage',
+      'subStatusMessageTop',
+      'subscribePromptStatus'
+    ]) {
+      const field = byId(id)
+      field.textContent = id === 'subStatusMessage' || checkout ? message : ''
+      field.classList.toggle('hub-validation--error', error)
+    }
+  }
+
+  function displayAccess(id, data, checkout) {
+    if (!data.active) {
+      if (localStorage.getItem('subscriptionProofId') === id)
+        localStorage.removeItem('subscriptionProofId')
+      byId('subStatus').style.display = 'flex'
+      byId('subStatusIcon').textContent = '○'
+      byId('subStatusText').textContent = globalThis.i18n.t(
+        'subscription.required'
+      )
+      byId('subActivationInline').style.display = 'block'
+      return
+    }
+    localStorage.setItem('subscriptionProofId', id)
+    byId('subscribePrompt').style.display = 'none'
+    byId('supporterPlanCard').hidden = true
+    byId('subActiveInfo').style.display = 'block'
+    const expiry = byId('subActiveExpiry')
+    const date = new Date(data.subscription?.expiresAt || NaN)
+    expiry.parentElement.hidden = Number.isNaN(date.getTime())
+    expiry.textContent = expiry.parentElement.hidden
+      ? ''
+      : date.toLocaleDateString(globalThis.i18n.currentLanguage, {
+          dateStyle: 'long'
+        })
+    if (checkout) {
+      showMessage('subscription.pollingSuccess')
+      if (byId('customClientId').value.trim() === id)
+        updateValidationMessage(
+          globalThis.i18n.t('subscription.alreadyActive'),
+          false
+        )
+    }
+  }
+
+  // A new check or ID edit invalidates responses already in flight.
+  function checkSubscriptionStatus(checkout = false) {
+    clearStatus()
+    const input = byId('subCustomId')
+    const id = input.value.trim()
+    if (!validateClientId(id)) {
+      showMessage(id ? 'links.validationFormat' : 'links.validationEmpty', true)
+      input.setAttribute('aria-invalid', 'true')
+      input.focus()
+      return
+    }
+    const version = checkVersion
+    const deadline = Date.now() + 120000
+    byId('subCheckBtn').disabled = !checkout
+    showMessage(
+      checkout ? 'subscription.polling' : 'subscription.checking',
+      false,
+      checkout
+    )
+    async function check() {
+      if (version !== checkVersion) return
       try {
         const response = await globalThis.csrfFetch(
-          '/api/subscription/' + encodeURIComponent(customId) + '/check',
-          {
-            method: 'POST'
-          }
+          '/api/subscription/' + encodeURIComponent(id) + '/check',
+          { method: 'POST', signal: globalThis.AbortSignal.timeout(10000) }
         )
+        if (!response.ok) throw new Error('Subscription check failed')
         const data = await response.json()
-
-        if (data.active) {
-          clearInterval(poll)
-          // Store proof and hide subscribe prompt
-          localStorage.setItem('subscriptionProofId', customId)
-          const promptHide = document.getElementById('subscribePrompt')
-          if (promptHide) promptHide.style.display = 'none'
-          const planCard2 = document.getElementById('supporterPlanCard')
-          if (planCard2) planCard2.style.display = 'none'
-          const activation = document.getElementById('subActivationInline')
-          if (activation) activation.style.display = 'none'
-          const status = document.getElementById('subStatus')
-          if (status) status.style.display = 'none'
-          const msgEl2 = document.getElementById('subStatusMessage')
-          if (msgEl2) {
-            msgEl2.textContent =
-              globalThis.i18n?.t('subscription.pollingSuccess') ||
-              '✅ Payment confirmed! Your Premium is active — create permanent links above!'
-            msgEl2.style.color = '#22c55e'
-          }
-          const promptMsgEl2 = document.getElementById('subscribePromptStatus')
-          if (promptMsgEl2) {
-            promptMsgEl2.textContent =
-              globalThis.i18n?.t('subscription.pollingSuccess') ||
-              '✅ Payment confirmed! Your Premium is active — create permanent links above!'
-            promptMsgEl2.style.color = '#22c55e'
-          }
+        if (version !== checkVersion) return
+        if (typeof data.active !== 'boolean')
+          throw new Error('Invalid subscription status')
+        if (data.active || !checkout) {
+          checkTimer = null
+          showMessage('')
+          displayAccess(id, data, checkout)
+          return
         }
-        // Otherwise keep polling
-      } catch (_err) {
-        // Silently retry
+      } catch {
+        if (version !== checkVersion) return
+        if (!checkout || Date.now() >= deadline) {
+          showMessage('paywall.errorNetwork', true, checkout)
+          return
+        }
+      } finally {
+        if (version === checkVersion) byId('subCheckBtn').disabled = false
       }
-    }, POLL_INTERVAL)
+      if (Date.now() >= deadline)
+        showMessage('subscription.pollingTimeout', true, true)
+      else checkTimer = setTimeout(check, 3000)
+    }
+    if (checkout) checkTimer = setTimeout(check, 3000)
+    else return check()
   }
 
-  /**
-   * Initialize subscription UI — just wire up the subscribe button
-   */
   function initSubscriptionUI() {
-    const subscribeBtn = document.getElementById('subscribeBtn')
-    if (subscribeBtn) {
-      subscribeBtn.addEventListener('click', handleSubscribeClick)
-    }
-    const subscribeBtnTop = document.getElementById('subscribeBtnTop')
-    if (subscribeBtnTop) {
-      subscribeBtnTop.addEventListener('click', handleSubscribeClick)
-    }
-  }
-
-  /* ── Subscription Management ── */
-
-  /**
-   * Check subscription status for a custom ID
-   */
-  async function checkSubscriptionStatus() {
-    const customId = document.getElementById('subCustomId')?.value.trim()
-    const statusEl = document.getElementById('subStatus')
-    const statusIcon = document.getElementById('subStatusIcon')
-    const statusText = document.getElementById('subStatusText')
-    const messageEl = document.getElementById('subStatusMessage')
-    const checkBtn = document.getElementById('subCheckBtn')
-
-    if (!customId) {
-      if (messageEl) {
-        messageEl.textContent =
-          globalThis.i18n?.t('subscription.customIdRequired') ||
-          '❌ Please enter your custom client ID'
-        messageEl.classList.add('hub-validation--error')
-      }
-      return
-    }
-
-    if (!validateClientId(customId)) {
-      if (messageEl) {
-        messageEl.textContent =
-          globalThis.i18n?.t('links.validationFormat') || '❌ Invalid format'
-        messageEl.classList.add('hub-validation--error')
-      }
-      return
-    }
-
-    if (messageEl) {
-      messageEl.textContent = ''
-      messageEl.classList.remove('hub-validation--error')
-    }
-
-    const originalText = checkBtn ? checkBtn.innerHTML : ''
-    try {
-      if (checkBtn) {
-        checkBtn.innerHTML =
-          globalThis.i18n?.t('subscription.checking') || '⏳ Checking...'
-        checkBtn.disabled = true
-      }
-
-      const response = await globalThis.csrfFetch(
-        '/api/subscription/' + encodeURIComponent(customId) + '/check',
-        { method: 'POST' }
-      )
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(data.error || 'HTTP ' + response.status)
-      }
-
-      if (data.active) {
-        // Subscription is active — show active status with expiry
-        localStorage.setItem('subscriptionProofId', customId)
-        const promptEl = document.getElementById('subscribePrompt')
-        if (promptEl) promptEl.style.display = 'none'
-        const planCard = document.getElementById('supporterPlanCard')
-        if (planCard) planCard.style.display = 'none'
-        if (statusEl) {
-          statusEl.style.display = 'none'
-          statusEl.classList.remove('hub-status--error')
-        }
-        if (messageEl) {
-          messageEl.textContent = ''
-          messageEl.classList.remove('hub-validation--error')
-        }
-        const activationInline = document.getElementById('subActivationInline')
-        if (activationInline) activationInline.style.display = 'none'
-        // Show active info
-        const activeInfo = document.getElementById('subActiveInfo')
-        if (activeInfo) activeInfo.style.display = 'block'
-        const expiryEl = document.getElementById('subActiveExpiry')
-        if (expiryEl && data.subscription?.expiresAt) {
-          expiryEl.textContent = new Date(
-            data.subscription.expiresAt
-          ).toLocaleDateString(globalThis.i18n?.currentLanguage || 'en', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-          })
-        }
-        return
-      } else {
-        localStorage.removeItem('subscriptionProofId')
-        if (statusEl) {
-          statusEl.style.display = 'flex'
-          statusEl.classList.add('hub-status--error')
-        }
-        if (statusIcon) {
-          statusIcon.textContent = '✗'
-        }
-        if (statusText) {
-          statusText.textContent =
-            globalThis.i18n?.t('subscription.required') ||
-            'Subscription required'
-        }
-        const activeInfo = document.getElementById('subActiveInfo')
-        if (activeInfo) activeInfo.style.display = 'none'
-        const activationInline2 = document.getElementById('subActivationInline')
-        if (activationInline2) activationInline2.style.display = 'block'
-        if (messageEl) {
-          messageEl.textContent =
-            globalThis.i18n?.t('subscription.requiredMessage') || ''
-          messageEl.classList.add('hub-validation--error')
-        }
-      }
-    } catch (error) {
-      console.error('❌ Subscription check error:', error)
-      if (statusEl) statusEl.style.display = 'none'
-      const activationInlineErr = document.getElementById('subActivationInline')
-      if (activationInlineErr) activationInlineErr.style.display = 'none'
-      if (messageEl) {
-        messageEl.textContent = '❌ ' + error.message
-        messageEl.classList.add('hub-validation--error')
-      }
-    } finally {
-      if (checkBtn) {
-        checkBtn.innerHTML = originalText
-        checkBtn.disabled = false
-      }
-    }
-  }
-
-  /**
-   * Initialize subscription management UI handlers
-   */
-  function initSubscriptionManagementUI() {
-    const checkBtn = document.getElementById('subCheckBtn')
-
-    const activateBtn = document.getElementById('subActivateBtnInline')
-    activateBtn?.addEventListener('click', function () {
-      const customId =
-        document.getElementById('subCustomId')?.value.trim() || ''
-      if (!validateClientId(customId)) {
+    for (const id of ['subscribeBtn', 'subscribeBtnTop'])
+      byId(id).addEventListener('click', handleSubscribeClick)
+    const input = byId('subCustomId')
+    input.addEventListener('input', clearStatus)
+    byId('subCheckBtn').addEventListener('click', () =>
+      checkSubscriptionStatus()
+    )
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing && !byId('subCheckBtn').disabled)
         checkSubscriptionStatus()
-        return
-      }
-      openSubscriptionBot(customId)
     })
-
-    if (checkBtn) {
-      checkBtn.addEventListener('click', checkSubscriptionStatus)
-    }
-
-    const customIdInput = document.getElementById('subCustomId')
-    if (customIdInput) {
-      customIdInput.addEventListener('keypress', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault()
-          checkSubscriptionStatus()
-        }
-      })
+    byId('subActivateBtnInline').addEventListener('click', () => {
+      const id = input.value.trim()
+      if (validateClientId(id)) openSubscriptionBot(id)
+      else checkSubscriptionStatus()
+    })
+    const returned = new URLSearchParams(location.search).get('client')
+    const saved = localStorage.getItem('subscriptionProofId')
+    if (returned && validateClientId(returned)) {
+      input.value = returned
+      byId('customClientId').value = returned
+      if (!location.hash) byId('subscription').scrollIntoView()
+      checkSubscriptionStatus()
+    } else if (saved && validateClientId(saved)) {
+      input.value = saved
+      checkSubscriptionStatus()
     }
   }
 
@@ -737,7 +657,7 @@ void (function () {
           )?.querySelector('input')
           if (input) {
             input.select()
-            document.execCommand('copy')
+            if (!document.execCommand('copy')) return
             if (window.showSuccessNotification) {
               window.showSuccessNotification(
                 globalThis.i18n?.t('links.copied') || 'Link copied!'
@@ -752,12 +672,12 @@ void (function () {
     const clientIdInput = document.getElementById('customClientId')
     if (clientIdInput) {
       clientIdInput.addEventListener('input', function (e) {
+        byId('generatedLinksContainer').style.display = 'none'
+        byId('subscribePrompt').style.display = 'none'
+        if (checkTimer) clearStatus()
         const value = (e.target?.value || '').trim()
         if (!value) {
-          updateValidationMessage(
-            'Examples: anna_2025, client-ivan, session42',
-            false
-          )
+          updateValidationMessage(globalThis.i18n.t('links.examples'), false)
         } else if (validateClientId(value)) {
           updateValidationMessage(
             globalThis.i18n?.t('validation.clientIdValid') ||
@@ -780,38 +700,15 @@ void (function () {
       })
     }
 
+    byId('existingSessionId').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.isComposing) loadSession()
+    })
+    byId('existingSessionId').addEventListener('input', () => {
+      byId('restoredLinksContainer').style.display = 'none'
+      byId('loadSessionMessage').textContent = ''
+    })
     // Initialize subscription UI
     initSubscriptionUI()
-    initSubscriptionManagementUI()
-
-    // If we have a stored subscription proof, hide the subscribe prompt on page load
-    // and pre-fill the customId input in subscription management
-    const savedProof = localStorage.getItem('subscriptionProofId')
-    if (savedProof) {
-      const promptEl3 = document.getElementById('subscribePrompt')
-      if (promptEl3) promptEl3.style.display = 'none'
-      const planCard4 = document.getElementById('supporterPlanCard')
-      if (planCard4) planCard4.style.display = 'none'
-      // Also pre-fill the subscription management customId for convenience
-      const subCustomIdInput = document.getElementById('subCustomId')
-      if (subCustomIdInput && !subCustomIdInput.value) {
-        subCustomIdInput.value = savedProof
-      }
-    }
-
-    // Auto-fill customId from ?client= URL param (sent from Telegram bot after payment)
-    const urlClient = new URLSearchParams(window.location.search).get('client')
-    if (urlClient) {
-      const customIdInput = document.getElementById('customClientId')
-      if (customIdInput && !customIdInput.value) {
-        customIdInput.value = urlClient
-      }
-      const subCustomIdInput = document.getElementById('subCustomId')
-      if (subCustomIdInput && !subCustomIdInput.value) {
-        subCustomIdInput.value = urlClient
-      }
-    }
-
     // Export for global access
     window.subscriptionManagement = {
       checkStatus: checkSubscriptionStatus
@@ -831,6 +728,7 @@ void (function () {
     // Language change handlers
     function updateLocalizedLinks() {
       const lang = encodeURIComponent(document.documentElement.lang)
+      byId('subActiveBotLink').search = '?start=__lang_' + lang + '_status'
       const bot = document.querySelector('.practice-bot')
       if (bot) bot.search = '?start=breathe__lang_' + lang
       for (const page of [

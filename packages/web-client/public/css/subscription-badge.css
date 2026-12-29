@@ -190,362 +190,152 @@ body.light-theme .sub-badge--inactive:hover {
   }
 }
 
-/* ═══ Benefits dialog ═══ */
 .sub-dialog {
+  --ink: #f2f7ff;
+  --subtle: #c3d6e9;
+  --line: #405671;
+  --accent: #88ecd6;
+  --panel: #101e34;
+
+  box-sizing: border-box;
   position: fixed;
   inset: 0;
-  z-index: 9990;
+  margin: auto;
+  width: min(440px, 100% - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(20px, 5vw, 32px);
+  background:
+    linear-gradient(140deg, rgb(55 155 150 / 14%), transparent 48%),
+    var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  color: var(--ink);
+  text-align: left;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.light-theme .sub-dialog {
+  --ink: #132945;
+  --subtle: #3a526a;
+  --line: #859eb3;
+  --accent: #096960;
+  --panel: white;
+}
+
+.sub-dialog::backdrop {
+  background: rgb(3 9 20 / 78%);
+  backdrop-filter: blur(6px);
+}
+
+.sub-dialog strong {
+  display: block;
+  color: var(--accent);
+  padding-right: 40px;
+  font-size: 0.92rem;
+}
+
+.sub-dialog h2 {
+  margin: 14px 0 10px;
+  font-size: clamp(1.33rem, 5vw, 1.66rem);
+  line-height: 1.18;
+  color: inherit;
+  text-wrap: balance;
+}
+
+.sub-dialog p {
+  margin: 8px 0;
+  color: var(--subtle);
+  font-size: 0.94rem;
+}
+
+.sub-dialog div {
+  padding-top: 12px;
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.sub-dialog :is(a, button) {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.2s ease,
-    visibility 0.2s ease;
-}
-
-.sub-dialog--show {
-  opacity: 1;
-  visibility: visible;
-}
-
-.sub-dialog__overlay {
-  position: absolute;
-  inset: 0;
-  background: rgb(0 0 0 / 60%);
-  backdrop-filter: blur(4px);
-}
-
-.sub-dialog__card {
-  position: relative;
-  z-index: 1;
+  box-sizing: border-box;
+  margin-top: 12px;
+  padding: 10px 12px;
+  min-height: 46px;
   width: 100%;
-  max-width: 400px;
-  background: linear-gradient(145deg, #1e293b 0, #0f172a 100%);
-  border: 1px solid rgb(51 65 85 / 70%);
-  border-radius: 20px;
-  padding: 1.5rem 1.5rem 1.25rem;
-  box-shadow:
-    0 24px 64px rgb(0 0 0 / 60%),
-    inset 0 1px 0 rgb(255 255 255 / 6%);
-  animation: sub-dialog-pop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-  max-height: calc(100vh - 32px);
-  overflow-y: auto;
-}
-
-@keyframes sub-dialog-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.95) translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-.sub-dialog__close {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border-radius: 14px;
+  border: 1px solid var(--line);
   background: transparent;
-  border: 0;
-  border-radius: 8px;
-  color: #64748b;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0;
-  transition:
-    color 0.2s ease,
-    background 0.2s ease;
-}
-
-.sub-dialog__close:hover {
-  color: #e2e8f0;
-  background: rgb(51 65 85 / 60%);
-}
-
-.sub-dialog__head {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 1rem;
-  padding-right: 1.5rem;
-}
-
-.sub-dialog__head-icon {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.2rem;
-  background: linear-gradient(
-    135deg,
-    rgb(96 165 250 / 16%),
-    rgb(139 92 246 / 12%)
-  );
-  border: 1px solid rgb(96 165 250 / 25%);
-  border-radius: 12px;
-  box-shadow: 0 0 14px rgb(250 204 21 / 15%);
-}
-
-.sub-dialog__title {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: #e2e8f0;
-  letter-spacing: -0.01em;
-}
-
-.sub-dialog__benefits {
-  list-style: none;
-  margin: 0 0 1rem;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.sub-dialog__benefit {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  font-size: 0.9rem;
-  line-height: 1.45;
-  color: #cbd5e1;
-  padding: 0.55rem 0.7rem;
-  background: rgb(255 255 255 / 3%);
-  border: 1px solid rgb(255 255 255 / 6%);
-  border-radius: 10px;
-}
-
-.sub-dialog__benefit::before {
-  content: '✅';
-  flex-shrink: 0;
-  font-size: 0.85rem;
-}
-
-.sub-dialog__benefit:last-child::before {
-  content: none;
-}
-
-.sub-dialog__price {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.3rem;
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #fbbf24;
-  background: rgb(245 158 11 / 10%);
-  border: 1px solid rgb(245 158 11 / 25%);
-  border-radius: 12px;
-  padding: 0.5rem 0.9rem;
-  margin-bottom: 1rem;
-}
-
-.sub-dialog__actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.sub-dialog__status {
-  font-size: 0.9rem;
+  font: inherit;
   font-weight: 600;
-  color: #34d399;
-  margin-bottom: 0.2rem;
-}
-
-.sub-dialog__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.8rem 1.25rem;
-  border-radius: 50px;
-  font-size: 0.95rem;
-  font-weight: 600;
+  color: inherit;
+  text-align: center;
   text-decoration: none;
-  transition: all 0.2s ease;
-  text-align: center;
-}
-
-.sub-dialog__btn--cta {
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  color: #fff;
-  box-shadow: 0 4px 18px rgb(37 99 235 / 40%);
-}
-
-.sub-dialog__btn--cta:hover {
-  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 24px rgb(37 99 235 / 55%);
-}
-
-.sub-dialog__btn--manage {
-  background: transparent;
-  color: #93c5fd;
-  border: 1px solid rgb(96 165 250 / 35%);
-}
-
-.sub-dialog__btn--manage:hover {
-  background: rgb(96 165 250 / 10%);
-  border-color: rgb(96 165 250 / 55%);
-}
-
-.sub-dialog__note {
-  font-size: 0.78rem;
-  color: #64748b;
-  text-align: center;
-}
-
-/* ── Verify subscription in dialog ── */
-.sub-dialog__verify-divider {
-  font-size: 0.74rem;
-  color: #64748b;
-  text-align: center;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-top: 0.4rem;
-}
-
-.sub-dialog__verify-row {
-  display: flex;
-  gap: 0.4rem;
-}
-
-.sub-dialog__verify-input {
-  flex: 1;
-  min-width: 0;
-  padding: 0.55rem 0.7rem;
-  border-radius: 10px;
-  border: 1px solid rgb(51 65 85 / 60%);
-  background: rgb(255 255 255 / 5%);
-  color: #e2e8f0;
-  font-size: 0.85rem;
-  outline: none;
-  transition: border-color 0.2s ease;
-}
-
-.sub-dialog__verify-input:focus {
-  border-color: rgb(96 165 250 / 55%);
-}
-
-.sub-dialog__verify-input::placeholder {
-  color: #475569;
-}
-
-.sub-dialog__btn--verify {
-  padding: 0.55rem 0.9rem;
-  font-size: 0.85rem;
-  white-space: nowrap;
-  background: transparent;
-  color: #93c5fd;
-  border: 1px solid rgb(96 165 250 / 30%);
   cursor: pointer;
 }
 
-.sub-dialog__btn--verify:hover {
-  background: rgb(96 165 250 / 10%);
-  border-color: rgb(96 165 250 / 55%);
+.sub-dialog a[target] {
+  margin-top: 20px;
+  background: var(--accent);
+  color: var(--panel);
+  border-color: transparent;
 }
 
-.sub-dialog__btn--verify:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.sub-dialog a:last-child:not([target]) {
+  border-color: transparent;
+  margin-top: 2px;
+  color: var(--accent);
 }
 
-.sub-dialog__verify-msg {
-  font-size: 0.8rem;
-  text-align: center;
-  min-height: 1.2em;
+.sub-dialog .sub-dialog__close {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  margin: 0;
+  width: 46px;
+  font-size: 24px;
+  line-height: 1;
 }
 
-.sub-dialog__verify-msg--success {
-  color: #34d399;
+.sub-dialog :is(a, button):hover {
+  border-color: currentcolor;
 }
 
-.sub-dialog__verify-msg--error {
-  color: #f87171;
+.sub-dialog :is(a, button):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }
 
-/* Light theme verify */
-body.light-theme .sub-dialog__verify-divider {
-  color: #94a3b8;
+.sub-dialog :is(a, button):active {
+  filter: brightness(0.91);
 }
 
-body.light-theme .sub-dialog__verify-input {
-  border-color: rgb(203 213 225 / 70%);
-  background: rgb(0 0 0 / 3%);
-  color: #1e293b;
+.sub-dialog button:disabled {
+  opacity: 0.65;
+  cursor: progress;
 }
 
-body.light-theme .sub-dialog__verify-input::placeholder {
-  color: #94a3b8;
+.sub-dialog p:empty {
+  display: none;
 }
 
-body.light-theme .sub-dialog__btn--verify {
-  color: #2563eb;
-  border-color: rgb(37 99 235 / 25%);
-}
-
-body.light-theme .sub-dialog__btn--verify:hover {
-  background: rgb(37 99 235 / 6%);
-}
-
-/* Light theme dialog */
-body.light-theme .sub-dialog__card {
-  background: linear-gradient(145deg, #fff 0, #f8fafc 100%);
-  border-color: rgb(203 213 225 / 70%);
-  box-shadow:
-    0 24px 64px rgb(0 0 0 / 20%),
-    inset 0 1px 0 rgb(255 255 255);
-}
-
-body.light-theme .sub-dialog__title {
-  color: #1e293b;
-}
-
-body.light-theme .sub-dialog__benefit {
-  color: #334155;
-  background: rgb(0 0 0 / 2%);
-  border-color: rgb(0 0 0 / 6%);
-}
-
-body.light-theme .sub-dialog__close {
-  color: #94a3b8;
-}
-
-body.light-theme .sub-dialog__close:hover {
-  color: #1e293b;
-  background: rgb(226 232 240 / 70%);
-}
-
-body.light-theme .sub-dialog__note {
-  color: #94a3b8;
-}
-
-@media (width <= 520px) {
-  .sub-dialog__card {
-    padding: 1.25rem 1.1rem 1rem;
-  }
+body.sub-dialog-open {
+  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sub-badge__beam,
-  .sub-badge__dot,
-  .sub-dialog__card {
+  .sub-badge,
+  .sub-badge::before,
+  .sub-badge__icon {
     animation: none !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
 }

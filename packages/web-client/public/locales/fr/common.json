@@ -345,6 +345,10 @@
     "breathing": "🌬️ Exercice de respiration"
   },
   "subscription": {
+    "pendingAccess": "Accès en attente. Terminez l’association dans Telegram puis réessayez.",
+    "commandHint": "Envoyez cette commande au bot, puis revenez vérifier votre accès.",
+    "sessionHint": "Le bot recevra cet identifiant de séance. Appuyez sur Démarrer dans Telegram puis revenez vérifier votre accès.",
+    "openBot": "Continuer dans Telegram",
     "price": "75 ⭐ / 30 jours",
     "planName": "Supporter",
     "benefit1": "IDs de session personnalisés permanents (ex. anna_2025)",
@@ -372,13 +376,13 @@
     "activateTgInvalid": "❌ ID utilisateur Telegram invalide — doit être un nombre",
     "managementTitle": "Abonnement",
     "howToTitle": "Comment s'abonner",
-    "howToStep1": "Créez un Custom ID ci-dessus et cliquez sur <strong>Check Status</strong>",
-    "howToStep2": "Payez 75 ⭐ via <a href=\"https://t.me/emdrbilateral_bot\" target=\"_blank\">@emdrbilateral_bot</a>",
-    "howToStep3": "Entrez votre ID Telegram et cliquez sur <strong>Link</strong>",
+    "howToStep1": "Saisissez un identifiant client et vérifiez son statut.",
+    "howToStep2": "Appuyez sur Démarrer dans Telegram. Si vous êtes abonné, le bot associe cet identifiant sans frais.",
+    "howToStep3": "Revenez sur le site et créez les liens avec le même identifiant.",
     "customIdLabel": "Votre Custom ID",
     "customIdPlaceholder": "Entrez votre identifiant client personnalisé",
     "customIdRequired": "❌ Veuillez entrer votre identifiant client personnalisé",
-    "manageInBot": "Gérer dans le bot Telegram",
+    "manageInBot": "Gérer dans Telegram",
     "priceUnit": "jours"
   },
   "privacy": {
@@ -631,7 +635,7 @@
     "proofRequired": "Preuve de propriété du compte Telegram requise"
   },
   "premiumHub": {
-    "heading": "Abonnement Premium",
+    "heading": "Abonnement",
     "manageTitle": "Gérer l'abonnement"
   },
   "subscriptionBadge": {

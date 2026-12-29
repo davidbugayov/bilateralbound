@@ -345,6 +345,10 @@
     "breathing": "🌬️ 呼吸练习"
   },
   "subscription": {
+    "pendingAccess": "尚未确认访问权限。请在 Telegram 中完成关联后重试。",
+    "commandHint": "请将此命令发送给机器人，然后返回此处验证访问权限。",
+    "sessionHint": "机器人会收到本次会话的 ID。请在 Telegram 中点击“开始”，然后返回此处验证访问权限。",
+    "openBot": "在 Telegram 中继续",
     "price": "75 ⭐ / 30天",
     "benefit1": "自定义永久会话ID（例如：anna_2025）",
     "benefit2": "链接永不过期 — 可与同一客户重复使用",
@@ -361,9 +365,9 @@
     "activated": "✅ 订阅已链接！",
     "managementTitle": "订阅",
     "howToTitle": "如何订阅",
-    "howToStep1": "在上面创建Custom ID，然后点击<strong>Check Status</strong>",
-    "howToStep2": "通过<a href=\"https://t.me/emdrbilateral_bot\" target=\"_blank\">@emdrbilateral_bot</a>支付75 ⭐",
-    "howToStep3": "输入您的Telegram用户ID，然后点击<strong>Link</strong>",
+    "howToStep1": "输入客户 ID 并查看状态。",
+    "howToStep2": "在 Telegram 中点击“开始”。如已有订阅，机器人会免费关联该 ID。",
+    "howToStep3": "返回网站并使用相同的 ID 创建链接。",
     "customIdLabel": "您的自定义ID",
     "customIdPlaceholder": "输入您的自定义客户端ID",
     "customIdRequired": "❌ 请输入您的自定义客户端ID",
@@ -378,7 +382,7 @@
     "polling": "⏳ 等待付款...",
     "pollingSuccess": "✅ 付款已确认！您的支持者状态已激活 — 在上方创建永久链接！",
     "pollingTimeout": "⏰ 未检测到付款。请在Telegram中完成付款后重试。",
-    "manageInBot": "在Telegram Bot中管理",
+    "manageInBot": "在 Telegram 中管理",
     "priceUnit": "天"
   },
   "privacy": {
@@ -631,7 +635,7 @@
     "proofRequired": "需要证明Telegram账户所有权"
   },
   "premiumHub": {
-    "heading": "高级订阅",
+    "heading": "订阅",
     "manageTitle": "管理订阅"
   },
   "subscriptionBadge": {

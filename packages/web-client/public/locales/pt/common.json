@@ -345,6 +345,10 @@
     "breathing": "🌬️ Exercício de respiração"
   },
   "subscription": {
+    "pendingAccess": "Acesso ainda não confirmado. Conclua o vínculo no Telegram e verifique novamente.",
+    "commandHint": "Envie este comando ao bot e volte para verificar o acesso.",
+    "sessionHint": "O bot receberá o ID desta sessão. Toque em Iniciar no Telegram e volte para verificar o acesso.",
+    "openBot": "Continuar no Telegram",
     "price": "75 ⭐ / 30 dias",
     "benefit1": "IDs de sessão personalizados permanentes (ex. anna_2025)",
     "benefit2": "Links nunca expiram — reutilizáveis com o mesmo cliente",
@@ -361,9 +365,9 @@
     "activated": "✅ Assinatura vinculada!",
     "managementTitle": "Assinatura",
     "howToTitle": "Como Assinar",
-    "howToStep1": "Crie um Custom ID acima e clique em <strong>Check Status</strong>",
-    "howToStep2": "Pague 75 ⭐ via <a href=\"https://t.me/emdrbilateral_bot\" target=\"_blank\">@emdrbilateral_bot</a>",
-    "howToStep3": "Insira seu Telegram User ID e clique em <strong>Link</strong>",
+    "howToStep1": "Digite o ID do cliente e verifique o status.",
+    "howToStep2": "Toque em Iniciar no Telegram. Se já tiver uma assinatura, o bot vinculará o ID sem custo.",
+    "howToStep3": "Volte ao site e crie links com o mesmo ID.",
     "customIdLabel": "Seu Custom ID",
     "customIdPlaceholder": "Digite seu custom client ID",
     "customIdRequired": "❌ Por favor, digite seu custom client ID",
@@ -378,7 +382,7 @@
     "polling": "⏳ Aguardando pagamento...",
     "pollingSuccess": "✅ Pagamento confirmado! Seu status de Apoiador está ativo — crie links permanentes acima!",
     "pollingTimeout": "⏰ Pagamento não detectado. Complete o pagamento no Telegram e tente novamente.",
-    "manageInBot": "Gerenciar no Telegram Bot",
+    "manageInBot": "Gerenciar no Telegram",
     "priceUnit": "dias"
   },
   "privacy": {
@@ -631,7 +635,7 @@
     "proofRequired": "Prova de propriedade da conta Telegram necessária"
   },
   "premiumHub": {
-    "heading": "Assinatura Premium",
+    "heading": "Assinatura",
     "manageTitle": "Gerenciar assinatura"
   },
   "subscriptionBadge": {

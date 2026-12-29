@@ -227,14 +227,9 @@ function register(app) {
 <title>${guide.title} | BilateralBound</title>
 <meta name="description" content="${guide.description}"><link rel="canonical" href="${url}">${variants}
 <meta property="og:title" content="${guide.title}"><meta property="og:description" content="${guide.description}"><meta property="og:url" content="${url}">
-<style>
-body{background:#0f172a;color:#e2e8f0;font:1.08rem/1.65 system-ui;margin:0 auto;max-width:42rem;padding:clamp(1rem,4vw,3rem)}
-a{color:#67e8f9}h1,h2{line-height:1.15;text-wrap:balance;color:#f8fafc}h1{font-size:clamp(2rem,6vw,3.3rem)}h2{font-size:1.45rem;margin-top:2rem}
-.start{display:inline-block;background:#2563eb;color:#fff;text-decoration:none;padding:.75rem 1.25rem;border-radius:.85rem;font-weight:600}
-li{margin-block:.65rem}aside{border-left:3px solid #22d3ee;padding:1rem;background:#1e293b}footer{margin-top:2rem;border-top:1px solid #475569}
-</style>${guideAnalytics(lang)}</head>
-<body><a href="${home}">BilateralBound</a>
-<main><h1>${guide.title}</h1><p>${guide.intro}</p>
+<link rel="stylesheet" href="/css/legal-page.css?v=${require('../../package.json').version}">${guideAnalytics(lang)}</head>
+<body><main class="container"><a href="${home}">BilateralBound</a>
+<h1>${guide.title}</h1><p>${guide.intro}</p>
 <a class="start" href="${home}#createSessionBtn">${start}</a>
 <h2>${guide.question}</h2><ol>${guide.steps.map((step) => '<li>' + step + '</li>').join('')}</ol>
 <aside>${guide.tip}</aside>
@@ -242,7 +237,7 @@ ${guide.extra ? `<h2>${guide.extra[0]}</h2><p>${guide.extra[1]}</p>` : ''}
 <p>${plan}</p>
 <p>${ru ? 'Создайте сессию и отправьте клиенту ссылку или покажите QR-код. Панель управления останется у вас.' : es ? 'Crea una sesión y envía el enlace al cliente o muéstrale el código QR. El panel de control se queda contigo.' : 'Create a session and send your client the link or show them the QR code. You keep the controls.'}</p>
 <a class="start" href="${home}#createSessionBtn">${start}</a>
-</main><footer>${links(guide, lang)}<p><a href="/emdr-faq/${lang}">${ru ? 'Вопросы о тренажёре' : es ? 'Preguntas frecuentes' : 'Frequently asked questions'}</a></p></footer></body></html>`
+<footer>${links(guide, lang)}<p><a href="/emdr-faq/${lang}">${ru ? 'Вопросы о тренажёре' : es ? 'Preguntas frecuentes' : 'Frequently asked questions'}</a></p></footer></main></body></html>`
       return res.type('html').send(html)
     })
   }

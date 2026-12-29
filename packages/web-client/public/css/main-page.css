@@ -821,7 +821,7 @@ body.light-theme {
 }
 
 .hub-activation-inline__desc {
-  font-size: 0.73rem;
+  font-size: 0.92rem;
   color: var(--mp-muted);
   margin: 0 0 8px;
   line-height: 1.5;
@@ -1968,7 +1968,7 @@ body.light-theme {
 .hub-btn--outline {
   background: 0 0;
   border: 1px solid rgb(34 197 94 / 30%);
-  color: #22c55e;
+  color: var(--accent-text);
   text-decoration: none;
   display: inline-flex;
 }
@@ -3736,4 +3736,158 @@ html:not(:lang(en)) .main-wrap > nav[lang='en'] {
   text-align: center;
   margin: 0;
   font-size: 0.75rem;
+}
+
+#subscription {
+  scroll-margin-top: 5rem;
+}
+
+.premium-hub {
+  --action: #83f2d5;
+  --action-fg: #09262a;
+  --accent-text: #91e9d8;
+  --hint: #bdcfe5;
+  --error: #ffb6ab;
+
+  overflow-wrap: anywhere;
+}
+
+.light-theme .premium-hub {
+  --action: #08695e;
+  --action-fg: white;
+  --accent-text: #09645f;
+  --hint: #394f6b;
+  --error: #a32216;
+}
+
+.premium-hub .hub-card--plan {
+  border-color: color-mix(in srgb, var(--accent-text) 35%, transparent);
+  background:
+    linear-gradient(130deg, rgb(60 196 179 / 11%), transparent 65%),
+    var(--mp-surface);
+}
+
+.premium-hub .hub-card__title,
+.premium-hub .hub-manage__header {
+  font-size: 1.08rem;
+  line-height: 1.3;
+}
+
+.premium-hub
+  :is(
+    .hub-card__desc,
+    .hub-plan__feature,
+    .hub-manage__step,
+    .hub-plan__period,
+    .hub-note,
+    .hub-validation,
+    .hub-label,
+    .hub-plan__status,
+    .hub-subscribe-prompt__text
+  ) {
+  font-size: 0.923rem;
+  line-height: 1.48;
+  color: var(--hint);
+}
+
+.premium-hub .hub-label {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 600;
+}
+
+.premium-hub .hub-input {
+  font-size: 1rem;
+  min-height: 48px;
+}
+
+.premium-hub .hub-input::placeholder {
+  color: var(--hint);
+  opacity: 0.85;
+}
+
+.premium-hub .hub-btn {
+  font-size: 0.96rem;
+  min-height: 46px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.premium-hub .hub-btn--accent,
+.premium-hub .hub-manage__step::before {
+  background: var(--action);
+  color: var(--action-fg);
+  box-shadow: none;
+}
+
+.premium-hub .hub-note {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.premium-hub .hub-btn--accent:hover {
+  filter: brightness(0.94);
+}
+
+.premium-hub .hub-btn:active {
+  transform: translateY(1px);
+}
+
+.premium-hub :is(.hub-card__header-icon, .hub-active-info__title) {
+  color: var(--accent-text);
+}
+
+.premium-hub :is(.hub-validation--error, [aria-invalid='true']) {
+  color: var(--error);
+}
+
+.premium-hub :is(button, input, summary, a):focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+.premium-hub #supporterPlanCard[hidden],
+.premium-hub .hub-validation:empty {
+  display: none;
+}
+
+.premium-hub__grid:has(#supporterPlanCard[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.premium-hub .hub-manage__panel-title {
+  font-size: 1rem;
+  flex-wrap: wrap;
+}
+
+.premium-hub .hub-manage__step {
+  padding-left: 30px;
+}
+
+.premium-hub .hub-manage__step::before {
+  width: 22px;
+  height: 22px;
+  font-size: 0.8rem;
+}
+
+.premium-hub .hub-manage__steps {
+  gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-hub * {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+.premium-hub .hub-status {
+  background: transparent;
+  border-color: var(--mp-border);
+}
+
+.premium-hub .hub-status__text,
+.premium-hub .hub-status__icon {
+  color: var(--hint);
 }

@@ -294,7 +294,7 @@
   },
   "premiumHub": {
     "manageTitle": "Manage Subscription",
-    "heading": "Premium Subscription"
+    "heading": "Subscription"
   },
   "restore": {
     "heading": "🔄 Restore session by ID",
@@ -632,6 +632,10 @@
     "s13p3": "Registration in the register of personal data operators (Roskomnadzor) is not required."
   },
   "subscription": {
+    "pendingAccess": "Access is not confirmed yet. Complete the link in Telegram and check again.",
+    "commandHint": "Send this command to the bot, then return here to check access.",
+    "sessionHint": "The bot will receive this session ID. Press Start in Telegram, then return here to check access.",
+    "openBot": "Continue in Telegram",
     "price": "75 ⭐ / 30 days",
     "planName": "Supporter",
     "benefit1": "Custom permanent session IDs (e.g. anna_2025)",
@@ -659,13 +663,13 @@
     "activateTgInvalid": "❌ Invalid Telegram User ID — must be a number",
     "managementTitle": "Subscription",
     "howToTitle": "How to Subscribe",
-    "howToStep1": "Create a Custom ID above and click <strong>Check Status</strong>",
-    "howToStep2": "Pay 75 ⭐ via <a href=\"https://t.me/emdrbilateral_bot\" target=\"_blank\">@emdrbilateral_bot</a>",
-    "howToStep3": "Enter your Telegram User ID and click <strong>Link</strong>",
+    "howToStep1": "Enter a client ID and check its status.",
+    "howToStep2": "Open Telegram and press Start. The bot links your ID for free if you already subscribe.",
+    "howToStep3": "Return to the site and create links with the same ID.",
     "customIdLabel": "Your Custom ID",
     "customIdPlaceholder": "Enter your custom client ID",
     "customIdRequired": "❌ Please enter your custom client ID",
-    "manageInBot": "Manage in Telegram Bot",
+    "manageInBot": "Manage in Telegram",
     "priceUnit": "days"
   },
   "cookie": {

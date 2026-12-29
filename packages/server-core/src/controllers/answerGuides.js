@@ -43,12 +43,12 @@ function register(app) {
 <title>${words[0]} | BilateralBound</title><meta name="description" content="${words[1]}">
 <link rel="canonical" href="${url(lang)}">
 ${[...languages, 'x-default'].map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l === 'x-default' ? 'en' : l)}">`).join('\n')}
-<link rel="stylesheet" href="/css/legal-page.css">
+<link rel="stylesheet" href="/css/legal-page.css?v=${require('../../package.json').version}">
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
 ${guideAnalytics(lang)}</head><body><main class="container">
 <a href="${homePath}">BilateralBound</a>
 ${questions.map((q, i) => `<h${i ? 2 : 1}>${q.name}</h${i ? 2 : 1}><p>${q.acceptedAnswer.text}</p>`).join('\n')}
-<p><a href="${homePath}#createSessionBtn">${words[6]} →</a></p>
+<p><a class="start" href="${homePath}#createSessionBtn">${words[6]} →</a></p>
 <hr><p>${words[7]} — <a href="https://pubmed.ncbi.nlm.nih.gov/23266601/">Lee &amp; Cuijpers (2013)</a></p>
 ${require('./discovery').links(lang)}
 ${require('./englishGuides').links(null, lang)}

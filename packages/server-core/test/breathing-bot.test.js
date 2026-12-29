@@ -26,9 +26,16 @@ bot._call = async (method, body) => {
 bot.setMyCommands('ru')
 assert.equal(commands.language_code, 'ru')
 assert.equal(commands.scope.type, 'all_private_chats')
+let callbackAnswer, cleared
 const telegramBot = {
   setMyCommands: bot.setMyCommands.bind(bot),
-  answerCallbackQuery: async () => true,
+  answerCallbackQuery: async (id, opts) => {
+    callbackAnswer = opts?.text
+    return true
+  },
+  clearReminder: (id, msg) => {
+    cleared = [id, msg]
+  },
   answerPreCheckoutQuery: (id, ok) => {
     checkout = ok
   },
@@ -58,11 +65,16 @@ const subscriptions = {
   },
   getUserLanguage: () => language,
   isActive: () => subscribed,
-  getStatus: () => ({ expiresAt: Date.now() + 86400000 }),
+  getStatus: () => ({ active: subscribed, expiresAt: Date.now() + 86400000 }),
+  linkCustomId: (id, user) => {
+    owner = user
+    return { success: true }
+  },
   getExpiringAutoRenewSubscriptions: () => []
 }
 const groups = []
 registerSubscriptionRoutes(app, subscriptions, {
+  reminders: { setLanguage() {}, action: (_id, _nonce, later) => later },
   analytics: { recordPayment: (group) => groups.push(group) },
   logger: { info: () => {} },
   telegramBot,
@@ -253,3 +265,76 @@ assert.equal(approve(1), true)
 pay(1)
 assert.deepEqual(paid, [1, 'fake1', 75, 'demo'])
 assert.deepEqual(groups, ['rBgoogle'])
+
+function tap(data, chat = 1) {
+  update({
+    callback_query: {
+      id: 45,
+      from: { id: 1 },
+      message: {
+        chat: { id: chat, type: chat === 1 ? 'private' : 'group' },
+        message_id: 123
+      },
+      data
+    }
+  })
+}
+for (const lang of SUPPORTED_LANGUAGES) {
+  const count = invoices
+  const rows = send('  /start@emdrbilateral_bot   __lang_' + lang + '_status  ')
+  assert.equal(language, lang)
+  assert.equal(invoices, count)
+  assert.equal(rows[0][0].callback_data, 'support_renew')
+  tap('menu')
+  const actions = messages
+    .pop()
+    .flat()
+    .map((b) => b.callback_data)
+  assert.ok(actions.includes('status') && actions.includes('lang'))
+  tap('lang')
+  const choices = messages.pop().flat()
+  assert.equal(choices.length, 9)
+  assert.equal(
+    choices.find((b) => b.text.startsWith('✓')).callback_data,
+    'lang_' + lang
+  )
+  tap('status')
+  assert.equal(messages.pop().at(-1)[0].callback_data, 'menu')
+  assert.equal(send('unknown text')[0][0].callback_data, 'menu')
+  send('/myid')
+  assert.doesNotMatch(lastMessage, /Manage Subscription|\/start/)
+}
+send('/start __lang_ru_status')
+subscribed = true
+const returning = send('/start demo__lang_ru_client')
+assert.equal(new URL(returning[0][0].url).searchParams.get('client'), 'demo')
+assert.equal(new URL(returning[0][0].url).hash, '#subscription')
+send('/autorenew')
+assert.match(lastMessage, /подтверждаете сами/)
+send('/status')
+assert.match(lastMessage, /Счёт на продление/)
+tap('support_renew')
+assert.equal(payload, 'renew_1')
+subscribed = false
+tap('support_renew')
+assert.equal(payload, 'subscription:1')
+const count = invoices
+const original = lastMessage
+for (const cmd of [
+  '/status',
+  '/myid',
+  '/renew',
+  '/autorenew',
+  '/start test__lang_de_client'
+])
+  send(cmd, 'group')
+tap('support_renew', -2)
+update({ callback_query: { id: 4, from: { id: 1 }, data: 'support_renew' } })
+assert.equal(lastMessage, original)
+assert.equal(invoices, count)
+assert.equal(language, 'ru')
+tap('later:' + 'a'.repeat(36))
+assert.deepEqual(cleared, [1, 123])
+assert.match(callbackAnswer, /10/)
+tap('skip:' + 'a'.repeat(36))
+assert.match(callbackAnswer, /уже закрыто/)

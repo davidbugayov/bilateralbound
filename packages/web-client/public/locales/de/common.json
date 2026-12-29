@@ -345,6 +345,10 @@
     "breathing": "🌬️ Atemübung"
   },
   "subscription": {
+    "pendingAccess": "Zugriff noch nicht bestätigt. Verknüpfung in Telegram abschließen und erneut prüfen.",
+    "commandHint": "Diesen Befehl an den Bot senden und dann hier den Zugriff prüfen.",
+    "sessionHint": "Der Bot erhält die Sitzungs-ID. In Telegram auf Start tippen, dann hier den Zugriff prüfen.",
+    "openBot": "Weiter in Telegram",
     "price": "75 ⭐ / 30 Tage",
     "benefit1": "Persönliche permanente Sitzungs-IDs (z.B. anna_2025)",
     "benefit2": "Links laufen nie ab — mit demselben Kunden wiederverwendbar",
@@ -361,9 +365,9 @@
     "activated": "✅ Abonnement verknüpft!",
     "managementTitle": "Abonnement",
     "howToTitle": "So abonnieren Sie",
-    "howToStep1": "Erstellen Sie oben eine Custom ID und klicken Sie auf <strong>Check Status</strong>",
-    "howToStep2": "Zahlen Sie 75 ⭐ über <a href=\"https://t.me/emdrbilateral_bot\" target=\"_blank\">@emdrbilateral_bot</a>",
-    "howToStep3": "Geben Sie Ihre Telegram User ID ein und klicken Sie auf <strong>Link</strong>",
+    "howToStep1": "Kunden-ID eingeben und Status prüfen.",
+    "howToStep2": "In Telegram auf Start tippen. Bei aktivem Abo verknüpft der Bot die ID kostenlos.",
+    "howToStep3": "Zur Website zurückkehren und Links mit derselben ID erstellen.",
     "customIdLabel": "Ihre Custom ID",
     "customIdPlaceholder": "Geben Sie Ihre custom client ID ein",
     "customIdRequired": "❌ Bitte geben Sie Ihre custom client ID ein",
@@ -378,7 +382,7 @@
     "polling": "⏳ Warte auf Zahlung...",
     "pollingSuccess": "✅ Zahlung bestätigt! Dein Unterstützer-Status ist aktiv — erstelle permanente Links oben!",
     "pollingTimeout": "⏰ Zahlung nicht erkannt. Schließe die Zahlung in Telegram ab und versuche es erneut.",
-    "manageInBot": "Im Telegram Bot verwalten",
+    "manageInBot": "In Telegram verwalten",
     "priceUnit": "Tage"
   },
   "privacy": {
@@ -631,7 +635,7 @@
     "proofRequired": "Nachweis des Telegram-Kontobesitzes erforderlich"
   },
   "premiumHub": {
-    "heading": "Premium-Abonnement",
+    "heading": "Abonnement",
     "manageTitle": "Abonnement verwalten"
   },
   "subscriptionBadge": {

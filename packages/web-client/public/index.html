@@ -17,7 +17,7 @@
     />
     <meta name="author" content="Bugaev David" />
     <meta name="robots" content="index, follow" />
-    <meta name="version" content="2.39.933-609931c2" />
+    <meta name="version" content="2.39.934-851ea18d" />
     <meta name="theme-color" content="#2563eb" />
 
     <link rel="canonical" href="https://emdrbilateral.online/" />
@@ -28,21 +28,21 @@
       href="/rss.xml"
     />
 
-    <link rel="manifest" href="/manifest.json?v=2.39.933-609931c2" />
+    <link rel="manifest" href="/manifest.json?v=2.39.934-851ea18d" />
 
     <link
       as="style"
-      href="/css/shared-components.css?v=2.39.933-609931c2"
+      href="/css/shared-components.css?v=2.39.934-851ea18d"
       rel="preload"
     />
     <link
       as="style"
-      href="/css/light-theme.css?v=2.39.933-609931c2"
+      href="/css/light-theme.css?v=2.39.934-851ea18d"
       rel="preload"
     />
     <link
       as="style"
-      href="/css/main-page.css?v=2.39.933-609931c2"
+      href="/css/main-page.css?v=2.39.934-851ea18d"
       rel="preload"
     />
     <link
@@ -52,16 +52,16 @@
     />
 
     <link
-      href="/favicon.svg?v=2.39.933-609931c2"
+      href="/favicon.svg?v=2.39.934-851ea18d"
       rel="icon"
       type="image/svg+xml"
     />
     <link
-      href="/favicon.ico?v=2.39.933-609931c2"
+      href="/favicon.ico?v=2.39.934-851ea18d"
       rel="icon"
       type="image/x-icon"
     />
-    <link rel="apple-touch-icon" href="/favicon.svg?v=2.39.933-609931c2" />
+    <link rel="apple-touch-icon" href="/favicon.svg?v=2.39.934-851ea18d" />
 
     <meta property="og:type" content="website" />
     <meta
@@ -76,7 +76,7 @@
     />
     <meta
       property="og:image"
-      content="https://emdrbilateral.online/emdr-eye.png?v=2.39.933-609931c2"
+      content="https://emdrbilateral.online/emdr-eye.png?v=2.39.934-851ea18d"
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -102,7 +102,7 @@
     />
     <meta
       name="twitter:image"
-      content="https://emdrbilateral.online/emdr-eye.png?v=2.39.933-609931c2"
+      content="https://emdrbilateral.online/emdr-eye.png?v=2.39.934-851ea18d"
     />
     <meta
       name="twitter:image:alt"
@@ -180,11 +180,11 @@
     </script>
 
     <link
-      href="/css/shared-components.css?v=2.39.933-609931c2"
+      href="/css/shared-components.css?v=2.39.934-851ea18d"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/css/light-theme.css?v=2.39.933-609931c2" />
-    <link rel="stylesheet" href="/css/main-page.css?v=2.39.933-609931c2" />
+    <link rel="stylesheet" href="/css/light-theme.css?v=2.39.934-851ea18d" />
+    <link rel="stylesheet" href="/css/main-page.css?v=2.39.934-851ea18d" />
 
     <!-- Inlined language pre-loader — eliminates render-blocking network request -->
     <script>
@@ -219,26 +219,26 @@
         }
       })()
     </script>
-    <script src="/js/common.js?v=2.39.933-609931c2" defer></script>
+    <script src="/js/common.js?v=2.39.934-851ea18d" defer></script>
     <script
-      src="/js/ui/notifications/notification-system.js?v=2.39.933-609931c2"
+      src="/js/ui/notifications/notification-system.js?v=2.39.934-851ea18d"
       defer
     ></script>
     <script
-      src="/js/constants/i18n-constants.js?v=2.39.933-609931c2"
+      src="/js/constants/i18n-constants.js?v=2.39.934-851ea18d"
       defer
     ></script>
-    <script src="/js/i18n/i18n.js?v=2.39.933-609931c2" defer></script>
+    <script src="/js/i18n/i18n.js?v=2.39.934-851ea18d" defer></script>
     <script
-      src="/js/i18n/language-selector.js?v=2.39.933-609931c2"
+      src="/js/i18n/language-selector.js?v=2.39.934-851ea18d"
       defer
     ></script>
-    <script src="/js/ui/cookie-consent.js?v=2.39.933-609931c2" defer></script>
+    <script src="/js/ui/cookie-consent.js?v=2.39.934-851ea18d" defer></script>
     <script
-      src="/js/analytics/metrika-events.js?v=2.39.933-609931c2"
+      src="/js/analytics/metrika-events.js?v=2.39.934-851ea18d"
       defer
     ></script>
-    <link rel="stylesheet" href="/css/night-sky.css?v=2.39.933-609931c2" />
+    <link rel="stylesheet" href="/css/night-sky.css?v=2.39.934-851ea18d" />
   </head>
   <body>
     <script>
@@ -492,10 +492,10 @@
       </div>
 
       <!-- ── PREMIUM HUB ── -->
-      <h2 class="home-heading" data-i18n="premiumHub.heading">
+      <h2 class="home-heading" id="subscription" data-i18n="premiumHub.heading">
         Premium Subscription
       </h2>
-      <section class="premium-hub">
+      <section class="premium-hub" aria-labelledby="subscription">
         <!-- ── Top Grid: Links + Plan ── -->
         <div class="premium-hub__grid">
           <!-- Permanent Links Card -->
@@ -654,15 +654,17 @@
               </li>
             </ul>
 
-            <a
+            <p class="hub-note" data-i18n="subscription.ctaNote">
+              One payment via Telegram. No automatic charges.
+            </p>
+            <button
+              type="button"
               id="subscribeBtnTop"
               class="hub-btn hub-btn--accent hub-btn--full"
-              href="https://t.me/emdrbilateral_bot"
-              target="_blank"
-              rel="noopener noreferrer"
               data-i18n="subscription.cta"
-              >Support with 75 ⭐</a
             >
+              Support with 75 ⭐
+            </button>
             <p id="subStatusMessageTop" class="hub-plan__status"></p>
           </div>
         </div>
@@ -851,6 +853,9 @@
                 <input
                   type="text"
                   id="subCustomId"
+                  aria-describedby="subStatusMessage"
+                  autocapitalize="off"
+                  spellcheck="false"
                   class="hub-input"
                   data-i18n-attr="placeholder:subscription.customIdPlaceholder"
                   placeholder="Enter your custom client ID"
@@ -865,8 +870,13 @@
                   Check Status
                 </button>
               </div>
-              <p id="subStatusMessage" class="hub-validation"></p>
-              <div id="subStatus" class="hub-status" style="display: none">
+              <p id="subStatusMessage" role="status" class="hub-validation"></p>
+              <div
+                id="subStatus"
+                role="status"
+                class="hub-status"
+                style="display: none"
+              >
                 <span id="subStatusIcon" class="hub-status__icon"></span>
                 <span id="subStatusText" class="hub-status__text"></span>
               </div>
@@ -877,18 +887,26 @@
                 class="hub-activation-inline"
                 style="display: none"
               >
+                <p class="hub-activation-inline__desc">
+                  <strong data-i18n="subscription.price">75 ⭐ / 30 days</strong
+                  ><br />
+                  <span data-i18n="subscription.ctaNote"
+                    >One payment via Telegram. No automatic charges.</span
+                  >
+                </p>
                 <button
                   id="subActivateBtnInline"
-                  class="hub-btn hub-btn--small"
-                  data-i18n="footer.telegram"
+                  class="hub-btn hub-btn--accent hub-btn--full"
+                  data-i18n="subscription.openBot"
                 >
-                  @emdrbilateral_bot
+                  Continue in Telegram
                 </button>
               </div>
 
               <!-- Active info (shown when active, replaces activation form) -->
               <div
                 id="subActiveInfo"
+                role="status"
                 class="hub-active-info"
                 style="display: none"
               >
@@ -929,35 +947,22 @@
                   class="hub-manage__step"
                   data-i18n="subscription.howToStep1"
                 >
-                  Create a Custom ID above and click
-                  <strong>Check Status</strong>
+                  Enter a client ID and check its status.
                 </li>
                 <li
                   class="hub-manage__step"
                   data-i18n="subscription.howToStep2"
                 >
-                  Pay 75 ⭐ via
-                  <a
-                    href="https://t.me/emdrbilateral_bot"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >@emdrbilateral_bot</a
-                  >
+                  Open Telegram and press Start. Pay only if your subscription
+                  is inactive.
                 </li>
                 <li
                   class="hub-manage__step"
                   data-i18n="subscription.howToStep3"
                 >
-                  Enter your Telegram User ID and click <strong>Link</strong>
+                  Return here and create links with the same ID.
                 </li>
               </ol>
-              <p
-                class="hub-manage__panel-desc"
-                style="margin-top: 6px"
-                data-i18n="paywall.hintMyId"
-              >
-                💡 Send <code>/myid</code> to the bot to get your ID
-              </p>
             </div>
           </div>
 
@@ -987,6 +992,7 @@
               </div>
               <p
                 id="loadSessionMessage"
+                role="status"
                 class="hub-validation"
                 aria-live="polite"
               ></p>
@@ -1237,22 +1243,22 @@
           </div>
         </div>
         <p class="footer__version" data-i18n="footer.text">
-          BilateralBound v2.39.933-609931c2
+          BilateralBound v2.39.934-851ea18d
         </p>
       </footer>
     </main>
 
-    <script src="/js/network/csrf.js?v=2.39.933-609931c2" defer></script>
-    <script src="/js/analytics/audience.js?v=2.39.933-609931c2" defer></script>
-    <script src="/dist/discovery.bundle.js?v=2.39.933-609931c2" defer></script>
-    <script src="/js/telegram-ready.js?v=2.39.933-609931c2" defer></script>
-    <script src="/js/main-page.js?v=2.39.933-609931c2" defer></script>
+    <script src="/js/network/csrf.js?v=2.39.934-851ea18d" defer></script>
+    <script src="/js/analytics/audience.js?v=2.39.934-851ea18d" defer></script>
+    <script src="/dist/discovery.bundle.js?v=2.39.934-851ea18d" defer></script>
+    <script src="/js/telegram-ready.js?v=2.39.934-851ea18d" defer></script>
+    <script src="/js/main-page.js?v=2.39.934-851ea18d" defer></script>
 
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
           navigator.serviceWorker
-            .register('/sw.js?v=2.39.933-609931c2')
+            .register('/sw.js?v=2.39.934-851ea18d')
             .then(function (reg) {
               console.log('[SW] Registered:', reg.scope)
             })

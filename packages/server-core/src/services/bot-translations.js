@@ -263,30 +263,14 @@ const TRANSLATIONS = {
 
   // ── Client ID linked (when already subscribed, /start customId) ──
   client_linked: {
-    en:
-      '✅ Client <code>{customId}</code> linked to your account!\n\n' +
-      'Go back to the site — links are ready.',
-    ru:
-      '✅ Клиент <code>{customId}</code> привязан к вашему аккаунту!\n\n' +
-      'Возвращайтесь на сайт — ссылки готовы.',
-    es:
-      '✅ ¡Cliente <code>{customId}</code> vinculado a tu cuenta!\n\n' +
-      'Vuelve al sitio — los enlaces están listos.',
-    fr:
-      '✅ Client <code>{customId}</code> lié à votre compte !\n\n' +
-      'Retournez sur le site — les liens sont prêts !',
-    de:
-      '✅ Kunde <code>{customId}</code> mit Ihrem Konto verknüpft!\n\n' +
-      'Zurück zur Website — Links sind bereit!',
-    pt:
-      '✅ Cliente <code>{customId}</code> vinculado à sua conta!\n\n' +
-      'Volte ao site — os links estão prontos!',
-    ja:
-      '✅ クライアント <code>{customId}</code> がアカウントにリンクされました！\n\n' +
-      'サイトに戻ってください — リンクの準備ができています！',
-    zh:
-      '✅ 客户 <code>{customId}</code> 已链接到您的账户！\n\n' +
-      '返回网站 — 链接已就绪！'
+    en: '✅ Client <code>{customId}</code> linked to your account!',
+    ru: '✅ Клиент <code>{customId}</code> привязан к вашему аккаунту!',
+    es: '✅ ¡Cliente <code>{customId}</code> vinculado a tu cuenta!',
+    fr: '✅ Client <code>{customId}</code> lié à votre compte !',
+    de: '✅ Kunde <code>{customId}</code> mit Ihrem Konto verknüpft!',
+    pt: '✅ Cliente <code>{customId}</code> vinculado à sua conta!',
+    ja: '✅ クライアント <code>{customId}</code> がアカウントにリンクされました！',
+    zh: '✅ 客户 <code>{customId}</code> 已链接到您的账户！'
   },
 
   // ── Custom ID already linked to another user ──
@@ -448,57 +432,107 @@ const TRANSLATIONS = {
   },
 
   // ── /status ──
+  reminder_done: {
+    ru: 'Напоминание уже закрыто',
+    en: 'Reminder already handled',
+    fr: 'Rappel déjà traité',
+    es: 'Recordatorio ya atendido',
+    de: 'Erinnerung bereits erledigt',
+    pt: 'Lembrete já encerrado',
+    ja: '対応済みのリマインダーです',
+    zh: '提醒已处理'
+  },
+  menu_btn: {
+    ru: 'Меню',
+    en: 'Menu',
+    fr: 'Menu',
+    es: 'Menú',
+    de: 'Menü',
+    pt: 'Menu',
+    ja: 'メニュー',
+    zh: '菜单'
+  },
+  language_btn: {
+    ru: 'Язык',
+    en: 'Language',
+    fr: 'Langue',
+    es: 'Idioma',
+    de: 'Sprache',
+    pt: 'Idioma',
+    ja: '言語',
+    zh: '语言'
+  },
+  status_btn: {
+    ru: 'Подписка',
+    en: 'Subscription',
+    fr: 'Abonnement',
+    es: 'Suscripción',
+    de: 'Abo',
+    pt: 'Assinatura',
+    ja: '契約状況',
+    zh: '订阅'
+  },
+  extend_btn: {
+    ru: 'Продлить за 75 ⭐',
+    en: 'Renew for 75 ⭐',
+    fr: 'Renouveler pour 75 ⭐',
+    es: 'Renovar por 75 ⭐',
+    de: 'Für 75 ⭐ verlängern',
+    pt: 'Renovar por 75 ⭐',
+    ja: '75 ⭐ で更新',
+    zh: '支付 75 ⭐ 续订'
+  },
   status_active: {
     en:
       '✅ <b>Subscription Active</b>\n\n' +
       'Expires: {expDate}\n' +
       'Clients: {clients}\n' +
-      'Auto-renew: {autoRenew}',
+      'Renewal invoice: {autoRenew}',
     ru:
       '✅ <b>Подписка активна</b>\n\n' +
       'Истекает: {expDate}\n' +
       'Клиентов: {clients}\n' +
-      'Автосписание: {autoRenew}',
+      'Счёт на продление: {autoRenew}',
     es:
       '✅ <b>Suscripción Activa</b>\n\n' +
       'Vence: {expDate}\n' +
       'Clientes: {clients}\n' +
-      'Renovación automática: {autoRenew}',
+      'Factura de renovación: {autoRenew}',
     fr:
       '✅ <b>Abonnement Actif</b>\n\n' +
       'Expire le : {expDate}\n' +
       'Clients : {clients}\n' +
-      'Renouvellement auto. : {autoRenew}',
+      'Facture de renouvellement: {autoRenew}',
     de:
       '✅ <b>Abonnement Aktiv</b>\n\n' +
       'Läuft ab: {expDate}\n' +
       'Kunden: {clients}\n' +
-      'Auto-Verlängerung: {autoRenew}',
+      'Rechnung zur Verlängerung: {autoRenew}',
     pt:
       '✅ <b>Assinatura Ativa</b>\n\n' +
       'Expira em: {expDate}\n' +
       'Clientes: {clients}\n' +
-      'Renovação automática: {autoRenew}',
+      'Fatura de renovação: {autoRenew}',
     ja:
       '✅ <b>サブスクリプション有効</b>\n\n' +
       '期限: {expDate}\n' +
       'クライアント数: {clients}\n' +
-      '自動更新: {autoRenew}',
+      '更新用の請求書: {autoRenew}',
     zh:
       '✅ <b>订阅已激活</b>\n\n' +
       '到期: {expDate}\n' +
       '客户数: {clients}\n' +
-      '自动续费: {autoRenew}'
+      '续订账单: {autoRenew}'
   },
   status_inactive: {
-    en: '❌ <b>No Active Subscription</b>\n\nUse /start to subscribe.',
-    ru: '❌ <b>Нет активной подписки</b>\n\nИспользуйте /start для оформления.',
-    es: '❌ <b>Sin Suscripción Activa</b>\n\nUsa /start para suscribirte.',
-    fr: '❌ <b>Pas d\'abonnement actif</b>\n\nUtilisez /start pour vous abonner.',
-    de: '❌ <b>Kein aktives Abonnement</b>\n\nVerwenden Sie /start zum Abonnieren.',
-    pt: '❌ <b>Nenhuma Assinatura Ativa</b>\n\nUse /start para assinar.',
-    ja: '❌ <b>有効なサブスクリプションがありません</b>\n\n購読するには /start を使用してください。',
-    zh: '❌ <b>没有有效的订阅</b>\n\n使用 /start 订阅。'
+    en: '❌ <b>No Active Subscription</b>',
+    ru: '❌ <b>Нет активной подписки</b>',
+    es: '❌ <b>Sin Suscripción Activa</b>',
+    fr: '❌ <b>Pas d\'abonnement actif</b>',
+    de: '❌ <b>Kein aktives Abonnement</b>',
+    pt: '❌ <b>Nenhuma Assinatura Ativa</b>',
+    ja: '❌ <b>有効なサブスクリプションがありません</b>',
+    zh: '❌ <b>没有有效的订阅</b>'
   },
 
   // ── /renew (renewal invoice) ──
@@ -577,24 +611,24 @@ const TRANSLATIONS = {
 
   // ── /autorenew ──
   autorenew_enabled: {
-    en: '✅ <b>Auto-renew enabled.</b>\n\nYour subscription will renew automatically every 30 days.',
-    ru: '✅ <b>Автосписание включено.</b>\n\nПодписка будет продлеваться автоматически каждые 30 дней.',
-    es: '✅ <b>Renovación automática activada.</b>\n\nTu suscripción se renovará automáticamente cada 30 días.',
-    fr: '✅ <b>Renouvellement automatique activé.</b>\n\nVotre abonnement sera renouvelé automatiquement tous les 30 jours.',
-    de: '✅ <b>Auto-Verlängerung aktiviert.</b>\n\nIhr Abonnement verlängert sich automatisch alle 30 Tage.',
-    pt: '✅ <b>Renovação automática ativada.</b>\n\nSua assinatura será renovada automaticamente a cada 30 dias.',
-    ja: '✅ <b>自動更新が有効になりました。</b>\n\nサブスクリプションは30日ごとに自動更新されます。',
-    zh: '✅ <b>自动续费已启用。</b>\n\n您的订阅将每30天自动续期。'
+    ru: 'Бот пришлёт счёт перед окончанием подписки. Оплату вы подтверждаете сами.',
+    en: 'You will receive an invoice before expiry. You confirm each payment.',
+    fr: 'Vous recevrez une facture avant expiration. Vous confirmez chaque paiement.',
+    es: 'Recibirás una factura antes del vencimiento. Tú confirmas cada pago.',
+    de: 'Du erhältst vor Ablauf eine Rechnung. Du bestätigst jede Zahlung selbst.',
+    pt: 'Você receberá uma fatura antes do vencimento. Você confirma cada pagamento.',
+    ja: '有効期限前に請求書が届きます。支払いは毎回ご自身で承認します。',
+    zh: '到期前您会收到账单。每次付款均需您亲自确认。'
   },
   autorenew_disabled: {
-    en: '❌ <b>Auto-renew disabled.</b>\n\nYou will need to manually renew with /renew.',
-    ru: '❌ <b>Автосписание выключено.</b>\n\nПодписку нужно продлевать вручную командой /renew.',
-    es: '❌ <b>Renovación automática desactivada.</b>\n\nNecesitarás renovar manualmente con /renew.',
-    fr: '❌ <b>Renouvellement automatique désactivé.</b>\n\nVous devrez renouveler manuellement avec /renew.',
-    de: '❌ <b>Auto-Verlängerung deaktiviert.</b>\n\nSie müssen manuell mit /renew verlängern.',
-    pt: '❌ <b>Renovação automática desativada.</b>\n\nVocê precisará renovar manualmente com /renew.',
-    ja: '❌ <b>自動更新が無効になりました。</b>\n\n/renew を使用して手動で更新する必要があります。',
-    zh: '❌ <b>自动续费已禁用。</b>\n\n您需要使用 /renew 手动续期。'
+    ru: 'Счета на продление отключены.',
+    en: 'Renewal invoices are off.',
+    fr: 'Factures de renouvellement désactivées.',
+    es: 'Facturas de renovación desactivadas.',
+    de: 'Rechnungen zur Verlängerung deaktiviert.',
+    pt: 'Faturas de renovação desativadas.',
+    ja: '更新用の請求書をオフにしました。',
+    zh: '续订账单已关闭。'
   },
   autorenew_no_subscription: {
     en: '❌ <b>No Active Subscription</b>\n\nUse /start to subscribe.',
@@ -607,74 +641,26 @@ const TRANSLATIONS = {
     zh: '❌ <b>没有有效的订阅</b>\n\n使用 /start 订阅。'
   },
   autorenew_failed: {
-    en: '❌ Failed to toggle auto-renew. Try again later.',
-    ru: '❌ Не удалось изменить автосписание. Попробуйте позже.',
-    es: '❌ No se pudo cambiar la renovación automática. Inténtalo más tarde.',
-    fr: '❌ Échec du changement de renouvellement automatique. Réessayez plus tard.',
-    de: '❌ Auto-Verlängerung konnte nicht umgeschaltet werden. Versuchen Sie es später erneut.',
-    pt: '❌ Falha ao alterar renovação automática. Tente novamente mais tarde.',
-    ja: '❌ 自動更新の切り替えに失敗しました。後でもう一度お試しください。',
-    zh: '❌ 切换自动续费失败。请稍后重试。'
+    ru: 'Не удалось изменить настройку счёта. Попробуйте ещё раз.',
+    en: 'Could not update invoice preferences. Try again.',
+    fr: 'Impossible de modifier la facturation. Réessayez.',
+    es: 'No se pudo actualizar la factura. Inténtalo de nuevo.',
+    de: 'Rechnungseinstellung konnte nicht geändert werden. Bitte erneut versuchen.',
+    pt: 'Não foi possível alterar a configuração da fatura. Tente novamente.',
+    ja: '請求書の設定を変更できませんでした。もう一度お試しください。',
+    zh: '无法更改账单设置，请重试。'
   },
 
   // ── Payment ──
   payment_success: {
-    en:
-      '✅ <b>Payment successful!</b>\n\n' +
-      '🎉 Your subscription is now active!\n' +
-      'Expires: {expDate}\n\n' +
-      'You can now create permanent links for <b>any clients</b>.\n\n' +
-      'Go to <a href="https://emdrbilateral.online">emdrbilateral.online</a> or <a href="https://emdrbilateral.ru">emdrbilateral.ru</a>, ' +
-      'enter a client name and click "Create" — links are ready! 🎉',
-    ru:
-      '✅ <b>Оплата прошла успешно!</b>\n\n' +
-      '🎉 Ваша подписка активна!\n' +
-      'Истекает: {expDate}\n\n' +
-      'Теперь вы можете создавать постоянные ссылки для <b>любых клиентов</b>.\n\n' +
-      'Перейдите на <a href="https://emdrbilateral.online">emdrbilateral.online</a> или <a href="https://emdrbilateral.ru">emdrbilateral.ru</a>, ' +
-      'введите название клиента и нажмите "Create" — ссылки готовы! 🎉',
-    es:
-      '✅ <b>¡Pago exitoso!</b>\n\n' +
-      '🎉 ¡Tu suscripción ya está activa!\n' +
-      'Vence: {expDate}\n\n' +
-      'Ahora puedes crear enlaces permanentes para <b>cualquier cliente</b>.\n\n' +
-      'Ve a <a href="https://emdrbilateral.online">emdrbilateral.online</a> o <a href="https://emdrbilateral.ru">emdrbilateral.ru</a>, ' +
-      'ingresa un nombre de cliente y haz clic en "Create" — ¡los enlaces están listos! 🎉',
-    fr:
-      '✅ <b>Paiement réussi !</b>\n\n' +
-      '🎉 Votre abonnement est maintenant actif !\n' +
-      'Expire le : {expDate}\n\n' +
-      'Vous pouvez désormais créer des liens permanents pour <b>tous vos clients</b>.\n\n' +
-      'Allez sur <a href="https://emdrbilateral.online">emdrbilateral.online</a> ou <a href="https://emdrbilateral.ru">emdrbilateral.ru</a>, ' +
-      'entrez un nom de client et cliquez sur "Create" — les liens sont prêts ! 🎉',
-    de:
-      '✅ <b>Zahlung erfolgreich!</b>\n\n' +
-      '🎉 Ihr Abonnement ist jetzt aktiv!\n' +
-      'Läuft ab: {expDate}\n\n' +
-      'Sie können jetzt dauerhafte Links für <b>beliebige Kunden</b> erstellen.\n\n' +
-      'Gehen Sie zu <a href="https://emdrbilateral.online">emdrbilateral.online</a> oder <a href="https://emdrbilateral.ru">emdrbilateral.ru</a>, ' +
-      'geben Sie einen Kundennamen ein und klicken Sie auf "Create" — Links sind bereit! 🎉',
-    pt:
-      '✅ <b>Pagamento bem-sucedido!</b>\n\n' +
-      '🎉 Sua assinatura agora está ativa!\n' +
-      'Expira em: {expDate}\n\n' +
-      'Agora você pode criar links permanentes para <b>quaisquer clientes</b>.\n\n' +
-      'Acesse <a href="https://emdrbilateral.online">emdrbilateral.online</a> ou <a href="https://emdrbilateral.ru">emdrbilateral.ru</a>, ' +
-      'insira um nome de cliente e clique em "Create" — os links estão prontos! 🎉',
-    ja:
-      '✅ <b>お支払い成功！</b>\n\n' +
-      '🎉 サブスクリプションが有効になりました！\n' +
-      '期限: {expDate}\n\n' +
-      '<b>任意のクライアント</b>に永続的なリンクを作成できます。\n\n' +
-      '<a href="https://emdrbilateral.online">emdrbilateral.online</a>または<a href="https://emdrbilateral.ru">emdrbilateral.ru</a>にアクセスし、' +
-      'クライアント名を入力して「Create」をクリック — リンクの準備完了！🎉',
-    zh:
-      '✅ <b>支付成功！</b>\n\n' +
-      '🎉 您的订阅已激活！\n' +
-      '到期: {expDate}\n\n' +
-      '您现在可以为<b>任何客户</b>创建永久链接。\n\n' +
-      '前往<a href="https://emdrbilateral.online">emdrbilateral.online</a>或<a href="https://emdrbilateral.ru">emdrbilateral.ru</a>，' +
-      '输入客户名称并点击"Create" — 链接已就绪！🎉'
+    en: '✅ <b>Payment successful!</b>\n\n🎉 Your subscription is now active!\nExpires: {expDate}',
+    ru: '✅ <b>Оплата прошла успешно!</b>\n\n🎉 Ваша подписка активна!\nИстекает: {expDate}',
+    es: '✅ <b>¡Pago exitoso!</b>\n\n🎉 ¡Tu suscripción ya está activa!\nVence: {expDate}',
+    fr: '✅ <b>Paiement réussi !</b>\n\n🎉 Votre abonnement est maintenant actif !\nExpire le : {expDate}',
+    de: '✅ <b>Zahlung erfolgreich!</b>\n\n🎉 Ihr Abonnement ist jetzt aktiv!\nLäuft ab: {expDate}',
+    pt: '✅ <b>Pagamento bem-sucedido!</b>\n\n🎉 Sua assinatura agora está ativa!\nExpira em: {expDate}',
+    ja: '✅ <b>お支払い成功！</b>\n\n🎉 サブスクリプションが有効になりました！\n期限: {expDate}',
+    zh: '✅ <b>支付成功！</b>\n\n🎉 您的订阅已激活！\n到期: {expDate}'
   },
   open_site_btn: {
     en: '🌐 Open site & create links',
@@ -771,14 +757,14 @@ const TRANSLATIONS = {
     zh: '将订阅延长30天'
   },
   cmd_autorenew: {
-    en: 'Toggle auto-renew on/off',
-    ru: 'Включить/выключить автосписание',
-    es: 'Activar/desactivar renovación automática',
-    fr: 'Activer/désactiver le renouvellement auto.',
-    de: 'Auto-Verlängerung ein/aus',
-    pt: 'Ativar/desativar renovação automática',
-    ja: '自動更新のオン/オフ切り替え',
-    zh: '开启/关闭自动续费'
+    ru: 'Счёт на продление',
+    en: 'Renewal invoice',
+    fr: 'Facture de renouvellement',
+    es: 'Factura de renovación',
+    de: 'Rechnung zur Verlängerung',
+    pt: 'Fatura de renovação',
+    ja: '更新用の請求書',
+    zh: '续订账单'
   },
   cmd_breathe: {
     en: 'Breathing timer · 4–7–8',
@@ -803,14 +789,14 @@ const TRANSLATIONS = {
 
   // ── /myid ──
   myid_response: {
-    en: '📋 <b>Your Telegram User ID</b>\n\n<code>{userId}</code>\n\nUse this ID in the Subscription Management section on the website to link your subscription.',
-    ru: '📋 <b>Ваш Telegram User ID</b>\n\n<code>{userId}</code>\n\nИспользуйте этот ID в разделе «Manage Subscription» на сайте, чтобы привязать подписку.',
-    es: '📋 <b>Tu Telegram User ID</b>\n\n<code>{userId}</code>\n\nUsa este ID en la sección «Manage Subscription» del sitio para vincular tu suscripción.',
-    fr: '📋 <b>Votre Telegram User ID</b>\n\n<code>{userId}</code>\n\nUtilisez cet ID dans la section « Manage Subscription » du site pour lier votre abonnement.',
-    de: '📋 <b>Deine Telegram-Nutzer-ID</b>\n\n<code>{userId}</code>\n\nVerwende diese ID im Bereich «Manage Subscription» auf der Website, um dein Abonnement zu verknüpfen.',
-    pt: '📋 <b>Seu Telegram User ID</b>\n\n<code>{userId}</code>\n\nUse este ID na seção «Manage Subscription» do site para vincular sua assinatura.',
-    ja: '📋 <b>あなたのTelegramユーザーID</b>\n\n<code>{userId}</code>\n\nサイトの「Manage Subscription」セクションでこのIDを使用してサブスクリプションをリンクしてください。',
-    zh: '📋 <b>您的Telegram用户ID</b>\n\n<code>{userId}</code>\n\n在网站的「Manage Subscription」部分使用此ID来链接您的订阅。'
+    en: '📋 <b>Your Telegram User ID</b>\n\n<code>{userId}</code>',
+    ru: '📋 <b>Ваш Telegram User ID</b>\n\n<code>{userId}</code>',
+    es: '📋 <b>Tu Telegram User ID</b>\n\n<code>{userId}</code>',
+    fr: '📋 <b>Votre Telegram User ID</b>\n\n<code>{userId}</code>',
+    de: '📋 <b>Deine Telegram-Nutzer-ID</b>\n\n<code>{userId}</code>',
+    pt: '📋 <b>Seu Telegram User ID</b>\n\n<code>{userId}</code>',
+    ja: '📋 <b>あなたのTelegramユーザーID</b>\n\n<code>{userId}</code>',
+    zh: '📋 <b>您的Telegram用户ID</b>\n\n<code>{userId}</code>'
   },
 
   // ── /breathe ──

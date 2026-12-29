@@ -549,6 +549,7 @@ function setupEventListeners() {
   })
 
   document.addEventListener('keydown', (e) => {
+    if (document.body.classList.contains('sub-dialog-open')) return
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat)
       return
     if (e.key === ' ' || e.key === 'Spacebar') {
