@@ -206,10 +206,11 @@ function setBackgroundColor(color) {
 
 function setIllustration(emoji, btnEl) {
   const val = typeof emoji === 'string' && emoji.length > 0 ? emoji : null
-  document
-    .querySelectorAll('.illus-emoji-btn')
-    .forEach((b) => b.classList.remove('active'))
-  if (btnEl) btnEl.classList.add('active')
+  for (const button of document.querySelectorAll('.illus-emoji-btn')) {
+    const active = btnEl ? button === btnEl : button.textContent.trim() === val
+    button.classList.toggle('active', active)
+    button.setAttribute('aria-pressed', String(active))
+  }
   const preview = document.getElementById('illusSelectedPreview')
   if (preview) preview.textContent = val || ''
   const engine = _deps.getPreviewPhysicsEngine?.()
@@ -225,24 +226,25 @@ function applyCustomIllustration() {
   if (!input) return
   const val = input.value.trim()
   if (!val) return
-  document
-    .querySelectorAll('.illus-emoji-btn')
-    .forEach((b) => b.classList.remove('active'))
   setIllustration(val, null)
 }
 
 function switchIllusTab(tab, tabEl) {
-  document
-    .querySelectorAll('.illus-tab')
-    .forEach((t) => t.classList.remove('active'))
-  if (tabEl) tabEl.classList.add('active')
+  for (const button of document.querySelectorAll('.illus-tab')) {
+    button.classList.toggle('active', button === tabEl)
+    button.setAttribute('aria-pressed', String(button === tabEl))
+  }
   const grid = document.getElementById('illusGrid')
   if (!grid) return
   const currentEmoji = _deps.getLastServerState?.()?.ballEmoji || null
-  grid.innerHTML = `<button class="illus-emoji-btn illus-clear${!currentEmoji ? ' active' : ''}" title="None" onclick="setIllustration(null,this)">✕</button>`
+  const clear = grid.querySelector('.illus-clear')
+  clear.classList.toggle('active', !currentEmoji)
+  clear.setAttribute('aria-pressed', String(!currentEmoji))
+  grid.replaceChildren(clear)
   for (const e of ILLUS_TABS[tab] || []) {
     const btn = document.createElement('button')
     btn.className = 'illus-emoji-btn' + (currentEmoji === e ? ' active' : '')
+    btn.setAttribute('aria-pressed', String(currentEmoji === e))
     btn.textContent = e
     btn.onclick = function () {
       setIllustration(e, this)

@@ -745,7 +745,13 @@ body.light-theme #bbCounters :is(#bbTimer, #bbSets, #bbPasses) {
 
 body:not(.light-theme)
   .controller-layout
-  :is(.sound-card__desc, .sound-card__row-desc) {
+  :is(
+    .sound-card__desc,
+    .sound-card__row-desc,
+    .sound-card__label,
+    .session-autostop-label,
+    .autostop-unit
+  ) {
   color: #a7bdd3;
 }
 
@@ -794,6 +800,43 @@ body:not(.light-theme)
 
 body.light-theme
   .controller-layout
-  :is(.sound-card__desc, .sound-card__row-desc) {
+  :is(
+    .sound-card__desc,
+    .sound-card__row-desc,
+    .sound-card__label,
+    .session-autostop-label,
+    .autostop-unit
+  ) {
   color: #536884;
+}
+
+body:not(.light-theme) .smodal :is(.settings-row__desc, .settings-row__label) {
+  color: #a7bdd3;
+}
+
+body.light-theme
+  .smodal
+  :is(
+    .settings-row__desc,
+    .settings-row__label,
+    .smodal__tab:not(.active),
+    .smodal__lang-btn:not(.active)
+  ) {
+  color: #475569;
+}
+
+body
+  .smodal
+  :is(.smodal__tab.active, .smodal__lang-btn.active, .settings-volume-value) {
+  color: var(--brand-accent);
+}
+
+@media (pointer: coarse) {
+  .controller-layout :is(.illus-tab, .illus-emoji-btn, .illus-apply-btn) {
+    min-height: 44px;
+  }
+
+  .controller-layout .illus-emoji-btn {
+    width: 44px;
+  }
 }

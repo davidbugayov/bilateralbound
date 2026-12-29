@@ -55,9 +55,11 @@
   function trapFocus(e) {
     if (document.body.classList.contains('sub-dialog-open')) return
     if (e.key !== 'Tab' || modal.hasAttribute('hidden')) return
-    const focusable = modal.querySelectorAll(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    )
+    const focusable = Array.from(
+      modal.querySelectorAll(
+        'button, [href], input, select, textarea, summary, [tabindex]'
+      )
+    ).filter((el) => el.tabIndex >= 0 && !el.disabled && el.checkVisibility())
     if (focusable.length === 0) return
     const first = focusable[0]
     const last = focusable[focusable.length - 1]
@@ -75,6 +77,7 @@
       const active = t.dataset.tab === id
       t.classList.toggle('active', active)
       t.setAttribute('aria-selected', String(active))
+      t.tabIndex = active ? 0 : -1
     })
     panels.forEach(function (p) {
       p.classList.toggle('smodal__panel--hidden', p.id !== 'smodal-panel-' + id)
@@ -87,7 +90,22 @@
   closeBtn.addEventListener('click', closeModal)
   overlay.addEventListener('click', closeModal)
 
-  tabs.forEach(function (t) {
+  switchTab(modal.querySelector('.smodal__tab.active').dataset.tab)
+  tabs.forEach(function (t, index) {
+    t.addEventListener('keydown', function (e) {
+      const next = {
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        ArrowUp: (index + tabs.length - 1) % tabs.length,
+        ArrowRight: (index + 1) % tabs.length,
+        ArrowDown: (index + 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1
+      }[e.key]
+      if (!Number.isInteger(next)) return
+      e.preventDefault()
+      switchTab(tabs[next].dataset.tab)
+      tabs[next].focus()
+    })
     t.addEventListener('click', function () {
       switchTab(t.dataset.tab)
     })
@@ -101,7 +119,9 @@
   function updateLangActive() {
     const current = document.documentElement.lang
     langBtns.forEach((button) => {
-      button.classList.toggle('active', button.dataset.lang === current)
+      const active = button.dataset.lang === current
+      button.classList.toggle('active', active)
+      button.setAttribute('aria-pressed', String(active))
     })
   }
 

@@ -104,11 +104,13 @@ function syncIllustration(ballState) {
   const preview = document.getElementById('illusSelectedPreview')
   if (preview) preview.textContent = ballState.ballEmoji || ''
   document.querySelectorAll('.illus-emoji-btn').forEach((b) => {
-    b.classList.toggle(
-      'active',
-      b.textContent === ballState.ballEmoji ||
-        (!ballState.ballEmoji && b.classList.contains('illus-clear'))
-    )
+    const active = ballState.ballEmoji
+      ? b.textContent.trim() === ballState.ballEmoji
+      : b.classList.contains('illus-clear')
+    b.classList.toggle('active', active)
+    if (b.getAttribute('aria-pressed') !== String(active)) {
+      b.setAttribute('aria-pressed', String(active))
+    }
   })
 }
 function syncTrackBand(ballState) {

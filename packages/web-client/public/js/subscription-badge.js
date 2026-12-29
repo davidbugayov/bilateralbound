@@ -41,11 +41,11 @@ void (function () {
   badge.id = 'bb-sub-badge'
   badge.className = 'sub-badge sub-badge--loading'
   badge.type = 'button'
-  badge.setAttribute('aria-label', '')
   badge.setAttribute('aria-haspopup', 'dialog')
 
   const icon = document.createElement('span')
   icon.className = 'sub-badge__icon'
+  icon.setAttribute('aria-hidden', 'true')
 
   const text = document.createElement('span')
   text.className = 'sub-badge__text'
@@ -71,10 +71,8 @@ void (function () {
     const isActive = badge.classList.contains('sub-badge--active')
     icon.textContent = isActive ? '⭐' : '⚡'
     text.textContent = isActive ? STRINGS.activeText() : STRINGS.inactiveText()
-    badge.setAttribute(
-      'aria-label',
-      isActive ? STRINGS.activeTitle() : STRINGS.inactiveTitle()
-    )
+    badge.setAttribute('aria-label', text.textContent)
+    badge.title = isActive ? STRINGS.activeTitle() : STRINGS.inactiveTitle()
     // Badge always opens the benefits dialog (click handler below)
   }
 
@@ -152,6 +150,7 @@ void (function () {
   refresh()
   checkSubscription()
 
+  globalThis.addEventListener('i18nLanguageChanged', refresh)
   // Re-apply i18n when ready
   if (globalThis.i18n && typeof globalThis.i18n.ready === 'function') {
     globalThis.i18n.ready(function () {

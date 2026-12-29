@@ -95,26 +95,30 @@ async function main() {
   })
 
   await test('Переключение языка работает', async () => {
-    // Открываем dropdown программно и выбираем English
-    const result = await mainPage.evaluate(() => {
-      const dropdown = document.getElementById('languageDropdown')
-      if (dropdown) dropdown.removeAttribute('hidden')
-      const enOption = document.querySelector('[data-lang="en"]')
-      if (enOption) enOption.click()
-      return { clicked: !!enOption, dropdownExists: !!dropdown }
-    })
-    if (!result.clicked) throw new Error('Language option not found')
-    await new Promise((r) => setTimeout(r, 1000))
-    const langSaved = await mainPage.evaluate((hostname) => {
-      if (hostname.includes('emdrbilateral.online')) {
-        return localStorage.getItem('emdr-language-online')
-      }
-      if (hostname.includes('emdrbilateral.ru')) {
-        return localStorage.getItem('emdr-language-ru')
-      }
-      return localStorage.getItem('emdr-language')
-    }, new URL(mainPage.url()).hostname)
-    if (langSaved !== 'en') throw new Error('Language not saved: ' + langSaved)
+    const host = new URL(mainPage.url()).hostname
+    const key = host.endsWith('.ru')
+      ? 'emdr-language-ru'
+      : host.endsWith('.online')
+        ? 'emdr-language-online'
+        : 'emdr-language'
+    for (const language of ['ru', 'en']) {
+      await mainPage.click('#languageSelectorBtn')
+      await mainPage.click(
+        '#languageDropdown .language-option[data-lang="' + language + '"]'
+      )
+      await mainPage.waitForFunction(
+        (storageKey, lang) =>
+          document.documentElement.lang === lang &&
+          localStorage.getItem(storageKey) === lang &&
+          document.querySelector('#currentLanguageLabel').textContent ===
+            document.querySelector(
+              '#languageDropdown [aria-selected="true"] .lang-name'
+            ).textContent,
+        { timeout: 3500 },
+        key,
+        language
+      )
+    }
   })
 
   await mainPage.close()
@@ -153,9 +157,7 @@ async function main() {
   })
 
   await test('setDirection функция доступна', async () => {
-    const ok = await ctrlPage.evaluate(
-      () => typeof setDirection === 'function'
-    )
+    const ok = await ctrlPage.evaluate(() => typeof setDirection === 'function')
     if (!ok) throw new Error('setDirection not defined')
   })
 
@@ -611,9 +613,7 @@ async function main() {
       const p1 = { x: engine.ball.x, y: engine.ball.y }
       await new Promise((r) => setTimeout(r, 800))
       const p2 = { x: engine.ball.x, y: engine.ball.y }
-      return (
-        Math.abs(p2.x - p1.x) > 3 || Math.abs(p2.y - p1.y) > 3
-      )
+      return Math.abs(p2.x - p1.x) > 3 || Math.abs(p2.y - p1.y) > 3
     })
     if (!moved)
       throw new Error(

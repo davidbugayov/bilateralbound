@@ -21,7 +21,7 @@
     <meta name="author" content="Bugaev David" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="language" content="multilingual" />
-    <meta name="version" content="2.39.939-b9c94430" />
+    <meta name="version" content="2.39.940-32b8327b" />
     <meta name="theme-color" content="#2563eb" />
     <meta name="therapy-type" content="EMDR Controller" />
     <meta
@@ -31,17 +31,17 @@
     <!-- Preload Critical Resources -->
     <link
       rel="preload"
-      href="/css/shared-components.css?v=2.39.939-b9c94430"
+      href="/css/shared-components.css?v=2.39.940-32b8327b"
       as="style"
     />
     <link
       rel="preload"
-      href="/css/light-theme.css?v=2.39.939-b9c94430"
+      href="/css/light-theme.css?v=2.39.940-32b8327b"
       as="style"
     />
     <link
       rel="preload"
-      href="/css/controller.css?v=2.39.939-b9c94430"
+      href="/css/controller.css?v=2.39.940-32b8327b"
       as="style"
     />
     <link
@@ -52,16 +52,16 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="/favicon-controller.svg?v=2.39.939-b9c94430"
+      href="/favicon-controller.svg?v=2.39.940-32b8327b"
     />
     <link
       rel="icon"
       type="image/x-icon"
-      href="/favicon-controller.ico?v=2.39.939-b9c94430"
+      href="/favicon-controller.ico?v=2.39.940-32b8327b"
     />
     <link
       rel="apple-touch-icon"
-      href="/favicon-controller.svg?v=2.39.939-b9c94430"
+      href="/favicon-controller.svg?v=2.39.940-32b8327b"
     />
     <meta property="og:type" content="website" />
     <meta
@@ -76,7 +76,7 @@
     />
     <meta
       property="og:image"
-      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.939-b9c94430"
+      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.940-32b8327b"
     />
     <meta property="og:url" content="https://emdrbilateral.ru/" />
     <meta property="og:site_name" content="BilateralBound" />
@@ -94,21 +94,21 @@
     />
     <meta
       name="twitter:image"
-      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.939-b9c94430"
+      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.940-32b8327b"
     />
     <meta name="twitter:site" content="@bilateralbound" />
     <link
-      href="/css/shared-components.css?v=2.39.939-b9c94430"
+      href="/css/shared-components.css?v=2.39.940-32b8327b"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/css/common.css?v=2.39.939-b9c94430" />
-    <link rel="stylesheet" href="/css/light-theme.css?v=2.39.939-b9c94430" />
-    <link rel="stylesheet" href="/css/controller.css?v=2.39.939-b9c94430" />
+    <link rel="stylesheet" href="/css/common.css?v=2.39.940-32b8327b" />
+    <link rel="stylesheet" href="/css/light-theme.css?v=2.39.940-32b8327b" />
+    <link rel="stylesheet" href="/css/controller.css?v=2.39.940-32b8327b" />
     <link
       rel="stylesheet"
-      href="/css/subscription-badge.css?v=2.39.939-b9c94430"
+      href="/css/subscription-badge.css?v=2.39.940-32b8327b"
     />
-    <link rel="stylesheet" href="/css/night-sky.css?v=2.39.939-b9c94430" />
+    <link rel="stylesheet" href="/css/night-sky.css?v=2.39.940-32b8327b" />
   </head>
   <body>
     <script>
@@ -186,6 +186,7 @@
             class="btn fs-btn"
             onclick="togglePlayPause()"
             id="fsPlayPauseBtn"
+            disabled
             data-i18n="controller.start"
           ></button>
           <button
@@ -379,7 +380,10 @@
               <div id="sizeControl"></div>
             </div>
             <details class="illus-accordion" id="illustrationCard">
-              <summary class="illus-accordion__summary">
+              <summary
+                id="illustrationHeading"
+                class="illus-accordion__summary"
+              >
                 <span data-i18n="controller.illustrationTitle"
                   >Illustration</span
                 >
@@ -389,10 +393,14 @@
                 ></span>
               </summary>
               <div class="illus-section">
-                <div class="illus-tabs" role="tablist">
+                <div
+                  class="illus-tabs"
+                  role="group"
+                  aria-labelledby="illustrationHeading"
+                >
                   <button
                     class="illus-tab active"
-                    role="tab"
+                    aria-pressed="true"
                     data-tab="animals"
                     onclick="switchIllusTab('animals', this)"
                     data-i18n="controller.illustrationAnimals"
@@ -401,7 +409,7 @@
                   </button>
                   <button
                     class="illus-tab"
-                    role="tab"
+                    aria-pressed="false"
                     data-tab="sport"
                     onclick="switchIllusTab('sport', this)"
                     data-i18n="controller.illustrationSport"
@@ -410,7 +418,7 @@
                   </button>
                   <button
                     class="illus-tab"
-                    role="tab"
+                    aria-pressed="false"
                     data-tab="emoji"
                     onclick="switchIllusTab('emoji', this)"
                     data-i18n="controller.illustrationEmoji"
@@ -421,97 +429,114 @@
                 <div class="illus-grid" id="illusGrid">
                   <button
                     class="illus-emoji-btn illus-clear active"
-                    title="None"
+                    aria-pressed="true"
+                    title="Reset"
+                    data-i18n-attr="title:controller.reset"
                     onclick="setIllustration(null, this)"
                   >
                     ✕
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🦁', this)"
                   >
                     🦁
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🐻', this)"
                   >
                     🐻
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🦊', this)"
                   >
                     🦊
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🐱', this)"
                   >
                     🐱
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🐧', this)"
                   >
                     🐧
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🐼', this)"
                   >
                     🐼
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🦄', this)"
                   >
                     🦄
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🐢', this)"
                   >
                     🐢
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🐝', this)"
                   >
                     🐝
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🐯', this)"
                   >
                     🐯
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🐘', this)"
                   >
                     🐘
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🐮', this)"
                   >
                     🐮
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🐰', this)"
                   >
                     🐰
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🐵', this)"
                   >
                     🐵
                   </button>
                   <button
                     class="illus-emoji-btn"
+                    aria-pressed="false"
                     onclick="setIllustration('🦅', this)"
                   >
                     🦅
@@ -523,7 +548,8 @@
                     id="illusCustomInput"
                     maxlength="2"
                     placeholder=""
-                    data-i18n-attr="placeholder:controller.illustrationCustom"
+                    aria-label="Custom emoji"
+                    data-i18n-attr="placeholder:controller.illustrationCustom;aria-label:controller.illustrationCustom"
                   />
                   <button
                     class="illus-apply-btn"
@@ -549,6 +575,7 @@
               <div class="sound-card__enable-info">
                 <span
                   class="sound-card__title"
+                  id="soundToggleLabel"
                   data-i18n="controller.enableSound"
                   >Enable sound</span
                 >
@@ -557,7 +584,11 @@
                 >
               </div>
               <label class="sound-toggle">
-                <input type="checkbox" id="soundEnabledCheckbox" />
+                <input
+                  type="checkbox"
+                  id="soundEnabledCheckbox"
+                  aria-labelledby="soundToggleLabel"
+                />
                 <span class="sound-toggle__track"
                   ><span class="sound-toggle__thumb"></span
                 ></span>
@@ -570,11 +601,16 @@
             >
               <span
                 class="sound-card__label"
+                id="soundTypeLabel"
                 data-i18n="controller.soundTypeLabel"
                 >Sound type</span
               >
               <div class="sound-card__select-wrap">
-                <select id="soundTypeSelect" class="sound-card__select">
+                <select
+                  id="soundTypeSelect"
+                  aria-labelledby="soundTypeLabel"
+                  class="sound-card__select"
+                >
                   <option value="soft" data-i18n="controller.soundTypeSoft">
                     🎵 Soft (EMDR)
                   </option>
@@ -605,6 +641,7 @@
               <div class="sound-card__row-text">
                 <span
                   class="sound-card__row-title"
+                  id="monitorLabel"
                   data-i18n="controller.monitorSound"
                   >Controller audio</span
                 >
@@ -615,7 +652,11 @@
                 >
               </div>
               <label class="sound-toggle sound-toggle--sm">
-                <input id="controllerMonitorCheckbox" type="checkbox" />
+                <input
+                  id="controllerMonitorCheckbox"
+                  aria-labelledby="monitorLabel"
+                  type="checkbox"
+                />
                 <span class="sound-toggle__track"
                   ><span class="sound-toggle__thumb"></span
                 ></span>
@@ -652,10 +693,7 @@
               id="viewerAudioIndicator"
             >
               <span class="icon">🔊</span>
-              <span
-                data-i18n="controller.viewerSoundOff"
-                id="viewerAudioText"
-              ></span>
+              <span id="viewerAudioText"></span>
             </div>
           </div>
         </section>
@@ -826,13 +864,7 @@
           <div class="preview-canvas-wrapper">
             <canvas id="preview"></canvas>
           </div>
-          <div
-            id="viewerInfo"
-            class="preview-viewer-info hidden"
-            data-i18n="controller.waitingForViewer"
-          >
-            Waiting for viewer connection
-          </div>
+          <div id="viewerInfo" class="preview-viewer-info hidden"></div>
         </aside>
       </div>
 
@@ -860,12 +892,14 @@
             ></canvas>
             <button
               id="playPauseBtn"
+              disabled
               class="btn primary session-start-btn"
               onclick="togglePlayPause()"
               data-i18n="controller.start"
             ></button>
             <button
               class="btn outline session-reset-btn"
+              disabled
               onclick="resetSession()"
               data-i18n-attr="aria-label:controller.reset"
               data-i18n="controller.reset"
@@ -1203,12 +1237,17 @@
             </svg>
             <span data-i18n="controller.settingsHeading">Settings</span>
           </h2>
-          <nav class="smodal__nav" role="tablist">
+          <nav
+            class="smodal__nav"
+            role="tablist"
+            aria-labelledby="smodal-title"
+          >
             <button
               class="smodal__tab active"
               role="tab"
               aria-selected="true"
               data-tab="sound"
+              id="smodal-tab-sound"
               aria-controls="smodal-panel-sound"
             >
               <svg
@@ -1232,6 +1271,7 @@
               role="tab"
               aria-selected="false"
               data-tab="shortcuts"
+              id="smodal-tab-shortcuts"
               aria-controls="smodal-panel-shortcuts"
             >
               <svg
@@ -1255,6 +1295,7 @@
               role="tab"
               aria-selected="false"
               data-tab="language"
+              id="smodal-tab-language"
               aria-controls="smodal-panel-language"
             >
               <svg
@@ -1293,6 +1334,7 @@
           <section
             class="smodal__panel"
             id="smodal-panel-sound"
+            aria-labelledby="smodal-tab-sound"
             role="tabpanel"
           >
             <h3
@@ -1307,6 +1349,7 @@
                   <span class="settings-row__icon" aria-hidden="true">🔊</span>
                   <div class="settings-row__text">
                     <span
+                      id="settings-enableSound"
                       data-i18n="controller.enableSound"
                       class="settings-row__title"
                     ></span>
@@ -1317,17 +1360,26 @@
                   </div>
                 </div>
                 <label class="toggle-switch">
-                  <input type="checkbox" data-mirror="soundEnabledCheckbox" />
+                  <input
+                    type="checkbox"
+                    aria-labelledby="settings-enableSound"
+                    data-mirror="soundEnabledCheckbox"
+                  />
                   <span class="slider round"></span>
                 </label>
               </div>
               <div class="settings-row settings-row--select">
                 <label
+                  for="settingsSoundType"
                   data-i18n="controller.soundTypeLabel"
                   class="settings-row__label"
                 ></label>
                 <div class="select-wrapper">
-                  <select data-mirror="soundTypeSelect" class="settings-select">
+                  <select
+                    id="settingsSoundType"
+                    data-mirror="soundTypeSelect"
+                    class="settings-select"
+                  >
                     <option value="soft" data-i18n="controller.soundTypeSoft">
                       🎵 Soft (EMDR)
                     </option>
@@ -1358,6 +1410,7 @@
                   <span class="settings-row__icon" aria-hidden="true">🖥️</span>
                   <div class="settings-row__text">
                     <span
+                      id="settings-monitorSound"
                       data-i18n="controller.monitorSound"
                       class="settings-row__title"
                     ></span>
@@ -1370,6 +1423,7 @@
                 <label class="toggle-switch">
                   <input
                     type="checkbox"
+                    aria-labelledby="settings-monitorSound"
                     data-mirror="controllerMonitorCheckbox"
                   />
                   <span class="slider round"></span>
@@ -1380,6 +1434,7 @@
                   >🔈</span
                 >
                 <span
+                  id="settings-volumeLabel"
                   data-i18n="controller.volumeLabel"
                   class="settings-row__label--compact"
                 ></span>
@@ -1389,6 +1444,7 @@
                   max="100"
                   value="50"
                   class="settings-volume-slider"
+                  aria-labelledby="settings-volumeLabel"
                   data-mirror="controllerVolumeSlider"
                 />
                 <span
@@ -1404,6 +1460,7 @@
           <section
             class="smodal__panel smodal__panel--hidden"
             id="smodal-panel-shortcuts"
+            aria-labelledby="smodal-tab-shortcuts"
             role="tabpanel"
           >
             <h3
@@ -1440,6 +1497,7 @@
           <section
             class="smodal__panel smodal__panel--hidden"
             id="smodal-panel-language"
+            aria-labelledby="smodal-tab-language"
             role="tabpanel"
           >
             <h3
@@ -1497,23 +1555,23 @@
     </div>
 
     <script
-      src="/js/ui/client-invitation.js?v=2.39.939-b9c94430"
+      src="/js/ui/client-invitation.js?v=2.39.940-32b8327b"
       defer
     ></script>
-    <script src="/js/ui/hint-banner.js?v=2.39.939-b9c94430" defer></script>
-    <script src="/js/ui/settings-modal.js?v=2.39.939-b9c94430" defer></script>
-    <script src="/js/ui/error-states.js?v=2.39.939-b9c94430" defer></script>
-    <script src="/js/ui/success-toast.js?v=2.39.939-b9c94430" defer></script>
+    <script src="/js/ui/hint-banner.js?v=2.39.940-32b8327b" defer></script>
+    <script src="/js/ui/settings-modal.js?v=2.39.940-32b8327b" defer></script>
+    <script src="/js/ui/error-states.js?v=2.39.940-32b8327b" defer></script>
+    <script src="/js/ui/success-toast.js?v=2.39.940-32b8327b" defer></script>
     <script
-      src="/js/ui/notifications/notification-system.js?v=2.39.939-b9c94430"
+      src="/js/ui/notifications/notification-system.js?v=2.39.940-32b8327b"
       defer
     ></script>
-    <script src="/js/network/csrf.js?v=2.39.939-b9c94430" defer></script>
-    <script src="/js/telegram-ready.js?v=2.39.939-b9c94430" defer></script>
-    <script src="/js/subscription-dialog.js?v=2.39.939-b9c94430" defer></script>
-    <script src="/dist/shared.bundle.js?v=2.39.939-b9c94430" defer></script>
-    <script src="/dist/controller.bundle.js?v=2.39.939-b9c94430" defer></script>
-    <script src="/js/subscription-badge.js?v=2.39.939-b9c94430" defer></script>
+    <script src="/js/network/csrf.js?v=2.39.940-32b8327b" defer></script>
+    <script src="/js/telegram-ready.js?v=2.39.940-32b8327b" defer></script>
+    <script src="/js/subscription-dialog.js?v=2.39.940-32b8327b" defer></script>
+    <script src="/dist/shared.bundle.js?v=2.39.940-32b8327b" defer></script>
+    <script src="/dist/controller.bundle.js?v=2.39.940-32b8327b" defer></script>
+    <script src="/js/subscription-badge.js?v=2.39.940-32b8327b" defer></script>
     <dialog id="inviteOptions" aria-labelledby="inviteOptionsTitle">
       <form method="dialog">
         <strong id="inviteOptionsTitle" data-i18n="desk.invite"

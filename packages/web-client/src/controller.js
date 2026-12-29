@@ -1255,16 +1255,31 @@ function initializeComponents() {
   setControlsEnabled(false)
   updateDirectionButtons()
   globalThis.i18n.ready(() => updateDirectionDisplay())
-  globalThis.addEventListener('i18nLanguageChanged', () =>
+  globalThis.addEventListener('i18nLanguageChanged', () => {
     updateDirectionDisplay()
-  )
+    const { viewerConnected, viewerScreenSize } = globalThis.__current
+    if (viewerConnected && viewerScreenSize?.width > 0) {
+      updateViewerInfo(viewerScreenSize)
+    } else if (_waitingTimerInterval) {
+      startWaitingTimer()
+    }
+  })
 }
 function setControlsEnabled(enabled) {
   const main = document.querySelector('main.wrap')
   if (!main) return
   main.classList.toggle('controls-locked', !enabled)
+  // A reconnected client can report its dimensions after its presence.
+  const size = globalThis.__current?.viewerScreenSize
+  const canPlay = enabled && size?.width > 0 && size?.height > 0
+  for (const button of main.querySelectorAll(
+    '#playPauseBtn, #fsPlayPauseBtn'
+  )) {
+    button.disabled = !canPlay
+  }
+  main.querySelector('.session-reset-btn').disabled = !enabled
   for (const control of main.querySelectorAll(
-    '#fsPlayPauseBtn, .fs-reset-btn, .fs-btn-grid, .fs-control-group, .fs-slider-group'
+    '.controls-card, .fs-reset-btn, .fs-btn-grid, .fs-control-group, .fs-slider-group'
   )) {
     control.inert = !enabled
   }

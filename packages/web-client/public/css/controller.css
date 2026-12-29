@@ -695,7 +695,9 @@ main.controls-locked .controls-card button,
 main.controls-locked .controls-card input,
 main.controls-locked .controls-card select,
 main.controls-locked .session-reset-btn,
-main.controls-locked .session-start-btn {
+main.controls-locked .session-start-btn,
+#playPauseBtn:disabled,
+#fsPlayPauseBtn:disabled {
   pointer-events: none;
   opacity: 0.38;
   transition: opacity 0.2s ease;
@@ -1607,6 +1609,7 @@ html {
 }
 
 .settings-row__text {
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -2922,8 +2925,11 @@ html {
 }
 
 .illus-tab {
-  font-size: 11px;
-  padding: 3px 10px;
+  flex: 1;
+  min-height: 36px;
+  font-size: 12px;
+  padding: 5px 3px;
+  overflow-wrap: anywhere;
   border-radius: 5px;
   cursor: pointer;
   color: var(--text-muted, #9ca3af);
@@ -3006,11 +3012,12 @@ html {
 }
 
 .illus-apply-btn {
+  min-height: 36px;
   background: rgb(96 165 250 / 15%);
-  border: 1px solid var(--accent, #3b82f6);
-  color: var(--accent, #60a5fa);
+  border: 1px solid var(--brand-accent);
+  color: var(--brand-accent);
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 12px;
   padding: 4px 10px;
   cursor: pointer;
   white-space: nowrap;
@@ -3048,7 +3055,7 @@ html {
   padding: 8px 0;
   font-size: 0.82rem;
   font-weight: 500;
-  color: var(--text-muted, #9ca3af);
+  color: inherit;
   cursor: pointer;
   user-select: none;
   list-style: none;
@@ -3381,6 +3388,12 @@ html {
 
 .smodal__panel .controls-card.settings-card {
   border-radius: 12px;
+}
+
+@media (width <= 360px) {
+  .smodal .settings-row__icon {
+    display: none;
+  }
 }
 
 @media (width <= 600px) {

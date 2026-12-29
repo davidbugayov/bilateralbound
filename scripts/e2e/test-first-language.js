@@ -108,21 +108,63 @@ async function run() {
     await controller.waitForFunction(
       () => document.getElementById('view')?.value
     )
+    assert.equal(
+      await controller.$eval('#playPauseBtn', (el) => el.disabled),
+      true
+    )
     const url = await controller.$eval('#view', (el) => el.value)
     await viewer.bringToFront()
     await viewer.goto(base + '/?lang=en')
     const joined = await viewer.goto(url)
     await viewer.waitForSelector('#viewerSetupConfirm', { visible: true })
     await verifyRussian(viewer, /Полноэкранный/, joined)
+    await controller.bringToFront()
+    await controller.waitForSelector('#playPauseBtn:enabled')
+    await controller.click('#settingsBtn')
+    await controller.waitForSelector('#smodalClose:focus')
+    await controller.keyboard.press('Tab')
+    await controller.waitForSelector('#smodal-tab-sound:focus')
+    await controller.keyboard.press('End')
+    await controller.waitForSelector(
+      '#smodal-tab-language:focus[aria-selected="true"]'
+    )
     for (const language of ['en', 'ru']) {
-      await controller.$eval(
-        '.smodal__lang-btn[data-lang="' + language + '"]',
-        (el) => el.click()
-      )
+      await controller
+        .locator('.smodal__lang-btn[data-lang="' + language + '"]')
+        .click()
       await viewer.waitForSelector('html[lang="' + language + '"]', {
         timeout: 8000
       })
+      const state = await controller.evaluate(() => {
+        const { width, height } = globalThis.__current.viewerScreenSize
+        const badge = document.querySelector('#bb-sub-badge')
+        const type = badge.classList.contains('sub-badge--active')
+          ? 'active'
+          : 'inactive'
+        return {
+          preview:
+            document.querySelector('#viewerInfo').textContent ===
+            globalThis.i18n.t('controller.viewerSize') +
+              ': ' +
+              width +
+              '×' +
+              height,
+          badge:
+            badge.querySelector('.sub-badge__text').textContent ===
+            globalThis.i18n.t('subscriptionBadge.' + type),
+          selected: document.querySelector(
+            '.smodal__lang-btn[aria-pressed="true"]'
+          ).dataset.lang
+        }
+      })
+      assert.deepEqual(state, {
+        preview: true,
+        badge: true,
+        selected: language
+      })
     }
+    await controller.keyboard.press('Escape')
+    await controller.waitForSelector('#settingsBtn:focus')
     assert.equal(
       await viewer.evaluate(
         (storageKey) => localStorage.getItem(storageKey),

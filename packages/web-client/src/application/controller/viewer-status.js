@@ -53,15 +53,16 @@ function updateAudioIndicators() {
     if (!audioActivated) {
       indicator.classList.remove('hidden', 'ready')
       indicator.classList.add('warning')
+      text.dataset.i18n = 'controller.viewerSoundNotActivated'
       text.textContent =
-        globalThis.i18n?.t('controller.viewerSoundNotActivated') ||
+        globalThis.i18n?.t(text.dataset.i18n) ||
         'Waiting: viewer must click "Enable sound"'
     } else {
       indicator.classList.remove('hidden', 'warning')
       indicator.classList.add('ready')
+      text.dataset.i18n = 'controller.viewerHearingSound'
       text.textContent =
-        globalThis.i18n?.t('controller.viewerHearingSound') ||
-        'Viewer sound activated'
+        globalThis.i18n?.t(text.dataset.i18n) || 'Viewer sound activated'
     }
   } else {
     indicator.classList.add('hidden')

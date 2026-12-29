@@ -554,7 +554,7 @@ body.light-theme .illus-emoji-btn.active {
 }
 
 body.light-theme .illus-tab {
-  color: #64748b;
+  color: #475569;
   background: #f1f5f9;
   border: 1px solid #e2e8f0;
 }
@@ -565,9 +565,9 @@ body.light-theme .illus-tab:hover {
 }
 
 body.light-theme .illus-tab.active {
-  background: #3b82f6;
-  color: #fff;
-  border-color: #2563eb;
+  background: var(--brand-accent);
+  color: var(--brand-ink);
+  border-color: var(--brand-accent);
 }
 
 body.light-theme .illus-custom-input {

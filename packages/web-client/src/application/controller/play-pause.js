@@ -60,7 +60,6 @@ function updatePlayPauseButton() {
   btn.textContent =
     globalThis.i18n?.t(btn.dataset.i18n) || (_isPlaying ? 'Stop' : 'Start')
   btn.classList.toggle('playing', _isPlaying)
-  btn.disabled = false
 }
 
 function syncFsPlayPauseButton() {
