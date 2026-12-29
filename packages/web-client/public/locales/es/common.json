@@ -70,10 +70,10 @@
   },
   "links": {
     "heading": "Enlaces permanentes para clientes",
-    "description": "Con una suscripción puedes usar el mismo enlace en cada cita con tu cliente.",
-    "formLabelClientId": "ID del cliente (3-32 caracteres: letras latinas, números, _ o -)",
-    "placeholderClientId": "anna_2025 o client-ivan",
-    "generateBtn": "Crear",
+    "description": "Usa el mismo enlace en todas las citas con tu cliente.",
+    "formLabelClientId": "ID del cliente · 3–32 caracteres (A–Z, a–z, 0–9, _, -)",
+    "placeholderClientId": "anna_2025",
+    "generateBtn": "Crear enlaces",
     "examples": "Ejemplos: anna_2025, client-ivan, session42",
     "viewerLabel": "👁️ Enlace para el cliente (Viewer):",
     "controllerLabel": "🎮 Enlace para el terapeuta (Controller):",
@@ -93,7 +93,7 @@
     "yourLinks": "Tus enlaces permanentes"
   },
   "restore": {
-    "heading": "🔄 Restaurar sesión por ID",
+    "heading": "Restaurar sesión por ID",
     "placeholder": "Ingrese el ID de sesión...",
     "loadBtn": "📥 Cargar",
     "loading": "⏳ Cargando...",
@@ -111,14 +111,14 @@
     "text": "La terapia EMDR debe ser realizada solo por especialistas calificados. Esta plataforma está destinada para uso en práctica psicoterapéutica profesional."
   },
   "footer": {
-    "text": "⚡ BilateralBound {{VERSION}}",
+    "text": "BilateralBound {{VERSION}}",
     "about": "Sobre EMDR",
     "contactHeading": "📬 Contacto y enlaces",
-    "email": "📧 davidbugayov@ya.ru",
-    "github": "💻 GitHub",
-    "offer": "📄 Términos del Servicio (Oferta)",
-    "privacy": "🔒 Política de privacidad",
-    "telegram": "💬 @emdrbilateral_bot"
+    "email": "davidbugayov@ya.ru",
+    "github": "GitHub",
+    "offer": "Términos del Servicio (Oferta)",
+    "privacy": "Política de privacidad",
+    "telegram": "@emdrbilateral_bot"
   },
   "validation": {
     "invalidClientId": "❌ Formato inválido. Use solo letras latinas, números, _ o - (3-32 caracteres)",
@@ -330,7 +330,7 @@
     "allowPopup": "Permite las ventanas emergentes para abrir la pantalla del cliente."
   },
   "features": {
-    "bilateral": "Estimulación bilateral",
+    "bilateral": "Movimiento del punto",
     "bilateralDesc": "Ajusta la velocidad, dirección, tamaño y color del punto.",
     "remote": "Sesiones remotas",
     "remoteDesc": "El terapeuta controla, el cliente observa desde cualquier dispositivo",
@@ -343,7 +343,7 @@
     "free": "Gratis",
     "freeDesc": "Crea sesiones gratuitas sin registrarte.",
     "heading": "Funcionalidades",
-    "breathing": "🌬️ Ejercicio de respiración"
+    "breathing": "Ejercicios de respiración"
   },
   "subscription": {
     "pendingAccess": "Acceso sin confirmar. Termina la vinculación en Telegram y vuelve a comprobarlo.",

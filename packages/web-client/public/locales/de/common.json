@@ -70,10 +70,10 @@
   },
   "links": {
     "heading": "Permanente Links für Klienten",
-    "description": "Mit einem Abo können Sie bei jedem Termin denselben Link verwenden.",
-    "formLabelClientId": "Klienten-ID (3-32 Zeichen: lateinische Buchstaben, Zahlen, _ oder -)",
-    "placeholderClientId": "anna_2025 oder client-ivan",
-    "generateBtn": "Erstellen",
+    "description": "Verwenden Sie für alle Termine mit einer Person denselben Link.",
+    "formLabelClientId": "Klienten-ID · 3–32 Zeichen (A–Z, a–z, 0–9, _, -)",
+    "placeholderClientId": "anna_2025",
+    "generateBtn": "Links erstellen",
     "examples": "Beispiele: anna_2025, client-ivan, session42",
     "viewerLabel": "👁️ Link für Klienten (Viewer):",
     "controllerLabel": "🎮 Link für Therapeuten (Controller):",
@@ -93,7 +93,7 @@
     "yourLinks": "Ihre permanenten Links"
   },
   "restore": {
-    "heading": "🔄 Sitzung nach ID wiederherstellen",
+    "heading": "Sitzung nach ID wiederherstellen",
     "placeholder": "Sitzungs-ID eingeben...",
     "loadBtn": "📥 Laden",
     "loading": "⏳ Wird geladen...",
@@ -111,14 +111,14 @@
     "text": "EMDR-Therapie sollte nur von qualifizierten Fachleuten durchgeführt werden. Diese Plattform ist für den Einsatz in der professionellen psychotherapeutischen Praxis bestimmt."
   },
   "footer": {
-    "text": "⚡ BilateralBound {{VERSION}}",
+    "text": "BilateralBound {{VERSION}}",
     "about": "Über EMDR",
     "contactHeading": "📬 Kontakt & Links",
-    "email": "📧 davidbugayov@ya.ru",
-    "github": "💻 GitHub",
-    "offer": "📄 Nutzungsbedingungen (Angebot)",
-    "privacy": "🔒 Datenschutzerklärung",
-    "telegram": "💬 @emdrbilateral_bot"
+    "email": "davidbugayov@ya.ru",
+    "github": "GitHub",
+    "offer": "Nutzungsbedingungen (Angebot)",
+    "privacy": "Datenschutzerklärung",
+    "telegram": "@emdrbilateral_bot"
   },
   "validation": {
     "invalidClientId": "❌ Ungültiges Format. Verwenden Sie nur lateinische Buchstaben, Zahlen, _ oder - (3-32 Zeichen)",
@@ -330,7 +330,7 @@
     "allowPopup": "Erlauben Sie Pop-ups für die Klientenansicht."
   },
   "features": {
-    "bilateral": "Bilaterale Stimulation",
+    "bilateral": "Punktbewegung",
     "bilateralDesc": "Tempo, Richtung, Größe und Farbe des bewegten Punkts einstellen.",
     "remote": "Remote-Sitzungen",
     "remoteDesc": "Therapeut steuert, Klient beobachtet von jedem Gerät überall",
@@ -343,7 +343,7 @@
     "free": "Kostenlos",
     "freeDesc": "Kostenlose Sitzungen ohne Konto erstellen.",
     "heading": "Plattform-Funktionen",
-    "breathing": "🌬️ Atemübung"
+    "breathing": "Atemübungen"
   },
   "subscription": {
     "pendingAccess": "Zugriff noch nicht bestätigt. Verknüpfung in Telegram abschließen und erneut prüfen.",

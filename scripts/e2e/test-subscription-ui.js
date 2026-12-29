@@ -32,6 +32,12 @@ async function run() {
       )
     const visible = (id) => page.waitForSelector('#' + id, { visible: true })
     const hidden = (id) => page.waitForSelector('#' + id, { hidden: true })
+    const needsSubscription = () =>
+      page.waitForFunction(
+        () =>
+          document.querySelector('#subStatusMessage').textContent ===
+          globalThis.i18n.t('subscription.requiredMessage')
+      )
     await page.goto(base + '/?lang=ru#subscription', {
       waitUntil: 'networkidle2'
     })
@@ -48,52 +54,70 @@ async function run() {
         return request(url, options)
       }
     })
-    await input('subCustomId', 'old_demo')
+    assert.equal(
+      await page.$$eval(
+        '.premium-hub__grid input:not(details input)',
+        (els) => els.length
+      ),
+      1
+    )
+    await page.click('#supporterPlanCard summary')
+    await visible('subscribeBtnTop')
+    assert.equal(
+      await page.$$eval(
+        '#supporterPlanCard details[open] li',
+        (els) => els.length
+      ),
+      3
+    )
+    await page.click('#supporterPlanCard summary')
+    await input('customClientId', 'old_demo')
     await page.click('#subCheckBtn')
-    await input('subCustomId', 'other_demo')
+    await input('customClientId', 'other_demo')
     await page.click('#subCheckBtn')
-    await visible('subActivateBtnInline')
+    await needsSubscription()
     await page.evaluate(() => globalThis.completeOldCheck())
     await hidden('subActiveInfo')
     assert.equal(
       await page.evaluate(() => localStorage.getItem('subscriptionProofId')),
       null
     )
-    await input('subCustomId', 'broken_demo')
-    await hidden('subActivateBtnInline')
+    await input('customClientId', 'broken_demo')
+    await hidden('subStatusMessage')
     await page.click('#subCheckBtn')
     await page.waitForFunction(
       () =>
         document.querySelector('#subStatusMessage').textContent ===
         globalThis.i18n.t('paywall.errorNetwork')
     )
-    await input('subCustomId', '?')
+    await input('customClientId', '?')
     await page.click('#subCheckBtn')
     assert.equal(
-      await page.$eval('#subCustomId', (el) => el.getAttribute('aria-invalid')),
+      await page.$eval('#customClientId', (el) =>
+        el.getAttribute('aria-invalid')
+      ),
       'true'
     )
     await input('customClientId', 'new_demo')
     await page.click('#generateLinksBtn')
-    await visible('subscribePrompt')
-    await page.click('#subscribeBtn')
+    await needsSubscription()
+    await page.click('#subscribeBtnTop')
     const link = await page.evaluate(() => globalThis.checkoutUrl)
     assert.match(
       new URL(link).searchParams.get('start'),
       /^new_demo__lang_ru_client/
     )
     await input('customClientId', 'other_demo')
-    await hidden('subscribePrompt')
+    await hidden('subStatusMessage')
     await page.evaluate(() =>
       localStorage.setItem('subscriptionProofId', 'saved_demo')
     )
     await page.goto(base + '/?lang=ru&client=returned_demo#subscription')
-    await visible('subActivateBtnInline')
-    for (const key of ['customClientId', 'subCustomId'])
-      assert.equal(
-        await page.$eval('#' + key, (el) => el.value),
-        'returned_demo'
-      )
+    await needsSubscription()
+    assert.equal(
+      await page.$eval('#customClientId', (el) => el.value),
+      'returned_demo'
+    )
     assert.equal(
       await page.evaluate(() => localStorage.getItem('subscriptionProofId')),
       'saved_demo'

@@ -45,10 +45,14 @@ async function main() {
       await page.evaluate(() => globalThis.testTelegramUrl),
       undefined
     )
-    await page.type('#subCustomId', clientId)
+    await page.type('#customClientId', clientId)
     await page.click('#subCheckBtn')
-    await page.waitForSelector('#subActivateBtnInline', { visible: true })
-    await page.click('#subActivateBtnInline')
+    await page.waitForFunction(
+      () =>
+        document.querySelector('#subStatusMessage').textContent ===
+        globalThis.i18n.t('subscription.requiredMessage')
+    )
+    await page.click('#subscribeBtnTop')
     const telegramUrl = new URL(
       await page.evaluate(() => globalThis.testTelegramUrl)
     )
@@ -100,7 +104,15 @@ async function main() {
       timeout: 5000
     })
     await clean.close()
-    await page.type('#customClientId', clientId)
+    await page.waitForSelector('#subActiveInfo', { visible: true })
+    assert.equal(
+      await page.$eval('#supporterPlanCard', (el) => el.hidden),
+      true
+    )
+    assert.equal(
+      await page.$eval('#customClientId', (el) => el.value),
+      clientId
+    )
     await page.click('#generateLinksBtn')
     await page.waitForSelector('#generatedLinksContainer', { visible: true })
     const links = await page.evaluate(() => [
@@ -111,6 +123,40 @@ async function main() {
       baseUrl + '/s/' + clientId,
       baseUrl + '/c/' + clientId
     ])
+    await page.click('#restoreDetails summary')
+    await page.type('#existingSessionId', clientId)
+    await page.keyboard.press('Enter')
+    await page.waitForSelector('#restoredLinksContainer', {
+      visible: true,
+      timeout: 5000
+    })
+    await page.waitForSelector('#generatedLinksContainer', { hidden: true })
+    assert.deepEqual(
+      await page.$$eval('#restoredLinksContainer input', (els) =>
+        els.map((el) => el.value)
+      ),
+      links
+    )
+    await page.focus('#customClientId')
+    await page.keyboard.press('End')
+    await page.keyboard.type('_two')
+    await page.waitForSelector('#subActiveInfo', { hidden: true })
+    await page.keyboard.press('Enter')
+    await page.waitForSelector('#generatedLinksContainer', {
+      visible: true,
+      timeout: 5000
+    })
+    await page.waitForSelector('#restoredLinksContainer', { hidden: true })
+    await page.waitForSelector('#subActiveInfo', {
+      visible: true,
+      timeout: 5000
+    })
+    assert.deepEqual(
+      await page.$$eval('#generatedLinksContainer input', (els) =>
+        els.map((el) => el.value)
+      ),
+      links.map((link) => link + '_two')
+    )
     for (const link of links) {
       const response = await page.goto(link)
       assert.equal(response.status(), 200)

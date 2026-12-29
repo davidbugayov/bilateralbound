@@ -82,11 +82,16 @@ function home(html) {
       (l) =>
         `<a class="footer-contact__link" lang="${l}" href="${siteUrl(l)}">${names[l]}</a>`
     )
-    .join(' · ')
-  return html.replace(
-    '<footer class="footer">',
-    `<footer class="footer"><p>${locales}</p><p><a data-answer-links="${data}" class="footer-contact__link" href="${url(lang)}">${copy[lang][0]}</a></p>`
-  )
+    .join('')
+  return html
+    .replace(
+      '<!-- Answer guide -->',
+      `<a data-answer-links="${data}" href="${url(lang)}">${copy[lang][0]}</a>`
+    )
+    .replace(
+      '<!-- Language links -->',
+      `<div class="footer-languages">${locales}</div>`
+    )
 }
 module.exports = {
   register,

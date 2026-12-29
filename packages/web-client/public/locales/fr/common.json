@@ -70,10 +70,10 @@
   },
   "links": {
     "heading": "Liens permanents pour les clients",
-    "description": "Avec un abonnement, vous pouvez réutiliser le même lien à chaque rendez-vous.",
-    "formLabelClientId": "ID du client (3-32 caractères: lettres latines, chiffres, _ ou -)",
-    "placeholderClientId": "anna_2025 ou client-ivan",
-    "generateBtn": "Créer",
+    "description": "Réutilisez le même lien à chaque rendez-vous avec votre client.",
+    "formLabelClientId": "ID du client · 3–32 caractères (A–Z, a–z, 0–9, _, -)",
+    "placeholderClientId": "anna_2025",
+    "generateBtn": "Créer les liens",
     "examples": "Exemples: anna_2025, client-ivan, session42",
     "viewerLabel": "👁️ Lien pour le client (Viewer):",
     "controllerLabel": "🎮 Lien pour le thérapeute (Controller):",
@@ -93,7 +93,7 @@
     "yourLinks": "Vos liens permanents"
   },
   "restore": {
-    "heading": "🔄 Restaurer la séance par ID",
+    "heading": "Restaurer la séance par ID",
     "placeholder": "Saisissez l'ID de séance...",
     "loadBtn": "📥 Charger",
     "loading": "⏳ Chargement...",
@@ -111,13 +111,13 @@
     "text": "La thérapie EMDR ne doit être effectuée que par des spécialistes qualifiés. Cette plateforme est destinée à une utilisation dans la pratique psychothérapeutique professionnelle."
   },
   "footer": {
-    "text": "⚡ BilateralBound {{VERSION}}",
+    "text": "BilateralBound {{VERSION}}",
     "contactHeading": "📬 Contact et liens",
-    "email": "📧 davidbugayov@ya.ru",
-    "telegram": "💬 @emdrbilateral_bot",
-    "privacy": "🔒 Politique de confidentialité",
-    "offer": "📄 Offre publique",
-    "github": "💻 GitHub",
+    "email": "davidbugayov@ya.ru",
+    "telegram": "@emdrbilateral_bot",
+    "privacy": "Politique de confidentialité",
+    "offer": "Offre publique",
+    "github": "GitHub",
     "about": "À propos EMDR"
   },
   "validation": {
@@ -330,7 +330,7 @@
     "allowPopup": "Autorisez les fenêtres contextuelles pour ouvrir l’écran du client."
   },
   "features": {
-    "bilateral": "Stimulation bilatérale",
+    "bilateral": "Mouvement du point",
     "bilateralDesc": "Réglez la vitesse, la direction, la taille et la couleur du point.",
     "remote": "Séances à distance",
     "remoteDesc": "Le thérapeute contrôle, le client observe depuis n'importe quel appareil",
@@ -343,7 +343,7 @@
     "free": "Gratuit",
     "freeDesc": "Créez des séances gratuites sans compte.",
     "heading": "Fonctionnalités",
-    "breathing": "🌬️ Exercice de respiration"
+    "breathing": "Exercices de respiration"
   },
   "subscription": {
     "pendingAccess": "Accès en attente. Terminez l’association dans Telegram puis réessayez.",

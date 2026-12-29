@@ -271,10 +271,10 @@
   },
   "links": {
     "heading": "Permanent Links for Clients",
-    "description": "With a subscription, you can reuse the same client link for each appointment.",
-    "formLabelClientId": "Client ID (3-32 characters: latin letters, numbers, _ or -)",
-    "placeholderClientId": "anna_2025 or client-ivan",
-    "generateBtn": "Create",
+    "description": "Reuse the same link for every appointment with a client.",
+    "formLabelClientId": "Client ID · 3–32 characters (A–Z, a–z, 0–9, _, -)",
+    "placeholderClientId": "anna_2025",
+    "generateBtn": "Create links",
     "examples": "Examples: anna_2025, client-ivan, session42",
     "viewerLabel": "👁️ Viewer link for client:",
     "controllerLabel": "🎮 Controller link for therapist:",
@@ -298,7 +298,7 @@
     "heading": "Subscription"
   },
   "restore": {
-    "heading": "🔄 Restore session by ID",
+    "heading": "Restore session by ID",
     "placeholder": "Enter session ID...",
     "loadBtn": "📥 Load",
     "linksFound": "Restored session links",
@@ -316,13 +316,13 @@
     "text": "EMDR therapy should only be conducted by qualified professionals. This platform is intended for use in professional psychotherapeutic practice."
   },
   "footer": {
-    "text": "⚡ BilateralBound {{VERSION}}",
+    "text": "BilateralBound {{VERSION}}",
     "contactHeading": "📬 Contact & Links",
-    "email": "📧 davidbugayov@ya.ru",
-    "telegram": "💬 @emdrbilateral_bot",
-    "privacy": "🔒 Privacy Policy",
-    "offer": "📄 Terms of Service (Offer)",
-    "github": "💻 GitHub",
+    "email": "davidbugayov@ya.ru",
+    "telegram": "@emdrbilateral_bot",
+    "privacy": "Privacy Policy",
+    "offer": "Terms of Service (Offer)",
+    "github": "GitHub",
     "about": "About EMDR"
   },
   "validation": {
@@ -535,7 +535,7 @@
     "allowPopup": "Allow pop-ups to open the client screen."
   },
   "features": {
-    "bilateral": "Visual bilateral stimulation",
+    "bilateral": "Dot movement",
     "bilateralDesc": "Adjust the moving dot’s speed, direction, size and color.",
     "remote": "Remote sessions",
     "remoteDesc": "Keep your controls private. Your client opens a separate view.",
@@ -543,7 +543,7 @@
     "realtimeDesc": "Your client can confirm they see the dot before you start.",
     "audio": "Bilateral audio",
     "audioDesc": "Play alternating left and right tones through stereo headphones.",
-    "breathing": "🌬️ Breathing Exercise",
+    "breathing": "Breathing exercises",
     "meditationDesc": "Grounding, Shavasana and sleep sounds",
     "breathingDesc": "4–7–8 · Box · 5–5 · 4–6",
     "free": "No account needed",

@@ -160,16 +160,12 @@ void (function () {
     return /^[A-Za-z0-9_-]{3,32}$/.test(clientId)
   }
 
-  /**
-   * Update validation message display
-   */
-  function updateValidationMessage(message, isError) {
-    const msgElement = document.getElementById('linkValidationMessage')
-    if (msgElement) {
-      msgElement.removeAttribute('data-i18n')
-      msgElement.textContent = message
-      msgElement.classList.toggle('hub-validation--error', isError)
-    }
+  function showMessage(key, error = false) {
+    const field = byId('subStatusMessage')
+    field.textContent = key ? globalThis.i18n.t(key) : ''
+    field.classList.toggle('hub-validation--error', error)
+    if (key) field.dataset.i18n = key
+    else delete field.dataset.i18n
   }
 
   /**
@@ -188,26 +184,14 @@ void (function () {
   }
 
   function validatePurchaseId(input, clientId) {
-    if (!clientId) {
-      updateValidationMessage(
-        globalThis.i18n?.t('links.validationEmpty') ||
-          '❌ Please enter a client ID',
-        true
-      )
-      input.focus()
-      return false
-    }
-    if (!validateClientId(clientId)) {
-      updateValidationMessage(
-        globalThis.i18n?.t('links.validationFormat') ||
-          '❌ Invalid format. Use only latin letters, numbers, _ or - (3-32 characters)',
-        true
-      )
-      input.focus()
-      return false
-    }
-
-    return true
+    if (validateClientId(clientId)) return true
+    showMessage(
+      clientId ? 'links.validationFormat' : 'links.validationEmpty',
+      true
+    )
+    input.setAttribute('aria-invalid', 'true')
+    input.focus()
+    return false
   }
 
   /**
@@ -225,16 +209,18 @@ void (function () {
 
     if (!validatePurchaseId(input, clientId)) return
 
+    byId('restoredLinksContainer').style.display = 'none'
+    container.style.display = 'none'
+    cancelStatusCheck()
+    byId('loadSessionBtn').disabled = true
+    byId('subCheckBtn').disabled = true
+    byId('subscribeBtnTop').disabled = true
     input.readOnly = true
     const originalBtnText = btn.innerHTML
     try {
       btn.innerHTML = globalThis.i18n?.t('links.creating') || '⏳ Creating...'
       btn.disabled = true
-      updateValidationMessage(
-        globalThis.i18n?.t('links.creatingLinks') ||
-          'Creating permanent links...',
-        false
-      )
+      showMessage('')
 
       // Send proofCustomId if we have a linked subscription — allows auto-linking new IDs
       const proofCustomId = localStorage.getItem('subscriptionProofId') || null
@@ -256,12 +242,8 @@ void (function () {
           }
         })
 
-        // Subscription required (402) — show inline support prompt
         if (response.status === 402) {
-          const prompt = document.getElementById('subscribePrompt')
-          if (prompt) prompt.style.display = 'flex'
-          if (container) container.style.display = 'none'
-          updateValidationMessage('', false)
+          displayAccess(clientId, { active: false })
           return
         }
 
@@ -287,25 +269,9 @@ void (function () {
         /* noop */
       }
 
-      // Hide subscription prompt if previously shown
-      const prompt = document.getElementById('subscribePrompt')
-      if (prompt) prompt.style.display = 'none'
-
       setupUrlInputClick(viewerUrlInput)
       setupUrlInputClick(controllerUrlInput)
-
-      updateValidationMessage(
-        globalThis.i18n?.t('links.createdSuccess') ||
-          '✅ Links created successfully!',
-        false
-      )
-
-      if (window.showSuccessNotification) {
-        window.showSuccessNotification(
-          globalThis.i18n?.t('links.createdNotification') ||
-            '🎉 Permanent links created!'
-        )
-      }
+      showMessage('links.createdSuccess')
 
       setTimeout(() => {
         container.scrollIntoView({
@@ -321,12 +287,20 @@ void (function () {
         error.name === 'TimeoutError' || error.name === 'TypeError'
           ? globalThis.i18n.t('paywall.errorNetwork')
           : error.message
-      updateValidationMessage(message, true)
+      showMessage('', true)
+      byId('subStatusMessage').textContent = message
+      return
     } finally {
+      byId('subCheckBtn').disabled = false
+      byId('loadSessionBtn').disabled = false
+      byId('subscribeBtnTop').disabled = false
       input.readOnly = false
       btn.innerHTML = originalBtnText
       btn.disabled = false
     }
+
+    // A successful reservation can link a new ID to an existing subscription.
+    if (byId('subActiveInfo').hidden) checkSubscriptionStatus()
   }
 
   /**
@@ -366,6 +340,10 @@ void (function () {
       return
     }
 
+    byId('generatedLinksContainer').style.display = 'none'
+    if (byId('subStatusMessage').dataset.i18n === 'links.createdSuccess')
+      showMessage('')
+    byId('generateLinksBtn').disabled = true
     input.readOnly = true
     const originalBtnText = btn.innerHTML
     try {
@@ -428,6 +406,7 @@ void (function () {
           : error.message
       messageEl.style.color = 'var(--error)'
     } finally {
+      byId('generateLinksBtn').disabled = false
       input.readOnly = false
       btn.innerHTML = originalBtnText
       btn.disabled = false
@@ -479,7 +458,6 @@ void (function () {
     globalThis.bbMeasure?.('checkout')
     openTelegramBot(botLink + '?start=' + payload)
 
-    byId('subCustomId').value = customId
     checkSubscriptionStatus(true)
   }
 
@@ -495,47 +473,24 @@ void (function () {
   let checkTimer
   let checkVersion = 0
 
-  function clearStatus() {
+  function cancelStatusCheck() {
     clearTimeout(checkTimer)
     checkTimer = null
     checkVersion++
-    for (const id of ['subStatus', 'subActivationInline', 'subActiveInfo'])
-      byId(id).style.display = 'none'
-    byId('supporterPlanCard').hidden = false
     byId('subCheckBtn').disabled = false
-    byId('subCustomId').removeAttribute('aria-invalid')
-    showMessage('')
   }
 
-  function showMessage(key, error = false, checkout = false) {
-    const message = key ? globalThis.i18n.t(key) : ''
-    for (const id of [
-      'subStatusMessage',
-      'subStatusMessageTop',
-      'subscribePromptStatus'
-    ]) {
-      const field = byId(id)
-      field.textContent = id === 'subStatusMessage' || checkout ? message : ''
-      field.classList.toggle('hub-validation--error', error)
-    }
-  }
-
-  function displayAccess(id, data, checkout) {
+  function displayAccess(id, data) {
+    byId('supporterPlanCard').hidden = data.active
+    byId('subActiveInfo').hidden = !data.active
     if (!data.active) {
       if (localStorage.getItem('subscriptionProofId') === id)
         localStorage.removeItem('subscriptionProofId')
-      byId('subStatus').style.display = 'flex'
-      byId('subStatusIcon').textContent = '○'
-      byId('subStatusText').textContent = globalThis.i18n.t(
-        'subscription.required'
-      )
-      byId('subActivationInline').style.display = 'block'
+      showMessage('subscription.requiredMessage')
       return
     }
+    showMessage('')
     localStorage.setItem('subscriptionProofId', id)
-    byId('subscribePrompt').style.display = 'none'
-    byId('supporterPlanCard').hidden = true
-    byId('subActiveInfo').style.display = 'block'
     const expiry = byId('subActiveExpiry')
     const date = new Date(data.subscription?.expiresAt || NaN)
     expiry.parentElement.hidden = Number.isNaN(date.getTime())
@@ -544,35 +499,19 @@ void (function () {
       : date.toLocaleDateString(globalThis.i18n.currentLanguage, {
           dateStyle: 'long'
         })
-    if (checkout) {
-      showMessage('subscription.pollingSuccess')
-      if (byId('customClientId').value.trim() === id)
-        updateValidationMessage(
-          globalThis.i18n.t('subscription.alreadyActive'),
-          false
-        )
-    }
   }
 
   // A new check or ID edit invalidates responses already in flight.
   function checkSubscriptionStatus(checkout = false) {
-    clearStatus()
-    const input = byId('subCustomId')
+    const input = byId('customClientId')
+    if (input.readOnly) return
+    cancelStatusCheck()
     const id = input.value.trim()
-    if (!validateClientId(id)) {
-      showMessage(id ? 'links.validationFormat' : 'links.validationEmpty', true)
-      input.setAttribute('aria-invalid', 'true')
-      input.focus()
-      return
-    }
+    if (!validatePurchaseId(input, id)) return
     const version = checkVersion
     const deadline = Date.now() + 120000
     byId('subCheckBtn').disabled = !checkout
-    showMessage(
-      checkout ? 'subscription.polling' : 'subscription.checking',
-      false,
-      checkout
-    )
+    showMessage(checkout ? 'subscription.polling' : 'subscription.checking')
     async function check() {
       if (version !== checkVersion) return
       try {
@@ -587,21 +526,20 @@ void (function () {
           throw new Error('Invalid subscription status')
         if (data.active || !checkout) {
           checkTimer = null
-          showMessage('')
-          displayAccess(id, data, checkout)
+          displayAccess(id, data)
           return
         }
       } catch {
         if (version !== checkVersion) return
         if (!checkout || Date.now() >= deadline) {
-          showMessage('paywall.errorNetwork', true, checkout)
+          showMessage('paywall.errorNetwork', true)
           return
         }
       } finally {
         if (version === checkVersion) byId('subCheckBtn').disabled = false
       }
       if (Date.now() >= deadline)
-        showMessage('subscription.pollingTimeout', true, true)
+        showMessage('subscription.pollingTimeout', true)
       else checkTimer = setTimeout(check, 3000)
     }
     if (checkout) checkTimer = setTimeout(check, 3000)
@@ -609,27 +547,29 @@ void (function () {
   }
 
   function initSubscriptionUI() {
-    for (const id of ['subscribeBtn', 'subscribeBtnTop'])
-      byId(id).addEventListener('click', handleSubscribeClick)
-    const input = byId('subCustomId')
-    input.addEventListener('input', clearStatus)
+    byId('subscribeBtnTop').addEventListener('click', handleSubscribeClick)
     byId('subCheckBtn').addEventListener('click', () =>
       checkSubscriptionStatus()
     )
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.isComposing && !byId('subCheckBtn').disabled)
-        checkSubscriptionStatus()
+    const input = byId('customClientId')
+    input.addEventListener('input', () => {
+      cancelStatusCheck()
+      byId('generatedLinksContainer').style.display = 'none'
+      byId('supporterPlanCard').hidden = false
+      byId('subActiveInfo').hidden = true
+      input.removeAttribute('aria-invalid')
+      showMessage('')
     })
-    byId('subActivateBtnInline').addEventListener('click', () => {
-      const id = input.value.trim()
-      if (validateClientId(id)) openSubscriptionBot(id)
-      else checkSubscriptionStatus()
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing) {
+        event.preventDefault()
+        generatePermanentLinks()
+      }
     })
     const returned = new URLSearchParams(location.search).get('client')
     const saved = localStorage.getItem('subscriptionProofId')
     if (returned && validateClientId(returned)) {
       input.value = returned
-      byId('customClientId').value = returned
       if (!location.hash) byId('subscription').scrollIntoView()
       checkSubscriptionStatus()
     } else if (saved && validateClientId(saved)) {
@@ -667,38 +607,6 @@ void (function () {
         }
       })
     })
-
-    // Real-time client ID validation
-    const clientIdInput = document.getElementById('customClientId')
-    if (clientIdInput) {
-      clientIdInput.addEventListener('input', function (e) {
-        byId('generatedLinksContainer').style.display = 'none'
-        byId('subscribePrompt').style.display = 'none'
-        if (checkTimer) clearStatus()
-        const value = (e.target?.value || '').trim()
-        if (!value) {
-          updateValidationMessage(globalThis.i18n.t('links.examples'), false)
-        } else if (validateClientId(value)) {
-          updateValidationMessage(
-            globalThis.i18n?.t('validation.clientIdValid') ||
-              '✅ Client ID is valid',
-            false
-          )
-        } else {
-          updateValidationMessage(
-            globalThis.i18n?.t('validation.invalidClientId') ||
-              '⚠️ Use latin letters, numbers, _ or - (3-32 characters)',
-            true
-          )
-        }
-      })
-      clientIdInput.addEventListener('keypress', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault()
-          generatePermanentLinks()
-        }
-      })
-    }
 
     byId('existingSessionId').addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.isComposing) loadSession()

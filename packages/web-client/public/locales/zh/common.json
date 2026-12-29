@@ -70,10 +70,10 @@
   },
   "links": {
     "heading": "客户的永久链接",
-    "description": "订阅后，每次会面都可以使用同一个来访者链接。",
-    "formLabelClientId": "客户ID（3-32个字符：拉丁字母、数字、_或-）",
-    "placeholderClientId": "anna_2025或client-ivan",
-    "generateBtn": "创建",
+    "description": "每次与同一位来访者会面时都可以使用同一个链接。",
+    "formLabelClientId": "来访者ID · 3–32个字符 (A–Z, a–z, 0–9, _, -)",
+    "placeholderClientId": "anna_2025",
+    "generateBtn": "创建链接",
     "examples": "示例：anna_2025、client-ivan、session42",
     "viewerLabel": "👁️ 客户链接（Viewer）：",
     "controllerLabel": "🎮 治疗师链接（Controller）：",
@@ -93,7 +93,7 @@
     "yourLinks": "您的永久链接"
   },
   "restore": {
-    "heading": "🔄 通过ID恢复会话",
+    "heading": "通过ID恢复会话",
     "placeholder": "输入会话ID...",
     "loadBtn": "📥 加载",
     "linksFound": "已恢复的会话链接",
@@ -111,13 +111,13 @@
     "text": "EMDR疗法应仅由合格的专业人员进行。该平台旨在用于专业心理治疗实践。"
   },
   "footer": {
-    "text": "⚡ BilateralBound {{VERSION}}",
+    "text": "BilateralBound {{VERSION}}",
     "contactHeading": "📬 联系方式和链接",
-    "email": "📧 davidbugayov@ya.ru",
-    "telegram": "💬 @emdrbilateral_bot",
-    "privacy": "🔒 隐私政策",
-    "offer": "📄 公开要约",
-    "github": "💻 GitHub",
+    "email": "davidbugayov@ya.ru",
+    "telegram": "@emdrbilateral_bot",
+    "privacy": "隐私政策",
+    "offer": "公开要约",
+    "github": "GitHub",
     "about": "关于EMDR"
   },
   "validation": {
@@ -330,7 +330,7 @@
     "allowPopup": "请允许弹出窗口以打开来访者屏幕。"
   },
   "features": {
-    "bilateral": "双侧刺激",
+    "bilateral": "圆点移动",
     "bilateralDesc": "可调节圆点的速度、方向、大小和颜色。",
     "remote": "远程会话",
     "remoteDesc": "治疗师控制，客户可从任何设备随时观看",
@@ -343,7 +343,7 @@
     "free": "免费使用",
     "freeDesc": "无需注册即可免费开始会谈。",
     "heading": "平台功能",
-    "breathing": "🌬️ 呼吸练习"
+    "breathing": "呼吸练习"
   },
   "subscription": {
     "pendingAccess": "尚未确认访问权限。请在 Telegram 中完成关联后重试。",

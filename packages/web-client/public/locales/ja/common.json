@@ -70,10 +70,10 @@
   },
   "links": {
     "heading": "クライアント用の永続リンク",
-    "description": "サブスクリプションを利用すると、毎回同じリンクをクライアントに送れます。",
-    "formLabelClientId": "クライアントID（3-32文字：ラテン文字、数字、_または-）",
-    "placeholderClientId": "anna_2025またはclient-ivan",
-    "generateBtn": "作成",
+    "description": "同じクライアントとのセッションには毎回同じリンクを使えます。",
+    "formLabelClientId": "クライアントID · 3～32文字 (A–Z, a–z, 0–9, _, -)",
+    "placeholderClientId": "anna_2025",
+    "generateBtn": "リンクを作成",
     "examples": "例：anna_2025、client-ivan、session42",
     "viewerLabel": "👁️ クライアント用リンク（Viewer）：",
     "controllerLabel": "🎮 セラピスト用リンク（Controller）：",
@@ -93,7 +93,7 @@
     "yourLinks": "あなたの永続リンク"
   },
   "restore": {
-    "heading": "🔄 IDでセッションを復元",
+    "heading": "IDでセッションを復元",
     "placeholder": "セッションIDを入力...",
     "loadBtn": "📥 読み込み",
     "loading": "⏳ 読み込み中...",
@@ -111,13 +111,13 @@
     "text": "EMDR療法は資格のある専門家のみが実施する必要があります。このプラットフォームは、専門的な心理療法実践での使用を目的としています。"
   },
   "footer": {
-    "text": "⚡ BilateralBound {{VERSION}}",
+    "text": "BilateralBound {{VERSION}}",
     "contactHeading": "📬 お問い合わせとリンク",
-    "email": "📧 davidbugayov@ya.ru",
-    "telegram": "💬 @emdrbilateral_bot",
-    "privacy": "🔒 プライバシーポリシー",
-    "offer": "📄 利用規約",
-    "github": "💻 GitHub",
+    "email": "davidbugayov@ya.ru",
+    "telegram": "@emdrbilateral_bot",
+    "privacy": "プライバシーポリシー",
+    "offer": "利用規約",
+    "github": "GitHub",
     "about": "EMDRについて"
   },
   "validation": {
@@ -330,7 +330,7 @@
     "allowPopup": "ポップアップを許可してください。"
   },
   "features": {
-    "bilateral": "両側性刺激",
+    "bilateral": "点の動き",
     "bilateralDesc": "点の速さ、方向、大きさ、色を調整できます。",
     "remote": "リモートセッション",
     "remoteDesc": "セラピストが操作し、クライアントはどこからでも視聴できます",
@@ -343,7 +343,7 @@
     "free": "無料",
     "freeDesc": "アカウントなしで無料のセッションを開始できます。",
     "heading": "プラットフォームの機能",
-    "breathing": "🌬️ 呼吸エクササイズ"
+    "breathing": "呼吸法"
   },
   "subscription": {
     "pendingAccess": "まだ確認できません。Telegramで連携を完了し、再度確認してください。",
