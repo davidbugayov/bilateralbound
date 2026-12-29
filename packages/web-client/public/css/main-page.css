@@ -3131,7 +3131,6 @@ body.light-theme {
   font-weight: 680;
   letter-spacing: -0.043em;
   text-wrap: balance;
-  hyphens: auto;
 }
 
 .hero__tagline {
@@ -3152,8 +3151,7 @@ body.light-theme {
   gap: 10px 22px;
 }
 
-.hero-actions :is(a, button),
-#dotDemo button {
+.hero-actions :is(a, button) {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -3166,8 +3164,7 @@ body.light-theme {
     background-color 0.14s ease-out;
 }
 
-.hero-actions .cta-btn,
-#dotDemo button {
+.hero-actions .cta-btn {
   padding: 13px 22px;
   border: 0;
   border-radius: 16px;
@@ -3214,51 +3211,29 @@ body.light-theme {
   text-underline-offset: 4px;
 }
 
-.hero-actions button:hover,
-#dotDemo button:hover {
+.hero-actions button:hover {
   filter: brightness(1.06);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-actions :active,
-  #dotDemo button:active {
+  .hero-actions :active {
     transform: scale(0.98);
   }
-}
-
-#dotDemo {
-  grid-area: track;
-  align-self: center;
-  background: var(--mp-surface);
-  border: 1px solid var(--mp-border-strong);
-  border-radius: 26px;
-  text-align: center;
-  font-size: 0.94rem;
-  line-height: 1.5;
-}
-
-#dotDemo summary {
-  display: block;
-  cursor: pointer;
-  list-style: none;
-  border-radius: inherit;
-  -webkit-tap-highlight-color: transparent;
-}
-
-#dotDemo summary::-webkit-details-marker {
-  display: none;
 }
 
 .demo-scene {
   --size: clamp(42px, 4.6vw, 68px);
 
+  grid-area: track;
+  align-self: center;
   display: grid;
   container-type: inline-size;
   align-items: center;
   position: relative;
   height: clamp(212px, 21vw, 300px);
-  border-radius: 25px 25px 0 0;
-  background: var(--sky) center/100% 100% no-repeat;
+  overflow: hidden;
+  border-radius: 26px;
+  background: var(--mp-surface) var(--sky) center/100% 100% no-repeat;
   color: #f0f9ff;
 }
 
@@ -3278,9 +3253,24 @@ body.light-theme {
 }
 
 .demo-scene i {
-  margin-left: 5%;
   width: var(--size);
-  transform: translateX(calc(45cqw - 50%));
+  transform: translateX(calc(50cqw - 50%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-scene i {
+    animation: demo-sweep 1.5s ease-in-out -0.75s infinite alternate;
+  }
+}
+
+@keyframes demo-sweep {
+  from {
+    transform: translateX(calc(9cqw + 4px - 50%));
+  }
+
+  to {
+    transform: translateX(calc(91cqw - 4px - 50%));
+  }
 }
 
 .demo-scene i::before {
@@ -3316,79 +3306,6 @@ body.light-theme {
   box-shadow: 0 4px 24px #20519555;
 }
 
-.demo-caption {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 58px;
-  gap: 12px;
-  padding: 10px;
-  font-weight: 600;
-}
-
-.demo-caption::after {
-  content: '';
-  width: 9px;
-  height: 9px;
-  border: solid currentcolor;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-  flex: none;
-}
-
-#dotDemo[open] .demo-caption::after {
-  transform: rotate(225deg);
-}
-
-#dotDemo summary:hover .demo-caption {
-  color: var(--link);
-}
-
-.demo-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 12px;
-  padding: 0 16px;
-}
-
-#dotDemo button {
-  padding: 10px 18px;
-  font-size: 0.94rem;
-  border-radius: 12px;
-}
-
-#dotDemo input {
-  min-width: 72px;
-  flex: 1;
-  height: 44px;
-  margin: 0;
-  accent-color: var(--link);
-  cursor: pointer;
-}
-
-#dotDemo output {
-  font-variant-numeric: tabular-nums;
-  min-width: 5ch;
-}
-
-#dotDemo small {
-  display: block;
-  margin: 10px 12px 0;
-  color: var(--mp-muted);
-  font-size: 0.875rem;
-}
-
-#dotDemo a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--link);
-  text-underline-offset: 4px;
-  margin: 0 8px 6px;
-}
-
 .hero-steps {
   grid-area: steps;
   display: grid;
@@ -3398,13 +3315,13 @@ body.light-theme {
   counter-reset: step;
   margin: 22px 0 0;
   background: var(--mp-surface);
-  border: 1px solid var(--mp-border-strong);
   border-radius: 20px;
   list-style: none;
 }
 
 .hero-steps li {
   display: flex;
+  text-wrap: balance;
   align-items: center;
   gap: 14px;
   font-size: 0.94rem;
@@ -3526,20 +3443,6 @@ a.feature-item h3,
     height: clamp(106px, 32vw, 204px);
 
     --size: 38px;
-  }
-
-  .demo-caption {
-    min-height: 48px;
-  }
-
-  .demo-controls {
-    gap: 4px 8px;
-    padding: 0 10px;
-  }
-
-  #dotDemo button {
-    font-size: 0.875rem;
-    padding: 10px 12px;
   }
 
   .hero-steps {

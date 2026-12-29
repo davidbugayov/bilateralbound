@@ -43,35 +43,40 @@ async function run() {
           assert.ok(map.includes(url) && directory.includes(url))
       }
       await page.goto(base + '/?lang=' + lang)
-      await page.waitForFunction(
-        (label) =>
-          document.querySelector('#dotDemo summary')?.textContent.trim() ===
-          label,
-        { timeout: 6000 },
-        words.demo[0]
+      const locale = require(
+        '../../packages/web-client/public/locales/' + lang + '/common.json'
       )
+      assert.deepEqual(
+        await page.$$eval('.hero button', (buttons) =>
+          buttons.map((btn) => btn.textContent.trim())
+        ),
+        [locale.home.createSession]
+      )
+      assert.deepEqual(
+        await page.$$eval('.hero-steps li', (items) =>
+          items.map((item) => item.textContent.trim())
+        ),
+        Object.values(locale.steps)
+      )
+      assert.equal(await page.$('.hero details, .hero input'), null)
       for (const width of [360, 1280]) {
         await page.setViewport({ width, height: 820 })
-        await page.evaluate(() => {
-          if (!document.querySelector('#dotDemo').open)
-            document.querySelector('#dotDemo summary').click()
+        const motion = await page.$eval('.demo-scene i', (ball) => {
+          const track = ball.parentElement.getBoundingClientRect()
+          const animation = ball.getAnimations()[0]
+          const running = animation.playState === 'running'
+          const { duration, delay } = animation.effect.getTiming()
+          const positions = [2, 3, 4].map((step) => {
+            animation.currentTime = delay + step * duration
+            const dot = ball.getBoundingClientRect()
+            return (dot.left + dot.width / 2 - track.left) / track.width
+          })
+          return { running, positions }
         })
-        await page.focus('#demoSpeed')
-        await page.keyboard.press('End')
-        assert.equal(
-          await page.$eval('#dotDemo output', (el) => el.value),
-          '2×'
-        )
-        await page.evaluate(() =>
-          document.querySelector('#dotDemo button').click()
-        )
-        await page.waitForFunction(
-          () =>
-            document.querySelector('#dotDemo i').getAnimations()[0]
-              ?.playState === 'running' &&
-            document.querySelector('#dotDemo i').getAnimations()[0]
-              .currentTime > 860,
-          { timeout: 3000 }
+        const [start, end, back] = motion.positions
+        assert.ok(
+          motion.running && start < 0.15 && end > 0.85 && back < 0.15,
+          lang
         )
         assert.ok(
           await page.evaluate(
@@ -79,23 +84,24 @@ async function run() {
           ),
           lang
         )
-        await page.evaluate(() =>
-          document.querySelector('#dotDemo button').click()
-        )
-        assert.equal(
-          await page.$eval('#dotDemo button', (el) => el.textContent),
-          words.demo[1]
-        )
-        assert.equal(
-          await page.$eval(
-            '#dotDemo i',
-            (el) => el.getAnimations()[0].playState
-          ),
-          'paused'
-        )
       }
       console.log(lang, '6 pages + demo OK')
     }
+    await page.emulateMediaFeatures([
+      { name: 'prefers-reduced-motion', value: 'reduce' }
+    ])
+    await page.waitForFunction(
+      () => {
+        const ball = document.querySelector('.demo-scene i')
+        const dot = ball.getBoundingClientRect()
+        const track = ball.parentElement.getBoundingClientRect()
+        return (
+          !ball.getAnimations().length &&
+          Math.abs(dot.left + dot.right - track.left - track.right) < 2
+        )
+      },
+      { timeout: 3000 }
+    )
     await page.focus('#languageSelectorBtn')
     await page.keyboard.press('Enter')
     await page.keyboard.press('ArrowDown')

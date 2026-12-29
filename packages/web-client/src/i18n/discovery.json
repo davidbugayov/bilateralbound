@@ -1,13 +1,5 @@
 {
   "en": {
-    "demo": [
-      "Try the moving dot",
-      "Play",
-      "Pause",
-      "Speed",
-      "Preview only. No session or link is created."
-    ],
-    "first": "First session",
     "topics": [
       {
         "title": "Bilateral audio online",
@@ -26,7 +18,7 @@
       },
       {
         "title": "Free online EMDR without registration",
-        "lead": "A standard session needs no account. Try the preview on the home page, then create a session to test two screens.",
+        "lead": "No account is required. Select “Create a session” on the home page to open the control panel and get the client link.",
         "detail": "For a rehearsal, open the client view in a second tab. Close that tab before inviting a client. A permanent link is optional."
       },
       {
@@ -47,14 +39,6 @@
     ]
   },
   "ru": {
-    "demo": [
-      "Посмотреть движение шарика",
-      "Запустить",
-      "Пауза",
-      "Скорость",
-      "Демонстрация без создания сессии и ссылки."
-    ],
-    "first": "Первая сессия",
     "topics": [
       {
         "title": "Билатеральный звук онлайн",
@@ -73,7 +57,7 @@
       },
       {
         "title": "Бесплатная сессия ДПДГ онлайн без регистрации",
-        "lead": "Обычная сессия работает без аккаунта. Сначала попробуйте демо на главной, затем создайте сессию для проверки двух экранов.",
+        "lead": "Регистрация не нужна. Нажмите «Создать сессию» на главной, чтобы открыть пульт и получить ссылку для клиента.",
         "detail": "Для репетиции откройте экран клиента во второй вкладке. Закройте её перед приглашением клиента. Постоянная ссылка необязательна."
       },
       {
@@ -94,14 +78,6 @@
     ]
   },
   "es": {
-    "demo": [
-      "Probar el punto móvil",
-      "Iniciar",
-      "Pausa",
-      "Velocidad",
-      "La vista previa no crea una sesión ni un enlace."
-    ],
-    "first": "Primera sesión",
     "topics": [
       {
         "title": "Audio bilateral en línea",
@@ -120,7 +96,7 @@
       },
       {
         "title": "EMDR en línea gratis sin registro",
-        "lead": "La sesión estándar no requiere cuenta. Prueba la demostración en la página principal y crea una sesión para comprobar las dos pantallas.",
+        "lead": "No necesitas una cuenta. Pulsa «Crear sesión» en la página de inicio para abrir el panel de control y obtener el enlace del cliente.",
         "detail": "Para ensayar, abre la vista del cliente en otra pestaña. Ciérrala antes de invitar al cliente. El enlace permanente es opcional."
       },
       {
@@ -141,14 +117,6 @@
     ]
   },
   "fr": {
-    "demo": [
-      "Essayer le point mobile",
-      "Démarrer",
-      "Pause",
-      "Vitesse",
-      "Cet aperçu ne crée ni séance ni lien."
-    ],
-    "first": "Première séance",
     "topics": [
       {
         "title": "Son bilatéral en ligne",
@@ -167,7 +135,7 @@
       },
       {
         "title": "EMDR en ligne gratuit sans inscription",
-        "lead": "Une séance standard ne nécessite aucun compte. Essayez la démonstration en page d’accueil puis créez une séance pour vérifier les deux écrans.",
+        "lead": "Aucun compte requis. Sur la page d’accueil, choisissez « Créer une séance » pour ouvrir le panneau de commande et obtenir le lien client.",
         "detail": "Pour répéter, ouvrez la vue client dans un deuxième onglet. Fermez-le avant d’inviter le client. Le lien permanent est facultatif."
       },
       {
@@ -188,14 +156,6 @@
     ]
   },
   "de": {
-    "demo": [
-      "Bewegten Punkt testen",
-      "Start",
-      "Pause",
-      "Tempo",
-      "Die Vorschau erstellt weder Sitzung noch Link."
-    ],
-    "first": "Erste Sitzung",
     "topics": [
       {
         "title": "Bilateraler Ton online",
@@ -214,7 +174,7 @@
       },
       {
         "title": "EMDR online kostenlos ohne Anmeldung",
-        "lead": "Für eine Standardsitzung ist kein Konto erforderlich. Probieren Sie die Vorschau auf der Startseite und erstellen Sie zum Testen beider Ansichten eine Sitzung.",
+        "lead": "Sie brauchen kein Konto. Wählen Sie auf der Startseite „Sitzung erstellen“, um das Bedienfeld mit dem Link für Ihren Klienten zu öffnen.",
         "detail": "Öffnen Sie die Client-Ansicht zur Probe in einem zweiten Tab. Schließen Sie diesen vor der Einladung. Ein dauerhafter Link ist optional."
       },
       {
@@ -235,14 +195,6 @@
     ]
   },
   "pt": {
-    "demo": [
-      "Experimentar o ponto em movimento",
-      "Iniciar",
-      "Pausar",
-      "Velocidade",
-      "A prévia não cria sessão nem link."
-    ],
-    "first": "Primeira sessão",
     "topics": [
       {
         "title": "Áudio bilateral online",
@@ -261,7 +213,7 @@
       },
       {
         "title": "EMDR online grátis sem cadastro",
-        "lead": "A sessão padrão dispensa conta. Experimente a demonstração na página inicial e crie uma sessão para verificar as duas telas.",
+        "lead": "Não é preciso ter uma conta. Na página inicial, selecione “Criar sessão” para abrir o painel de controle e obter o link do cliente.",
         "detail": "Para ensaiar, abra a tela do cliente em outra aba. Feche essa aba antes de convidar o cliente. O link permanente é opcional."
       },
       {
@@ -282,14 +234,6 @@
     ]
   },
   "ja": {
-    "demo": [
-      "点の動きを試す",
-      "再生",
-      "一時停止",
-      "速度",
-      "プレビューではセッションもリンクも作成されません。"
-    ],
-    "first": "初めてのセッション",
     "topics": [
       {
         "title": "オンラインで左右交互の音を確認する",
@@ -308,7 +252,7 @@
       },
       {
         "title": "登録不要の無料オンラインEMDRツール",
-        "lead": "通常のセッションにアカウントは不要です。トップページでプレビューを試してからセッションを作成し、両方の画面を確認します。",
+        "lead": "アカウントは不要です。トップページで「セッションを作成」を選ぶと操作画面が開き、クライアント用のリンクが表示されます。",
         "detail": "練習では別のタブでクライアント画面を開きます。招待前にそのタブを閉じます。固定リンクは任意です。"
       },
       {
@@ -329,14 +273,6 @@
     ]
   },
   "zh": {
-    "demo": [
-      "试用移动圆点",
-      "播放",
-      "暂停",
-      "速度",
-      "预览不会创建会话或链接。"
-    ],
-    "first": "首次会话",
     "topics": [
       {
         "title": "在线测试双侧交替声音",
@@ -355,7 +291,7 @@
       },
       {
         "title": "免注册的免费在线 EMDR 工具",
-        "lead": "标准会话无需账号。先在首页试用演示，再创建会话检查双方的屏幕。",
+        "lead": "无需注册。在首页点击“创建会话”，即可打开控制面板并获取来访者专用链接。",
         "detail": "演练时可在另一个标签页打开来访者视图。邀请来访者之前请关闭该标签页。永久链接是可选功能。"
       },
       {

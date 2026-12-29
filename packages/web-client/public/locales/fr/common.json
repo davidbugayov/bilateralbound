@@ -49,7 +49,8 @@
   },
   "home": {
     "title": "Outil EMDR en Ligne Gratuit — Stimulation Bilatérale",
-    "subtitle": "Outil gratuit de stimulation bilatérale pour les séances EMDR en ligne. Le thérapeute contrôle le point et partage un lien à ouvrir dans le navigateur. Sans compte.",
+    "subtitle": "Vous contrôlez le point et le son bilatéral pendant l’appel vidéo. Votre client suit le point dans son navigateur, sans inscription.",
+    "createSession": "Créer une séance",
     "pageTitle": "Outil EMDR en Ligne Gratuit — Stimulation Bilatérale | BilateralBound",
     "metaDescription": "Outil gratuit de stimulation bilatérale pour les séances EMDR en ligne. Le thérapeute contrôle le point et partage un lien à ouvrir dans le navigateur. Sans compte."
   },
@@ -101,9 +102,9 @@
     "linksFound": "Liens de session restaurés"
   },
   "steps": {
-    "step1": "Créez une séance dans votre navigateur.",
-    "step2": "Envoyez uniquement le lien du client et gardez le panneau de commande ouvert.",
-    "step3": "Avant de commencer, vérifiez que le client voit la balle."
+    "step1": "Envoyez le lien au client depuis le panneau de commande.",
+    "step2": "Vérifiez que le client voit le point.",
+    "step3": "Réglez la vitesse et appuyez sur « Démarrer »."
   },
   "warning": {
     "heading": "⚠️ Important à retenir:",

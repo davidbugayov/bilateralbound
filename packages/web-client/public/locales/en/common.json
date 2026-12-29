@@ -250,7 +250,8 @@
   },
   "home": {
     "title": "Free Online EMDR Tool for Therapists",
-    "subtitle": "Send your client a link during a video call. Control the moving dot and bilateral sound from your phone or computer. No sign-up or screen sharing required.",
+    "subtitle": "Control the moving dot and bilateral sound during your video call. Your client follows the dot in a browser. No sign-up or screen sharing required.",
+    "createSession": "Create a session",
     "pageTitle": "Free Online EMDR Tool for Therapists | BilateralBound",
     "metaDescription": "Run a free online EMDR session with a virtual light bar and alternating sound. Share a private viewer link and adjust the speed, direction and color."
   },
@@ -306,8 +307,8 @@
     "serverError": "Server error: "
   },
   "steps": {
-    "step1": "Start a free session.",
-    "step2": "Send your client the viewer link.",
+    "step1": "Send your client the link from the control panel.",
+    "step2": "Check that your client can see the dot.",
     "step3": "Set the speed and press Start."
   },
   "warning": {

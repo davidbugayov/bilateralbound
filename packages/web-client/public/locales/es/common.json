@@ -49,7 +49,8 @@
   },
   "home": {
     "title": "Pelota y sonido para estimulación bilateral online",
-    "subtitle": "Comparte un enlace durante la videollamada. Controla la velocidad de la pelota y el sonido bilateral desde el móvil o el ordenador. Tu cliente entra sin registrarse.",
+    "subtitle": "Controla el movimiento de la pelota y el sonido bilateral durante la videollamada. Tu cliente sigue la pelota en el navegador. Gratis y sin registro.",
+    "createSession": "Crear sesión",
     "pageTitle": "EMDR online para terapeutas | Pelota y sonido bilateral gratis",
     "metaDescription": "Herramienta gratuita de estimulación bilateral para sesiones de EMDR online. Envía un enlace y controla la pelota y el sonido sin compartir pantalla."
   },
@@ -101,9 +102,9 @@
     "linksFound": "Enlaces de sesión restaurados"
   },
   "steps": {
-    "step1": "Crea una sesión en el navegador.",
-    "step2": "Envía solo el enlace para el cliente y deja abierto el panel de control.",
-    "step3": "Antes de empezar, comprueba que el cliente ve la pelota."
+    "step1": "Envía al cliente el enlace desde el panel de control.",
+    "step2": "Confirma que el cliente ve la pelota.",
+    "step3": "Elige la velocidad y pulsa «Iniciar»."
   },
   "warning": {
     "heading": "⚠️ Importante recordar:",

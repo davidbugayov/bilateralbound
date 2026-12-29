@@ -49,7 +49,8 @@
   },
   "home": {
     "title": "Kostenloses EMDR Online Tool — Bilaterale Stimulation",
-    "subtitle": "Kostenloses Online-Tool für bilaterale Stimulation in EMDR-Sitzungen. Die Therapeutin oder der Therapeut steuert den Punkt und teilt einen Browserlink. Ohne Konto.",
+    "subtitle": "Sie steuern die Bewegung des Punkts und den bilateralen Ton im Videoanruf. Ihr Gegenüber folgt dem Punkt im Browser. Keine Anmeldung erforderlich.",
+    "createSession": "Sitzung erstellen",
     "pageTitle": "Kostenloses EMDR Online Tool — Bilaterale Stimulation | BilateralBound",
     "metaDescription": "Kostenloses Online-Tool für bilaterale Stimulation in EMDR-Sitzungen. Die Therapeutin oder der Therapeut steuert den Punkt und teilt einen Browserlink. Ohne Konto."
   },
@@ -101,9 +102,9 @@
     "linksFound": "Wiederhergestellte Sitzungslinks"
   },
   "steps": {
-    "step1": "Erstellen Sie eine Sitzung im Browser.",
-    "step2": "Senden Sie nur den Link für den Klienten und lassen Sie das Bedienfeld geöffnet.",
-    "step3": "Prüfen Sie vor dem Start, ob der Klient den Ball sieht."
+    "step1": "Senden Sie den Link aus dem Bedienfeld an Ihren Klienten.",
+    "step2": "Prüfen Sie, ob der Punkt für Ihren Klienten sichtbar ist.",
+    "step3": "Wählen Sie das Tempo und drücken Sie „Start“."
   },
   "warning": {
     "heading": "⚠️ Wichtig zu beachten:",

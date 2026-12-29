@@ -49,7 +49,8 @@
   },
   "home": {
     "title": "Ferramenta EMDR Online Grátis — Estimulação Bilateral",
-    "subtitle": "Ferramenta gratuita de estimulação bilateral para sessões de EMDR online. O terapeuta controla o ponto e compartilha um link para o navegador. Sem cadastro.",
+    "subtitle": "Você controla o movimento da bola e o som bilateral durante a videochamada. Seu cliente acompanha a bola no navegador, sem cadastro.",
+    "createSession": "Criar sessão",
     "pageTitle": "Ferramenta EMDR Online Grátis — Estimulação Bilateral | BilateralBound",
     "metaDescription": "Ferramenta gratuita de estimulação bilateral para sessões de EMDR online. O terapeuta controla o ponto e compartilha um link para o navegador. Sem cadastro."
   },
@@ -101,9 +102,9 @@
     "serverError": "Erro do servidor: "
   },
   "steps": {
-    "step1": "Crie uma sessão no navegador.",
-    "step2": "Envie apenas o link do cliente e mantenha o painel de controle aberto.",
-    "step3": "Antes de começar, confirme se o cliente vê a bola."
+    "step1": "No painel de controle, envie o link de visualização ao cliente.",
+    "step2": "Confirme se o cliente vê a bola.",
+    "step3": "Escolha a velocidade e pressione “Iniciar”."
   },
   "warning": {
     "heading": "⚠️ Importante lembrar:",
