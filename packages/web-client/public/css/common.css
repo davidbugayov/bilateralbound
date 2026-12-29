@@ -93,7 +93,7 @@ body:not(.light-theme) .session-info {
 #viewerSessionId {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.8em;
-  color: #22d3ee;
+  color: var(--sky-blue, #91caff);
   font-weight: 700;
   background: linear-gradient(135deg, #0f172a 0, #1e293b 100%);
   padding: 6px 12px;
@@ -102,20 +102,20 @@ body:not(.light-theme) .session-info {
   border: 1px solid #334155;
   box-shadow:
     inset 0 1px 2px rgb(0 0 0 / 50%),
-    0 0 0 1px rgb(34 211 238 / 10%);
+    0 0 0 1px rgb(145 202 255 / 10%);
   transition: all 0.3s ease;
 }
 
 #viewerSessionId:hover {
   box-shadow:
     inset 0 1px 2px rgb(0 0 0 / 50%),
-    0 0 12px rgb(34 211 238 / 30%);
+    0 0 12px rgb(145 202 255 / 30%);
   transform: translateY(-1px);
 }
 
 .light-theme #viewerSessionId {
   background: linear-gradient(135deg, #f8fafc 0, #e2e8f0 100%);
-  color: #0891b2;
+  color: #2252ad;
   border-color: #cbd5e1;
   box-shadow:
     inset 0 1px 2px rgb(255 255 255 / 50%),

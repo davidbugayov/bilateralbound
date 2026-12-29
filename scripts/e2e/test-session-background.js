@@ -79,6 +79,28 @@ async function run() {
     await expectBackground('morning', true)
     await c.bringToFront()
     await c.click('#settingsBtn')
+    const checkSettings = async (page) => {
+      assert.ok(
+        await page.evaluate(async () => {
+          const dialog = document.querySelector('.smodal__dialog')
+          await Promise.all(
+            dialog.getAnimations().map((animation) => animation.finished)
+          )
+          const toggle = document
+            .querySelector('#themeToggleBtn')
+            .getBoundingClientRect()
+          const close = document
+            .querySelector('#smodalClose')
+            .getBoundingClientRect()
+          return (
+            close.width >= 44 &&
+            close.height >= 44 &&
+            (toggle.right <= close.left || close.bottom <= toggle.top)
+          )
+        })
+      )
+    }
+    await checkSettings(c)
     await c.click('#themeToggleBtn')
     await c.waitForSelector(
       'body.light-theme #themeToggleBtn[aria-checked="true"]',
@@ -147,6 +169,7 @@ async function run() {
       polling
     )
     await fresh.tap('#settingsBtn')
+    await checkSettings(fresh)
     await fresh.locator('#themeToggleBtn').setTimeout(5000).click()
     await fresh.waitForSelector(
       'body.dark-theme #themeToggleBtn[aria-checked="false"]',

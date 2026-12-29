@@ -159,16 +159,22 @@ void (function () {
   globalThis.addEventListener('i18nReady', refresh)
   globalThis.addEventListener('i18nLanguageChanged', refresh)
   const linkButton = document.getElementById('copyLink')
+  const quickCopy = document.getElementById('copyClientLink')
+  viewer.addEventListener('click', () => viewer.select())
+  quickCopy.addEventListener('click', () => copyText(quickCopy))
   linkButton.addEventListener('click', () => copyText(linkButton))
   button.addEventListener('click', () => copyText(button))
   const resets = new Map()
   function feedback(target, key) {
-    target.textContent = globalThis.i18n.t(key)
+    const label = target === quickCopy ? target.querySelector('span') : target
+    label.textContent = globalThis.i18n.t(key)
+    if (target === quickCopy) target.classList.add('copied')
     clearTimeout(resets.get(target))
     resets.set(
       target,
       setTimeout(() => {
-        target.textContent = globalThis.i18n.t(target.dataset.i18n)
+        label.textContent = globalThis.i18n.t(label.dataset.i18n)
+        if (target === quickCopy) target.classList.remove('copied')
       }, 2500)
     )
   }
@@ -184,7 +190,7 @@ void (function () {
 
   async function copyText(target) {
     if (!refresh()) return
-    const linkOnly = target === linkButton
+    const linkOnly = target === linkButton || target === quickCopy
     const value = linkOnly
       ? viewer.value
       : [message.value.trim(), viewer.value].filter(Boolean).join('\n\n')

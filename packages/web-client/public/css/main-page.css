@@ -269,8 +269,8 @@ body.light-theme {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: #2252ad;
-  color: #fff;
+  background: var(--brand-accent);
+  color: var(--brand-ink);
   border: none;
   padding: 10px 18px;
   border-radius: 10px;
@@ -304,12 +304,7 @@ body.light-theme {
 }
 
 .hub-btn--accent {
-  background: #6d37ce;
   text-decoration: none;
-}
-
-.hub-btn--accent:hover {
-  box-shadow: 0 4px 16px rgb(139 92 246 / 35%);
 }
 
 .hub-btn--small {
@@ -606,7 +601,7 @@ body.light-theme {
   position: absolute;
   left: 0;
   top: 0;
-  color: #22c55e;
+  color: var(--brand-accent);
   font-weight: 700;
   font-size: 0.7rem;
 }
@@ -699,7 +694,7 @@ body.light-theme {
 }
 
 .hub-manage__header svg {
-  color: var(--mp-cyan);
+  color: var(--brand-accent);
   flex-shrink: 0;
 }
 
@@ -742,8 +737,8 @@ body.light-theme {
   font-weight: 600;
   padding: 2px 7px;
   border-radius: 20px;
-  background: rgb(251 191 36 / 15%);
-  color: #f59e0b;
+  background: color-mix(in srgb, var(--brand-accent) 14%, transparent);
+  color: var(--brand-accent);
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
@@ -962,10 +957,6 @@ body.light-theme {
   }
 }
 
-.light-theme .hub-manage__panel-badge {
-  color: #884300;
-}
-
 .light-theme .hub-card {
   background: rgb(255 255 255 / 85%);
   border-color: rgb(0 0 0 / 8%);
@@ -1061,10 +1052,6 @@ body.light-theme {
 .light-theme .hub-status {
   background: rgb(34 197 94 / 5%);
   border-color: rgb(34 197 94 / 12%);
-}
-
-.light-theme .hub-restore summary {
-  color: var(--mp-cyan-dim);
 }
 
 .light-theme .hub-restore summary:hover {
@@ -1783,8 +1770,8 @@ body.light-theme {
 }
 
 .cookie-consent__btn--accept {
-  background: #2252ad;
-  color: #fff;
+  background: var(--brand-accent);
+  color: var(--brand-ink);
   box-shadow: 0 2px 12px rgb(37 99 235 / 30%);
 }
 
@@ -1966,16 +1953,15 @@ body.light-theme {
 }
 
 .hub-btn--outline {
-  background: 0 0;
-  border: 1px solid rgb(34 197 94 / 30%);
-  color: var(--accent-text);
+  background: transparent;
+  border: 1px solid currentcolor;
+  color: var(--brand-accent);
   text-decoration: none;
   display: inline-flex;
 }
 
 .hub-btn--outline:hover {
-  background: rgb(34 197 94 / 10%);
-  border-color: #22c55e;
+  background: color-mix(in srgb, currentcolor 10%, transparent);
 }
 
 .pricing-section,
@@ -3062,14 +3048,13 @@ body.light-theme {
 
 .main-wrap {
   --mp-muted: #a2b3cc;
-  --link: #91ceff;
+  --link: var(--brand-accent);
 
   gap: 18px;
 }
 
 .light-theme .main-wrap {
   --mp-muted: #475569;
-  --link: #1854b8;
 }
 
 #themeToggleBtn,
@@ -3186,8 +3171,8 @@ body.light-theme {
   padding: 13px 22px;
   border: 0;
   border-radius: 16px;
-  background: var(--mint);
-  color: #09262a;
+  background: var(--brand-accent);
+  color: var(--brand-ink);
   font-weight: 700;
 }
 
@@ -3211,11 +3196,6 @@ body.light-theme {
 .cta-btn:disabled {
   opacity: 0.65;
   cursor: progress;
-}
-
-.light-theme :is(.hero-actions .cta-btn, #dotDemo button) {
-  background: #1754b4;
-  color: white;
 }
 
 .hero-actions a {
@@ -3312,13 +3292,13 @@ body.light-theme {
   background: radial-gradient(
     circle at 34% 28%,
     white,
-    #b3ffea 32%,
-    #68e2c6 70%,
-    #2ba897
+    #c3e6ff 32%,
+    #73baff 70%,
+    #357dff
   );
   box-shadow:
-    0 0 30px #72ffe899,
-    0 0 72px #73ffdc66;
+    0 0 30px #72baff99,
+    0 0 72px #539cff66;
 }
 
 .light-theme .demo-scene {
@@ -3743,9 +3723,6 @@ html:not(:lang(en)) .main-wrap > nav[lang='en'] {
 }
 
 .premium-hub {
-  --action: #83f2d5;
-  --action-fg: #09262a;
-  --accent-text: #91e9d8;
   --hint: #bdcfe5;
   --error: #ffb6ab;
 
@@ -3753,17 +3730,14 @@ html:not(:lang(en)) .main-wrap > nav[lang='en'] {
 }
 
 .light-theme .premium-hub {
-  --action: #08695e;
-  --action-fg: white;
-  --accent-text: #09645f;
   --hint: #394f6b;
   --error: #a32216;
 }
 
 .premium-hub .hub-card--plan {
-  border-color: color-mix(in srgb, var(--accent-text) 35%, transparent);
+  border-color: color-mix(in srgb, var(--brand-accent) 35%, transparent);
   background:
-    linear-gradient(130deg, rgb(60 196 179 / 11%), transparent 65%),
+    linear-gradient(130deg, rgb(69 144 255 / 11%), transparent 65%),
     var(--mp-surface);
 }
 
@@ -3815,8 +3789,8 @@ html:not(:lang(en)) .main-wrap > nav[lang='en'] {
 
 .premium-hub .hub-btn--accent,
 .premium-hub .hub-manage__step::before {
-  background: var(--action);
-  color: var(--action-fg);
+  background: var(--brand-accent);
+  color: var(--brand-ink);
   box-shadow: none;
 }
 
@@ -3834,7 +3808,7 @@ html:not(:lang(en)) .main-wrap > nav[lang='en'] {
 }
 
 .premium-hub :is(.hub-card__header-icon, .hub-active-info__title) {
-  color: var(--accent-text);
+  color: var(--brand-accent);
 }
 
 .premium-hub :is(.hub-validation--error, [aria-invalid='true']) {
@@ -3842,7 +3816,7 @@ html:not(:lang(en)) .main-wrap > nav[lang='en'] {
 }
 
 .premium-hub :is(button, input, summary, a):focus-visible {
-  outline: 3px solid var(--accent-text);
+  outline: 3px solid var(--brand-accent);
   outline-offset: 3px;
 }
 
@@ -3867,7 +3841,8 @@ html:not(:lang(en)) .main-wrap > nav[lang='en'] {
 .premium-hub .hub-manage__step::before {
   width: 22px;
   height: 22px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .premium-hub .hub-manage__steps {

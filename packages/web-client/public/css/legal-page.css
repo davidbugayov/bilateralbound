@@ -377,8 +377,8 @@ a:hover {
   --card-bg: #112138;
   --text: #f1f7ff;
   --text-muted: #c6d6e9;
-  --accent: #8beed7;
-  --accent-hover: #cff9f1;
+  --accent: #91caff;
+  --accent-hover: #d6ecff;
   --border: #314763;
   --radius: 18px;
 }
@@ -452,7 +452,7 @@ a {
 p a,
 li a {
   text-decoration: underline;
-  text-decoration-color: rgb(139 238 215 / 56%);
+  text-decoration-color: rgb(145 202 255 / 56%);
 }
 
 :focus-visible {
@@ -590,7 +590,7 @@ footer a[aria-current] {
   margin: 6px 0;
   padding: 0.8rem 1.2rem;
   background: var(--accent);
-  color: #09262a;
+  color: #0b2142;
   text-decoration: none;
   font-size: 1rem;
   font-weight: 700;

@@ -34,7 +34,7 @@ body > header:has(.sub-badge) {
   background: linear-gradient(
     135deg,
     rgb(96 165 250 / 16%),
-    rgb(139 92 246 / 12%)
+    rgb(67 143 255 / 12%)
   );
   color: #a5d0ff;
   border: 1px solid rgb(96 165 250 / 30%);
@@ -45,7 +45,7 @@ body > header:has(.sub-badge) {
   background: linear-gradient(
     135deg,
     rgb(96 165 250 / 26%),
-    rgb(139 92 246 / 20%)
+    rgb(67 143 255 / 20%)
   );
   border-color: rgb(96 165 250 / 55%);
   box-shadow: 0 4px 16px rgb(96 165 250 / 25%);
@@ -64,7 +64,7 @@ body > header:has(.sub-badge) {
     transparent,
     transparent 30%,
     rgb(96 165 250 / 50%) 40%,
-    rgb(139 92 246 / 40%) 50%,
+    rgb(67 143 255 / 40%) 50%,
     rgb(96 165 250 / 50%) 60%,
     transparent 70%,
     transparent
@@ -139,7 +139,7 @@ body.light-theme .sub-badge--active {
   background: linear-gradient(
     135deg,
     rgb(37 99 235 / 10%),
-    rgb(124 58 237 / 8%)
+    rgb(34 82 173 / 8%)
   );
   color: #1d4ed8;
   border-color: rgb(37 99 235 / 25%);
@@ -149,7 +149,7 @@ body.light-theme .sub-badge--active:hover {
   background: linear-gradient(
     135deg,
     rgb(37 99 235 / 16%),
-    rgb(124 58 237 / 12%)
+    rgb(34 82 173 / 12%)
   );
   box-shadow: 0 4px 16px rgb(37 99 235 / 20%);
 }
@@ -160,7 +160,7 @@ body.light-theme .sub-badge--active::before {
     transparent,
     transparent 30%,
     rgb(37 99 235 / 35%) 40%,
-    rgb(124 58 237 / 30%) 50%,
+    rgb(34 82 173 / 30%) 50%,
     rgb(37 99 235 / 35%) 60%,
     transparent 70%,
     transparent
@@ -194,7 +194,7 @@ body.light-theme .sub-badge--inactive:hover {
   --ink: #f2f7ff;
   --subtle: #c3d6e9;
   --line: #405671;
-  --accent: #88ecd6;
+  --accent: var(--brand-accent);
   --panel: #101e34;
 
   box-sizing: border-box;
@@ -208,7 +208,7 @@ body.light-theme .sub-badge--inactive:hover {
   overscroll-behavior: contain;
   padding: clamp(20px, 5vw, 32px);
   background:
-    linear-gradient(140deg, rgb(55 155 150 / 14%), transparent 48%),
+    linear-gradient(140deg, rgb(69 144 255 / 14%), transparent 48%),
     var(--panel);
   border: 1px solid var(--line);
   border-radius: 24px;
@@ -224,7 +224,6 @@ body.light-theme .sub-badge--inactive:hover {
   --ink: #132945;
   --subtle: #3a526a;
   --line: #859eb3;
-  --accent: #096960;
   --panel: white;
 }
 

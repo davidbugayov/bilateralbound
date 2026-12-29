@@ -5,13 +5,13 @@
 :root {
   color-scheme: dark;
 
-  --primary-action: linear-gradient(110deg, #087b78, #00636f);
+  --primary-action: #2252ad;
   --surface: #c9ecff0a;
   --line: #b6dafe30;
-  --selected: #77f0d7;
-  --tint: #35dbc91c;
-  --start-fill: linear-gradient(110deg, #8df1dc, #53d9c9);
-  --start-ink: #003434;
+  --selected: var(--accent);
+  --tint: #529cff26;
+  --start-fill: var(--accent);
+  --start-ink: #0b2142;
   --accent: #91caff;
   --dim: #b3c5d6;
 }
@@ -19,7 +19,7 @@
 body {
   margin: 0;
   background:
-    radial-gradient(ellipse 75% 700px at 50% 0, #153349, transparent), #0c1627;
+    radial-gradient(ellipse 75% 700px at 50% 0, #182f56, transparent), #0c1627;
   color: #f5fbff;
   font:
     16px/1.35 system-ui,
@@ -591,12 +591,11 @@ main {
 .light {
   color-scheme: light;
 
-  --accent: #174bbb;
+  --accent: var(--primary-action);
   --dim: #405b70;
   --surface: #ffffff75;
   --line: #a7c2d5;
-  --selected: #005e61;
-  --tint: #ccf1ec;
+  --tint: #deedff;
   --start-fill: var(--primary-action);
   --start-ink: white;
 }
@@ -648,7 +647,7 @@ main {
 }
 
 #startBtn {
-  box-shadow: 0 6px 24px #00687229;
+  box-shadow: 0 6px 24px #2252ad29;
 }
 
 #sheet:has([data-view='timer']) {
@@ -893,7 +892,7 @@ main:has(#settings[hidden]) #durationHint,
 .metrics,
 .day-detail {
   padding: 12px 4px;
-  background: #15a6a11a;
+  background: #438fff1a;
   border-radius: 16px;
   overflow-wrap: anywhere;
 }
@@ -985,14 +984,14 @@ main:has(#settings:not([hidden])) #guide {
   flex: none;
   padding: 14px;
   background:
-    linear-gradient(120deg, #034f5e33, #002c39a6),
-    linear-gradient(transparent 25%, #001d2dbd),
-    url('/breathing-lake.webp') center 62% / cover #034a60;
+    linear-gradient(120deg, #1357ad66, #082552ab),
+    linear-gradient(transparent 25%, #061932c9),
+    url('/breathing-lake.webp') center 62% / cover #143569;
   color: white;
   border-radius: 24px;
 
-  --accent: #c1fbff;
-  --dim: #e6fbff;
+  --accent: #cce8ff;
+  --dim: #ebf5ff;
 }
 
 main #guide {
@@ -1027,16 +1026,16 @@ main #summary {
 
 body:has(main #settings[hidden]) {
   background:
-    linear-gradient(#00334970, #00374799 56%, #001a26bd),
-    url('/breathing-lake.webp') center 68% / cover fixed #034a60;
+    linear-gradient(#123f817a, #08295d9e 56%, #061932c9),
+    url('/breathing-lake.webp') center 68% / cover fixed #143569;
 }
 
 main:has(#settings[hidden]) > :not(dialog) {
-  --accent: #c1fbff;
-  --dim: #e6fbff;
+  --accent: #cce8ff;
+  --dim: #ebf5ff;
 
   color: white;
-  text-shadow: 0 1px 5px #002732;
+  text-shadow: 0 1px 5px #061934;
 }
 
 #practiceBack {
@@ -1047,7 +1046,7 @@ main:has(#settings[hidden]) > :not(dialog) {
   padding-inline: 0 16px;
   background: transparent;
   border: none;
-  text-shadow: 0 1px 5px #002732;
+  text-shadow: 0 1px 5px #061934;
 }
 
 main:has(#settings[hidden]) #guide {
@@ -1085,7 +1084,7 @@ main:has(#settings[hidden]) #summary {
 }
 
 main #stop {
-  background: #002d40a6;
+  background: #092550b8;
   border-color: #ffffff70;
 }
 
@@ -1174,11 +1173,6 @@ main #stop {
   transform: translateY(-2px) rotate(-45deg);
 }
 
-#nightSounds button[aria-pressed='true'],
-#durations button[aria-pressed='true'] {
-  box-shadow: inset 0 -3px currentcolor;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   #voice::before,
   #practiceModes [aria-expanded]::after {
@@ -1252,7 +1246,7 @@ main #stop {
 }
 
 #voice:checked {
-  background: #087b78;
+  background: var(--primary-action);
 }
 
 #voice:checked::before {
@@ -1273,7 +1267,7 @@ main.meditating:has(#settings[hidden]) #lake {
 
 main.meditating:has(#settings[hidden]) #pattern {
   font-size: clamp(17px, 2.5dvh, 23px);
-  text-shadow: 0 1px 5px #002732;
+  text-shadow: 0 1px 5px #061934;
 }
 
 @media (height <= 620px) {
@@ -1383,7 +1377,7 @@ body:has(.night #settings[hidden]) {
 }
 
 #speed {
-  background: #002f40bd;
+  background: #092550bd;
   color: white;
   border: 1px solid #ffffff73;
   border-radius: 24px;
@@ -1496,7 +1490,7 @@ main.meditating:has(#player:not([hidden])) #pattern {
 }
 
 .album-list [aria-current='true'] {
-  background: #006872;
+  background: var(--primary-action);
   color: white;
 }
 

@@ -53,6 +53,22 @@ async function run() {
           timeout: 6500
         })
         await page.setViewport({ width, height: 800 })
+        await page.locator('#deskInvite #view').click()
+        assert.ok(
+          await page.$eval(
+            '#view',
+            (field) =>
+              field.readOnly &&
+              field.selectionStart === 0 &&
+              field.selectionEnd === field.value.length &&
+              field.scrollWidth <= field.clientWidth + 1 &&
+              field.scrollHeight <= field.clientHeight + 1
+          )
+        )
+        await page.locator('#copyClientLink').click()
+        assert.equal(await page.evaluate(() => globalThis.lastCopy), link)
+        assert.ok(await page.$('#copyClientLink.copied'))
+        assert.equal(await page.$('#inviteOptions[open]'), null)
         await page.locator('#inviteShare').setTimeout(4000).click()
         assert.deepEqual(await page.evaluate(() => globalThis.sharePayload), {
           text: strings.controller.inviteText,
@@ -125,6 +141,10 @@ async function run() {
         throw new Error('denied')
       }
     })
+    await page.locator('#copyClientLink').click()
+    await page.waitForSelector('#manualCopy', { visible: true, timeout: 3000 })
+    assert.equal(await page.$eval('#manualCopy', (node) => node.value), link)
+    await page.keyboard.press('Escape')
     await page.locator('#inviteShare').click()
     await page.waitForSelector('#manualCopy', {
       visible: true,

@@ -39,24 +39,6 @@ function updateStatusUI() {
   }
   updateFullscreenStatus()
   updateAudioIndicators()
-  updateLinkVisualState()
-}
-function updateLinkVisualState() {
-  const input = document.getElementById('view')
-  if (!input) return
-  if (globalThis.__current.viewerConnected) {
-    input.style.borderColor = '#94a3b8'
-    input.style.backgroundColor = '#ffffff'
-    input.style.color = '#1f2937'
-    input.placeholder = ''
-  } else {
-    input.style.borderColor = '#ef4444'
-    input.style.backgroundColor = '#fef2f2'
-    input.style.color = '#ef4444'
-    input.placeholder =
-      (globalThis.i18n?.t('controller.waitingViewer') || 'Waiting for viewer') +
-      '...'
-  }
 }
 function updateAudioIndicators() {
   const indicator = document.getElementById('viewerAudioIndicator')
@@ -102,7 +84,6 @@ function updateFullscreenStatus() {
 globalThis.ViewerStatus = {
   init,
   updateStatusUI,
-  updateLinkVisualState,
   updateAudioIndicators,
   updateFullscreenStatus
 }
@@ -110,7 +91,6 @@ globalThis.ViewerStatus = {
 module.exports = {
   init,
   updateStatusUI,
-  updateLinkVisualState,
   updateAudioIndicators,
   updateFullscreenStatus
 }

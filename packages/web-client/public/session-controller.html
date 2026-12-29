@@ -31,13 +31,13 @@
         }
       })()
     </script>
-    <script src="/js/i18n/i18n.js?v=2.39.934-851ea18d" defer></script>
+    <script src="/js/i18n/i18n.js?v=2.39.935-242bde38" defer></script>
     <script
-      src="/js/i18n/language-selector.js?v=2.39.934-851ea18d"
+      src="/js/i18n/language-selector.js?v=2.39.935-242bde38"
       defer
     ></script>
     <script
-      src="/js/constants/i18n-constants.js?v=2.39.934-851ea18d"
+      src="/js/constants/i18n-constants.js?v=2.39.935-242bde38"
       defer
     ></script>
 
@@ -61,7 +61,7 @@
     <meta name="author" content="Bugaev David" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="language" content="multilingual" />
-    <meta name="version" content="2.39.934-851ea18d" />
+    <meta name="version" content="2.39.935-242bde38" />
     <meta name="theme-color" content="#2563eb" />
     <meta name="therapy-type" content="EMDR Controller" />
     <meta
@@ -71,17 +71,17 @@
     <!-- Preload Critical Resources -->
     <link
       rel="preload"
-      href="/css/shared-components.css?v=2.39.934-851ea18d"
+      href="/css/shared-components.css?v=2.39.935-242bde38"
       as="style"
     />
     <link
       rel="preload"
-      href="/css/light-theme.css?v=2.39.934-851ea18d"
+      href="/css/light-theme.css?v=2.39.935-242bde38"
       as="style"
     />
     <link
       rel="preload"
-      href="/css/controller.css?v=2.39.934-851ea18d"
+      href="/css/controller.css?v=2.39.935-242bde38"
       as="style"
     />
     <link
@@ -92,16 +92,16 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="/favicon-controller.svg?v=2.39.934-851ea18d"
+      href="/favicon-controller.svg?v=2.39.935-242bde38"
     />
     <link
       rel="icon"
       type="image/x-icon"
-      href="/favicon-controller.ico?v=2.39.934-851ea18d"
+      href="/favicon-controller.ico?v=2.39.935-242bde38"
     />
     <link
       rel="apple-touch-icon"
-      href="/favicon-controller.svg?v=2.39.934-851ea18d"
+      href="/favicon-controller.svg?v=2.39.935-242bde38"
     />
     <meta property="og:type" content="website" />
     <meta
@@ -116,7 +116,7 @@
     />
     <meta
       property="og:image"
-      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.934-851ea18d"
+      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.935-242bde38"
     />
     <meta property="og:url" content="https://emdrbilateral.ru/" />
     <meta property="og:site_name" content="BilateralBound" />
@@ -134,21 +134,21 @@
     />
     <meta
       name="twitter:image"
-      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.934-851ea18d"
+      content="https://emdrbilateral.ru/emdr-eye.png?v=2.39.935-242bde38"
     />
     <meta name="twitter:site" content="@bilateralbound" />
     <link
-      href="/css/shared-components.css?v=2.39.934-851ea18d"
+      href="/css/shared-components.css?v=2.39.935-242bde38"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/css/common.css?v=2.39.934-851ea18d" />
-    <link rel="stylesheet" href="/css/light-theme.css?v=2.39.934-851ea18d" />
-    <link rel="stylesheet" href="/css/controller.css?v=2.39.934-851ea18d" />
+    <link rel="stylesheet" href="/css/common.css?v=2.39.935-242bde38" />
+    <link rel="stylesheet" href="/css/light-theme.css?v=2.39.935-242bde38" />
+    <link rel="stylesheet" href="/css/controller.css?v=2.39.935-242bde38" />
     <link
       rel="stylesheet"
-      href="/css/subscription-badge.css?v=2.39.934-851ea18d"
+      href="/css/subscription-badge.css?v=2.39.935-242bde38"
     />
-    <link rel="stylesheet" href="/css/night-sky.css?v=2.39.934-851ea18d" />
+    <link rel="stylesheet" href="/css/night-sky.css?v=2.39.935-242bde38" />
   </head>
   <body>
     <script>
@@ -879,6 +879,40 @@
               data-i18n="controller.waitingViewer"
               >Waiting for client</span
             >
+            <div class="client-link">
+              <textarea
+                id="view"
+                rows="1"
+                readonly
+                spellcheck="false"
+                data-i18n-attr="aria-label:desk.invite"
+              ></textarea>
+              <button
+                type="button"
+                id="copyClientLink"
+                data-i18n-attr="title:controller.copyClientLink"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="8" y="8" width="13" height="13" rx="2" />
+                  <path
+                    d="M16 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1"
+                  />
+                </svg>
+                <span aria-live="polite" data-i18n="controller.copyClientLink"
+                  >Copy link</span
+                >
+              </button>
+            </div>
             <button
               type="button"
               id="inviteShare"
@@ -1429,16 +1463,16 @@
           </nav>
         </aside>
 
+        <button
+          type="button"
+          id="themeToggleBtn"
+          role="switch"
+          aria-checked="false"
+        >
+          <span data-i18n="controller.lightTheme">Light theme</span>
+          <span class="theme-track" aria-hidden="true"></span>
+        </button>
         <div class="smodal__content">
-          <button
-            type="button"
-            id="themeToggleBtn"
-            role="switch"
-            aria-checked="false"
-          >
-            <span data-i18n="controller.lightTheme">Light theme</span>
-            <span class="theme-track" aria-hidden="true"></span>
-          </button>
           <!-- SOUND PANEL (mirrors left-col controls) -->
           <section
             class="smodal__panel"
@@ -1647,23 +1681,23 @@
     </div>
 
     <script
-      src="/js/ui/client-invitation.js?v=2.39.934-851ea18d"
+      src="/js/ui/client-invitation.js?v=2.39.935-242bde38"
       defer
     ></script>
-    <script src="/js/ui/hint-banner.js?v=2.39.934-851ea18d" defer></script>
-    <script src="/js/ui/settings-modal.js?v=2.39.934-851ea18d" defer></script>
-    <script src="/js/ui/error-states.js?v=2.39.934-851ea18d" defer></script>
-    <script src="/js/ui/success-toast.js?v=2.39.934-851ea18d" defer></script>
+    <script src="/js/ui/hint-banner.js?v=2.39.935-242bde38" defer></script>
+    <script src="/js/ui/settings-modal.js?v=2.39.935-242bde38" defer></script>
+    <script src="/js/ui/error-states.js?v=2.39.935-242bde38" defer></script>
+    <script src="/js/ui/success-toast.js?v=2.39.935-242bde38" defer></script>
     <script
-      src="/js/ui/notifications/notification-system.js?v=2.39.934-851ea18d"
+      src="/js/ui/notifications/notification-system.js?v=2.39.935-242bde38"
       defer
     ></script>
-    <script src="/js/network/csrf.js?v=2.39.934-851ea18d" defer></script>
-    <script src="/js/telegram-ready.js?v=2.39.934-851ea18d" defer></script>
-    <script src="/js/subscription-dialog.js?v=2.39.934-851ea18d" defer></script>
-    <script src="/dist/shared.bundle.js?v=2.39.934-851ea18d" defer></script>
-    <script src="/dist/controller.bundle.js?v=2.39.934-851ea18d" defer></script>
-    <script src="/js/subscription-badge.js?v=2.39.934-851ea18d" defer></script>
+    <script src="/js/network/csrf.js?v=2.39.935-242bde38" defer></script>
+    <script src="/js/telegram-ready.js?v=2.39.935-242bde38" defer></script>
+    <script src="/js/subscription-dialog.js?v=2.39.935-242bde38" defer></script>
+    <script src="/dist/shared.bundle.js?v=2.39.935-242bde38" defer></script>
+    <script src="/dist/controller.bundle.js?v=2.39.935-242bde38" defer></script>
+    <script src="/js/subscription-badge.js?v=2.39.935-242bde38" defer></script>
     <dialog id="inviteOptions" aria-labelledby="inviteOptionsTitle">
       <form method="dialog">
         <strong id="inviteOptionsTitle" data-i18n="desk.invite"
@@ -1698,12 +1732,6 @@
           rows="6"
           aria-labelledby="inviteLabel"
         ></textarea>
-        <input
-          id="view"
-          type="text"
-          readonly
-          data-i18n-attr="aria-label:desk.invite"
-        />
       </details>
       <button
         type="button"

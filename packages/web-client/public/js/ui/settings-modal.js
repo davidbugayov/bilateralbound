@@ -23,7 +23,7 @@
     const badge = document.getElementById('bb-sub-badge')
     presets.open = false
     if (compact.matches) {
-      document.getElementById('themeToggleBtn').after(presets)
+      content.prepend(presets)
       if (badge) content.append(badge)
       openBtn.before(heading)
     } else {

@@ -1,7 +1,10 @@
 :root {
   --night: #080f1e;
   --sky: url('/night-sky.svg?design=2');
-  --mint: #83f2d5;
+  --sky-blue: #91caff;
+  --brand-blue: #2252ad;
+  --brand-accent: var(--sky-blue);
+  --brand-ink: #0b2142;
   --glass: rgb(13 25 46 / 90%);
   --rim: rgb(186 219 255 / 19%);
 }
@@ -9,7 +12,7 @@
 body:not(.light-theme) {
   background: var(--night);
   color: #eef6ff;
-  accent-color: var(--mint);
+  accent-color: var(--sky-blue);
 }
 
 body:has(.main-wrap, .controller-layout)::before {
@@ -18,7 +21,6 @@ body:has(.main-wrap, .controller-layout)::before {
 
 body:not(.light-theme) .main-wrap {
   --mp-muted: #c1d1e5;
-  --link: var(--mint);
   --mp-surface: #101c31;
 }
 
@@ -32,15 +34,15 @@ body:not(.light-theme) .main-wrap {
 }
 
 body:not(.light-theme) .site-name::before {
-  color: var(--mint);
+  color: var(--sky-blue);
 }
 
 body:not(.light-theme) #deskInvite .copy-btn,
 .viewer-setup #viewerSetupConfirm,
 .viewer-container .unmute-btn {
-  background: var(--mint);
-  color: #09262a;
-  box-shadow: 0 6px 26px rgb(61 217 188 / 13%);
+  background: var(--sky-blue);
+  color: #0b2142;
+  box-shadow: 0 6px 26px rgb(67 143 255 / 13%);
 }
 
 .viewer-setup button:hover {
@@ -90,19 +92,19 @@ body:not(.light-theme)
 body:not(.light-theme)
   .controller-layout
   :is(#bbTimer, #curSid, .link-group__label) {
-  color: var(--mint);
+  color: var(--sky-blue);
 }
 
 body:not(.light-theme, [data-accent='mint'], [data-accent='plum'])
   #playPauseBtn:not(.playing, :disabled) {
-  background: var(--mint) !important;
-  color: #072829;
+  background: var(--sky-blue) !important;
+  color: #0b2142;
 }
 
 body.light-theme:not([data-accent='mint'], [data-accent='plum'])
   .controller-layout
   #playPauseBtn:not(.playing, :disabled) {
-  background: #14665e !important;
+  background: var(--brand-blue) !important;
   color: #fff;
 }
 
@@ -188,7 +190,7 @@ body
 #previewFsPanel .color-btn[aria-pressed='true']::after {
   content: '✓';
   color: white;
-  background: #08574f;
+  background: var(--brand-blue);
   border-radius: 50%;
   display: inline-block;
   vertical-align: middle;
@@ -201,8 +203,8 @@ body
 }
 
 .controller-layout .scene-choices .color-btn.active {
-  border-color: #31c9ae;
-  box-shadow: 0 0 0 1px #0e7869;
+  border-color: #65adff;
+  box-shadow: 0 0 0 1px var(--brand-blue);
 }
 
 .viewer-container
@@ -219,22 +221,22 @@ body
 
 .viewer-setup summary {
   font-weight: 600;
-  color: var(--mint);
+  color: var(--sky-blue);
 }
 
 body:not(.light-theme) .controller-layout .dir-btn.active,
 body:not(.light-theme) #presetControls .preset-card:hover {
-  border-color: var(--mint);
-  background: #12363f;
-  color: var(--mint);
+  border-color: var(--sky-blue);
+  background: #193660;
+  color: var(--sky-blue);
 }
 
 body:not(.light-theme, [data-accent='mint'], [data-accent='plum'])
   #deskTabs
   button[aria-pressed='true'] {
-  background: #12363f;
-  border-color: var(--mint);
-  color: var(--mint);
+  background: #193660;
+  border-color: var(--sky-blue);
+  color: var(--sky-blue);
 }
 
 @media (width > 900px), (orientation: landscape) and (height > 500px) {
@@ -268,11 +270,6 @@ body:not(.light-theme, [data-accent='mint'], [data-accent='plum'])
   .controller-right-col .dir-lbl {
     font-size: 0.75rem;
   }
-}
-
-body.light-theme #deskInvite #inviteShare {
-  color: white;
-  background: #14665e;
 }
 
 body.light-theme #deskInvite #viewerStatus.connected {
@@ -312,6 +309,8 @@ body:not(.light-theme) .controller-layout .session-stat-label {
 }
 
 body.light-theme {
+  --brand-accent: var(--brand-blue);
+  --brand-ink: white;
   --night: #f4f8fc;
   --sky: url('/night-sky.svg?design=2#morning');
 }
@@ -500,13 +499,13 @@ body.light-theme > header.controller-header {
 #previewFsPanel .fs-seg-btn:hover,
 #previewFsPanel .fs-seg-btn.active,
 #previewOverlay #fsPlayPauseBtn:not(.playing) {
-  background: var(--mint);
-  color: #09262a;
+  background: var(--sky-blue);
+  color: #0b2142;
 }
 
 #previewFsPanel #fsCurrentDirection {
   grid-column: 1 / -1;
-  color: var(--mint);
+  color: var(--sky-blue);
   font-size: 14px;
 }
 
@@ -516,7 +515,7 @@ body.light-theme > header.controller-header {
 #previewFullscreenCanvas[data-scene='morning']
   + #previewFsPanel
   [data-scene='morning'] {
-  border-color: #31c9ae;
+  border-color: #65adff;
 }
 
 .controller-layout .motion-icon {
@@ -541,9 +540,9 @@ body.light-theme > header.controller-header {
 }
 
 .light-theme .controller-layout .dir-btns .dir-btn.active {
-  color: #07574f;
-  border: 2px solid #14665e;
-  background: #d3f6eb;
+  color: #173e84;
+  border: 2px solid var(--brand-blue);
+  background: #deedff;
 }
 
 .controller-layout #currentDirectionDisplay {
@@ -551,11 +550,11 @@ body.light-theme > header.controller-header {
   font-size: 14px;
   text-align: end;
   font-weight: 600;
-  color: var(--mint);
+  color: var(--sky-blue);
 }
 
 .light-theme .controller-layout #currentDirectionDisplay {
-  color: #14665e;
+  color: var(--brand-blue);
 }
 
 body.light-theme #bbCounters :is(#bbTimer, #bbSets, #bbPasses) {
@@ -609,7 +608,7 @@ body.light-theme #bbCounters :is(#bbTimer, #bbSets, #bbPasses) {
 }
 
 #previewOverlay #fsSettings[aria-expanded='true'] {
-  color: var(--mint);
+  color: var(--sky-blue);
   border-color: currentcolor;
 }
 
@@ -655,11 +654,11 @@ body.light-theme #bbCounters :is(#bbTimer, #bbSets, #bbPasses) {
 #fsSpeed {
   min-width: 0;
   height: 44px;
-  accent-color: var(--mint);
+  accent-color: var(--sky-blue);
 }
 
 #fsSpeedValue {
-  color: var(--mint);
+  color: var(--sky-blue);
   font-variant-numeric: tabular-nums;
 }
 

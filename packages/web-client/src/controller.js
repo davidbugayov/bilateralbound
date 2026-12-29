@@ -114,7 +114,6 @@ _UISync.init(globalThis.components, {
   updatePlayPauseButton: _PlayPause.updatePlayPauseButton,
   updateDirectionButtons,
   updateDirectionDisplay,
-  updateViewerLinkVisualState: _ViewerStatus.updateLinkVisualState,
   updateViewerAudioIndicators: _ViewerStatus.updateAudioIndicators,
   disableBrainspottingDrag
 })
