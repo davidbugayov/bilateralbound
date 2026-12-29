@@ -242,18 +242,7 @@ function updateStatus(data) {
 function onStateUpdate(state) {
   if (state?.motion !== undefined || state?.infinityMotion !== undefined)
     linearPlayback?.setMotion(state.infinityMotion ?? state.motion)
-  if (
-    state &&
-    state.language &&
-    state.language !==
-      localStorage.getItem(
-        location.hostname.includes('emdrbilateral.ru')
-          ? 'emdr-language-ru'
-          : location.hostname.includes('emdrbilateral.online')
-            ? 'emdr-language-online'
-            : 'emdr-language'
-      )
-  ) {
+  if (state?.language && state.language !== globalThis.i18n?.currentLanguage) {
     onLanguageUpdate({ language: state.language })
   }
   if (physicsEngine && state) {
@@ -546,6 +535,9 @@ function setupEventListeners() {
       globalThis.i18n.applyTranslations()
     }
     updateFullscreenButton()
+    const connected = globalThis.__current?.controllerConnected
+    if (typeof connected === 'boolean')
+      updateStatus({ controllerConnected: connected })
   })
 
   document.addEventListener('keydown', (e) => {

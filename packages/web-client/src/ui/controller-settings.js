@@ -835,17 +835,14 @@ class ControllerSettingsManager {
 
       // Update sessionTimestamp span without destroying HTML structure
       const timestampEl = document.getElementById('sessionTimestamp')
-      if (timestampEl) {
-        const i18n = globalThis.i18n
-        const label =
-          i18n?.isReady &&
-          i18n.t('controller.sessionCreated') !== 'controller.sessionCreated'
-            ? i18n.t('controller.sessionCreated')
-            : 'Created: '
-        const dateStr = current?.createdAt
-          ? new Date(current.createdAt).toLocaleString()
-          : new Date().toLocaleString()
-        timestampEl.textContent = `${label}${dateStr}`
+      const i18n = globalThis.i18n
+      if (timestampEl && i18n?.isReady) {
+        const createdAt =
+          current?.createdAt ||
+          globalThis.__current?.sessionCreatedAt ||
+          Date.now()
+        const date = new Date(createdAt).toLocaleString(i18n.currentLanguage)
+        timestampEl.textContent = i18n.t('controller.sessionCreated') + date
       }
 
       // Update name in sessionInfo but keep sessionTimestamp span intact

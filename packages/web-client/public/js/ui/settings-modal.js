@@ -98,58 +98,25 @@
     if (e.key === 'Escape' && !modal.hasAttribute('hidden')) closeModal()
   })
 
-  // Per-domain storage key — same logic as i18n.js
-  function _storageKey() {
-    const h = location.hostname
-    if (h.indexOf('emdrbilateral.ru') !== -1) return 'emdr-language-ru'
-    if (h.indexOf('emdrbilateral.online') !== -1) return 'emdr-language-online'
-    return 'emdr-language'
-  }
-
-  // Language buttons
-  function detectCurrentLang() {
-    try {
-      const p = new URLSearchParams(location.search).get('lang')
-      if (p) return p
-    } catch (_) {
-      /* ignore */
-    }
-    return (
-      localStorage.getItem(_storageKey()) ||
-      navigator.language.split('-')[0] ||
-      'en'
-    )
-  }
-
   function updateLangActive() {
-    const cur = detectCurrentLang()
-    langBtns.forEach(function (b) {
-      b.classList.toggle('active', b.dataset.lang === cur)
+    const current = document.documentElement.lang
+    langBtns.forEach((button) => {
+      button.classList.toggle('active', button.dataset.lang === current)
     })
   }
 
-  langBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      const lang = btn.dataset.lang
-      try {
-        localStorage.setItem(_storageKey(), lang)
-      } catch (_) {
-        /* ignore */
-      }
-      try {
-        const url = new URL(location.href)
-        url.searchParams.set('lang', lang)
-        history.replaceState({}, '', url)
-      } catch (_) {
-        /* ignore */
-      }
-      if (globalThis.i18n && globalThis.i18n.changeLanguage) {
-        globalThis.i18n.changeLanguage(lang)
-      }
-      updateLangActive()
+  for (const button of langBtns) {
+    button.addEventListener('click', async () => {
+      const lang = button.dataset.lang
+      if (!(await globalThis.i18n.changeLanguage(lang))) return
+      const url = new URL(location.href)
+      url.searchParams.set('lang', lang)
+      history.replaceState({}, '', url)
     })
-  })
+  }
 
+  globalThis.addEventListener('i18nLanguageChanged', updateLangActive)
+  globalThis.addEventListener('i18nReady', updateLangActive)
   updateLangActive()
 
   // Expose openModal for external callers

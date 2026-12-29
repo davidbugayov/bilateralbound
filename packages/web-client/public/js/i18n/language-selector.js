@@ -43,7 +43,9 @@ const LanguageSelector = (function () {
       return
     }
 
-    updateCurrentLanguage(detectCurrentLanguage())
+    updateCurrentLanguage(
+      globalThis.i18n?.currentLanguage || detectCurrentLanguage()
+    )
     let pendingLanguage
     const i18n = globalThis.i18n
     if (i18n?.ready && !i18n.isReady) {
@@ -268,8 +270,11 @@ const LanguageSelector = (function () {
     return false
   }
 
-  function changeLanguage(lang) {
-    if (!supportedLanguages.has(lang)) {
+  async function changeLanguage(lang) {
+    if (!supportedLanguages.has(lang)) return
+    const applied = await safeSetI18nLanguage(lang)
+    if (!applied) {
+      updateCurrentLanguage(globalThis.i18n.currentLanguage)
       return
     }
 
@@ -284,20 +289,6 @@ const LanguageSelector = (function () {
       guide.href = href
       guide.textContent = label
     }
-
-    // Обновляем i18n - это автоматически обновит все элементы с data-i18n
-    safeSetI18nLanguage(lang)
-      .then((ok) => {
-        if (ok) {
-          // Обновляем title страницы
-          if (globalThis.i18n?.t) {
-            document.title = globalThis.i18n.t('home.title')
-          }
-        }
-      })
-      .catch(() => {
-        // Silently fail
-      })
 
     // Обновляем URL
     const url = new URL(globalThis.location.href)

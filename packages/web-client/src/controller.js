@@ -439,12 +439,11 @@ async function initializeDOMElements(sessionId) {
   if (curSidEl) {
     curSidEl.textContent = sessionId
   }
-  const sessionTimestampEl = document.getElementById('sessionTimestamp')
-  if (sessionTimestampEl) {
-    // Use English "Created:" label initially, will be updated with i18n when ready
-    const label = 'Created: '
-    sessionTimestampEl.textContent = `${label}${new Date().toLocaleString()}`
-  }
+  globalThis.i18n.ready(updateSessionTimestampDisplay)
+  globalThis.addEventListener(
+    'i18nLanguageChanged',
+    updateSessionTimestampDisplay
+  )
   const viewerStatusEl = document.getElementById('viewerStatus')
   if (viewerStatusEl) {
     viewerStatusEl.textContent =
@@ -470,12 +469,10 @@ function updateSessionTimestampDisplay() {
   const timestampEl = document.getElementById('sessionTimestamp')
   if (!timestampEl) return
   const i18n = globalThis.i18n
-  const label =
-    i18n?.isReady &&
-    i18n.t('controller.sessionCreated') !== 'controller.sessionCreated'
-      ? i18n.t('controller.sessionCreated')
-      : 'Created: '
-  timestampEl.textContent = `${label}${new Date().toLocaleString()}`
+  if (!i18n?.isReady) return
+  const createdAt = globalThis.__current?.sessionCreatedAt || Date.now()
+  const date = new Date(createdAt).toLocaleString(i18n.currentLanguage)
+  timestampEl.textContent = i18n.t('controller.sessionCreated') + date
 }
 /**
  * Современная инициализация RealtimeClient (WebSocket по умолчанию)
@@ -546,6 +543,18 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
       viewerSetupConfirmed?.classList.remove('hidden')
     }
   })
+  function syncSessionLanguage() {
+    const language = globalThis.i18n?.currentLanguage
+    if (!language || !sessionId) return
+    globalThis
+      .csrfFetch(`/api/session/${sessionId}/language`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language })
+      })
+      .catch(() => {})
+  }
+  globalThis.addEventListener('i18nLanguageChanged', syncSessionLanguage)
   wsClient.on('open', (event) => {
     _Notifications.clearCriticalError()
     startSyncMonitor()
@@ -562,23 +571,7 @@ function setupWebSocketEventHandlers(wsClient, logger, sessionId) {
       }, 5000)
     }
     updateConnectionStatus(true)
-    // Sync current language to session so viewer gets the same locale
-    const _langKey = (() => {
-      const h = location.hostname
-      if (h.includes('emdrbilateral.ru')) return 'emdr-language-ru'
-      if (h.includes('emdrbilateral.online')) return 'emdr-language-online'
-      return 'emdr-language'
-    })()
-    const currentLang = localStorage.getItem(_langKey)
-    if (currentLang && sessionId) {
-      globalThis
-        .csrfFetch(`/api/session/${sessionId}/language`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ language: currentLang })
-        })
-        .catch(() => {})
-    }
+    syncSessionLanguage()
     if (event?.isReconnection) {
       safeSend('request_state_sync', {
         timestamp: Date.now(),

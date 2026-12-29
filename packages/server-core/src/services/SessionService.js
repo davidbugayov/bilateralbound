@@ -52,8 +52,8 @@ class SessionService {
    * @param {Object} ballState - Initial ball state
    * @returns {Promise<Object>} Created session
    */
-  async createSession(ballState = {}, { synthetic = false } = {}) {
-    const session = await this.repo.create({ ballState })
+  async createSession(ballState = {}, { synthetic = false, language } = {}) {
+    const session = await this.repo.create({ ballState, language })
     if (!session) throw new Error('Session capacity reached')
     this.physics.initializeEngine(session)
     this.analytics.recordSessionCreated(session.id, synthetic)
@@ -67,9 +67,16 @@ class SessionService {
    * @param {Object} ballState
    * @returns {Object|null}
    */
-  findOrCreateSession(sessionId, ballState = {}, { synthetic = false } = {}) {
+  findOrCreateSession(
+    sessionId,
+    ballState = {},
+    { synthetic = false, language } = {}
+  ) {
     const alreadyExists = !!this.repo.findById(sessionId)
-    const session = this.repo.findOrCreateById(sessionId, { ballState })
+    const session = this.repo.findOrCreateById(sessionId, {
+      ballState,
+      language
+    })
     if (!session) {
       return null
     }

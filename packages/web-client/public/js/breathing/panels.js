@@ -602,7 +602,7 @@ function practicePanels(ctx) {
     return res.json()
   }
   async function emdr() {
-    const { sessionId } = await post('/api/session', {})
+    const { sessionId } = await post('/api/session', { language: lang })
     if (panel.dataset.view !== 'emdr') return
     const viewer = location.origin + '/s/' + sessionId + '?lang=' + lang
     for (const [title, url] of [

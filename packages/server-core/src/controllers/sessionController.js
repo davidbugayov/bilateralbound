@@ -1,6 +1,7 @@
 'use strict'
 const { isSynthetic } = require('../services/acquisition')
 
+const { SUPPORTED_LANGS } = require('../services/LocalizationService')
 const backgrounds = require('@emdr/shared/session-backgrounds')
 const ValidationUtils = require('../utils/validation')
 const { clearStateCache } = require('../network/middleware')
@@ -10,7 +11,7 @@ function registerSessionRoutes(
   sessionService,
   apiCache,
   analytics,
-  { requireSession, logger },
+  { requireSession, logger, localizationService },
   access
 ) {
   // Health check (from expressApp L466-474)
@@ -77,6 +78,16 @@ function registerSessionRoutes(
     return res.sendStatus(204)
   })
 
+  function sessionOptions(req) {
+    const language = req.body?.language
+    return {
+      synthetic: isSynthetic(req),
+      language: SUPPORTED_LANGS.includes(language)
+        ? language
+        : localizationService.detectLanguage(req)
+    }
+  }
+
   // Create session (from expressApp L686-699)
   app.post('/api/session', async (req, res) => {
     try {
@@ -86,9 +97,10 @@ function registerSessionRoutes(
       if (!initial.colorBg && req.body?.theme === 'light') {
         initial.colorBg = backgrounds.morning
       }
-      const session = await sessionService.createSession(initial, {
-        synthetic: isSynthetic(req)
-      })
+      const session = await sessionService.createSession(
+        initial,
+        sessionOptions(req)
+      )
       const key = visitKey(req)
       if (key)
         analytics.recordVisit(
@@ -135,7 +147,7 @@ function registerSessionRoutes(
       const session = sessionService.findOrCreateSession(
         sessionId,
         {},
-        { synthetic: isSynthetic(req) }
+        sessionOptions(req)
       )
       if (!session) {
         return res

@@ -8,6 +8,10 @@ const practices = require('./practiceGuides')
 const practiceCopy = require('../../../web-client/src/i18n/practice.json')
 const SUPPORTED_LANGS = ['en', 'ru', 'de', 'es', 'fr', 'pt', 'ja', 'zh']
 
+const firstPaint = fs.readFileSync(
+  path.join(__dirname, '../../../web-client/src/i18n/first-paint.js'),
+  'utf8'
+)
 const viewerMetaMap = [
   { isTitle: true, key: 'viewer.title' },
   { attr: 'name', attrValue: 'description', key: 'viewer.description' },
@@ -124,7 +128,11 @@ class LocalizationService {
    * @returns {string} Localized HTML with canonical/hreflang injected
    */
   getLocalizedHtml(type, req, session) {
-    const lang = this.detectLanguage(req, session)
+    const lang = this.detectLanguage(
+      req,
+      type === 'viewer' ? session : null,
+      session?.language
+    )
     let html =
       this._htmlCache.get(`${type}_${lang}`) ||
       this._htmlCache.get(`${type}_en`)
@@ -182,12 +190,12 @@ class LocalizationService {
   }
 
   /**
-   * Detects language from request: ?lang= > session.language > domain > 'en'
+   * The viewer follows the session. Other pages prefer the local language choice.
    * @param {Object} req - Express request object
    * @param {Object|null} session - Session object
    * @returns {string} Language code
    */
-  detectLanguage(req, session) {
+  detectLanguage(req, session, fallback) {
     // 1. Explicit query param
     const queryLang = req.query.lang
     if (queryLang && SUPPORTED_LANGS.includes(queryLang)) return queryLang
@@ -195,6 +203,10 @@ class LocalizationService {
     // 2. Session language (set by controller)
     if (session?.language && SUPPORTED_LANGS.includes(session.language))
       return session.language
+
+    const saved = req.cookies?.bb_lang
+    if (SUPPORTED_LANGS.includes(saved)) return saved
+    if (SUPPORTED_LANGS.includes(fallback)) return fallback
 
     // 3. Domain-based: .ru → ru, everything else → en
     const host = req.get('host') || ''
@@ -301,6 +313,25 @@ class LocalizationService {
         continue
       }
 
+      const attributes = attrs.match(/data-i18n-attr="([^"]+)"/)?.[1]
+      if (attributes) {
+        for (const pair of attributes.split(';')) {
+          const [name, key] = pair.trim().split(':')
+          if (!['placeholder', 'aria-label', 'title'].includes(name) || !key)
+            continue
+          const prefix = ' ' + name + '="'
+          const start = m[0].replace(/\s/g, ' ').indexOf(prefix)
+          if (start === -1) continue
+          const innerStart = m.index + start + prefix.length
+          candidates.push({
+            innerStart,
+            innerEnd: html.indexOf('"', innerStart),
+            key,
+            attribute: true
+          })
+        }
+      }
+
       if (VOID_TAGS.has(tag) || selfClosing) continue
 
       const di18n = attrs.match(/data-i18n="([^"]*)"/)
@@ -320,7 +351,13 @@ class LocalizationService {
       if (c.innerStart < cursor) continue
       const value = this._getLocaleValue(locale, c.key)
       if (typeof value === 'string' && value.length > 0) {
-        out += html.slice(cursor, c.innerStart) + value
+        const text = c.attribute
+          ? value
+              .replaceAll('&', '&amp;')
+              .replaceAll('"', '&quot;')
+              .replaceAll('<', '&lt;')
+          : value
+        out += html.slice(cursor, c.innerStart) + text
         cursor = c.innerEnd
       }
     }
@@ -381,6 +418,13 @@ class LocalizationService {
 
     // Localize body content (elements with data-i18n attributes)
     result = this._localizeContent(result, locale)
+    result = result.replace(
+      '<span id="currentLanguageLabel">English</span>',
+      () =>
+        '<span id="currentLanguageLabel">' +
+        locale.common.lang[lang] +
+        '</span>'
+    )
     if (metaMap === staticMetaMaps['breathing.html']) {
       const labels = JSON.stringify({
         ...locale.breathing,
@@ -714,23 +758,34 @@ class LocalizationService {
     // Build per-language HTML cache
     for (const lang of SUPPORTED_LANGS) {
       const locale = this._locales.get(lang) || this._locales.get('en')
-      this._htmlCache.set(
-        `viewer_${lang}`,
-        this._localizeHtml(cachedViewerHtml, lang, locale, viewerMetaMap)
-      )
-      this._htmlCache.set(
-        `controller_${lang}`,
-        this._localizeHtml(
-          cachedControllerHtml,
-          lang,
-          locale,
-          controllerMetaMap
+      // Dynamic controls need their labels before the first network round trip.
+      const copy = { ...locale }
+      for (const section of ['privacy', 'offer', 'about']) delete copy[section]
+      const { nav, bot, meditations } = locale.breathing
+      copy.breathing = { nav, bot, meditations }
+      const dictionary = JSON.stringify(copy).replaceAll('<', '\\u003c')
+      for (const [type, source, meta] of [
+        ['viewer', cachedViewerHtml, viewerMetaMap],
+        ['controller', cachedControllerHtml, controllerMetaMap],
+        ['index', cachedIndexHtml, indexMetaMap]
+      ]) {
+        let html = this._localizeHtml(source, lang, locale, meta)
+        if (type !== 'viewer') {
+          html = html.replace(
+            '<meta charset="utf-8" />',
+            (charset) =>
+              `${charset}<script data-languages="${SUPPORTED_LANGS.join(',')}">${firstPaint}</script>`
+          )
+        }
+        this._htmlCache.set(
+          type + '_' + lang,
+          html.replace(
+            '</body>',
+            () =>
+              `<script id="initial-i18n" type="application/json" lang="${lang}">${dictionary}</script></body>`
+          )
         )
-      )
-      this._htmlCache.set(
-        `index_${lang}`,
-        this._localizeHtml(cachedIndexHtml, lang, locale, indexMetaMap)
-      )
+      }
     }
   }
 }

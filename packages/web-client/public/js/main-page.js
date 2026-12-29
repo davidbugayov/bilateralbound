@@ -55,6 +55,7 @@ void (function () {
         method: 'POST',
         body: JSON.stringify({
           colorBg,
+          language: document.documentElement.lang,
           theme: document.body.classList.contains('light-theme')
             ? 'light'
             : 'dark'
@@ -224,7 +225,10 @@ void (function () {
 
       // Send proofCustomId if we have a linked subscription — allows auto-linking new IDs
       const proofCustomId = localStorage.getItem('subscriptionProofId') || null
-      const body = proofCustomId ? JSON.stringify({ proofCustomId }) : '{}'
+      const body = JSON.stringify({
+        language: document.documentElement.lang,
+        proofCustomId: proofCustomId || undefined
+      })
       const response = await globalThis.csrfFetch(
         '/api/session/' + clientId + '/reserve',
         {

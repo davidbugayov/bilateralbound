@@ -36,6 +36,11 @@
       this._readyCallbacks.push(callback)
     },
 
+    _updateDocumentLanguage() {
+      document.documentElement.lang = this.currentLanguage
+      document.documentElement.dataset.lang = this.currentLanguage
+    },
+
     _notifyReady() {
       // Remove ALL anti-flash cloak elements (lang-preload.js creates one,
       // and privacy/offer HTML pages also have an inline style).
@@ -74,18 +79,18 @@
      * Initialize i18n system
      */
     init: async function () {
-      this.detectLanguage()
+      const initial = document.getElementById('initial-i18n')
+      this.detectLanguage(initial?.lang)
+      if (initial) {
+        this.translations[initial.lang] = JSON.parse(initial.textContent)
+      }
       if (typeof globalThis !== 'undefined' && globalThis.debugLog) {
         globalThis.debugLog('[i18n] Detected language:', this.currentLanguage)
       }
 
-      // Update document language immediately
-      if (typeof document !== 'undefined') {
-        document.documentElement.lang = this.currentLanguage
-        document.documentElement.dataset.lang = this.currentLanguage
-      }
-
-      await this.loadTranslations()
+      const loaded = await this.loadTranslations(this.currentLanguage)
+      if (!loaded && initial) this.currentLanguage = initial.lang
+      this._updateDocumentLanguage()
       if (typeof globalThis !== 'undefined' && globalThis.debugLog) {
         globalThis.debugLog(
           '[i18n] Translations loaded:',
@@ -124,7 +129,12 @@
     /**
      * Detect language from multiple sources
      */
-    detectLanguage: function () {
+    detectLanguage: function (rendered) {
+      // A viewer follows the session without changing this browser's own preference.
+      if (rendered && globalThis.location.pathname.startsWith('/s/')) {
+        this.currentLanguage = rendered
+        return
+      }
       // 1. Check URL parameter (highest priority)
       const params = new URLSearchParams(
         typeof globalThis !== 'undefined' &&
@@ -145,6 +155,12 @@
       const savedLang = this._getPersistedLanguage()
       if (savedLang && this.supportedLanguages.includes(savedLang)) {
         this.currentLanguage = savedLang
+        this._persistLanguage(savedLang)
+        return
+      }
+
+      if (rendered) {
+        this.currentLanguage = rendered
         return
       }
 
@@ -192,7 +208,8 @@
           ? globalThis.location.hostname
           : ''
       if (hostname.includes('emdrbilateral.ru')) return 'emdr-language-ru'
-      if (hostname.includes('emdrbilateral.online')) return 'emdr-language-online'
+      if (hostname.includes('emdrbilateral.online'))
+        return 'emdr-language-online'
       return 'emdr-language'
     },
 
@@ -215,6 +232,18 @@
      * @private
      */
     _persistLanguage: function (lang) {
+      if (globalThis.location?.pathname.startsWith('/s/')) return
+      try {
+        if (!document.cookie.split('; ').includes('bb_lang=' + lang)) {
+          document.cookie =
+            'bb_lang=' +
+            lang +
+            '; Path=/; Max-Age=31536000; SameSite=Lax' +
+            (globalThis.location.protocol === 'https:' ? '; Secure' : '')
+        }
+      } catch {
+        // Storage policies may block cookies independently of localStorage.
+      }
       try {
         localStorage.setItem(this._getStorageKey(), lang)
       } catch (_e) {
@@ -222,54 +251,15 @@
       }
     },
 
-    /**
-     * Load translations from server.
-     * Language is captured at call time to avoid a race condition where
-     * currentLanguage changes during the async fetch, which would cause
-     * translations for one language to be stored under a different key.
-     */
-    loadTranslations: async function () {
-      // Capture language now — currentLanguage may change while we await the fetch
-      const lang = this.currentLanguage
+    async loadTranslations(lang) {
+      if (this.translations[lang]) return true
       try {
-        const url = `/locales/${lang}/common.json`
-        if (typeof globalThis !== 'undefined' && globalThis.debugLog) {
-          globalThis.debugLog('[i18n] Loading translations from:', url)
-        }
-        const response = await fetch(url)
-        if (!response.ok) {
-          // Log and trigger fallback without throwing (avoids throw-caught-locally lint warning)
-          if (typeof globalThis !== 'undefined' && globalThis.debugError) {
-            globalThis.debugError(
-              `[i18n] Failed to load translations: ${response.statusText}`
-            )
-          }
-          // If not English, switch to en and retry
-          if (lang !== 'en') {
-            this.currentLanguage = 'en'
-            return await this.loadTranslations()
-          }
-          return false
-        }
+        const response = await fetch('/locales/' + lang + '/common.json')
+        if (!response.ok) return false
         this.translations[lang] = await response.json()
-        if (typeof globalThis !== 'undefined' && globalThis.debugLog) {
-          globalThis.debugLog(
-            '[i18n] Successfully loaded translations for:',
-            lang
-          )
-        }
         return true
       } catch (error) {
-        if (typeof globalThis !== 'undefined' && globalThis.debugError) {
-          globalThis.debugError(
-            `[i18n] Failed to load translations: ${error?.message || error}`
-          )
-        }
-        // Fallback: load English if current language fails
-        if (lang !== 'en') {
-          this.currentLanguage = 'en'
-          return await this.loadTranslations()
-        }
+        globalThis.debugError?.('[i18n] Failed to load translations:', error)
         return false
       }
     },
@@ -278,8 +268,7 @@
      * Get translation by key with dot notation
      */
     t: function (key, options = {}) {
-      // If not ready yet, return key without warning (during initialization)
-      if (!this.isReady) {
+      if (!this.translations[this.currentLanguage]) {
         return key
       }
 
@@ -309,7 +298,9 @@
       // Auto-inject VERSION from meta tag if placeholder exists
       if (typeof value === 'string' && value.includes('{{VERSION}}')) {
         const versionMeta = document.querySelector('meta[name="version"]')
-        const version = versionMeta ? versionMeta.getAttribute('content') : 'dev'
+        const version = versionMeta
+          ? versionMeta.getAttribute('content')
+          : 'dev'
         options.VERSION = `v${version}`
       }
 
@@ -343,21 +334,14 @@
         }
         return false
       }
+      // Keep the current dictionary active until the latest choice is ready.
+      this.pendingLanguage = lang
+      if (!(await this.loadTranslations(lang)) || this.pendingLanguage !== lang)
+        return false
       this.currentLanguage = lang
       this._persistLanguage(lang)
-
-      // Update document language immediately for accessibility
       if (typeof document !== 'undefined') {
-        document.documentElement.lang = lang
-        document.documentElement.dataset.lang = lang
-      }
-
-      // Attempt to load translations; do not throw on failure, just return boolean
-      const ok = await this.loadTranslations()
-      if (ok) {
-        this.applyTranslations()
-      } else {
-        // If translations failed to load, still try to apply whatever is available
+        this._updateDocumentLanguage()
         this.applyTranslations()
       }
 
@@ -381,7 +365,7 @@
         }
       }
 
-      return !!ok
+      return true
     },
 
     /**

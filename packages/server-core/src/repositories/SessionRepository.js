@@ -102,7 +102,7 @@ class SessionRepository {
       controllerConnected: false,
       viewerConnected: false,
       viewerScreenSize: null,
-      language: 'en', // Язык сессии (синхронизируется между контроллером и вьювером)
+      language: sessionData.language || 'en',
       createdAt: Date.now(),
       lastActivity: Date.now(),
       lastStateUpdate: Date.now(), // Время последнего обновления состояния (для детекции неактивности)

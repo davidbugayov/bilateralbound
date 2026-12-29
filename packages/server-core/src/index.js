@@ -144,7 +144,14 @@ app.use('/api/', (req, res, next) => {
 // which registers its own middleware during registerPlugins().
 
 const access = configureAccess(subscriptionService, telegramAuthService)
-registerSessionRoutes(app, sessionService, apiCache, analytics, mw, access)
+registerSessionRoutes(
+  app,
+  sessionService,
+  apiCache,
+  analytics,
+  { ...mw, localizationService },
+  access
+)
 let reminders
 if (telegramBot) {
   const { PracticeReminders } = require('./services/PracticeReminders')

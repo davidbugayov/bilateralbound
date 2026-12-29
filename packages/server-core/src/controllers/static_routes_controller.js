@@ -301,7 +301,10 @@ function registerStaticRoutes(
     const session = sessionService.findOrCreateSession(
       sessionId,
       {},
-      { synthetic: isSynthetic(req) }
+      {
+        synthetic: isSynthetic(req),
+        language: localizationService.detectLanguage(req)
+      }
     )
     let html = localizationService.getLocalizedHtml('viewer', req, session)
     html = await applyAccess(req, res, sessionId, html)
@@ -327,7 +330,10 @@ function registerStaticRoutes(
     const session = sessionService.findOrCreateSession(
       sessionId,
       {},
-      { synthetic: isSynthetic(req) }
+      {
+        synthetic: isSynthetic(req),
+        language: localizationService.detectLanguage(req)
+      }
     )
     let html = localizationService.getLocalizedHtml('controller', req, session)
     html = await applyAccess(req, res, sessionId, html)
