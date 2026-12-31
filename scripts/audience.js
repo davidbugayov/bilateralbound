@@ -47,11 +47,13 @@ function report(sites, from, to) {
       : '—'
   return results
 }
-function entryReport(sites, from, to) {
+function entryReport(sites, from, to, byPage = false) {
   const rows = []
   for (const [domain, stats] of Object.entries(sites)) {
     const groups = new Map()
-    for (const [day, sources] of Object.entries(stats.entriesByDay || {})) {
+    for (const [day, sources] of Object.entries(
+      (byPage ? stats.pagesByDay : stats.entriesByDay) || {}
+    )) {
       if (day < from || day > to) continue
       for (const [source, data] of Object.entries(sources)) {
         if (!groups.has(source)) groups.set(source, {})
@@ -63,6 +65,7 @@ function entryReport(sites, from, to) {
       const stages = [
         'visits',
         'home',
+        ...(byPage ? ['trial'] : []),
         'created',
         'copied',
         'qrShown',
@@ -71,9 +74,10 @@ function entryReport(sites, from, to) {
         'started',
         'confirmed'
       ]
+      const [path, lang, layout, channel] = source.split('|')
       rows.push({
         domain,
-        source,
+        ...(byPage ? { path, lang, layout, source: channel } : { source }),
         ...Object.fromEntries(stages.map((k) => [k, row[k] || 0])),
         startRate: row.visits
           ? ((100 * (row.started || 0)) / row.visits).toFixed(1) + '%'
@@ -223,7 +227,7 @@ if (require.main === module) {
     const cmd =
       'curl -fsS --max-time 8 http://localhost:' +
       port +
-      '/api/analytics | python3 -c \'import json,sys;r=json.load(sys.stdin);print(json.dumps({k:r.get(k,{}) for k in ("entriesByDay","excludedByDay","channelsByDay","aiByDay","audienceByDay","funnelByCreationDay","setupByCreationDay")}))\''
+      '/api/analytics | python3 -c \'import json,sys;r=json.load(sys.stdin);print(json.dumps({k:r.get(k,{}) for k in ("entriesByDay","pagesByDay","excludedByDay","channelsByDay","aiByDay","audienceByDay","funnelByCreationDay","setupByCreationDay")}))\''
     sites[domain] = JSON.parse(
       execFileSync('ssh', ['-o', 'BatchMode=yes', 'vps', cmd], {
         encoding: 'utf8'
@@ -288,6 +292,10 @@ if (require.main === module) {
     'Первый источник на публичных страницах. home — дошли до главной. Действия приглашения могут пересекаться.'
   )
   console.table(entryReport(sites, from, to))
+  console.log(
+    'Страница входа. trial — ручной запуск проверки без создания сессии, started — парный запуск.'
+  )
+  console.table(entryReport(sites, from, to, true))
   console.log(
     'ИИ — визиты с согласием на публичных страницах по первому источнику. Старт требует подключения обеих сторон. Ноль визитов означает отсутствие зарегистрированных переходов.'
   )

@@ -1,4 +1,5 @@
 'use strict'
+const trial = require('../services/trial')
 const copy = require('../../../web-client/src/i18n/discovery.json')
 const faq = require('../../../web-client/src/i18n/answer-guides.json')
 const { siteUrl } = require('../services/bot-translations')
@@ -79,19 +80,25 @@ function register(app) {
 <link rel="canonical" href="${canonical}">
 ${[...languages, 'x-default'].map((lang) => `<link rel="alternate" hreflang="${lang}" href="${url(lang === 'x-default' ? 'en' : lang, i)}">`).join('\n')}
 <link rel="stylesheet" href="/css/legal-page.css?v=${require('../../package.json').version}"><script type="application/ld+json">${JSON.stringify(meta).replaceAll('<', '\\u003c')}</script>
-${analytics(l)}</head><body><main class="container">
+${analytics(l)}${trial.assets()}</head><body><main class="container">
 <a href="${home}">BilateralBound</a>
 <h1>${esc(topic.title)}</h1>
 ${topic.contact ? `<h2><a href="${developer.url}">${developer.name}</a></h2>` : ''}
 <p>${esc(topic.lead)}</p>
+${trial.preview(l, i === 0 ? 'audio' : 'guide')}
 ${topic.detail ? `<p>${esc(topic.detail)}</p><h2>${esc(faq[l][4])}</h2><p>${esc(faq[l][5])}</p>` : ''}
 ${topic.options ? providers.map(([name, href], j) => `<h2><a href="${j ? href : home}">${name}</a></h2><p>${esc(topic.options[j])}</p>`).join('') : ''}
 ${topic.contact ? `<p><a href="mailto:davidbugayov@ya.ru">${esc(topic.contact)}</a></p>` : ''}
-<p><a class="start" href="${home}">${esc(faq[l][6])} →</a></p>
+<p><a class="start" href="${home}#createSessionBtn">${trial.words[l].create} →</a></p>
 <hr><p><a href="/emdr-faq/${l}">${esc(faq[l][0])}</a></p>${links(l, i)}
 <footer>${languages.map((lang) => `<a lang="${lang}" href="${url(lang, i)}">${lang.toUpperCase()}</a>`).join(' · ')}</footer>
 </main></body></html>`)
       })
     })
 }
-module.exports = { register, links, listing }
+module.exports = {
+  register,
+  links,
+  listing,
+  paths: languages.flatMap((l) => slugs.map((_, i) => path(l, i)))
+}

@@ -253,3 +253,29 @@ test('search landings keep the original channel through home', () => {
   )
   assert.doesNotMatch(JSON.stringify([...first.store]), /private/)
 })
+
+test('page attribution carries no query, fragment or private URL', () => {
+  const hostname = 'emdrbilateral.online'
+  const first = run(hostname, 'accepted', '', {
+    location: {
+      hostname,
+      pathname: '/emdr/en/light-bar',
+      search: '?token=private',
+      hash: '#private'
+    },
+    document: { documentElement: { lang: 'en' } },
+    matchMedia: () => ({ matches: true })
+  })
+  const next = run(hostname, 'accepted', '', {
+    sessionStorage: first.context.sessionStorage
+  })
+  assert.equal(
+    next.context.bbVisitHeaders()['X-BB-Page'],
+    '/emdr/en/light-bar|en|narrow'
+  )
+  assert.doesNotMatch(JSON.stringify([...first.store]), /private/)
+  assert.deepEqual(
+    Object.keys(run(hostname, 'declined').context.bbVisitHeaders()),
+    []
+  )
+})

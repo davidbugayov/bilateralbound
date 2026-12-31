@@ -47,7 +47,7 @@ async function run() {
         '../../packages/web-client/public/locales/' + lang + '/common.json'
       )
       assert.deepEqual(
-        await page.$$eval('.hero button', (buttons) =>
+        await page.$$eval('.hero-actions button', (buttons) =>
           buttons.map((btn) => btn.textContent.trim())
         ),
         [locale.home.createSession]
@@ -58,7 +58,10 @@ async function run() {
         ),
         Object.values(locale.steps)
       )
-      assert.equal(await page.$('.hero details, .hero input'), null)
+      assert.equal(
+        await page.$('.hero-actions details, .hero-actions input'),
+        null
+      )
       for (const width of [360, 1280]) {
         await page.setViewport({ width, height: 820 })
         const motion = await page.$eval('.demo-scene i', (ball) => {

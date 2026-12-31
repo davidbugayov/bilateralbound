@@ -2,6 +2,7 @@
 'use strict'
 
 const path = require('node:path')
+const trial = require('./trial')
 const fs = require('node:fs')
 
 const practices = require('./practiceGuides')
@@ -770,6 +771,11 @@ class LocalizationService {
         ['index', cachedIndexHtml, indexMetaMap]
       ]) {
         let html = this._localizeHtml(source, lang, locale, meta)
+        if (type === 'index') {
+          html = html
+            .replace('</head>', () => trial.assets() + '</head>')
+            .replace('<!-- trial -->', () => trial.preview(lang, 'home'))
+        }
         if (type !== 'viewer') {
           html = html.replace(
             '<meta charset="utf-8" />',

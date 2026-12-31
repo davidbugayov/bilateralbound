@@ -1,4 +1,5 @@
 'use strict'
+const trial = require('../services/trial')
 const guideAnalytics = require('../services/guideAnalytics')
 
 const domain = 'https://emdrbilateral.online'
@@ -31,9 +32,9 @@ const guides = [
     slug: 'emdr-ball',
     alternate: 'pelota-emdr',
     label: 'EMDR ball',
-    title: 'Free EMDR ball online with therapist controls',
+    title: 'Free EMDR moving ball with speed and direction controls',
     description:
-      'Open an adjustable EMDR ball in a browser. Share a client link and control the dot’s speed, size, colour and direction from your phone or computer.',
+      'Try the moving dot on your phone or computer without signing up. Adjust speed, direction and colour, then create a free EMDR session with a private client link.',
     intro:
       'BilateralBound puts a moving dot on the client’s screen and a smaller preview on yours. You can use a phone as the controller while the client watches on a larger display.',
     question: 'How do I check what the client sees?',
@@ -52,7 +53,7 @@ const guides = [
     ],
     alternate: 'estimulacion-bilateral-online',
     label: 'Bilateral stimulation online',
-    title: 'Bilateral stimulation website for online EMDR sessions',
+    title: 'Online bilateral stimulation tool for EMDR sessions',
     description:
       'Set up visual bilateral stimulation and optional alternating audio in two browsers. Start free with a link, no client account or installation needed.',
     intro:
@@ -95,9 +96,9 @@ const guides = [
     ],
     alternate: 'emdr-ball',
     label: 'Pelota EMDR online',
-    title: 'Pelota EMDR online para terapeutas',
+    title: 'Pelota EMDR online gratis para terapeutas',
     description:
-      'Prueba la pelota de estimulación bilateral en otra pestaña. Aprende a ajustar el recorrido, el tamaño y el contraste antes de compartir el enlace con tu cliente.',
+      'Prueba la pelota de estimulación bilateral sin registro. Ajusta la velocidad, el color y la dirección desde el móvil o el ordenador y crea una sesión por enlace.',
     intro:
       'La pelota se mueve en la pantalla del cliente. Desde tu panel puedes cambiar la velocidad y la dirección sin compartir la pantalla de la videollamada.',
     question: '¿Cómo pruebo la pelota en un solo dispositivo?',
@@ -212,11 +213,7 @@ function register(app) {
           )
           .join('') +
         `<link rel="alternate" hreflang="x-default" href="${domain}/${englishSlug}">`
-      const start = ru
-        ? 'Открыть бесплатный тренажёр'
-        : es
-          ? 'Abrir la herramienta gratuita'
-          : 'Open the free tool'
+      const start = trial.words[lang].create
       const plan = ru
         ? 'Обычные сессии бесплатны и доступны без регистрации. Подписка позволяет сохранить настройки и повторно использовать ссылку клиента.'
         : es
@@ -227,9 +224,10 @@ function register(app) {
 <title>${guide.title} | BilateralBound</title>
 <meta name="description" content="${guide.description}"><link rel="canonical" href="${url}">${variants}
 <meta property="og:title" content="${guide.title}"><meta property="og:description" content="${guide.description}"><meta property="og:url" content="${url}">
-<link rel="stylesheet" href="/css/legal-page.css?v=${require('../../package.json').version}">${guideAnalytics(lang)}</head>
+<link rel="stylesheet" href="/css/legal-page.css?v=${require('../../package.json').version}">${guideAnalytics(lang)}${trial.assets()}</head>
 <body><main class="container"><a href="${home}">BilateralBound</a>
 <h1>${guide.title}</h1><p>${guide.intro}</p>
+${trial.preview(lang)}
 <a class="start" href="${home}#createSessionBtn">${start}</a>
 <h2>${guide.question}</h2><ol>${guide.steps.map((step) => '<li>' + step + '</li>').join('')}</ol>
 <aside>${guide.tip}</aside>

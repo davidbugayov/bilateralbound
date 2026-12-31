@@ -20,138 +20,11 @@ void (function () {
     tg.ready()
   })
 
-  let isCreatingSession = false
-
-  /**
-   * Create new EMDR session
-   */
-  async function createSession() {
-    const btn = document.getElementById('createSessionBtn')
-    if (btn.disabled) {
-      console.log('⚠️ Session creation already in progress...')
-      return
-    }
-    isCreatingSession = true
-    try {
-      btn.innerHTML = globalThis.i18n?.t('session.loading') || '⏳ Loading...'
-      btn.disabled = true
-      btn.innerHTML =
-        globalThis.i18n?.t('session.creating') || '🔄 Creating session...'
-
-      console.log('🔄 Creating session...')
-      let colorBg
-      try {
-        colorBg = localStorage.getItem('bb_session_background')
-      } catch {
-        // Storage may be disabled in private browsing.
-      }
-      const visitHeaders = globalThis.bbVisitHeaders?.() || {}
-      const response = await globalThis.csrfFetch('/api/session', {
-        headers: {
-          ...visitHeaders,
-          ...(navigator.webdriver ? { 'X-BB-Test': '1' } : {}),
-          'Content-Type': 'application/json'
-        },
-        method: 'POST',
-        body: JSON.stringify({
-          colorBg,
-          language: document.documentElement.lang,
-          theme: document.body.classList.contains('light-theme')
-            ? 'light'
-            : 'dark'
-        })
-      })
-
-      if (!response.ok) {
-        const errorText = await response.text()
-        console.error('❌ Response error:', errorText)
-        alert(
-          'HTTP ' +
-            response.status +
-            ': ' +
-            (errorText ||
-              globalThis.i18n?.t('session.createError') ||
-              'Failed to create session')
-        )
-        return
-      }
-
-      const contentType = response.headers.get('content-type')
-      if (!contentType || !contentType.includes('application/json')) {
-        const text = await response.text()
-        console.error('❌ Response not JSON:', text.substring(0, 200))
-        alert(
-          globalThis.i18n?.t('session.jsonError') ||
-            'Server returned non-JSON response'
-        )
-        return
-      }
-
-      const data = await response.json()
-      console.log('✅ Session data:', data)
-      const sessionId = data.sessionId
-
-      if (!sessionId) {
-        console.error('Session created but ID not received')
-        alert(
-          globalThis.i18n?.t('session.noId') ||
-            'Session created but ID not received.'
-        )
-        return
-      }
-
-      const connectResponse = await globalThis.csrfFetch(
-        '/api/session/' + sessionId + '/controller/connect',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({})
-        }
-      )
-
-      if (!connectResponse.ok) {
-        const connectError = await connectResponse.text()
-        console.error('Controller connect error:', connectError)
-        alert(
-          (globalThis.i18n?.t('session.controllerError') ||
-            'Error connecting controller: ') + connectError
-        )
-        return
-      }
-
-      try {
-        const visit = JSON.parse(sessionStorage.getItem('bb_home_visit'))
-        if (visit?.id && visit.id === visitHeaders['X-BB-Visit']) {
-          visit.controller = '/c/' + sessionId
-          sessionStorage.setItem('bb_home_visit', JSON.stringify(visit))
-        }
-      } catch {
-        // Session creation works without browser storage.
-      }
-      // Track session creation in Metrika (via event system)
-      try {
-        globalThis.dispatchEvent(new CustomEvent('bb_metrika_session_created'))
-      } catch (_) {
-        /* noop */
-      }
-      window.location.href = '/c/' + sessionId
-    } finally {
-      isCreatingSession = false
-      resetCreateSessionButton()
-    }
-  }
-
-  /**
-   * Reset create session button state
-   */
-  function resetCreateSessionButton() {
-    const btn = document.getElementById('createSessionBtn')
-    if (!btn || isCreatingSession) return
-    const wasDisabled = btn.disabled
-    btn.disabled = false
-    if (wasDisabled && globalThis.i18n?.applyTranslations) {
-      globalThis.i18n.applyTranslations()
-    }
+  function createSession() {
+    return globalThis.bbCreateSession(
+      document.getElementById('createSessionBtn'),
+      globalThis.i18n?.t('session.createError') || 'Failed to create session'
+    )
   }
 
   /**
@@ -586,8 +459,6 @@ void (function () {
    * Initialize main page functionality
    */
   function init() {
-    resetCreateSessionButton()
-
     // Data-action button handlers
     document.querySelectorAll('[data-action]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -631,12 +502,6 @@ void (function () {
       setTimeout(initThemeToggle, 100)
     }
 
-    // Visibility change handler
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) resetCreateSessionButton()
-    })
-    window.addEventListener('focus', resetCreateSessionButton)
-
     // Language change handlers
     function updateLocalizedLinks() {
       const lang = encodeURIComponent(document.documentElement.lang)
@@ -665,14 +530,12 @@ void (function () {
     }
     updateLocalizedLinks()
     globalThis.addEventListener('i18nLanguageChanged', () => {
-      resetCreateSessionButton()
       updateLocalizedLinks()
     })
     globalThis.addEventListener('pageshow', function (e) {
       if (e.persisted && globalThis.i18n?.applyTranslations) {
         globalThis.i18n.applyTranslations()
       }
-      resetCreateSessionButton()
     })
   }
 

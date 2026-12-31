@@ -61,7 +61,8 @@ function registerSessionRoutes(
         undefined,
         req.get('x-bb-ai'),
         req.get('x-bb-entry') === 'landing',
-        req.get('x-bb-group')
+        req.get('x-bb-group'),
+        req.get('x-bb-page')
       )
     )
       return res.sendStatus(400)
@@ -107,8 +108,9 @@ function registerSessionRoutes(
           key,
           session.id,
           req.get('x-bb-ai'),
-          false,
-          req.get('x-bb-group')
+          req.get('x-bb-entry') === 'landing',
+          req.get('x-bb-group'),
+          req.get('x-bb-page')
         )
       logger.debug(
         { sessionId: session.id, requestId: req.id },

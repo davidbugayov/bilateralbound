@@ -3,6 +3,29 @@
 const fs = require('node:fs')
 
 const { validGroup } = require('./acquisition')
+const languages = Object.keys(
+  require('../../../web-client/src/i18n/discovery.json')
+)
+const publicPaths = new Set([
+  '/',
+  '/about',
+  '/breathing',
+  '/meditation',
+  ...languages.map((l) => '/emdr-faq/' + l),
+  ...require('../controllers/englishGuides').guides.map((g) => '/' + g.slug),
+  ...require('../controllers/discovery').paths,
+  ...require('./practiceGuides').paths
+])
+function pageBucket(page, source) {
+  if (typeof page !== 'string') return
+  const [path, lang, layout] = page.split('|')
+  if (
+    publicPaths.has(path) &&
+    languages.includes(lang) &&
+    ['narrow', 'wide'].includes(layout)
+  )
+    return [path, lang, layout, source].join('|')
+}
 class AnalyticsCollector {
   constructor(logger) {
     this.logger = logger
@@ -29,6 +52,7 @@ class AnalyticsCollector {
     this.funnelByCreationDay = {}
     this.aiByDay = {}
     this.excludedByDay = {}
+    this.pagesByDay = {}
     this.entriesByDay = {}
     this.channelsByDay = {}
     this.audienceByDay = {}
@@ -84,6 +108,7 @@ class AnalyticsCollector {
         this.channelsByDay = data.channelsByDay || {}
         this.aiByDay = data.aiByDay || {}
         this.excludedByDay = data.excludedByDay || {}
+        this.pagesByDay = data.pagesByDay || {}
         this.entriesByDay = data.entriesByDay || {}
         this.audienceByDay = data.audienceByDay || {}
         this.setupByCreationDay = data.setupByCreationDay || {}
@@ -125,6 +150,7 @@ class AnalyticsCollector {
           channelsByDay: this.channelsByDay,
           aiByDay: this.aiByDay,
           excludedByDay: this.excludedByDay,
+          pagesByDay: this.pagesByDay,
           entriesByDay: this.entriesByDay,
           audienceByDay: this.audienceByDay,
           funnelByCreationDay: this.funnelByCreationDay,
@@ -166,11 +192,13 @@ class AnalyticsCollector {
   recordMetric(key, metric) {
     const visit = this._visits.get(key)
     if (
-      !visit?.channel ||
+      !visit ||
+      (!visit.channel &&
+        !(['trial', 'shared', 'qrShown'].includes(metric) && visit.entry)) ||
       visit.until <= Date.now() ||
       typeof metric !== 'string' ||
       (!visit.created && (metric === 'shared' || metric === 'qrShown')) ||
-      !/^(shared|qrShown|demo|checkout|D0|D7|D30|(CLS|INP|LCP)_(good|poor|needs-improvement))$/.test(
+      !/^(shared|qrShown|demo|trial|checkout|D0|D7|D30|(CLS|INP|LCP)_(good|poor|needs-improvement))$/.test(
         metric
       )
     )
@@ -180,7 +208,7 @@ class AnalyticsCollector {
     return true
   }
 
-  recordVisit(key, sessionId, source, landing = false, group) {
+  recordVisit(key, sessionId, source, landing = false, group, page) {
     const ai = [
       'chatgpt',
       'perplexity',
@@ -208,6 +236,12 @@ class AnalyticsCollector {
         const sources = (this.entriesByDay[day] ??= {})
         visit.entry = sources[group.slice(2)] ??= { visits: 0 }
         visit.entry.visits++
+        const bucket = pageBucket(page, group.slice(2))
+        if (bucket) {
+          const pages = (this.pagesByDay[day] ??= {})
+          visit.pageRow = pages[bucket] ??= { visits: 0 }
+          visit.pageRow.visits++
+        }
       }
       if (ai) {
         const sources = (this.aiByDay[day] ??= {})
@@ -222,6 +256,7 @@ class AnalyticsCollector {
         this.audienceByDay,
         this.aiByDay,
         this.entriesByDay,
+        this.pagesByDay,
         this.channelsByDay
       ])
         for (const date of Object.keys(history))
@@ -241,7 +276,8 @@ class AnalyticsCollector {
         returning: 0
       }
       visit.row.visits++
-      if (visit.entry) visit.entry.home = (visit.entry.home || 0) + 1
+      for (const row of [visit.entry, visit.pageRow])
+        if (row) row.home = (row.home || 0) + 1
     }
     const meta = this._sessionMeta.get(sessionId)
     if (meta && !meta.visit) {
@@ -256,10 +292,15 @@ class AnalyticsCollector {
     const visit = meta.visit
     if (!visit || visit.until <= Date.now() || visit[stage]) return
     visit[stage] = true
-    visit.row[stage] = (visit.row[stage] || 0) + 1
-    if (visit.channel) visit.channel[stage] = (visit.channel[stage] || 0) + 1
-    if (visit.entry) visit.entry[stage] = (visit.entry[stage] || 0) + 1
-    if (visit.ai) visit.ai[stage] = (visit.ai[stage] || 0) + 1
+    for (const row of [
+      visit.row,
+      visit.channel,
+      visit.entry,
+      visit.ai,
+      visit.pageRow
+    ]) {
+      if (row) row[stage] = (row[stage] || 0) + 1
+    }
   }
 
   recordCopy(key) {
@@ -602,6 +643,7 @@ class AnalyticsCollector {
       channelsByDay: this.channelsByDay,
       aiByDay: this.aiByDay,
       excludedByDay: this.excludedByDay,
+      pagesByDay: this.pagesByDay,
       entriesByDay: this.entriesByDay,
       audienceByDay: this.audienceByDay,
       funnelByCreationDay: this.funnelByCreationDay,

@@ -93,7 +93,15 @@ void (function () {
         const n = crypto.getRandomValues(new Uint8Array(1))[0] & 15
         return (c === 'x' ? n : (n & 3) | 8).toString(16)
       })
-    pageVisit = { id, source, group: group(source), until: now + 1800000 }
+    const path = home ? '/' : globalThis.location.pathname
+    const language = document.documentElement?.lang || 'en'
+    const layout = globalThis.matchMedia?.('(max-width: 799px)').matches
+      ? 'narrow'
+      : 'wide'
+    const page = /^\/(?:[a-z0-9-]+(?:\/[a-z-]+){0,2})?$/.test(path)
+      ? [path, language, layout].join('|')
+      : undefined
+    pageVisit = { id, source, group: group(source), page, until: now + 1800000 }
     try {
       sessionStorage.setItem(storageKey, JSON.stringify(pageVisit))
     } catch {
@@ -123,6 +131,7 @@ void (function () {
       const visit = currentVisit()
       if (!visit) return {}
       const headers = { 'X-BB-Visit': visit.id }
+      if (visit.page) headers['X-BB-Page'] = visit.page
       if (visit.group) headers['X-BB-Group'] = visit.group
       if (visit.source && sources.get(visit.source) === visit.source)
         headers['X-BB-AI'] = visit.source
@@ -132,7 +141,7 @@ void (function () {
       return {}
     }
   }
-  if (home) globalThis.bbVisitHeaders = visitHeaders
+  globalThis.bbVisitHeaders = visitHeaders
   function measure(metric) {
     const headers = visitHeaders()
     if (!headers['X-BB-Group'] || !globalThis.csrfFetch) return
@@ -144,7 +153,7 @@ void (function () {
       })
       .catch(() => {})
   }
-  if (home) globalThis.bbMeasure = measure
+  globalThis.bbMeasure = measure
   function retention() {
     try {
       const day = Math.floor(Date.now() / 86400000)

@@ -1,4 +1,5 @@
 'use strict'
+const trial = require('../services/trial')
 
 const copy = require('../../../web-client/src/i18n/answer-guides.json')
 const guideAnalytics = require('../services/guideAnalytics')
@@ -45,10 +46,10 @@ function register(app) {
 ${[...languages, 'x-default'].map((l) => `<link rel="alternate" hreflang="${l}" href="${url(l === 'x-default' ? 'en' : l)}">`).join('\n')}
 <link rel="stylesheet" href="/css/legal-page.css?v=${require('../../package.json').version}">
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
-${guideAnalytics(lang)}</head><body><main class="container">
+${guideAnalytics(lang)}${trial.assets()}</head><body><main class="container">
 <a href="${homePath}">BilateralBound</a>
 ${questions.map((q, i) => `<h${i ? 2 : 1}>${q.name}</h${i ? 2 : 1}><p>${q.acceptedAnswer.text}</p>`).join('\n')}
-<p><a class="start" href="${homePath}#createSessionBtn">${words[6]} →</a></p>
+${trial.preview(lang)}<p><a class="start" href="${homePath}#createSessionBtn">${trial.words[lang].create} →</a></p>
 <hr><p>${words[7]} — <a href="https://pubmed.ncbi.nlm.nih.gov/23266601/">Lee &amp; Cuijpers (2013)</a></p>
 ${require('./discovery').links(lang)}
 ${require('./englishGuides').links(null, lang)}

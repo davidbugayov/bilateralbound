@@ -303,3 +303,62 @@ test('synthetic creations do not enter the funnel', () => {
   assert.deepEqual(data.funnelByCreationDay, {})
   assert.deepEqual(Object.values(data.excludedByDay), [{ synthetic: 1 }])
 })
+
+test('direct guide trial and paired start stay on the original page without a home visit', () => {
+  const stats = new TestCollector()
+  const id = '00000000-0000-4000-8000-000000000044'
+  const landing = '/pelota-emdr|es|narrow'
+  stats.recordVisit(id, undefined, undefined, true, 'oAgoogle', landing)
+  stats.recordMetric(id, 'trial')
+  stats.recordMetric(id, 'trial')
+  assert.equal(stats.recordMetric(id, 'shared'), false)
+  stats.recordSessionCreated('direct')
+  stats.recordVisit(
+    id,
+    'direct',
+    undefined,
+    true,
+    'oBdirect',
+    '/emdr-faq/es|es|wide'
+  )
+  stats.recordMetric(id, 'shared')
+  stats.recordControllerConnected('direct')
+  stats.recordViewerConnected('direct')
+  stats.recordFirstStart('direct')
+  stats.recordFirstStart('direct')
+  assert.deepEqual(stats.audienceByDay, {})
+  assert.deepEqual(stats.channelsByDay, {})
+  const { entryReport } = require('../../../scripts/audience')
+  assert.deepEqual(
+    entryReport({ online: stats.getStats(0) }, '2000', '2099', true),
+    [
+      {
+        domain: 'online',
+        path: '/pelota-emdr',
+        lang: 'es',
+        layout: 'narrow',
+        source: 'google',
+        visits: 1,
+        home: 0,
+        trial: 1,
+        created: 1,
+        shared: 1,
+        qrShown: 0,
+        copied: 0,
+        paired: 1,
+        started: 1,
+        confirmed: 0,
+        startRate: '100.0%'
+      }
+    ]
+  )
+  stats.recordVisit(
+    id.replace('44', '45'),
+    undefined,
+    undefined,
+    true,
+    'oAgoogle',
+    '/c/private|es|narrow'
+  )
+  assert.ok(!JSON.stringify(stats.pagesByDay).includes('private'))
+})

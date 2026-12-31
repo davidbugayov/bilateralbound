@@ -248,4 +248,10 @@ function directory(isRu) {
     .join('\n')
 }
 
-module.exports = { register, links, sitemap, directory }
+module.exports = {
+  register,
+  links,
+  sitemap,
+  directory,
+  paths: guides.flatMap((g) => languages.map((l) => '/' + g[l][0]))
+}

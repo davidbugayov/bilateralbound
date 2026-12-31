@@ -2,8 +2,8 @@
   "en": {
     "topics": [
       {
-        "title": "Bilateral audio online",
-        "lead": "Connect stereo headphones before you start. Play a short test at low volume and ask which side sounds first.",
+        "title": "Free bilateral audio test for stereo headphones",
+        "lead": "Check left and right channels in your browser before an online EMDR session. Start at low volume and adjust the tempo as the tone alternates between ears.",
         "detail": "If both ears hear the same signal, check mono audio in accessibility settings. Use the viewer tab for sound and mute the screen share to avoid an echo."
       },
       {
@@ -17,8 +17,8 @@
         "detail": "Wait for the connection indicator. Ask the client to confirm the dot is visible, then test pause together. If the screen stays still, check that the viewer tab is active."
       },
       {
-        "title": "Free online EMDR without registration",
-        "lead": "No account is required. Select “Create a session” on the home page to open the control panel and get the client link.",
+        "title": "Free online EMDR tool without registration",
+        "lead": "Try the moving dot and stereo sound on this page. When you are ready, create a free session and share the client link during your video call.",
         "detail": "For a rehearsal, open the client view in a second tab. Close that tab before inviting a client. A permanent link is optional."
       },
       {
@@ -41,8 +41,8 @@
   "ru": {
     "topics": [
       {
-        "title": "Билатеральный звук онлайн",
-        "lead": "Подключите стереонаушники. На небольшой громкости включите звук на несколько секунд и спросите, с какой стороны он слышен первым.",
+        "title": "Билатеральный звук онлайн — проверка в наушниках",
+        "lead": "Проверьте левый и правый каналы перед сессией ДПДГ. Подключите стереонаушники, убавьте громкость и выберите скорость чередования сигналов.",
         "detail": "Если звук одинаковый в обоих ушах, проверьте монофонический режим в настройках доступности. Включите звук на вкладке клиента и отключите передачу звука при демонстрации экрана, чтобы избежать эха."
       },
       {
@@ -80,8 +80,8 @@
   "es": {
     "topics": [
       {
-        "title": "Audio bilateral en línea",
-        "lead": "Conecta auriculares estéreo. Haz una prueba breve a volumen bajo y pregunta qué lado suena primero.",
+        "title": "Audio bilateral online gratis para auriculares",
+        "lead": "Comprueba los canales izquierdo y derecho antes de una sesión de EMDR online. Usa auriculares estéreo, baja el volumen y ajusta la velocidad de los tonos alternos.",
         "detail": "Si ambos oídos reciben la misma señal, revisa el audio mono en accesibilidad. Usa el sonido de la pestaña del cliente y silencia el de la pantalla compartida para evitar eco."
       },
       {
@@ -95,8 +95,8 @@
         "detail": "Espera el indicador de conexión. Confirma que el cliente ve el punto y probad la pausa. Si no se mueve, comprueba que la pestaña del cliente está activa."
       },
       {
-        "title": "EMDR en línea gratis sin registro",
-        "lead": "No necesitas una cuenta. Pulsa «Crear sesión» en la página de inicio para abrir el panel de control y obtener el enlace del cliente.",
+        "title": "EMDR online gratis para terapeutas sin registro",
+        "lead": "Prueba la pelota y el sonido bilateral aquí. Para usar la herramienta durante una videollamada, crea una sesión gratuita y comparte el enlace del cliente.",
         "detail": "Para ensayar, abre la vista del cliente en otra pestaña. Ciérrala antes de invitar al cliente. El enlace permanente es opcional."
       },
       {
