@@ -205,5 +205,7 @@ void (function () {
   globalThis.addEventListener('pageshow', (event) => {
     if (event.persisted) countVisit()
   })
-  countVisit()
+  if (home && globalThis.i18n && !globalThis.i18n.isReady) {
+    globalThis.addEventListener('i18nReady', countVisit, { once: true })
+  } else countVisit()
 })()

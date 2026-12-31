@@ -82,13 +82,32 @@ async function run() {
           await page.click('.trial-play')
         } else {
           await page.select('.trial select', t.vertical)
+          const position = () =>
+            page.$eval('.trial-track i', (dot) => [
+              dot.style.left,
+              dot.style.top
+            ])
+          assert.deepEqual(await position(), ['50%', '0%'])
           await page.click('.trial-play')
           await page.waitForFunction(
-            () =>
-              parseFloat(document.querySelector('.trial-track i').style.top) >
-              5,
+            () => {
+              const { left, top } =
+                document.querySelector('.trial-track i').style
+              return left === '50%' && parseFloat(top) > 5
+            },
             { timeout: 4000 }
           )
+          await page.click('.trial-play')
+          const paused = await position()
+          await page.evaluate(
+            () =>
+              new Promise((resolve) =>
+                globalThis.requestAnimationFrame(() =>
+                  globalThis.requestAnimationFrame(() => resolve())
+                )
+              )
+          )
+          assert.deepEqual(await position(), paused)
           await page.click('.trial-close')
           await page.waitForFunction(
             () => !document.querySelector('.trial').open

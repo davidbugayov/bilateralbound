@@ -34,7 +34,7 @@ async function prepare(page) {
       ) {
         const labels = Array.from(
           document.querySelectorAll(
-            'h1,#currentLanguageLabel,#createSessionBtn,#session-heading,#sessionTimestamp,#viewerStatus,#playPauseBtn,.fullscreen-btn,#viewerSetupConfirm,#statusContainer'
+            'h1,.trial-open,#currentLanguageLabel,#createSessionBtn,#session-heading,#sessionTimestamp,#viewerStatus,#playPauseBtn,.fullscreen-btn,#viewerSetupConfirm,#statusContainer'
           ),
           (el) => el.innerText.trim()
         )
@@ -65,7 +65,7 @@ async function verifyRussian(page, expected, response) {
   for (const sample of samples) {
     assert.doesNotMatch(
       sample,
-      /English|Create|Session|Start|Waiting|Fullscreen|controller\.|viewer\.|EMDR online/i
+      /Try without a client|English|Create|Session|Start|Waiting|Fullscreen|controller\.|viewer\.|EMDR online/i
     )
   }
 }
@@ -93,6 +93,10 @@ async function run() {
     )
     await controller.reload()
     await verifyRussian(controller, /Русский/)
+    assert.equal(
+      await controller.$eval('.trial-open', (el) => el.textContent),
+      'Попробовать без клиента'
+    )
     await controller.goto(base + '/?lang=en')
     await controller.waitForSelector('html[lang="en"].i18n-ready')
     await controller.$eval('.language-option[data-lang="ru"]', (el) =>

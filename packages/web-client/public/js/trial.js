@@ -45,6 +45,7 @@ void (function () {
     play.textContent = frame ? t.pause : t.play
   }
   translate()
+  globalThis.addEventListener('i18nReady', translate)
   globalThis.addEventListener('i18nLanguageChanged', translate)
   if (open) {
     open.hidden = false

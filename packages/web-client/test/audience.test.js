@@ -279,3 +279,70 @@ test('page attribution carries no query, fragment or private URL', () => {
     []
   )
 })
+
+test('home records the restored language after dictionaries are ready', () => {
+  const { context, events, requests } = run(
+    'emdrbilateral.online',
+    'accepted',
+    '',
+    { i18n: { isReady: false }, document: { documentElement: { lang: 'en' } } }
+  )
+  assert.equal(requests.length, 0)
+  context.document.documentElement.lang = 'es'
+  events.i18nReady()
+  assert.equal(requests[0][2]['X-BB-Page'], '/|es|wide')
+})
+
+test('guides register the creation goal only with analytics consent', () => {
+  const scripts = require('../../server-core/src/services/guideAnalytics')('es')
+  const tags = Array.from(
+    scripts.matchAll(/src="(\/js\/[^"?]+)(?:\?[^"]*)?"/g),
+    (m) => m[1]
+  )
+  for (const consent of ['accepted', 'declined']) {
+    const events = {},
+      calls = []
+    const context = {
+      location: {
+        hostname: 'emdrbilateral.online',
+        href: 'https://emdrbilateral.online/pelota-emdr'
+      },
+      document: {
+        readyState: 'complete',
+        scripts: [],
+        createElement: () => ({}),
+        getElementsByTagName: () => [{ parentNode: { insertBefore() {} } }]
+      },
+      URL,
+      URLSearchParams,
+      CustomEvent: class {
+        constructor(type) {
+          this.type = type
+        }
+      },
+      localStorage: { getItem: () => consent },
+      addEventListener: (name, fn) => {
+        ;(events[name] ??= []).push(fn)
+      },
+      dispatchEvent: (event) => {
+        for (const fn of events[event.type] || []) fn(event)
+      }
+    }
+    for (const file of tags.filter((name) =>
+      /metrika-events|cookie-consent/.test(name)
+    )) {
+      vm.runInNewContext(
+        fs.readFileSync(path.join(__dirname, '../public', file), 'utf8'),
+        context
+      )
+    }
+    if (context.ym) context.ym = (...args) => calls.push(args)
+    context.dispatchEvent({ type: 'bb_metrika_session_created' })
+    assert.equal(
+      calls.filter(
+        (args) => args[1] === 'reachGoal' && args[2] === 'session_created'
+      ).length,
+      consent === 'accepted' ? 1 : 0
+    )
+  }
+})
