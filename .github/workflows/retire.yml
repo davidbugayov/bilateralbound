@@ -1,0 +1,58 @@
+name: Retire inactive development service
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  retire:
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for participants and disable development service
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p -m 700 ~/.ssh
+          ssh-keyscan -t ed25519 144.31.254.153 >> ~/.ssh/known_hosts
+          eval "$(ssh-agent -s)"
+          trap 'ssh-agent -k' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" | ssh-add -
+          unset SSH_PRIVATE_KEY
+          ssh -o BatchMode=yes root@144.31.254.153 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          service=emdrbilateral-dev.service
+          base=http://localhost:3003
+          systemctl cat "$service" >/dev/null
+          wait_idle() {
+            local counts errors=0
+            while true; do
+              if counts=$(curl -fsS --max-time 5 "$base/api/analytics" | node -e '
+                const c = JSON.parse(require("fs").readFileSync(0)).connections
+                const values = [c.currentWsViewers, c.currentWsControllers]
+                if (!values.every(Number.isSafeInteger)) process.exit(1)
+                console.log(values.join(" "))'); then
+                [[ "$counts" == "0 0" ]] && return 0
+                errors=0
+                echo "Waiting for zero participants on $service ($counts)"
+              else
+                errors=$((errors + 1))
+                if (( errors >= 3 )); then
+                  echo "Cannot confirm participant counts for $service" >&2
+                  return 1
+                fi
+              fi
+              sleep 15
+            done
+          }
+          if systemctl is-active --quiet "$service"; then
+            wait_idle
+            sleep 5
+            wait_idle
+            systemctl stop "$service"
+          fi
+          systemctl disable "$service"
+          systemctl show "$service" -p ActiveState -p UnitFileState
+          test "$(systemctl show "$service" -p ActiveState --value)" = inactive
+          test "$(systemctl show "$service" -p UnitFileState --value)" = disabled
+          REMOTE
