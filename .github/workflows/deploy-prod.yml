@@ -1,0 +1,42 @@
+name: Deploy to Production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/stable'
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Prepare release checks
+        run: |
+          npm ci --no-audit --no-fund --ignore-scripts
+          npm run check
+          export PUPPETEER_EXECUTABLE_PATH="$(command -v google-chrome)"
+          node -e "require('puppeteer').launch().then(browser => browser.close())"
+          echo "PUPPETEER_EXECUTABLE_PATH=$PUPPETEER_EXECUTABLE_PATH" >> "$GITHUB_ENV"
+      - name: Deploy stable to both sites
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p -m 700 ~/.ssh
+          ssh-keyscan -t ed25519 144.31.254.153 >> ~/.ssh/known_hosts
+          eval "$(ssh-agent -s)"
+          trap 'ssh-agent -k' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" | ssh-add -
+          unset SSH_PRIVATE_KEY
+          npm run deploy:prod
