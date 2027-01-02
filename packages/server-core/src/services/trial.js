@@ -11,7 +11,7 @@ function assets() {
 function preview(lang, mode = 'guide') {
   const audio = mode === 'audio'
   const t = words[lang]
-  const labels = mode === 'home' ? words : { [lang]: t }
+  const labels = { [lang]: t }
   return `<script type="application/json" id="trial-labels">${JSON.stringify(labels).replaceAll('<', '\\u003c')}</script>
   ${audio ? '' : `<button type="button" class="trial-open" aria-haspopup="dialog" hidden>${t.open}</button>`}
   <${audio ? 'section hidden' : 'dialog'} class="trial" aria-labelledby="trial-heading">

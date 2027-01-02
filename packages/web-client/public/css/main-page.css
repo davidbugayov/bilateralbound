@@ -2689,9 +2689,10 @@ body.light-theme {
 
 .hero {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-areas: 'heading track' 'subtitle track' 'start track' 'steps steps';
-  gap: 18px 6%;
+  grid-template-columns: 100%;
+  grid-template-areas: 'heading' 'subtitle' 'start' 'steps';
+  gap: 18px;
+  text-align: center;
   padding: clamp(26px, 5vw, 68px) 0 0;
   overflow-wrap: anywhere;
 }
@@ -2722,10 +2723,16 @@ body.light-theme {
 .hero-actions {
   grid-area: start;
   display: flex;
+  justify-content: center;
   align-items: center;
   align-self: start;
   flex-wrap: wrap;
   gap: 10px 22px;
+}
+
+#createSessionBtn[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.65;
 }
 
 .hero-actions :is(a, button) {
@@ -2798,93 +2805,9 @@ body.light-theme {
   }
 }
 
-.demo-scene {
-  --size: clamp(42px, 4.6vw, 68px);
-
-  grid-area: track;
-  align-self: center;
-  display: grid;
-  container-type: inline-size;
-  align-items: center;
-  position: relative;
-  height: clamp(212px, 21vw, 300px);
-  overflow: hidden;
-  border-radius: 26px;
-  background: var(--mp-surface) var(--sky) center/100% 100% no-repeat;
-  color: #f0f9ff;
-}
-
-.demo-scene::before {
-  content: '';
-  position: absolute;
-  inset-inline: 9%;
-  height: 8px;
-  background:
-    radial-gradient(circle, currentcolor 3px, transparent 4px) left center/8px
-      8px no-repeat,
-    radial-gradient(circle, currentcolor 3px, transparent 4px) right center/8px
-      8px no-repeat,
-    repeating-linear-gradient(90deg, currentcolor 0 5px, transparent 5px 13px)
-      center/100% 2px no-repeat;
-  opacity: 0.7;
-}
-
-.demo-scene i {
-  width: var(--size);
-  transform: translateX(calc(50cqw - 50%));
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .demo-scene i {
-    animation: demo-sweep 1.5s ease-in-out -0.75s infinite alternate;
-  }
-}
-
-@keyframes demo-sweep {
-  from {
-    transform: translateX(calc(9cqw + 4px - 50%));
-  }
-
-  to {
-    transform: translateX(calc(91cqw - 4px - 50%));
-  }
-}
-
-.demo-scene i::before {
-  content: '';
-  display: block;
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 34% 28%,
-    white,
-    #c3e6ff 32%,
-    #73baff 70%,
-    #357dff
-  );
-  box-shadow:
-    0 0 30px #72baff99,
-    0 0 72px #539cff66;
-}
-
-.light-theme .demo-scene {
-  color: #1b3c5a;
-}
-
-.light-theme .demo-scene i::before {
-  background: radial-gradient(
-    circle at 34% 28%,
-    #edfeff,
-    #79c6ee 28%,
-    #2461c4 70%,
-    #143f88
-  );
-  box-shadow: 0 4px 24px #20519555;
-}
-
 .hero-steps {
   grid-area: steps;
+  text-align: left;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
@@ -2963,10 +2886,6 @@ a.feature-item h3,
 }
 
 @media (width < 960px) {
-  .hero {
-    column-gap: 4%;
-  }
-
   .hero-steps {
     padding: 18px;
     gap: 14px;
@@ -2983,11 +2902,8 @@ a.feature-item h3,
 
 @media (width < 800px) {
   .hero {
-    grid-template-columns: 100%;
-    grid-template-areas: 'heading' 'subtitle' 'start' 'track' 'steps';
     gap: 14px;
     padding-top: 16px;
-    text-align: center;
   }
 
   .hero h1 {
@@ -3001,7 +2917,6 @@ a.feature-item h3,
   }
 
   .hero-actions {
-    justify-content: center;
     row-gap: 4px;
   }
 
@@ -3020,15 +2935,8 @@ a.feature-item h3,
     width: 17px;
   }
 
-  .demo-scene {
-    height: clamp(106px, 32vw, 204px);
-
-    --size: 38px;
-  }
-
   .hero-steps {
     grid-template-columns: 1fr;
-    text-align: left;
     gap: 12px;
     padding: 16px;
     margin: 0;

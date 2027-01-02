@@ -1,9 +1,3 @@
-.trial-home {
-  grid-area: track;
-  align-self: center;
-  text-align: center;
-}
-
 .trial-open {
   font: inherit;
   font-weight: 600;
@@ -126,7 +120,7 @@ dialog.trial::backdrop {
   margin-top: 8px;
 }
 
-[aria-busy='true']:is(.start, .trial-create, #createSessionBtn) {
+[aria-busy='true']:is(.start, .trial-create) {
   cursor: progress;
   opacity: 0.65;
 }

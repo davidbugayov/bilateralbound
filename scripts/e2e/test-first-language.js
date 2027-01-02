@@ -34,7 +34,7 @@ async function prepare(page) {
       ) {
         const labels = Array.from(
           document.querySelectorAll(
-            'h1,.trial-open,#currentLanguageLabel,#createSessionBtn,#session-heading,#sessionTimestamp,#viewerStatus,#playPauseBtn,.fullscreen-btn,#viewerSetupConfirm,#statusContainer'
+            'h1,#currentLanguageLabel,#createSessionBtn,#session-heading,#sessionTimestamp,#viewerStatus,#playPauseBtn,.fullscreen-btn,#viewerSetupConfirm,#statusContainer'
           ),
           (el) => el.innerText.trim()
         )
@@ -93,10 +93,6 @@ async function run() {
     )
     await controller.reload()
     await verifyRussian(controller, /Русский/)
-    assert.equal(
-      await controller.$eval('.trial-open', (el) => el.textContent),
-      'Попробовать без клиента'
-    )
     await controller.goto(base + '/?lang=en')
     await controller.waitForSelector('html[lang="en"].i18n-ready')
     await controller.$eval('.language-option[data-lang="ru"]', (el) =>

@@ -44,7 +44,6 @@ async function run() {
         hasTouch: true
       })
       for (const path of [
-        '/?lang=' + lang,
         '/emdr-faq/' + lang,
         '/emdr/' + lang + '/bilateral-audio'
       ]) {
@@ -114,7 +113,7 @@ async function run() {
           )
         }
       }
-      console.log(lang, 'mobile home, FAQ, alternating stereo OK')
+      console.log(lang, 'mobile FAQ, alternating stereo OK')
     }
     assert.equal(sessions.length, 0)
     const routes = prod
@@ -132,8 +131,7 @@ async function run() {
     for (const [path, lang] of routes) {
       await page.goto(base + path)
       const home = path.startsWith('/?')
-      if (home) await page.click('.trial-open')
-      const selector = home ? '.trial-create' : 'a.start'
+      const selector = home ? '#createSessionBtn' : 'a.start'
       await Promise.all([
         page.waitForNavigation({ timeout: 15000 }),
         page.click(selector)
