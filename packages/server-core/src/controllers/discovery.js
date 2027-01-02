@@ -1,4 +1,5 @@
 'use strict'
+const { guides } = require('./englishGuides')
 const trial = require('../services/trial')
 const copy = require('../../../web-client/src/i18n/discovery.json')
 const faq = require('../../../web-client/src/i18n/answer-guides.json')
@@ -33,6 +34,12 @@ function links(l, exclude) {
       .join('') +
     '</nav>'
   )
+}
+function setupGuide(lang, topic) {
+  const guide = guides.find(
+    (g) => (g.lang || 'en') === lang && g.topics?.includes(topic)
+  )
+  return guide ? `<p><a href="/${guide.slug}">${esc(guide.label)}</a></p>` : ''
 }
 function listing(ru, markdown) {
   return languages
@@ -87,6 +94,7 @@ ${topic.contact ? `<h2><a href="${developer.url}">${developer.name}</a></h2>` : 
 <p>${esc(topic.lead)}</p>
 ${trial.preview(l, i === 0 ? 'audio' : 'guide')}
 ${topic.detail ? `<p>${esc(topic.detail)}</p><h2>${esc(faq[l][4])}</h2><p>${esc(faq[l][5])}</p>` : ''}
+${setupGuide(l, slugs[i])}
 ${topic.options ? providers.map(([name, href], j) => `<h2><a href="${j ? href : home}">${name}</a></h2><p>${esc(topic.options[j])}</p>`).join('') : ''}
 ${topic.contact ? `<p><a href="mailto:davidbugayov@ya.ru">${esc(topic.contact)}</a></p>` : ''}
 <p><a class="start" href="${home}#createSessionBtn">${trial.words[l].create} →</a></p>

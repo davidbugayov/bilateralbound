@@ -45,6 +45,9 @@ void (function () {
       .get('utm_source')
       ?.toLowerCase()
     const value = tag || host
+    if (/^(?:ya\.ru|yandex\.(?:by|kz|uz|com\.tr))$/.test(value)) return 'yandex'
+    if (/^google\.(?:ca|cl|co\.uk|com\.(?:mx|ar|co))$/.test(value))
+      return 'google'
     if (
       /^(google|yandex|bing)(?:\.(com|ru|de|es|fr|pt|co\.jp|com\.br))?$/.test(
         value

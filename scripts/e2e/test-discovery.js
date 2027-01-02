@@ -13,6 +13,7 @@ async function get(path) {
 async function run() {
   const map = await get('/sitemap.xml'),
     directory = await get('/llms.txt')
+  const targets = new Set()
   const browser = await puppeteer.launch()
   try {
     const page = await browser.newPage()
@@ -39,12 +40,40 @@ async function run() {
         assert.ok(html.includes('rel="canonical" href="' + url + '"'), url)
         assert.equal(html.match(/hreflang=/g).length, 9)
         assert.ok(html.includes('<h1>' + words.topics[i].title + '</h1>'))
+        const related = {
+          en: 'bilateral-stimulation-online',
+          es: 'estimulacion-bilateral-online',
+          ru: 'dpdg-sharik'
+        }[lang]
+        if (related && /\/(client-link|free-session)$/.test(path)) {
+          assert.ok(html.includes(`<a href="/${related}">`), path)
+          if (!targets.has(related)) {
+            const target = await get('/' + related)
+            assert.ok(target.includes(`<html lang="${lang}">`))
+            assert.ok(
+              target.includes(
+                `rel="canonical" href="${new URL('/' + related, url).href}"`
+              )
+            )
+            assert.ok(target.includes('data-guide-consent'))
+            targets.add(related)
+          }
+        }
         if (ru === (lang === 'ru'))
           assert.ok(map.includes(url) && directory.includes(url))
       }
       await page.goto(base + '/?lang=' + lang)
       const locale = require(
         '../../packages/web-client/public/locales/' + lang + '/common.json'
+      )
+      assert.equal(await page.title(), locale.home.pageTitle)
+      assert.equal(
+        await page.$eval('h1', (el) => el.textContent.trim()),
+        locale.home.title
+      )
+      assert.equal(
+        await page.$eval('meta[name="description"]', (el) => el.content),
+        locale.home.metaDescription
       )
       assert.deepEqual(
         await page.$$eval('.hero-actions button', (buttons) =>

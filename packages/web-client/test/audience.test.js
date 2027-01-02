@@ -218,6 +218,12 @@ test('channel and demo variant are consent gated and contain no URL details', ()
     ['google.com', 'google'],
     ['www.bing.com', 'bing'],
     ['yandex.ru', 'yandex'],
+    ['ya.ru', 'yandex'],
+    ['www.yandex.kz', 'yandex'],
+    ['www.google.com.mx', 'google'],
+    ['google.co.uk', 'google'],
+    ['ya.ru.example.org', 'referral'],
+    ['google.com.mx.example.org', 'referral'],
     ['other.test', 'referral'],
     ['chatgpt.com', 'chatgpt']
   ]) {

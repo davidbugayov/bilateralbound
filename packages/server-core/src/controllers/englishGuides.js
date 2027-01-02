@@ -8,6 +8,7 @@ const guides = [
   {
     lang: 'ru',
     slug: 'dpdg-sharik',
+    topics: ['light-bar', 'client-link', 'free-session'],
     alternate: 'emdr-ball',
     label: 'Как настроить шарик для ДПДГ',
     title: 'Шарик для ДПДГ онлайн — настройка перед сессией',
@@ -30,6 +31,7 @@ const guides = [
   },
   {
     slug: 'emdr-ball',
+    topics: ['light-bar'],
     alternate: 'pelota-emdr',
     label: 'EMDR ball',
     title: 'Free EMDR moving ball with speed and direction controls',
@@ -47,12 +49,13 @@ const guides = [
   },
   {
     slug: 'bilateral-stimulation-online',
+    topics: ['bilateral-audio', 'client-link', 'free-session', 'compare'],
     extra: [
       'What if the client returns from another tab?',
       'Pause movement and ask the client to return to the viewer. Check the connection indicator and confirm that the dot is visible before restarting. The viewer can stay connected while a different tab is in front.'
     ],
     alternate: 'estimulacion-bilateral-online',
-    label: 'Bilateral stimulation online',
+    label: 'How to set up bilateral stimulation online',
     title: 'Online bilateral stimulation tool for EMDR sessions',
     description:
       'Set up visual bilateral stimulation and optional alternating audio in two browsers. Start free with a link, no client account or installation needed.',
@@ -90,6 +93,7 @@ const guides = [
   {
     lang: 'es',
     slug: 'pelota-emdr',
+    topics: ['light-bar'],
     extra: [
       '¿Qué hago si la pelota se pierde sobre el fondo?',
       'Pon el movimiento en pausa. Elige un fondo liso y un color que contraste, aumenta el tamaño del punto y vuelve a comprobar ambos extremos en la pantalla del cliente.'
@@ -113,12 +117,13 @@ const guides = [
   {
     lang: 'es',
     slug: 'estimulacion-bilateral-online',
+    topics: ['bilateral-audio', 'client-link', 'free-session', 'compare'],
     extra: [
       '¿Por qué se oye el mismo tono en ambos lados?',
       'Comprueba que los auriculares estén conectados al dispositivo que muestra la pelota. Revisa si el sistema mezcla los dos canales en modo mono y prueba el sonido en estéreo antes de iniciar la sesión.'
     ],
     alternate: 'bilateral-stimulation-online',
-    label: 'Guía de estimulación bilateral online',
+    label: 'Cómo configurar la estimulación bilateral online',
     title: 'Estimulación bilateral online para sesiones EMDR',
     description:
       'Cómo compartir la pelota de EMDR con el cliente, comprobar la conexión y probar el sonido alterno desde dos dispositivos sin instalar aplicaciones.',

@@ -5,9 +5,9 @@
  * Service Worker for BilateralBound
  * Provides offline support and caching
  */
-/** Build: 2026-12-31T09:41:36.509Z */
-const CACHE_NAME = 'bilateralbound-v3-2.39.943-e5119c3b'
-const CACHE_VERSION = '2.39.943-e5119c3b'
+/** Build: 2027-01-02T07:25:47.115Z */
+const CACHE_NAME = 'bilateralbound-v3-2.39.944-f770361d'
+const CACHE_VERSION = '2.39.944-f770361d'
 const STATIC_ASSETS = [
   '/',
   '/index.html?v=' + CACHE_VERSION,
