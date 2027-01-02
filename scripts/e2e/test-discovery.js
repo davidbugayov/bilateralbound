@@ -22,7 +22,7 @@ async function run() {
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('request', (req) => {
       if (req.url() === base + '/api/session')
-        errors.push('unexpected session creation')
+        errors.push('demo created a session')
     })
     for (const [lang, words] of Object.entries(copy)) {
       if (prod && ru !== (lang === 'ru')) continue
@@ -66,15 +66,14 @@ async function run() {
       const locale = require(
         '../../packages/web-client/public/locales/' + lang + '/common.json'
       )
-      const edition = lang === 'ru' && !ru ? locale.internationalHome : locale
-      assert.equal(await page.title(), edition.home.pageTitle)
+      assert.equal(await page.title(), locale.home.pageTitle)
       assert.equal(
         await page.$eval('h1', (el) => el.textContent.trim()),
-        edition.home.title
+        locale.home.title
       )
       assert.equal(
         await page.$eval('meta[name="description"]', (el) => el.content),
-        edition.home.metaDescription
+        locale.home.metaDescription
       )
       assert.deepEqual(
         await page.$$eval('.hero-actions button', (buttons) =>
@@ -86,21 +85,36 @@ async function run() {
         await page.$$eval('.hero-steps li', (items) =>
           items.map((item) => item.textContent.trim())
         ),
-        Object.values(edition.steps)
+        Object.values(locale.steps)
       )
       assert.equal(
         await page.$('.hero-actions details, .hero-actions input'),
         null
       )
       assert.equal(
-        await page.$(
-          '.trial-home, .demo-scene, .trial-open, .trial, #trial-labels'
-        ),
+        await page.$('.trial-home, .trial-open, .trial, #trial-labels'),
         null,
         lang
       )
       for (const width of [360, 1280]) {
         await page.setViewport({ width, height: 820 })
+        const motion = await page.$eval('.demo-scene i', (ball) => {
+          const track = ball.parentElement.getBoundingClientRect()
+          const animation = ball.getAnimations()[0]
+          const running = animation.playState === 'running'
+          const { duration, delay } = animation.effect.getTiming()
+          const positions = [2, 3, 4].map((step) => {
+            animation.currentTime = delay + step * duration
+            const dot = ball.getBoundingClientRect()
+            return (dot.left + dot.width / 2 - track.left) / track.width
+          })
+          return { running, positions }
+        })
+        const [start, end, back] = motion.positions
+        assert.ok(
+          motion.running && start < 0.15 && end > 0.85 && back < 0.15,
+          lang
+        )
         assert.ok(
           await page.evaluate(
             () => document.documentElement.scrollWidth <= window.innerWidth
@@ -108,8 +122,23 @@ async function run() {
           lang
         )
       }
-      console.log(lang, '6 pages + home OK')
+      console.log(lang, '6 pages + demo OK')
     }
+    await page.emulateMediaFeatures([
+      { name: 'prefers-reduced-motion', value: 'reduce' }
+    ])
+    await page.waitForFunction(
+      () => {
+        const ball = document.querySelector('.demo-scene i')
+        const dot = ball.getBoundingClientRect()
+        const track = ball.parentElement.getBoundingClientRect()
+        return (
+          !ball.getAnimations().length &&
+          Math.abs(dot.left + dot.right - track.left - track.right) < 2
+        )
+      },
+      { timeout: 3000 }
+    )
     await page.focus('#languageSelectorBtn')
     await page.keyboard.press('Enter')
     await page.keyboard.press('ArrowDown')

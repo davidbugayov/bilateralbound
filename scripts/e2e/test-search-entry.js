@@ -69,23 +69,13 @@ async function run() {
         await page.$eval('meta[property="og:url"]', (el) => el.content),
         expected
       )
-      assert.equal(
-        Boolean(await page.$('#viewerPhrases:not([hidden])')),
-        international
-      )
       if (lang === 'ru') {
         const locale = require('../../packages/web-client/public/locales/ru/common.json')
+        assert.equal(await page.title(), locale.home.pageTitle)
         assert.equal(
-          await page.title(),
-          (international ? locale.internationalHome : locale).home.pageTitle
+          await page.$eval('h1', (el) => el.textContent.trim()),
+          locale.home.title
         )
-        if (international) {
-          await page.locator('#viewerPhrases summary').click()
-          assert.equal(
-            await page.$$eval('#viewerPhrases p[lang]', (rows) => rows.length),
-            8
-          )
-        }
       }
       assert.ok(
         await page.evaluate(

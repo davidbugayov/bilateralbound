@@ -186,7 +186,7 @@ ${practices.directory(true)}
 - [How sessions work](${base}/about)
 - [Free breathing timer](${base}/breathing) — choose a rhythm, pace and sound cues.
 - [Meditations and sleep sounds](${base}/meditation) — Russian narration or ambient sounds alone.
-- [Программа для ДПДГ онлайн на восьми языках](${homeUrls.ru})
+- [ДПДГ онлайн с движущимся шариком](${homeUrls.ru})
 - [EMDR online en español](${base}/?lang=es)
 - [Respiración](${base}/breathing?lang=es)
 - [Meditaciones](${base}/meditation?lang=es)
@@ -233,7 +233,7 @@ ${practices.directory(false)}
   <item>
     <title>ДПДГ онлайн — бесплатный EMDR тренажёр билатеральной стимуляции</title>
     <link>${baseUrl}/</link>
-    <description>Бесплатный ДПДГ (EMDR) тренажёр онлайн: билатеральная стимуляция движущимся шариком для сессий с терапевтом. Без регистрации. 8 языков.</description>
+    <description>Бесплатный ДПДГ (EMDR) тренажёр онлайн: билатеральная стимуляция движущимся шариком для сессий с терапевтом. Без регистрации.</description>
     <pubDate>${now}</pubDate>
     <guid>${baseUrl}/</guid>
   </item>

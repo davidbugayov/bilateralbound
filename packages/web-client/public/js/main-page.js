@@ -514,10 +514,6 @@ void (function () {
         document.querySelector('meta[property="og:url"]').content =
           alternate.href
       }
-      const template = byId('viewerPhrasesTemplate')
-      if (lang === 'ru' && template) template.replaceWith(template.content)
-      const phrases = byId('viewerPhrases')
-      if (phrases) phrases.hidden = lang !== 'ru'
       byId('subActiveBotLink').search = '?start=__lang_' + lang + '_status'
       const bot = document.querySelector('.practice-bot')
       if (bot) bot.search = '?start=breathe__lang_' + lang

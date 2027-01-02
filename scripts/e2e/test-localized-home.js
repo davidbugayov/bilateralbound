@@ -58,12 +58,11 @@ async function verifyHome(lang) {
     )
   )
   if (lang === 'ru') {
-    const expected = international ? locale.internationalHome : locale
-    assert.ok(html.includes('>' + expected.home.title + '</h1>'))
-    assert.ok(html.includes(expected.faq.a7))
-    assert.equal(metadata, expected.home.metaDescription)
+    assert.ok(html.includes('>' + locale.home.title + '</h1>'))
+    assert.ok(html.includes(locale.faq.a7))
+    assert.equal(metadata, locale.home.metaDescription)
     assert.equal(app.description, metadata)
-    assert.equal(app.alternateName, expected.home.title)
+    assert.equal(app.alternateName, locale.home.title)
   }
   for (const key of ['nav', 'bot']) {
     assert.ok(

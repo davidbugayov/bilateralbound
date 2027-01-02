@@ -255,15 +255,6 @@ const I18n = {
       const response = await fetch('/locales/' + lang + '/common.json')
       if (!response.ok) return false
       const dictionary = await response.json()
-      if (
-        dictionary.internationalHome &&
-        document.querySelector('[data-international-home]')
-      ) {
-        for (const [section, values] of Object.entries(
-          dictionary.internationalHome
-        ))
-          if (dictionary[section]) Object.assign(dictionary[section], values)
-      }
       this.translations[lang] = dictionary
       return true
     } catch (error) {

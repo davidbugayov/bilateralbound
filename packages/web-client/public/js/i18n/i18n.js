@@ -1,4 +1,4 @@
-;(function (root) {
+(function (root) {
   /**
    * i18n Configuration
    * Handles multi-language support for Bilateral Bound
@@ -208,8 +208,7 @@
           ? globalThis.location.hostname
           : ''
       if (hostname.includes('emdrbilateral.ru')) return 'emdr-language-ru'
-      if (hostname.includes('emdrbilateral.online'))
-        return 'emdr-language-online'
+      if (hostname.includes('emdrbilateral.online')) return 'emdr-language-online'
       return 'emdr-language'
     },
 
@@ -257,15 +256,6 @@
         const response = await fetch('/locales/' + lang + '/common.json')
         if (!response.ok) return false
         const dictionary = await response.json()
-        if (
-          dictionary.internationalHome &&
-          document.querySelector('[data-international-home]')
-        ) {
-          for (const [section, values] of Object.entries(
-            dictionary.internationalHome
-          ))
-            if (dictionary[section]) Object.assign(dictionary[section], values)
-        }
         this.translations[lang] = dictionary
         return true
       } catch (error) {
@@ -308,9 +298,7 @@
       // Auto-inject VERSION from meta tag if placeholder exists
       if (typeof value === 'string' && value.includes('{{VERSION}}')) {
         const versionMeta = document.querySelector('meta[name="version"]')
-        const version = versionMeta
-          ? versionMeta.getAttribute('content')
-          : 'dev'
+        const version = versionMeta ? versionMeta.getAttribute('content') : 'dev'
         options.VERSION = `v${version}`
       }
 
