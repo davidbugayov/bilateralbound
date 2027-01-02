@@ -258,6 +258,8 @@ test('landing attribution survives the home page and invite actions count once',
   const key = '00000000-0000-4000-8000-000000000001'
   assert.ok(stats.recordVisit(key, undefined, undefined, true, 'oAgoogle'))
   assert.deepEqual(stats.audienceByDay, {})
+  for (const metric of ['tagError', 'tagError', 'tagLoaded'])
+    assert.ok(stats.recordMetric(key, metric))
   stats.recordVisit(key, undefined, undefined, false, 'oAgoogle')
   assert.equal(stats.recordMetric(key, 'shared'), false)
   stats.recordSessionCreated('real')
@@ -273,6 +275,8 @@ test('landing attribution survives the home page and invite actions count once',
       domain: 'online',
       source: 'google',
       visits: 1,
+      tagLoaded: 1,
+      tagError: 1,
       home: 1,
       created: 1,
       qrShown: 1,

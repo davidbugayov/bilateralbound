@@ -69,6 +69,12 @@ void (function () {
       k = e.createElement(t)
       a = e.getElementsByTagName(t)[0]
       k.async = 1
+      const report = (state) => {
+        globalThis.bbMetrikaState = state
+        globalThis.dispatchEvent(new CustomEvent('bb_metrika_state'))
+      }
+      k.onload = () => report('tagLoaded')
+      k.onerror = () => report('tagError')
       k.src = r
       a.parentNode.insertBefore(k, a)
     })(
@@ -89,7 +95,7 @@ void (function () {
       triggerEvent: true
     })
 
-    console.log('[CookieConsent] Yandex.Metrica loaded after consent')
+    console.log('[CookieConsent] Yandex.Metrica requested after consent')
   }
 
   /**

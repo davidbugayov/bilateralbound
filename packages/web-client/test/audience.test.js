@@ -222,6 +222,11 @@ test('channel and demo variant are consent gated and contain no URL details', ()
     ['www.yandex.kz', 'yandex'],
     ['www.google.com.mx', 'google'],
     ['google.co.uk', 'google'],
+    ['www.google.es', 'google'],
+    ['google.fr', 'google'],
+    ['google.de', 'google'],
+    ['google.pt', 'google'],
+    ['google.es.example.org', 'referral'],
     ['ya.ru.example.org', 'referral'],
     ['google.com.mx.example.org', 'referral'],
     ['other.test', 'referral'],
@@ -349,6 +354,33 @@ test('guides register the creation goal only with analytics consent', () => {
         (args) => args[1] === 'reachGoal' && args[2] === 'session_created'
       ).length,
       consent === 'accepted' ? 1 : 0
+    )
+  }
+})
+
+test('tag diagnostics wait for consent and registration in either load order', async () => {
+  for (const consent of ['accepted', 'declined', null]) {
+    const calls = []
+    const { events, context } = run('emdrbilateral.online', consent, '', {
+      location: {
+        hostname: 'emdrbilateral.online',
+        pathname: '/pelota-emdr',
+        search: ''
+      },
+      bbMetrikaState: 'tagLoaded',
+      csrfFetch: async (url, opts) => {
+        calls.push(opts.headers['X-BB-Metric'] || url)
+        return { ok: true }
+      }
+    })
+    await new Promise((resolve) => setImmediate(resolve))
+    context.bbMetrikaState = 'tagError'
+    events.bb_metrika_state()
+    assert.deepEqual(
+      calls,
+      consent === 'accepted'
+        ? ['/api/audience/visit', 'tagLoaded', 'tagError']
+        : []
     )
   }
 })

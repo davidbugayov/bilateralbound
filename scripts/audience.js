@@ -65,7 +65,7 @@ function entryReport(sites, from, to, byPage = false) {
       const stages = [
         'visits',
         'home',
-        ...(byPage ? ['trial'] : []),
+        ...(byPage ? ['trial'] : ['tagLoaded', 'tagError']),
         'created',
         'copied',
         'qrShown',

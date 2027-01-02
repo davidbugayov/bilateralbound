@@ -179,6 +179,12 @@ void (function () {
       /* Storage unavailable */
     }
   }
+  let registered = false
+  function reportTag() {
+    const state = globalThis.bbMetrikaState
+    if (registered && ['tagLoaded', 'tagError'].includes(state)) measure(state)
+  }
+  globalThis.addEventListener('bb_metrika_state', reportTag)
   function countVisit() {
     const headers = visitHeaders()
     if (headers['X-BB-Visit'] && globalThis.csrfFetch) {
@@ -189,7 +195,10 @@ void (function () {
           keepalive: true
         })
         .then((res) => {
-          if (res?.ok && home) retention()
+          if (!res?.ok) return
+          registered = true
+          reportTag()
+          if (home) retention()
         })
         .catch(() => {})
     }
@@ -197,6 +206,7 @@ void (function () {
   globalThis.addEventListener('bb_cookie_consent_accepted', countVisit)
   globalThis.addEventListener('bb_cookie_consent_declined', () => {
     try {
+      registered = false
       pageVisit = null
       sessionStorage.removeItem(storageKey)
       for (const key of ['bb_demo_v1', 'bb_first_day', 'bb_seen_day'])

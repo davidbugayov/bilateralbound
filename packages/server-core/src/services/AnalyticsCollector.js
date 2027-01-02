@@ -194,11 +194,15 @@ class AnalyticsCollector {
     if (
       !visit ||
       (!visit.channel &&
-        !(['trial', 'shared', 'qrShown'].includes(metric) && visit.entry)) ||
+        !(
+          ['trial', 'shared', 'qrShown', 'tagLoaded', 'tagError'].includes(
+            metric
+          ) && visit.entry
+        )) ||
       visit.until <= Date.now() ||
       typeof metric !== 'string' ||
       (!visit.created && (metric === 'shared' || metric === 'qrShown')) ||
-      !/^(shared|qrShown|demo|trial|checkout|D0|D7|D30|(CLS|INP|LCP)_(good|poor|needs-improvement))$/.test(
+      !/^(tagLoaded|tagError|shared|qrShown|demo|trial|checkout|D0|D7|D30|(CLS|INP|LCP)_(good|poor|needs-improvement))$/.test(
         metric
       )
     )
