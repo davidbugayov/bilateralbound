@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict')
 const puppeteer = require('puppeteer')
-const base = process.argv[2] || 'https://dev.emdrbilateral.online'
+const base = process.argv[2] || 'http://localhost:3000'
 
 async function run() {
   const browser = await puppeteer.launch()

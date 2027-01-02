@@ -2,8 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "$1" in
-  dev) branch=main; sites=(dev) ;;
-  prod) branch=stable; sites=(online ru) ;;
+  prod) branch=main; sites=(online ru) ;;
   *) exit 2 ;;
 esac
 sha=$(git rev-parse HEAD)
@@ -51,7 +50,6 @@ git archive "$sha" | gzip | remote "tar xzf - -C $stage"
 remote "cd $stage && npm ci --ignore-scripts --no-audit --no-fund && npm run build:prod && npm prune --omit=dev --ignore-scripts --no-audit --no-fund"
 for site in "${sites[@]}"; do
   case "$site" in
-    dev) domain=dev.emdrbilateral.online ;;
     online) domain=emdrbilateral.online ;;
     ru) domain=emdrbilateral.ru ;;
   esac
@@ -60,5 +58,6 @@ for site in "${sites[@]}"; do
   apply install "$site"
   curl -fsS --max-time 15 "https://$domain/health" | node -e '
     if (JSON.parse(require("fs").readFileSync(0)).status !== "ok") process.exit(1)'
+  node scripts/e2e/test-localized-home.js "https://$domain"
   node scripts/e2e/test-session-recovery.js "https://$domain"
 done

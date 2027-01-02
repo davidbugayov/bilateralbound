@@ -5,7 +5,7 @@
 
 const puppeteer = require('puppeteer')
 
-const BASE_URL = process.argv[2] || 'https://dev.emdrbilateral.online'
+const BASE_URL = process.argv[2] || 'http://localhost:3000'
 let browser,
   passed = 0,
   failed = 0

@@ -12,7 +12,7 @@ Node.js v22+ (see `.nvmrc`). Install via nvm: `nvm install && nvm use`.
 ## Setup
 
 ```bash
-npm install        # install all workspace deps
+npm ci             # install locked workspace deps
 npm run dev        # dev server on port 3000
 ```
 
@@ -44,7 +44,8 @@ npm run build            # Production build
 ## BilateralBound releases
 
 - Reconnect fixes and verified production releases to both emdrbilateral.online and emdrbilateral.ru are authorized without repeated confirmation. This permission is specific to BilateralBound.
-- Test on dev first, including controller/viewer sync, phone background recovery and bounded retries for reconnect changes. Commit and push the verified release to stable and main.
+- Work on main. Run npm run check, npm run test:home and npm run test:local against an isolated local server before pushing. For reconnect changes also check mobile recovery and bounded retries.
+- Push to main once. Deploy to Production checks the release and automatically deploys both sites. Monitor the workflow and verify both domains. Never start a second deployment during a run.
 - Back up each production service, wait for connected participants to leave before restarting, then verify health and a controller/viewer session on each domain. Roll back on failure.
 
 ## SEO и аналитика

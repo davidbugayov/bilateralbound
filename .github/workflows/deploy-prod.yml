@@ -1,6 +1,8 @@
 name: Deploy to Production
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,8 +13,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - run: npm run check
+      - run: npm run build
+      - name: Test local sessions and all languages
+        run: |
+          set -euo pipefail
+          export PUPPETEER_EXECUTABLE_PATH="$(command -v google-chrome)"
+          DATA_DIR="$(mktemp -d)" SUBSCRIPTION_TEST_MODE=true NODE_PORT=3000 node packages/server-core/src/index.js &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://localhost:3000/health
+          npm run test:home
+          npm run test:local
+          node scripts/e2e/test-first-language.js
+          node scripts/e2e/test-trial.js
+
   deploy:
-    if: github.ref == 'refs/heads/stable'
+    needs: verify
+    if: github.ref == 'refs/heads/main'
     environment: production
     runs-on: ubuntu-latest
     steps:
@@ -24,11 +53,10 @@ jobs:
       - name: Prepare release checks
         run: |
           npm ci --no-audit --no-fund --ignore-scripts
-          npm run check
           export PUPPETEER_EXECUTABLE_PATH="$(command -v google-chrome)"
           node -e "require('puppeteer').launch().then(browser => browser.close())"
           echo "PUPPETEER_EXECUTABLE_PATH=$PUPPETEER_EXECUTABLE_PATH" >> "$GITHUB_ENV"
-      - name: Deploy stable to both sites
+      - name: Deploy main to both sites
         env:
           SSH_PRIVATE_KEY: ${{ secrets.DEV_SSH_KEY }}
         run: |

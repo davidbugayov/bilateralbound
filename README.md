@@ -83,7 +83,7 @@ npm run check            # ESLint, Stylelint, Prettier и модульные т�
 npm run format:check     # Проверить форматирование без записи
 npm run test:local       # E2E на localhost:3000 при запущенном npm run dev
 npm run test:home        # Локальная главная, языки, подписка и возврат из Telegram
-npm test                 # E2E на dev.emdrbilateral.online
+npm test                 # E2E на localhost:3000
 ```
 
 Для браузерных тестов нужен Chrome для Puppeteer. Если он установлен отдельно, задайте `PUPPETEER_EXECUTABLE_PATH`. Запускайте `test:home` на локальном сервере с тестовыми данными. Проверка подписки использует тестовую активацию без списания Stars.
@@ -92,18 +92,17 @@ npm test                 # E2E на dev.emdrbilateral.online
 
 ## 🌐 Окружения
 
-| Environment | URL                              | Branch   | Service                | Port |
-| ----------- | -------------------------------- | -------- | ---------------------- | ---- |
-| Development | https://dev.emdrbilateral.online | `main`   | `emdrbilateral-dev`    | 3003 |
-| Production  | https://emdrbilateral.online     | `stable` | `emdrbilateral-online` | 8080 |
-| Production  | https://emdrbilateral.ru         | `stable` | `emdrbilateral-ru`     | 8081 |
+| Environment | URL                          | Branch | Service                | Port |
+| ----------- | ---------------------------- | ------ | ---------------------- | ---- |
+| Production  | https://emdrbilateral.online | `main` | `emdrbilateral-online` | 8080 |
+| Production  | https://emdrbilateral.ru     | `main` | `emdrbilateral-ru`     | 8081 |
 
 ### Выкладка
 
-1. Проверьте `npm run check` и локальные сценарии. После публикации в `main` проверьте результат workflow Deploy to Dev. Для ручной выкладки того же коммита используйте `npm run deploy:dev`, когда автоматическая выкладка не запущена.
-2. На dev проверьте создание сессии, подключение клиента, запуск и паузу. Для проверки восстановления соединения запустите `node scripts/e2e/test-session-recovery.js https://dev.emdrbilateral.online --retry-test`.
-3. После проверки опубликуйте тот же коммит в `stable` и запустите `npm run deploy:prod`. Скрипт проверяет совпадение HEAD с удалённой веткой, создаёт резервную копию каждого сервиса и ждёт завершения активных подключений перед перезапуском.
-4. Убедитесь, что на обоих доменах открывается нужная версия главной и проходят проверки `/health` и парной сессии. При ошибке скрипт восстанавливает затронутые сервисы из временных копий.
+1. Работайте в `main`. Перед отправкой запустите `npm run check`, а с локальным сервером — `npm run test:home` и `npm run test:local`.
+2. Каждый push в `main` запускает **Deploy to Production**. GitHub Actions проверяет код, собирает приложение и запускает браузерные тесты на изолированном локальном сервере. При ошибке публикация блокируется.
+3. После проверок workflow автоматически запускает `npm run deploy:prod` для актуального коммита `main`. Отдельно запускать скрипт после push не нужно. Для повторной выкладки выберите Run workflow на `main`.
+4. Скрипт создаёт временную резервную копию каждого сервиса, ждёт отключения участников и последовательно обновляет оба домена. Он проверяет здоровье сервиса, локализацию и парную сессию. При ошибке восстанавливает затронутые сервисы. После успешного завершения для отмены изменений используйте `git revert` и новый push в `main`.
 
 ## SEO и аналитика
 
@@ -133,10 +132,10 @@ npm test                 # E2E на dev.emdrbilateral.online
 - В `packages/web-client/public/breathing.html` находятся шаблон страницы и JSON-LD. Файл `packages/server-core/src/services/LocalizationService.js` подставляет переводы, адрес основной страницы (`canonical`), языковые ссылки (`hreflang`) и данные для Open Graph, Twitter и Schema.org.
 - В `packages/server-core/src/controllers/seoController.js` формируются `sitemap.xml`, `robots.txt` и `llms.txt`. В [карту сайта .ru](https://emdrbilateral.ru/sitemap.xml) входит русская версия, в [карту сайта .online](https://emdrbilateral.online/sitemap.xml) — остальные семь. Ссылки с параметрами запуска `technique`, `mini` и `go` ведут на тот же тренажёр и не требуют отдельных записей.
 
-После изменений проверьте dev, а после публикации оба домена. Эти команды проверяют разметку и карту сайта. Фактическую индексацию проверяйте отдельно в Google Search Console и Яндекс Вебмастере.
+После изменений проверьте локальный сервер, а после публикации оба домена. Эти команды проверяют разметку и карту сайта. Фактическую индексацию проверяйте отдельно в Google Search Console и Яндекс Вебмастере.
 
 ```sh
-node scripts/e2e/test-localized-home.js https://dev.emdrbilateral.online
+node scripts/e2e/test-localized-home.js http://localhost:3000
 node scripts/e2e/test-localized-home.js https://emdrbilateral.online
 node scripts/e2e/test-localized-home.js https://emdrbilateral.ru
 ```

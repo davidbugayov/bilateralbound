@@ -2,7 +2,6 @@
 # Runs inside the uploaded release on the VPS.
 set -euo pipefail
 case "$2" in
-  dev) live=/var/www/dev.emdrbilateral.online; port=3003 ;;
   online) live=/var/www/emdrbilateral.online; port=8080 ;;
   ru) live=/var/www/emdrbilateral.ru; port=8081 ;;
   *) exit 2 ;;

@@ -6,11 +6,11 @@
  * Usage:
  *   node scripts/e2e/test-sync-params.js [BASE_URL]
  *
- * Defaults to https://dev.emdrbilateral.online
+ * Defaults to http://localhost:3000
  */
 const puppeteer = require('puppeteer')
 
-const BASE_URL = process.argv[2] || 'https://dev.emdrbilateral.online'
+const BASE_URL = process.argv[2] || 'http://localhost:3000'
 const SESSION_ID = 'e2e_sync'
 
 let browser, ctrlPage, viewPage
