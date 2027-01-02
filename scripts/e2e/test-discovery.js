@@ -66,14 +66,15 @@ async function run() {
       const locale = require(
         '../../packages/web-client/public/locales/' + lang + '/common.json'
       )
-      assert.equal(await page.title(), locale.home.pageTitle)
+      const edition = lang === 'ru' && !ru ? locale.internationalHome : locale
+      assert.equal(await page.title(), edition.home.pageTitle)
       assert.equal(
         await page.$eval('h1', (el) => el.textContent.trim()),
-        locale.home.title
+        edition.home.title
       )
       assert.equal(
         await page.$eval('meta[name="description"]', (el) => el.content),
-        locale.home.metaDescription
+        edition.home.metaDescription
       )
       assert.deepEqual(
         await page.$$eval('.hero-actions button', (buttons) =>
@@ -85,7 +86,7 @@ async function run() {
         await page.$$eval('.hero-steps li', (items) =>
           items.map((item) => item.textContent.trim())
         ),
-        Object.values(locale.steps)
+        Object.values(edition.steps)
       )
       assert.equal(
         await page.$('.hero-actions details, .hero-actions input'),

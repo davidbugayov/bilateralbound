@@ -22,16 +22,17 @@
 4. В «Проверке URL» проверьте индексацию, дату обхода и канонический URL, выбранный Google. Сопоставьте с [картой .online](https://emdrbilateral.online/sitemap.xml) и [картой .ru](https://emdrbilateral.ru/sitemap.xml). Успешная проверка опубликованной страницы сама по себе не подтверждает индексацию.
 5. Отдельно проверьте [EMDR ball](https://emdrbilateral.online/emdr-ball), [EMDR light bar](https://emdrbilateral.online/emdr-light-bar), [Bilateral stimulation online](https://emdrbilateral.online/bilateral-stimulation-online), [Pelota EMDR](https://emdrbilateral.online/pelota-emdr) и [испанскую инструкцию](https://emdrbilateral.online/estimulacion-bilateral-online). Для новой страницы сначала установите, был ли обход после публикации.
 
-| Язык          | Главная                                               |
-| ------------- | ----------------------------------------------------- |
-| Русский       | [emdrbilateral.ru](https://emdrbilateral.ru/)         |
-| Английский    | [emdrbilateral.online](https://emdrbilateral.online/) |
-| Испанский     | [es](https://emdrbilateral.online/?lang=es)           |
-| Французский   | [fr](https://emdrbilateral.online/?lang=fr)           |
-| Немецкий      | [de](https://emdrbilateral.online/?lang=de)           |
-| Португальский | [pt](https://emdrbilateral.online/?lang=pt)           |
-| Японский      | [ja](https://emdrbilateral.online/?lang=ja)           |
-| Китайский     | [zh](https://emdrbilateral.online/?lang=zh)           |
+| Язык          | Главная                                                       |
+| ------------- | ------------------------------------------------------------- |
+| Русский (РФ)  | [emdrbilateral.ru](https://emdrbilateral.ru/)                 |
+| Русский (мир) | [Международная версия](https://emdrbilateral.online/?lang=ru) |
+| Английский    | [emdrbilateral.online](https://emdrbilateral.online/)         |
+| Испанский     | [es](https://emdrbilateral.online/?lang=es)                   |
+| Французский   | [fr](https://emdrbilateral.online/?lang=fr)                   |
+| Немецкий      | [de](https://emdrbilateral.online/?lang=de)                   |
+| Португальский | [pt](https://emdrbilateral.online/?lang=pt)                   |
+| Японский      | [ja](https://emdrbilateral.online/?lang=ja)                   |
+| Китайский     | [zh](https://emdrbilateral.online/?lang=zh)                   |
 
 ## Что происходит после клика
 

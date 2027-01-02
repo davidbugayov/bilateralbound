@@ -505,6 +505,19 @@ void (function () {
     // Language change handlers
     function updateLocalizedLinks() {
       const lang = encodeURIComponent(document.documentElement.lang)
+      const international = document.querySelector('[data-international-home]')
+      const alternate = document.querySelector(
+        `link[hreflang="${lang === 'ru' && !international ? 'ru-RU' : lang}"]`
+      )
+      if (alternate) {
+        document.querySelector('link[rel="canonical"]').href = alternate.href
+        document.querySelector('meta[property="og:url"]').content =
+          alternate.href
+      }
+      const template = byId('viewerPhrasesTemplate')
+      if (lang === 'ru' && template) template.replaceWith(template.content)
+      const phrases = byId('viewerPhrases')
+      if (phrases) phrases.hidden = lang !== 'ru'
       byId('subActiveBotLink').search = '?start=__lang_' + lang + '_status'
       const bot = document.querySelector('.practice-bot')
       if (bot) bot.search = '?start=breathe__lang_' + lang

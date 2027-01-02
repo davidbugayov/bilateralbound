@@ -1,4 +1,5 @@
 'use strict'
+const homeUrls = require('../services/homeUrls')
 const trial = require('../services/trial')
 
 const copy = require('../../../web-client/src/i18n/answer-guides.json')
@@ -71,6 +72,7 @@ function home(html) {
   const names = {
     en: 'English',
     ru: 'Русский',
+    'ru-RU': 'Русский (Россия)',
     es: 'Español',
     fr: 'Français',
     de: 'Deutsch',
@@ -78,10 +80,10 @@ function home(html) {
     ja: '日本語',
     zh: '中文'
   }
-  const locales = languages
+  const locales = Object.keys(names)
     .map(
       (l) =>
-        `<a class="footer-contact__link" lang="${l}" href="${siteUrl(l)}">${names[l]}</a>`
+        `<a class="footer-contact__link" lang="${l}" href="${homeUrls[l]}">${names[l]}</a>`
     )
     .join('')
   return html

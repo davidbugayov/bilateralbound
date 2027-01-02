@@ -16,13 +16,23 @@ async function verifyHome(lang) {
   assert.match(html, /<title[^>]*>[^<]+<\/title>/)
 
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
-  assert.equal(canonical, siteUrl(lang))
+  const international = lang === 'ru' && !new URL(base).hostname.endsWith('.ru')
+  const russianOnline = 'https://emdrbilateral.online/?lang=ru'
+  assert.equal(canonical, international ? russianOnline : siteUrl(lang))
+  assert.ok(html.includes('href="' + russianOnline + '">Русский</a>'))
+  assert.ok(
+    html.includes('href="https://emdrbilateral.ru/">Русский (Россия)</a>')
+  )
   const links = [
     ...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)
   ]
-  assert.equal(links.length, 9)
+  assert.equal(links.length, 10)
+  assert.equal(new Set(links.map((m) => m[1])).size, 10)
   for (const [, alternate, url] of links) {
-    assert.equal(url, siteUrl(alternate === 'x-default' ? 'en' : alternate))
+    if (alternate === 'ru') assert.equal(url, russianOnline)
+    else if (alternate === 'ru-RU') assert.equal(url, siteUrl('ru'))
+    else
+      assert.equal(url, siteUrl(alternate === 'x-default' ? 'en' : alternate))
   }
 
   const metadata = html.match(
@@ -47,6 +57,14 @@ async function verifyHome(lang) {
       'https://t.me/emdrbilateral_bot?start=breathe__lang_' + lang + '"'
     )
   )
+  if (lang === 'ru') {
+    const expected = international ? locale.internationalHome : locale
+    assert.ok(html.includes('>' + expected.home.title + '</h1>'))
+    assert.ok(html.includes(expected.faq.a7))
+    assert.equal(metadata, expected.home.metaDescription)
+    assert.equal(app.description, metadata)
+    assert.equal(app.alternateName, expected.home.title)
+  }
   for (const key of ['nav', 'bot']) {
     assert.ok(
       html.includes(
@@ -67,7 +85,7 @@ async function verifyHome(lang) {
     assert.equal(res.status, 200, path)
     const page = await res.text()
     const copy = locale[section]
-    const link = new URL(canonical)
+    const link = new URL(siteUrl(lang))
     link.pathname = '/' + section
     assert.ok(page.includes('rel="canonical" href="' + link.href + '"'), path)
     assert.equal(page.match(/hreflang=/g)?.length, 9)
@@ -235,7 +253,7 @@ async function verifyHome(lang) {
     const crumbs = schema.find(
       (x) => x['@type'] === 'BreadcrumbList'
     ).itemListElement
-    assert.equal(crumbs[0].item, canonical)
+    assert.equal(crumbs[0].item, siteUrl(lang))
     assert.equal(crumbs[1].item, link.href)
   }
   if (lang === 'en') {
@@ -323,6 +341,11 @@ async function verifyGuides() {
       )
     }
   }
+  assert.equal(urls.includes('https://emdrbilateral.online/?lang=ru'), !ru)
+  assert.ok(xml.includes('hreflang="ru-RU" href="https://emdrbilateral.ru/"'))
+  assert.ok(
+    xml.includes('hreflang="ru" href="https://emdrbilateral.online/?lang=ru"')
+  )
   const russianBall = 'https://emdrbilateral.ru/dpdg-sharik'
   assert.equal(urls.includes(russianBall), ru)
   const guide = await fetch(base + '/dpdg-sharik', { redirect: 'manual' })

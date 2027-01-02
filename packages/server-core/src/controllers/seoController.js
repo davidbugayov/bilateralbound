@@ -1,5 +1,6 @@
 'use strict'
 
+const homeUrls = require('../services/homeUrls')
 const practices = require('../services/practiceGuides')
 const englishGuides = require('./englishGuides')
 const answerGuides = require('./answerGuides')
@@ -84,9 +85,9 @@ function registerSeoRoutes(app) {
       ? 'Профессиональная платформа EMDR терапии с билатеральной стимуляцией'
       : 'Professional EMDR therapy platform with bilateral stimulation'
 
-    // hreflang alternates: ru lives on .ru, other languages on .online (with ?lang=)
     const languages = ['ru', 'en', 'de', 'es', 'fr', 'pt', 'ja', 'zh']
     function pageUrl(lang, path) {
+      if (path === '/') return homeUrls[lang]
       const domain =
         lang === 'ru'
           ? 'https://emdrbilateral.ru'
@@ -97,13 +98,14 @@ function registerSeoRoutes(app) {
       return domain + path + suffix
     }
     const buildHreflang = (path) =>
-      [...languages, 'x-default']
+      (path === '/' ? Object.keys(homeUrls) : [...languages, 'x-default'])
         .map(
           (lang) =>
             `    <xhtml:link rel="alternate" hreflang="${lang}" href="${pageUrl(lang, path)}" />`
         )
         .join('\n')
     const siteLanguages = languages.filter((lang) => (lang === 'ru') === isRu)
+    const homeLanguages = isRu ? ['ru-RU'] : languages
     const pages = [
       '/',
       '/about',
@@ -121,10 +123,10 @@ function registerSeoRoutes(app) {
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${pages
   .flatMap((path) =>
-    siteLanguages.map(
+    (path === '/' ? homeLanguages : siteLanguages).map(
       (lang) => `  <url>
     <loc>${pageUrl(lang, path)}</loc>${
-      path === '/' && (lang === 'en' || lang === 'ru')
+      path === '/' && (lang === 'en' || lang === 'ru-RU')
         ? `
     <image:image>
       <image:loc>${base}/emdr-eye.png</image:loc>
@@ -184,6 +186,7 @@ ${practices.directory(true)}
 - [How sessions work](${base}/about)
 - [Free breathing timer](${base}/breathing) — choose a rhythm, pace and sound cues.
 - [Meditations and sleep sounds](${base}/meditation) — Russian narration or ambient sounds alone.
+- [Программа для ДПДГ онлайн на восьми языках](${homeUrls.ru})
 - [EMDR online en español](${base}/?lang=es)
 - [Respiración](${base}/breathing?lang=es)
 - [Meditaciones](${base}/meditation?lang=es)

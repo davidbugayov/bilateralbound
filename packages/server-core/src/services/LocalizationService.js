@@ -5,6 +5,7 @@ const path = require('node:path')
 const trial = require('./trial')
 const fs = require('node:fs')
 
+const homeUrls = require('./homeUrls')
 const practices = require('./practiceGuides')
 const practiceCopy = require('../../../web-client/src/i18n/practice.json')
 const SUPPORTED_LANGS = ['en', 'ru', 'de', 'es', 'fr', 'pt', 'ja', 'zh']
@@ -118,6 +119,7 @@ class LocalizationService {
     )
     this._locales = this._loadLocales(this._publicPath)
     this._htmlCache = new Map()
+    this._phrases = this._viewerPhrases()
     this._buildHtmlCache()
   }
 
@@ -134,9 +136,10 @@ class LocalizationService {
       type === 'viewer' ? session : null,
       session?.language
     )
-    let html =
-      this._htmlCache.get(`${type}_${lang}`) ||
-      this._htmlCache.get(`${type}_en`)
+    const international =
+      type === 'index' && lang === 'ru' && !req.get('host')?.endsWith('.ru')
+    const key = international ? 'index_ru_online' : `${type}_${lang}`
+    let html = this._htmlCache.get(key) || this._htmlCache.get(`${type}_en`)
     html = this._injectCanonicalHreflang(
       html,
       req.get('host') || '',
@@ -526,14 +529,39 @@ class LocalizationService {
         )
       }
     }
-    const canonicalUrl = lang ? languageUrl(lang) : base + path
-    const hreflang = [
-      ...SUPPORTED_LANGS.map(
-        (language) =>
-          `<link rel="alternate" hreflang="${language}" href="${languageUrl(language)}" />`
-      ),
-      `<link rel="alternate" hreflang="x-default" href="${languageUrl('en')}" />`
-    ].join('\n    ')
+    const isHome = path === '/' && Boolean(lang)
+    const international = isHome && lang === 'ru' && base === onlineBase
+    if (isHome && base === onlineBase)
+      html = html
+        .replace(
+          '<main class="main-wrap">',
+          '<main class="main-wrap" data-international-home>'
+        )
+        .replace(
+          '<!-- Answer guide -->',
+          () =>
+            (international
+              ? this._phrases
+              : `<template id="viewerPhrasesTemplate">${this._phrases}</template>`) +
+            '<!-- Answer guide -->'
+        )
+    const canonicalUrl = isHome
+      ? homeUrls[lang === 'ru' && base === ruBase ? 'ru-RU' : lang]
+      : lang
+        ? languageUrl(lang)
+        : base + path
+    const alternatives = isHome
+      ? Object.entries(homeUrls)
+      : [...SUPPORTED_LANGS, 'x-default'].map((l) => [
+          l,
+          languageUrl(l === 'x-default' ? 'en' : l)
+        ])
+    const hreflang = alternatives
+      .map(
+        ([language, href]) =>
+          `<link rel="alternate" hreflang="${language}" href="${href}" />`
+      )
+      .join('\n    ')
 
     const canonicalTag = `<link rel="canonical" href="${canonicalUrl}" />`
     if (/<link rel="canonical"[^>]*\/>/.test(html)) {
@@ -609,7 +637,9 @@ class LocalizationService {
     )
 
     const locale = this._locales.get(lang)
-    const copy = locale?.[path === '/' ? 'home' : path.slice(1)]
+    const copy = international
+      ? locale.internationalHome.home
+      : locale?.[path === '/' ? 'home' : path.slice(1)]
     const wrongBase = base === ruBase ? onlineBase : ruBase
     html = html.replace(
       /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g,
@@ -711,6 +741,18 @@ class LocalizationService {
     return html
   }
 
+  _viewerPhrases() {
+    const ru = this._locales.get('ru')
+    if (!ru) return ''
+    const escape = (text) =>
+      text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+    const rows = [...this._locales].map(
+      ([lang, { viewer }]) =>
+        `<p lang="${lang}"><strong>${escape(ru.common.lang[lang])}</strong><br>${[viewer.setupTitle, viewer.setupSound, viewer.setupConfirm].map(escape).join(' · ')}</p>`
+    )
+    return `<details id="viewerPhrases" lang="ru"><summary>${escape(ru.internationalHome.phrases.heading)}</summary><p>${escape(ru.internationalHome.phrases.intro)}</p>${rows.join('')}</details>`
+  }
+
   /**
    * Pre-renders localized HTML for all languages at startup.
    * Reads HTML templates and package.json version, then populates _htmlCache.
@@ -759,18 +801,30 @@ class LocalizationService {
     // Build per-language HTML cache
     for (const lang of SUPPORTED_LANGS) {
       const locale = this._locales.get(lang) || this._locales.get('en')
-      // Dynamic controls need their labels before the first network round trip.
-      const copy = { ...locale }
-      for (const section of ['privacy', 'offer', 'about']) delete copy[section]
-      const { nav, bot, meditations } = locale.breathing
-      copy.breathing = { nav, bot, meditations }
-      const dictionary = JSON.stringify(copy).replaceAll('<', '\\u003c')
-      for (const [type, source, meta] of [
-        ['viewer', cachedViewerHtml, viewerMetaMap],
-        ['controller', cachedControllerHtml, controllerMetaMap],
-        ['index', cachedIndexHtml, indexMetaMap]
-      ]) {
-        let html = this._localizeHtml(source, lang, locale, meta)
+      const variants = [
+        ['viewer', cachedViewerHtml, viewerMetaMap, locale],
+        ['controller', cachedControllerHtml, controllerMetaMap, locale],
+        ['index', cachedIndexHtml, indexMetaMap, locale]
+      ]
+      if (lang === 'ru' && locale.internationalHome) {
+        const online = { ...locale }
+        for (const [section, values] of Object.entries(
+          locale.internationalHome
+        ))
+          if (locale[section])
+            online[section] = { ...locale[section], ...values }
+        variants.push(['index', cachedIndexHtml, indexMetaMap, online])
+      }
+      for (const [type, source, meta, labels] of variants) {
+        // Dynamic controls need their labels before the first network round trip.
+        const copy = { ...labels }
+        delete copy.internationalHome
+        for (const section of ['privacy', 'offer', 'about'])
+          delete copy[section]
+        const { nav, bot, meditations } = locale.breathing
+        copy.breathing = { nav, bot, meditations }
+        const dictionary = JSON.stringify(copy).replaceAll('<', '\\u003c')
+        let html = this._localizeHtml(source, lang, labels, meta)
         if (type === 'index') {
           html = html
             .replace('</head>', () => trial.assets() + '</head>')
@@ -784,7 +838,7 @@ class LocalizationService {
           )
         }
         this._htmlCache.set(
-          type + '_' + lang,
+          type + '_' + lang + (labels === locale ? '' : '_online'),
           html.replace(
             '</body>',
             () =>

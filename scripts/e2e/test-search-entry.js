@@ -39,7 +39,7 @@ async function run() {
       return request.continue()
     })
     await page.goto(base + '/?lang=es', { referer: 'https://www.google.com/' })
-    for (const lang of ['de', 'es']) {
+    for (const lang of ['de', 'ru', 'es']) {
       await page.locator('#languageSelectorBtn').click()
       await page.waitForSelector('#languageDropdown:not([hidden])')
       await page.locator('.language-option[data-lang="' + lang + '"]').click()
@@ -47,12 +47,46 @@ async function run() {
       await page.waitForFunction(
         (l) =>
           document.documentElement.lang === l &&
-          document.querySelector('a[href^="/about"]').search === '?lang=' + l &&
+          document.querySelector('a[href^="/about"]').search ===
+            (l === 'ru' && globalThis.location.hostname.endsWith('.ru')
+              ? ''
+              : '?lang=' + l) &&
           document.querySelector('[data-answer-links]').pathname ===
             '/emdr-faq/' + l,
         {},
         lang
       )
+      const international = lang === 'ru' && !base.endsWith('.ru')
+      const expected =
+        lang === 'ru' && !international
+          ? 'https://emdrbilateral.ru/'
+          : 'https://emdrbilateral.online/?lang=' + lang
+      assert.equal(
+        await page.$eval('link[rel="canonical"]', (el) => el.href),
+        expected
+      )
+      assert.equal(
+        await page.$eval('meta[property="og:url"]', (el) => el.content),
+        expected
+      )
+      assert.equal(
+        Boolean(await page.$('#viewerPhrases:not([hidden])')),
+        international
+      )
+      if (lang === 'ru') {
+        const locale = require('../../packages/web-client/public/locales/ru/common.json')
+        assert.equal(
+          await page.title(),
+          (international ? locale.internationalHome : locale).home.pageTitle
+        )
+        if (international) {
+          await page.locator('#viewerPhrases summary').click()
+          assert.equal(
+            await page.$$eval('#viewerPhrases p[lang]', (rows) => rows.length),
+            8
+          )
+        }
+      }
       assert.ok(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= window.innerWidth
@@ -90,7 +124,7 @@ async function run() {
         'Search referrer preserved, consent gates counter, analytics requests intercepted'
       )
     }
-    console.log('Mobile ES → DE → ES passed', base)
+    console.log('Mobile ES → DE → RU → ES passed', base)
   } finally {
     await browser.close()
   }
